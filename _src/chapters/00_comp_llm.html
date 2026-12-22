@@ -116,12 +116,12 @@ def layer_norm(x, g, b, eps=1e-5):
 <p class="lead">每个位置生成一个查询 q，和所有允许看的位置的键 k 打分，softmax 成权重，再对值 v 加权求和。这是 token 之间交换信息的唯一途径。</p>
 <figure class="anim" data-fig="cpAttn"><div class="stage"></div>
 <ol class="cap">
-<li data-t="结构"><p>三个投影得到 q、k、v，打分、加掩码、softmax、加权求和。每个头独立做一遍，再拼接、乘 W<sub>O</sub>。</p></li>
+<li data-t="结构"><p>同一份输入 x 并行送入三个线性层。W<sub>Q</sub> 生成查询 q，W<sub>K</sub> 生成键 k，W<sub>V</sub> 生成值 v。q 和 k 决定每个位置的权重，v 提供要加权汇总的内容。16 个头的输出拼接后再乘 W<sub>O</sub>。</p></li>
 <li data-t="因果掩码"><p>真实的 7 × 7 权重矩阵：右上角被挡住，每个位置只看自己和前面；每行加起来是 1。</p></li>
 <li data-t="除以 √d"><p>不缩放时分数方差随维度变大，softmax 几乎变成 one-hot、梯度消失；除以 √d 把方差拉回 1。</p></li>
 <li data-t="置换等变"><p>不加位置编码时，打乱输入顺序，输出只是跟着打乱：注意力本身不认顺序。</p></li>
 </ol>
-<figcaption><b>图 A5.1</b>自注意力的性质。第 2 步是本书模型第 20 层第 13 号头的真实权重；第 3、4 步是固定种子的随机向量和手算的小例子。</figcaption>
+<figcaption><b>图 A5.1</b>图中只画一个查询头和对应的键、值，每条投影都把 2048 维映射到 128 维。圆点和连线只示意全连接结构。第 2 步是本书模型第 20 层第 13 号头的真实权重；第 3、4 步是固定种子的随机向量和手算的小例子。</figcaption>
 </figure>
 <div class="box"><b class="h">基本性质</b><ul>
 <li><b>输出是 v 的加权平均</b>：权重非负、和为 1，所以每个位置的输出落在被看到的那些 v 的「凸包」里。</li>

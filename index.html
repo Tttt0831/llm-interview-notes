@@ -196,6 +196,12 @@ canvas.tile{display:block;image-rendering:pixelated;border-radius:2px}
 .rowline{grid-column:1/-1;height:1px;background:var(--line)}
 .insets{display:grid;margin-top:16px;border-top:1px dashed var(--line2);padding-top:14px}
 .insets>*{grid-area:1/1}
+/* A5 的投影图可横向滑动，下面的讲解按当前屏宽换行。 */
+#cp-attn .stage .wires{width:100%;height:100%}
+#cp-attn .insets{grid-template-columns:minmax(0,1fr)}
+@media(max-width:1200px){
+  #cp-attn .insets>.off{display:none}
+}
 .calc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
 .calc .lab{font:600 13px var(--sans);min-width:78px;color:var(--sub)}
 .vstack{display:flex;flex-direction:column;gap:4px}
@@ -4278,32 +4284,62 @@ FIG.cpNorm = (st, fig) => {
 /* A5 自注意力 */
 FIG.cpAttn = (st, fig) => {
   const C = ND('llm.cat'), toks = C.toks, Wf = C.wfull, n = toks.length;
-  const row = cpRow(
-    cubeItem('输入 x', { w: 60, hgt: 7 * 14, d: 10, fill: '#c9d9ef', dims: { h: '7', w: '2048' } }, '', { 'data-f': '0' }),
-    link('W<sub>Q</sub>、W<sub>K</sub>、W<sub>V</sub>', '每个头 2048 → 128', { kind: 'lin' }),
-    h('div', { class: 'vstack', style: { gap: '2px' } }, ...[['q', 'var(--q)'], ['k', 'var(--k)'], ['v', 'var(--v)']].map(([t, c]) => cubeItem(t, { w: 26, hgt: 30, d: 6, fill: c, dims: { h: '7', w: '128' } }))),
-    link('q k<sup>T</sup> / √128 + 掩码', '', { kind: 'attn', attrs: { 'data-f': '1,2' } }),
-    cubeItem('分数', { w: 60, hgt: 60, d: 8, fill: '#e7d3cf', dims: { h: '7', w: '7' } }, '', { 'data-f': '1,2' }),
-    link('softmax', '每行加起来 = 1', { kind: 'op' }),
-    link('× v', '', { kind: 'op' }),
-    cubeItem('输出 z', { w: 26, hgt: 60, d: 6, fill: '#c9d9ef', dims: { h: '7', w: '128' } }, '16 个头拼接后乘 W<sub>O</sub>'));
+  // 一个查询头及其对应的 K、V 切片。只画少量节点，表示稠密的线性投影。
+  const input = cubeItem('输入 x', { w: 43, hgt: n * 14, d: 10, fill: '#c9d9ef', dims: { h: n, w: 2048 } }, '', { 'data-f': '0' });
+  const projections = h('div', { class: 'vstack', style: { gap: '12px' } });
+  function project(letter, name) {
+    const color = `var(--${letter})`, left = [5, 17, 29, 41], right = [9, 23, 37];
+    const node = (x, y, fill) => `<circle cx="${x}" cy="${y}" r="3.4" fill="${fill}"/>`;
+    const network = h('div', { 'aria-hidden': 'true', html:
+      `<svg width="55" height="46" style="display:block" stroke="${color}">
+        <g stroke-opacity=".42">${left.map(y => right.map(z => `<line x1="5" y1="${y}" x2="50" y2="${z}"/>`).join('')).join('')}</g>
+        ${left.map(y => node(5, y, 'white')).join('')}${right.map(y => node(50, y, color)).join('')}
+      </svg>` });
+    const label = h('div', { style: { textAlign: 'center' } },
+      h('b', { style: { color }, html: `W<sub>${letter.toUpperCase()}</sub> · ${name}` }),
+      h('span', { style: { display: 'block', color: 'var(--sub)', marginTop: '4px' } }, '2048 → 128'));
+    const layer = h('div', { class: 'net', style: { flexDirection: 'row', gap: '8px', padding: '6px', borderColor: color } }, network, label);
+    const output = cubeItem(letter, { w: 28, hgt: 30, d: 6, fill: color, dims: { h: n, w: 128 } });
+    projections.append(cpRow(layer, car(), output));
+    fig.wire(input, layer, { color });
+    return output;
+  }
+  const q = project('q', '查询'), k = project('k', '键'), v = project('v', '值');
+  const score = net('q k<sup>T</sup> / √128 + 掩码', '', { kind: 'attn', attrs: { 'data-f': '1,2' } });
+  const scores = cubeItem('分数', { w: 54, hgt: 54, d: 8, fill: '#e7d3cf', dims: { h: n, w: n } }, '', { 'data-f': '1,2' });
+  const weights = cubeItem('权重 A', { w: 54, hgt: 54, d: 8, fill: '#f0d3aa', dims: { h: n, w: n } });
+  const mix = net('A × v', '加权求和', { kind: 'op' });
+  const result = cubeItem('输出 z', { w: 28, hgt: 42, d: 6, fill: '#c9d9ef', dims: { h: n, w: 128 } });
+  const row = h('div', { style: { display: 'grid', width: 'max-content', alignItems: 'center',
+    gridTemplateColumns: 'auto 38px auto 54px auto auto auto', gridTemplateRows: '2fr 1fr', rowGap: '6px' } });
+  const place = (el, area) => { el.style.gridArea = area; row.append(el); };
+  place(input, '1 / 1 / 3');
+  place(projections, '1 / 3 / 3');
+  place(cpRow(score, car(), scores, link('softmax', '每行和为 1', { kind: 'op' })), '1 / 5');
+  place(weights, '1 / 6');
+  place(mix, '2 / 6');
+  place(cpRow(car(), result), '2 / 7');
+  fig.wire(q, score, { to: 't', color: 'var(--q)' });
+  fig.wire(k, score, { to: 'b', color: 'var(--k)' });
+  fig.wire(weights, mix, { from: 'b', to: 't' });
+  fig.wire(v, mix, { color: 'var(--v)' });
   const ins = h('div', { class: 'insets' });
   ins.append(at('0-0', null, h('div', { class: 'vstack', style: { gap: '6px' } },
     ipEq('Attention(Q, K, V) = softmax(Q K<sup>T</sup> / √d + M) V　　M：因果掩码，未来位置为 −∞'),
     ipNote('q 表示「我在找什么」，k 表示「我能被怎样找到」，v 表示「被找到后交出什么」。每个位置对所有允许看的位置打分、归一化、加权求和。图 1.1 把一个头完整算过一遍，图 2.1 是一整层。'))));
   {
-    const g = h('div', { style: { display: 'grid', gridTemplateColumns: `52px repeat(${n}, 46px)`, gap: '2px', fontSize: '11.5px' } });
+    const g = h('div', { style: { display: 'grid', gridTemplateColumns: `44px repeat(${n}, minmax(28px, 46px))`, maxWidth: '100%', gap: '2px', fontSize: '11.5px' } });
     g.append(h('span'), ...toks.map(t => h('span', { class: 'num', style: { textAlign: 'center', color: 'var(--sub)' } }, t)));
     Wf.forEach((r, i) => { g.append(h('span', { class: 'lbl', style: { textAlign: 'right', paddingRight: '4px' } }, toks[i]));
       r.forEach((v, j) => g.append(h('span', { class: 'num', style: { textAlign: 'center', borderRadius: '2px', padding: '2px 0', background: j > i ? '#f3f3f3' : css(seqc(Math.sqrt(v) * .85)), color: j > i ? '#bbb' : v > .3 ? '#fff' : '#333' } }, j > i ? '—' : fmt(v, 2)))); });
-    ins.append(at('1-1', null, h('div', { class: 'calc', style: { gap: '24px', flexWrap: 'nowrap', alignItems: 'flex-start' } }, g,
+    ins.append(at('1-1', null, h('div', { class: 'calc', style: { gap: '24px', alignItems: 'flex-start' } }, g,
       ipNote('第 20 层第 13 号头的完整权重矩阵（真实）。行是查询，列是被看的位置。右上角是掩码挡住的「未来」：生成第 i 个 token 时还不知道后面是什么，训练时也不能偷看。每行和为 1；很多行把大量权重放在第一个 token 上，这是注意力汇（图 2.4）。最后一行「“」把 0.90 给了「猫」。', '360px'))));
   }
   {
     const g = cpSeed(3), D = 128, qv = Array.from({ length: D }, g), K = Array.from({ length: 7 }, () => Array.from({ length: D }, g));
     const raw = K.map(k => k.reduce((s, x, i) => s + x * qv[i], 0)), sm = v => RL.sm(v), sd = Math.sqrt(raw.reduce((s, x) => s + x * x, 0) / raw.length);
     const bars = (p, c) => barRows(p.map((v, i) => ({ t: 'k' + (i + 1), v, c })), { f: v => pct(v, 1), lw: 30, bw: 180, max: 1 });
-    ins.append(at('2-2', null, h('div', { class: 'calc', style: { gap: '24px', flexWrap: 'nowrap', alignItems: 'flex-start' } },
+    ins.append(at('2-2', null, h('div', { class: 'calc', style: { gap: '24px', alignItems: 'flex-start' } },
       h('div', { class: 'vstack', style: { gap: '4px' } }, h('span', { class: 'lbl' }, `不除：分数的标准差 ${fmt(sd, 1)}`), bars(sm(raw), '#c0392b')),
       h('div', { class: 'vstack', style: { gap: '4px' } }, h('span', { class: 'lbl' }, `除以 √128：标准差 ${fmt(sd / Math.sqrt(D), 2)}`), bars(sm(raw.map(x => x / Math.sqrt(D))), '#2b8a3e')),
       ipNote('q、k 的每一维是均值 0、方差 1 的随机数时，点积是 128 个乘积的和，方差 = 128，标准差 ≈ 11.3。这么大的分数进 softmax，几乎全部权重都给了最大的那个（左），梯度接近 0，难以训练。除以 √d 把方差拉回 1（右），softmax 保持在有梯度的区域。', '300px'))));
@@ -4312,7 +4348,7 @@ FIG.cpAttn = (st, fig) => {
     const A = [[1, 0], [0, 1], [1, 1]], perm = [2, 0, 1];
     const att = M => { const S = M.map(a => M.map(b => (a[0] * b[0] + a[1] * b[1]) / Math.SQRT2)); return S.map(r => { const w = RL.sm(r); return [0, 1].map(dd => w.reduce((s, x, j) => s + x * M[j][dd], 0)); }); };
     const O = att(A), Op = att(perm.map(i => A[i]));
-    ins.append(at('3-3', null, h('div', { class: 'calc', style: { gap: '18px', flexWrap: 'nowrap', alignItems: 'center' } },
+    ins.append(at('3-3', null, h('div', { class: 'calc', style: { gap: '18px', alignItems: 'center' } },
       h('div', { class: 'citem' }, h('div', { class: 'cn' }, '输入 a, b, c'), cpMat(A, 0)), cpPlus('→'), h('div', { class: 'citem' }, h('div', { class: 'cn' }, '输出'), cpMat(O, 3)),
       h('span', { style: { width: '20px' } }),
       h('div', { class: 'citem' }, h('div', { class: 'cn' }, '换成 c, a, b'), cpMat(perm.map(i => A[i]), 0)), cpPlus('→'), h('div', { class: 'citem' }, h('div', { class: 'cn' }, '输出'), cpMat(Op, 3)),

@@ -189,6 +189,12 @@ canvas.tile{display:block;image-rendering:pixelated;border-radius:2px}
 .rowline{grid-column:1/-1;height:1px;background:var(--line)}
 .insets{display:grid;margin-top:16px;border-top:1px dashed var(--line2);padding-top:14px}
 .insets>*{grid-area:1/1}
+/* A5 的投影图可横向滑动，下面的讲解按当前屏宽换行。 */
+#cp-attn .stage .wires{width:100%;height:100%}
+#cp-attn .insets{grid-template-columns:minmax(0,1fr)}
+@media(max-width:1200px){
+  #cp-attn .insets>.off{display:none}
+}
 .calc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
 .calc .lab{font:600 13px var(--sans);min-width:78px;color:var(--sub)}
 .vstack{display:flex;flex-direction:column;gap:4px}
