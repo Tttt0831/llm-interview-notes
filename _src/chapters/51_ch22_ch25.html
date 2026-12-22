@@ -1,0 +1,118 @@
+<section class="ch" id="c23" data-toc="23|混合专家 MoE" data-tag="必会">
+<header><div class="chno">第 23 章 <span class="badge must">必会</span></div>
+<h3 class="title">参数翻十倍，计算量能不变吗？</h3></header>
+<p class="lead">稠密模型里每个 token 都要经过全部参数。MoE 把每层的 FFN 换成一组专家，再加一个路由器为每个 token 挑几个专家：总参数很大（知识容量大），每个 token 只用一小部分（计算量小）。难点在训练：路由器很容易把 token 都推给少数专家。</p>
+
+<figure class="anim" data-fig="moe"><div class="stage"></div>
+<ol class="cap">
+<li data-t="稠密 FFN"><p>本模型每层的 FFN 有 3770 万参数，每个 token 全部用到。</p></li>
+<li data-t="路由"><p>路由器（一个线性层加 softmax）给每个 token 算出对 8 个专家的偏好，取前 2 个。输入是 7 个 token 的真实隐状态，路由器权重随机，相当于训练刚开始。</p></li>
+<li data-t="加权求和"><p>选中的 2 个专家各算一遍，按归一化的门控权重相加。路由器通过门控权重得到梯度。</p></li>
+<li data-t="负载均衡"><p>统计每个专家分到的 token。经典做法加辅助损失，把概率从过载的专家推开。</p></li>
+<li data-t="无辅助损失"><p>DeepSeek-V3 给每个专家一个只用于选择的偏置，按负载每步加减一点，不引入额外损失。图中是模拟。</p></li>
+</ol>
+<figcaption><b>图 23.1</b>混合专家的路由与负载均衡。隐状态为本模型的真实张量，路由器权重与第 5 步的训练过程为模拟。</figcaption>
+</figure>
+
+<table class="t">
+<tr><th>模型</th><th>总参数 / 激活</th><th>专家配置</th><th>特点</th></tr>
+<tr><td>Mixtral 8×7B（2023）</td><td>47B / 13B</td><td>8 选 2</td><td>开源 MoE 的起点，粗粒度专家</td></tr>
+<tr><td>DeepSeek-V3（2024）</td><td>671B / 37B</td><td>1 个共享 + 256 选 8</td><td>细粒度专家、共享专家、无辅助损失均衡、MLA、MTP</td></tr>
+<tr><td>Qwen3-235B-A22B（2025）</td><td>235B / 22B</td><td>128 选 8</td><td>不设共享专家，全局批次上的均衡损失</td></tr>
+<tr><td>Kimi K2（2025）</td><td>1T / 32B</td><td>1 个共享 + 384 选 8</td><td>沿用 DeepSeek-V3 结构，专家更多</td></tr>
+</table>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>细粒度专家和共享专家各解决什么？</dt><dd>细粒度：把一个大专家切成几个小专家、同时多选几个，组合方式更多，每个专家能更专一。共享专家：所有 token 都经过，专门存放通用知识，路由专家就不必各自重复学这些。两者都来自 DeepSeekMoE。</dd>
+<dt>MoE 推理一定比同参数的稠密模型快吗？</dt><dd>计算量小，但全部专家的权重都要放在显存里，显存需求按总参数算；小批量解码时每步要读被选中的专家权重，访存不一定省。大规模部署靠专家并行（专家分布在多卡上，token 通过 all-to-all 通信发过去），通信和负载均衡是主要的工程难点。</dd>
+<dt>Wan2.2 的 MoE 和这里的 MoE 一样吗？</dt><dd>不一样。这里按 token 在每层选专家；Wan2.2（视频生成讲义第 6 章）按去噪时间整段切换整套网络。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c24" data-toc="24|长上下文：RoPE 外推" data-tag="必会">
+<header><div class="chno">第 24 章 <span class="badge must">必会</span></div>
+<h3 class="title">训练只见过 32K，怎么读 128K？</h3></header>
+<p class="lead">RoPE 用不同频率的旋转表示位置（第 2 章）。直接拿到比训练更长的文本上，有些旋转平面会转到训练中从未见过的角度。外推方法的本质都是缩放这些频率，区别在于缩放哪些平面、缩多少。下图用本模型真实的 64 个旋转频率，假设训练长度 32K、目标 128K（s = 4）。</p>
+
+<figure class="anim" data-fig="ropeScale"><div class="stage"></div>
+<ol class="cap">
+<li data-t="波长"><p>64 个旋转平面的波长从几个 token 到上亿个 token。波长超过训练长度的平面，训练中一整圈都没转完。</p></li>
+<li data-t="越界"><p>推到 128K 时，慢平面转到训练中从没见过的角度，快平面则没有问题。</p></li>
+<li data-t="PI"><p>位置插值：所有频率除以 s。不再越界，但快平面也被压缩，近处分辨率下降。</p></li>
+<li data-t="NTK"><p>改大 base：快平面几乎不变，慢平面压缩到约 1/s。不微调也能外推一段。</p></li>
+<li data-t="YaRN"><p>按每个平面在训练长度内转了几圈分段处理，再加一个注意力温度。是目前主流模型的默认做法。</p></li>
+</ol>
+<figcaption><b>图 24.1</b>RoPE 外推方法的对比。频率取自本模型的 inv_freq（base ≈ 5 × 10<sup>6</sup>）；训练长度 32K 为演示用的假设，Qwen3-VL 本身原生支持 256K。</figcaption>
+</figure>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>为什么现在的模型 base 都很大（10<sup>6</sup> 量级）？</dt><dd>base 越大，频率越低、波长越长，同样的训练长度里越多平面能「转满」或接近转满，外推时越界的平面越少。Qwen3 用 10<sup>6</sup>，Qwen3-VL 用 5 × 10<sup>6</sup>。代价是低频平面的位置分辨率变粗。</dd>
+<dt>只改位置编码就能真正用好长上下文吗？</dt><dd>不能。外推只解决「不崩」，要真正利用远处的信息，还需要长文本数据上的继续训练（通常分阶段把长度从 4K 拉到 32K、128K），以及「大海捞针」之类的评测。训练长文本还要配合 FlashAttention、序列并行和更省的 KV 缓存。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c25" data-toc="25|投机解码与 MTP" data-tag="必会">
+<header><div class="chno">第 25 章 <span class="badge must">必会</span></div>
+<h3 class="title">一次前向只出一个 token，能不能一次出好几个？</h3></header>
+<p class="lead">解码时 GPU 大部分算力闲着：每一步只算一个 token，时间花在读权重上，算 1 个位置和算 5 个位置几乎一样慢。投机解码让一个便宜的草稿先猜几个 token，再让大模型一次前向全部验证。用接受-拒绝规则，输出的分布与大模型自己逐个生成完全相同。下面的目标分布来自本模型续写「一只小猫的叫声是“」时的真实输出。</p>
+
+<figure class="anim" data-fig="specDec"><div class="stage"></div>
+<ol class="cap">
+<li data-t="普通解码"><p>每个 token 一次完整前向，每次都要把全部权重读一遍。</p></li>
+<li data-t="草稿"><p>小草稿模型自回归地猜 4 个 token，并记下每一步的分布 q。</p></li>
+<li data-t="并行验证"><p>目标模型把前文和 4 个草稿 token 一次送进去，得到每个位置的真实分布 p。</p></li>
+<li data-t="接受与拒绝"><p>逐个以 min(1, p/q) 的概率接受；第一次拒绝时从 max(0, p − q) 里重采样，后面的草稿丢弃。本例 1 次前向得到 3 个 token。</p></li>
+<li data-t="期望加速"><p>每次目标前向平均产出 (1 − α<sup>k+1</sup>)/(1 − α) 个 token。点按钮换接受率和草稿长度。</p></li>
+<li data-t="MTP"><p>DeepSeek-V3 训练时多预测一个 token，推理时把这个模块当作草稿，不需要另一个模型。</p></li>
+</ol>
+<figcaption><b>图 25.1</b>投机解码。目标模型的分布是本模型的真实输出（前 5 个候选加「其他」）；草稿模型的分布和随机数 u 为示意。</figcaption>
+</figure>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>贪心解码时还需要接受-拒绝吗？</dt><dd>不需要概率规则：只要草稿 token 等于目标模型在该位置的 argmax 就接受，否则用 argmax 替换并丢弃后面的草稿。采样解码时才需要 min(1, p/q) 和剩余分布，以保证输出分布不变。</dd>
+<dt>批量很大时投机解码还有用吗？</dt><dd>效果会下降。大批量时 GPU 已经被多个请求的计算填满，不再是访存受限，验证多出来的位置不再「免费」。投机解码最适合低延迟、小批量的场景。</dd>
+<dt>MTP 只是为了推理加速吗？</dt><dd>DeepSeek-V3 把它首先作为训练目标：每个位置多预测一步，训练信号更密，迫使隐状态提前规划。推理加速是附带的收益，不用 MTP 模块时也可以直接丢弃它。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c26" data-toc="26|推理服务：分页、批处理与量化" data-tag="必会">
+<header><div class="chno">第 26 章 <span class="badge must">必会</span></div>
+<h3 class="title">同一张卡，怎样同时服务更多的人？</h3></header>
+<p class="lead">单个请求的速度之外，服务系统关心吞吐：一张卡同时能跑多少请求。限制它的通常是 KV 缓存的显存，以及请求长短不一造成的空等。PagedAttention 解决显存碎片，连续批处理解决空等，量化让权重和缓存都变小。</p>
+
+<figure class="anim" data-fig="paged"><div class="stage"></div>
+<ol class="cap">
+<li data-t="预分配"><p>按最大长度为每个请求预留连续空间，大部分被浪费，并发数受限。</p></li>
+<li data-t="分页"><p>KV 缓存按 16 个 token 一块分配，块表把逻辑块映射到物理块，浪费只剩每个请求最后半块。</p></li>
+<li data-t="前缀共享"><p>同一提示词的多个回答共用提示词的物理块，写到不同处才复制。GRPO 采样、多轮对话都受益。</p></li>
+<li data-t="连续批处理"><p>每个解码步都可以让结束的请求离开、新请求加入，不再等一批里最长的那个。</p></li>
+</ol>
+<figcaption><b>图 26.1</b>PagedAttention 与连续批处理。请求长度与块的物理位置为示例。</figcaption>
+</figure>
+
+<figure class="anim" data-fig="quant"><div class="stage"></div>
+<ol class="cap">
+<li data-t="INT8"><p>对称量化：用最大绝对值定一个 scale，每个数存成 8 位整数。误差很小。</p></li>
+<li data-t="INT4 按张量"><p>只有 16 个格。少数离群值把 scale 撑大，大部分小数值被量化成 0 或 ±1。</p></li>
+<li data-t="INT4 按组"><p>每 32 个数一个 scale，离群值只影响自己那一组，误差大幅下降。</p></li>
+<li data-t="汇总"><p>权重从 4.3 GB 降到约 1.2 GB；KV 缓存用 FP8 减半。几种主流方法各自怎样处理离群值。</p></li>
+</ol>
+<figcaption><b>图 26.2</b>量化的误差。被量化的是「猫」在第 20 层的真实 k 向量（128 维）；误差条与正文的数值都在浏览器中实时计算。</figcaption>
+</figure>
+
+<table class="t">
+<tr><th>手段</th><th>省什么</th><th>代表</th></tr>
+<tr><td>GQA / MLA</td><td>每 token 的 KV 缓存</td><td>Qwen、LLaMA / DeepSeek（第 21 章）</td></tr>
+<tr><td>FlashAttention</td><td>注意力的显存读写</td><td>几乎所有训练与推理框架（第 22 章）</td></tr>
+<tr><td>PagedAttention、前缀缓存</td><td>KV 显存碎片、重复计算</td><td>vLLM、SGLang</td></tr>
+<tr><td>连续批处理</td><td>请求之间的空等</td><td>vLLM、SGLang、TensorRT-LLM</td></tr>
+<tr><td>投机解码、MTP</td><td>解码步数</td><td>EAGLE、Medusa、DeepSeek-V3（第 25 章）</td></tr>
+<tr><td>量化</td><td>权重与缓存的字节数</td><td>GPTQ、AWQ、SmoothQuant、FP8</td></tr>
+<tr><td>预填充与解码分离</td><td>两种阶段互相干扰</td><td>把计算密集的预填充和访存密集的解码放到不同的卡上</td></tr>
+</table>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>预填充（prefill）和解码（decode）为什么要区别对待？</dt><dd>预填充一次处理整段提示词，矩阵乘法很大，是计算受限；解码每步一个 token，是访存受限。放在同一批里会互相拖慢：长提示词的预填充会让正在解码的请求卡顿。常见做法是分块预填充（chunked prefill），或者干脆把两个阶段放到不同的机器上（PD 分离）。</dd>
+<dt>KV 缓存量化和权重量化有什么不同？</dt><dd>权重是静态的，可以离线慢慢量化、用校准数据补偿误差（GPTQ、AWQ）；KV 缓存是运行时生成的，只能在线量化，通常按 token 或按头取 scale，用 FP8 或 INT8。K 的离群通道更明显，有些方法对 K 按通道、对 V 按 token 量化。</dd>
+</dl></div></details>
+</section>

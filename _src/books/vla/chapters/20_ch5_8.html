@@ -1,0 +1,96 @@
+<section class="ch" id="c5" data-toc="5|π0 的动作专家与注意力掩码" data-tag="必会">
+<header><div class="chno">第 5 章 <span class="badge must">必会</span></div>
+<h3 class="title">同一张图，为什么不用每一步积分都重新编码？</h3></header>
+<p class="lead">π0 有两套权重：PaliGemma 处理图和指令，动作专家处理状态和动作。它们在每一层共享一次注意力，谁能看谁由一个分块的注意力掩码决定。这个掩码决定了推理有多快。</p>
+
+<figure class="anim" data-fig="pi0mask"><div class="stage"></div>
+<ol class="cap">
+<li data-t="前缀"><p>图和指令组成前缀，内部双向可见，看不到后面的任何东西。</p></li>
+<li data-t="状态"><p>状态能看前缀和自己。</p></li>
+<li data-t="动作"><p>动作 token 能看全部，彼此之间也双向可见。</p></li>
+<li data-t="缓存"><p>前缀和状态都不读动作，所以积分时它们的 K、V 不变，只需重算 51 个后缀 token。</p></li>
+</ol>
+<figcaption><b>图 5.1</b>π0 的分块注意力掩码（行看列：着色表示可以注意）。计算量按「2 × 参数量 × token 数」粗估，只计矩阵乘法。</figcaption>
+</figure>
+
+<p>时间 t 怎样进入动作专家，π0 和 π0.5 不同：π0 把 t 的正弦嵌入和每个带噪动作拼起来，过一个 MLP；π0.5 改为自适应 RMSNorm（用 t 生成每层归一化的缩放和偏移），和图像扩散模型 DiT 的做法一致。π0.5 还把本体状态离散化成文字 token 放进前缀。</p>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>动作专家为什么要单独一套权重，而不是直接用 VLM 的层？</dt><dd>动作和文字的统计特性完全不同；共用权重会让动作训练破坏 VLM 已有的知识，也让每次积分都要跑 2B 的大模型。单独的小专家既保护了骨干，又让 10 次积分很便宜。这种「同一层里多套权重、共享注意力」的结构类似 MoE，只是按 token 类型而不是路由器分配。</dd>
+<dt>换一个 VLA（SmolVLA、GR00T），哪些中间结果还能复用？</dt><dd>看动作第一次参与计算的位置。π0 是逐层共享注意力，前缀 K/V 可复用；SmolVLA 的动作专家交替做交叉注意力（读 VLM 特征）和自注意力，并且只用 VLM 前一半的层；GR00T N1 让 VLM 先算完，取其特征喂给单独的 DiT 动作模块。越是「VLM 先算完再交给动作模块」，越容易缓存和异步。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c6" data-toc="6|从 RT-2 到 π*0.6" data-tag="必会">
+<header><div class="chno">第 6 章 <span class="badge must">必会</span></div>
+<h3 class="title">每一代 VLA 改了哪个模块、解决了什么问题？</h3></header>
+<p class="lead">把各代画在同一条骨架上：观测 → 视觉编码器 → VLM 骨干 → 动作接口 → 动作。点选切换，粉框是与上一代相比改动的地方。</p>
+
+<figure class="anim" data-fig="vlaEvo"><div class="stage"></div>
+<ol class="cap">
+<li data-t="RT-2 · 2023.07"><p>第一次把大 VLM 直接微调成机器人策略：动作写成数字文本，和网页数据一起训练，把网页知识迁移到了机器人上（例如「把东西放到泰勒·斯威夫特的照片上」）。</p></li>
+<li data-t="OpenVLA · 2024.06"><p>开源 7B 模型，在 Open X-Embodiment 的 97 万条轨迹上训练；视觉端融合 DINOv2 和 SigLIP。</p></li>
+<li data-t="π0 · 2024.10"><p>流匹配动作专家，输出 50 步连续动作块；控制频率达到 50 Hz。</p></li>
+<li data-t="π0-FAST · 2025.01"><p>并列的离散路线：用 FAST token 做自回归，训练快，推理慢。</p></li>
+<li data-t="π0.5 · 2025.04"><p>先说子任务、再出动作；异构数据共训练；知识隔离保护骨干。目标是开放世界泛化。</p></li>
+<li data-t="π*0.6 · 2025.11"><p>RECAP：用价值函数和优势条件，从自主执行与人工纠正中继续学习。</p></li>
+</ol>
+<figcaption><b>图 6.1</b>VLA 演进的对比视图。参数规模与数据量取自各自论文的公开描述。</figcaption>
+</figure>
+
+<table class="t">
+<tr><th>其他路线</th><th>结构要点</th><th>面试时怎么归类</th></tr>
+<tr><td>ACT（2023）</td><td>ResNet + Transformer，CVAE 输出动作块，时间集成</td><td>单任务模仿学习的强基线，动作块的来源</td></tr>
+<tr><td>Diffusion Policy（2023）</td><td>对动作序列做 DDPM 去噪，1D U-Net 或 Transformer</td><td>生成式动作头的来源</td></tr>
+<tr><td>Octo（2024）</td><td>从头训练的 Transformer + 扩散头，开源</td><td>不用预训练 VLM 的通用策略</td></tr>
+<tr><td>GR00T N1（2025）</td><td>VLM（系统 2）+ 流匹配 DiT 动作模块（系统 1），面向人形机器人</td><td>「VLM 先算完再交给动作模块」的代表</td></tr>
+<tr><td>SmolVLA（2025）</td><td>约 4.5 亿参数，跳过 VLM 后一半层，交替交叉/自注意力的动作专家，异步推理</td><td>小模型、消费级显卡可部署</td></tr>
+</table>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>VLA 泛化差的主要原因是什么？</dt><dd>机器人数据比网页数据少几个数量级，场景、物体、光照的多样性不够；不同机器人的动作空间不同，数据难以合并；示范质量参差。对策：与网页数据共训练保住语义能力（π0.5）、跨机器人统一动作表示、提高场景多样性而不只是轨迹数量、用 RL 从部署经验中继续学习（π*0.6）。</dd>
+<dt>π0.5 的「先说子任务」有什么好处？</dt><dd>把长程任务分解成模型熟悉的短技能，子任务文字可以用网页和人工标注数据来学，语义泛化来自 VLM；低层动作只需要在短技能上泛化。推理时同一个模型先生成文字、再生成动作，不需要单独的规划器。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c7" data-toc="7|部署：延迟与实时分块" data-tag="必会">
+<header><div class="chno">第 7 章 <span class="badge must">必会</span></div>
+<h3 class="title">50 Hz 的机械臂，能等 120 ms 的模型吗？</h3></header>
+<p class="lead">能，前提是把推理延迟换算成控制步数，提前开始下一次推理，并让新旧两块在接缝处平滑接上。</p>
+
+<figure class="anim" data-fig="rtc"><div class="stage"></div>
+<ol class="cap">
+<li data-t="时钟"><p>50 Hz 意味着每 20 ms 要有一个动作；一块 50 步覆盖 1 秒。</p></li>
+<li data-t="延迟"><p>120 ms 的推理等于 6 个控制步。第 19 步开始推理，第 25 步拿到结果，新块的前 6 步已经过期。</p></li>
+<li data-t="直接切换"><p>新块是独立采样的，在接缝处和旧块对不上，切换瞬间出现跳变。</p></li>
+<li data-t="实时分块"><p>生成新块时把已提交的动作当作已知条件（补全），重叠区逐渐过渡到新块。接缝连续，延迟被藏进执行过程。</p></li>
+</ol>
+<figcaption><b>图 7.1</b>动作块的接续。曲线为一维示例；RTC 的引导效果用加权混合近似。</figcaption>
+</figure>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>推理时间有抖动（平均 120 ms，偶尔 280 ms）怎么办？</dt><dd>按最坏情况留余量：280 ms 需要 14 步，执行步数必须大于这个数，否则队列会断供，机器人会停顿。也可以把推理放到单独的进程异步运行（SmolVLA 的异步推理），并监控队列剩余长度，低于阈值就提前触发下一次推理。</dd>
+<dt>怎么降低推理延迟？</dt><dd>前缀 K/V 缓存（第 5 章）；减少积分步数或蒸馏；降低图像 token 数（更少的相机、更低分辨率）；量化与编译；把 VLM 和动作模块放在不同频率上运行（GR00T 这类分层结构天然支持）。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c8" data-toc="8|VLA 的强化学习" data-tag="进阶">
+<header><div class="chno">第 8 章 <span class="badge">进阶</span></div>
+<h3 class="title">能对流匹配 VLA 做强化学习吗？log 概率算不出来怎么办？</h3></header>
+<p class="lead">模仿学习的上限是示范的质量。要让机器人从自己的成功和失败中提升，就需要 RL。主线讲义的 PPO、GRPO 都要 log π(a | o)，而流匹配策略算这个很贵。目前有三类绕开的办法。</p>
+
+<figure class="anim" data-fig="vlaRL"><div class="stage"></div>
+<ol class="cap">
+<li data-t="问题"><p>确定性的积分过程没有现成的动作概率。</p></li>
+<li data-t="改成 SDE"><p>在每步积分里加噪声，每步都是已知的高斯，整条链的 log 概率可以逐步相加。</p></li>
+<li data-t="优势条件"><p>不求 log 概率，用价值函数给数据打「好 / 不好」标签作为条件（π*0.6 的 RECAP）。</p></li>
+<li data-t="在噪声里学"><p>冻结 VLA，只学「该从哪个初始噪声出发」（DSRL）。</p></li>
+</ol>
+<figcaption><b>图 8.1</b>对流匹配策略做强化学习的三种思路。SDE 一步的 log 概率为手算示例。</figcaption>
+</figure>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>机器人上做 RL，奖励从哪来？</dt><dd>仿真里可以用任务完成判定；真机上常用成功检测（人工标注或训练一个成功分类器 / VLM 判断）、人工干预信号（被接管说明做错了），以及价值函数估计的「离完成还有多远」。稀疏的成功奖励配合价值函数，比手工设计的稠密奖励更不容易被钻空子。</dd>
+<dt>离散 token 的 VLA 怎么做 RL？</dt><dd>和主线第 13 章一样：同一个任务并行跑多条轨迹，按成功与否算组内优势，对动作 token 做 GRPO（如 SimpleVLA-RL）。仿真并行度决定了效率。</dd>
+</dl></div></details>
+</section>

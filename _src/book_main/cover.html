@@ -1,0 +1,15 @@
+<div class="cover">
+  <div class="eyebrow">面试与研习 · 2026 冬</div>
+  <h1>一个真实模型，从一句话读到一张图</h1>
+  <p>全书用同一个开源模型 <b>Qwen3-VL-2B-Instruct</b> 做解剖。前两部分里每一个彩色色块，都是它在本机对「小猫的叫声是」这句话和一张猫的照片真实前向计算得到的中间张量，形状与官方实现一致。</p>
+  <p>每章从一个具体问题出发，先把<b>一次</b>计算完整算给你看，再告诉你它被重复了多少次。主流做法讲透，历史上的奠基工作讲清楚为什么被取代，其余只点到为止。</p>
+  <p class="note" style="margin-top:14px">全书分成 6 页，点顶栏或下面的方块进入各部分；VLA 与视频生成是两本独立的讲义，在顶栏最右侧。</p>
+  <div class="roadmap r3">
+    <a class="rm" href="#p1"><b>Ⅰ　语言模型</b>一个词怎样变成下一个词：嵌入、注意力、整层结构、训练、推理</a>
+    <a class="rm" href="vlm.html"><b>Ⅱ　视觉语言模型</b>把「小猫」换成一张照片：切块、ViT、merger、拼接、读图</a>
+    <a class="rm" href="rl.html"><b>Ⅲ　强化学习后训练</b>让模型自己答再按好坏更新：策略梯度、PPO、GRPO 及变体、DPO</a>
+    <a class="rm" href="agent.html"><b>Ⅳ　Agent</b>模型只生成文字：工具调用循环、MCP、检索、上下文与编排、写操作与评测、Agentic RL</a>
+    <a class="rm" href="improve.html"><b>Ⅴ　关键改进算法</b>更省、更快、更长、更大：GQA 与 MLA、FlashAttention、MoE、YaRN、投机解码、分页与量化</a>
+    <a class="rm" href="infra.html"><b>Ⅵ　训练与推理系统</b>显存账本、数据并行与 ZeRO、张量与流水线并行、多维组合、RL 训练系统</a>
+  </div>
+</div>

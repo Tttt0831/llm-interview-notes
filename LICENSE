@@ -1,0 +1,19 @@
+讲义内容许可证 / Content License
+
+本仓库中的讲义内容（正文、图解、生成的 HTML 页面及其中的插图，不包括 _src/ 下的程序代码）
+采用知识共享 署名-非商业性使用-相同方式共享 4.0 国际许可协议（CC BY-NC-SA 4.0）授权。
+
+The educational content in this repository (text, figures and the generated HTML pages,
+excluding the program code under _src/) is licensed under the Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International License (CC BY-NC-SA 4.0).
+
+  中文摘要：https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hans
+  Legal code：https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+
+第三方素材按其各自的许可使用：
+  - Qwen3-VL-2B-Instruct 的输出与中间张量：模型以 Apache-2.0 发布
+  - bge-small-zh-v1.5 的向量：模型以 MIT 发布
+  - 猫的照片 “Tabby cat with blue eyes”：CC0（Wikimedia Commons / Pixabay）
+  - 狗的照片 “Sunny the German Shepherd puppy (2009)”：公有领域（Wikimedia Commons）
+
+程序代码的许可证见 LICENSE-CODE（MIT）。

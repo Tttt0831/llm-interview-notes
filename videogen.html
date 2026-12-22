@@ -1,0 +1,1823 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>视频生成讲义 · VideoGen</title>
+<style>/* 大模型主线讲义 · 版式 */
+:root{
+  --paper:#fbfaf6; --card:#fff; --ink:#1c2228; --sub:#4a5560; --dim:#7b8590; --line:#e3e0d8; --line2:#cfcbc0;
+  --accent:#8a2b1f;            /* 章节强调：深朱红 */
+  --text:#2f62a8; --text-bg:#e6eefa;   /* 文字 token */
+  --vis:#c26a12;  --vis-bg:#fbeedd;    /* 视觉 token */
+  --q:#2b8a3e; --k:#1c6fd6; --v:#7a3fd6;
+  --track:#d6336c;             /* 正在跟踪的那个元素 */
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif;
+  --sans:"Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif;
+  --mono:"Cascadia Code",Consolas,"JetBrains Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--paper);color:var(--ink);font:15.5px/1.78 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code,.m{font-family:var(--mono);font-size:.92em}
+.m{white-space:nowrap}
+sub,sup{line-height:0}
+
+/* ---------- 顶栏与目录 ---------- */
+.top{position:sticky;top:0;z-index:20;height:52px;display:flex;align-items:center;gap:18px;padding:0 24px;background:#fbfaf6ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .brand{font:700 17px var(--serif);color:var(--ink);text-decoration:none;letter-spacing:.04em}
+.top .brand b{color:var(--accent)}
+.top .books{display:flex;align-items:center;gap:2px;margin-left:auto;font-size:14px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.top .books .sep{width:1px;height:18px;background:var(--line2);margin:0 8px;flex:none}
+.top .books a{padding:4px 10px;border-radius:4px;color:var(--sub);text-decoration:none}
+.top .books a.on{color:var(--ink);background:#efece4;font-weight:600}
+.top .menu{display:none;border:1px solid var(--line2);background:none;border-radius:4px;padding:2px 8px;font-size:16px}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1440px;margin:0 auto}
+aside.toc{position:sticky;top:52px;height:calc(100vh - 52px);overflow:auto;padding:26px 14px 40px 24px;border-right:1px solid var(--line);font-size:14px}
+.toc .part{margin:18px 0 6px;font:700 12.5px var(--sans);letter-spacing:.12em;color:var(--dim)}
+.toc .part:first-child{margin-top:0}
+.toc a{display:flex;gap:8px;align-items:baseline;padding:5px 8px;border-radius:4px;color:var(--sub);text-decoration:none;line-height:1.45}
+.toc a .n{font:600 12px var(--mono);color:var(--dim);min-width:18px}
+.toc a:hover{background:#f0ede5}
+.toc a.on{background:#f3e9e4;color:var(--accent);font-weight:600}
+.toc a.on .n{color:var(--accent)}
+.toc a.todo{opacity:.55}
+.toc .tag{margin-left:auto;font-size:11px;color:var(--dim);white-space:nowrap}
+.toc .legend{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--dim);line-height:1.9}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+
+main{padding:34px 48px 80px;min-width:0}
+.cover{max-width:880px;margin:0 0 30px}
+.cover .eyebrow{font:600 13px var(--sans);letter-spacing:.18em;color:var(--accent)}
+.cover h1{font:700 36px/1.35 var(--serif);margin:8px 0 12px;letter-spacing:.01em}
+.cover p{color:var(--sub);margin:0 0 10px;max-width:780px}
+.roadmap{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin:22px 0 8px;border:1px solid var(--line2);border-radius:6px;overflow:hidden;background:var(--line)}
+.roadmap>*{padding:12px 14px;font-size:13.5px;line-height:1.6;background:var(--card);color:inherit;text-decoration:none}
+.roadmap.r3{grid-template-columns:repeat(3,1fr)}
+a.rm{display:block;transition:background .15s}a.rm:hover{background:#f5efe6}a.rm b::after{content:' →';color:var(--accent);font-weight:400}
+.roadmap b{display:block;font:700 15px var(--serif);margin-bottom:2px}
+.roadmap .later{color:var(--dim)}
+.roadmap .later b{color:var(--dim)}
+
+/* ---------- 部分与章节 ---------- */
+.partHead{margin:64px 0 6px;padding-top:28px;border-top:2px solid var(--ink);max-width:1100px}
+.partHead .pn{font:700 13px var(--sans);letter-spacing:.2em;color:var(--accent)}
+.partHead h2{font:700 30px/1.4 var(--serif);margin:4px 0 6px}
+.partHead p{color:var(--sub);margin:0;max-width:820px}
+section.ch{max-width:1100px;margin:46px 0 0;padding-top:8px}
+.ch>header .chno{font:600 13px var(--sans);color:var(--dim);letter-spacing:.06em;display:flex;gap:10px;align-items:center}
+.badge{font:600 11.5px var(--sans);padding:1px 7px;border-radius:3px;letter-spacing:.04em}
+.badge.must{background:#8a2b1f;color:#fff}
+.badge.classic{background:#e9e4d6;color:#5b4b2a}
+.badge.know{background:#eceff2;color:#56616b}
+.badge.start{background:#1c2228;color:#fff}
+.ch h3.title{font:700 25px/1.45 var(--serif);margin:6px 0 10px}
+.ch p{margin:0 0 12px;max-width:860px}
+.ch h4{font:700 17px var(--serif);margin:28px 0 8px}
+.lead{font-size:16px;color:var(--sub)}
+.note{font-size:13.5px;color:var(--dim)}
+.box{border-left:3px solid var(--accent);background:#fff;padding:12px 18px;margin:16px 0;max-width:860px;font-size:15px}
+.box b.h{display:block;font:700 14px var(--sans);color:var(--accent);margin-bottom:2px;letter-spacing:.06em}
+.box ul{margin:4px 0 0;padding-left:20px}
+.box li{margin:3px 0}
+table.t{border-collapse:collapse;margin:12px 0 18px;font-size:14px;background:#fff;max-width:100%}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+table.t th{background:#f4f1ea;font-weight:600}
+table.t td.num{font-family:var(--mono);text-align:right}
+.tt{color:var(--text);font-weight:600}.vt{color:var(--vis);font-weight:600}
+.qc{color:var(--q);font-weight:600}.kc{color:var(--k);font-weight:600}.vc{color:var(--v);font-weight:600}
+.trk{color:var(--track);font-weight:600}
+
+details.qa,details.code{max-width:860px;margin:12px 0;border:1px solid var(--line);border-radius:6px;background:#fff}
+details>summary{cursor:pointer;padding:9px 16px;font:600 14px var(--sans);color:var(--sub);list-style:none;display:flex;gap:8px;align-items:center}
+details>summary::before{content:"+";font:700 15px var(--mono);color:var(--accent);width:12px}
+details[open]>summary::before{content:"−"}
+details .in{padding:2px 18px 14px;font-size:14.5px}
+details.qa dt{font-weight:700;margin-top:10px}
+details.qa dt::before{content:"问　";color:var(--accent)}
+details.qa dd{margin:4px 0 6px 2em;color:var(--sub)}
+pre{margin:0;font:13px/1.65 var(--mono);background:#f7f5f0;border-radius:4px;padding:12px 14px;overflow:auto;color:#2b2b2b}
+pre .c{color:#8a8a80}
+pre .hl{background:#fde8ef;display:inline-block;width:100%}
+
+/* ---------- 动画图 ---------- */
+figure.anim{margin:18px 0 26px;border:1px solid var(--line2);border-radius:8px;background:var(--card);overflow:hidden;position:relative}
+figure.anim:fullscreen{overflow:auto;background:#fff;padding:20px}
+.stage{position:relative;padding:22px 24px 18px;min-height:120px;overflow-x:auto}
+.stage .wires{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.ctrl{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--line);background:#faf9f5;flex-wrap:wrap}
+.ctrl button{font:600 13px var(--sans);border:1px solid var(--line2);background:#fff;border-radius:4px;padding:3px 10px;cursor:pointer;color:var(--ink)}
+.ctrl button.play{background:var(--ink);color:#fff;border-color:var(--ink);min-width:66px}
+.ctrl button:disabled{opacity:.35;cursor:default}
+.ctrl .chips{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.ctrl .chip{font:500 12.5px var(--sans);padding:2px 9px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--dim);cursor:pointer;white-space:nowrap}
+.ctrl .chip i{font-style:normal;font-family:var(--mono);margin-right:4px;font-size:11.5px}
+.ctrl .chip.done{color:var(--sub);border-color:var(--line2)}
+.ctrl .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.ctrl .big{margin-left:auto}
+.capbox{padding:12px 20px 14px;border-top:1px solid var(--line);min-height:84px;font-size:15px;background:#fff}
+.capbox .ct{font:700 15.5px var(--serif);margin-bottom:3px}
+.capbox .ct span{font:600 12px var(--mono);color:var(--accent);margin-right:8px}
+.capbox p{margin:0 0 4px;max-width:none}
+.capbox .eq{font:14px var(--mono);color:var(--ink);background:#f7f5f0;display:inline-block;padding:2px 10px;border-radius:3px;margin-top:4px}
+ol.cap{display:none}
+figure.anim>figcaption{padding:8px 20px 10px;font-size:13px;color:var(--dim);border-top:1px solid var(--line);background:#faf9f5}
+figure.anim>figcaption b{color:var(--sub);margin-right:6px}
+
+/* 步进显隐：保留布局，避免跳动 */
+.stage [data-s]{transition:opacity .25s ease,transform .25s ease,filter .25s}
+.stage [data-s].off{opacity:0;visibility:hidden;transform:translateY(4px)}
+.stage [data-s].off.nx{transform:translateX(-6px)}
+.stage.dimpast [data-s].past{opacity:.62}
+.stage [data-f]{transition:box-shadow .18s,outline-color .18s,background .18s}
+.stage .hl{outline:2.5px solid var(--track);outline-offset:2px;border-radius:3px;opacity:1!important}
+.stage svg .hl{outline:none;stroke:var(--track)!important;stroke-width:2.5px!important}
+
+/* 跨图通用元件 */
+.tok{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:30px;padding:0 8px;border-radius:4px;font:600 15px var(--sans);background:var(--text-bg);color:var(--text);white-space:nowrap}
+.tok.vis{background:var(--vis-bg);color:var(--vis)}
+.tok.sp{background:#eee;color:#555;font:600 12px var(--mono)}
+.id{font:13px var(--mono);color:var(--sub)}
+.shape{font:12px var(--mono);color:var(--dim);white-space:nowrap}
+.lbl{font:600 13px var(--sans);color:var(--sub);white-space:nowrap}
+.lbl.q{color:var(--q)}.lbl.k{color:var(--k)}.lbl.v{color:var(--v)}
+canvas.strip{display:block;height:16px;border-radius:2px;image-rendering:pixelated;background:#f2f2f2}
+canvas.tile{display:block;image-rendering:pixelated;border-radius:2px}
+.num{font:13px var(--mono);font-variant-numeric:tabular-nums}
+.op{font:600 18px var(--mono);color:var(--dim);padding:0 6px}
+.blk{border:1.5px solid var(--line2);border-radius:6px;padding:8px 12px;background:#fff;text-align:center}
+.blk .bt{font:700 14px var(--serif)}
+.blk .bs{font:12px var(--mono);color:var(--dim)}
+.bar{height:14px;background:var(--accent);border-radius:2px;transition:width .3s}
+.tip{position:fixed;z-index:50;pointer-events:none;background:#1c2228;color:#fff;font:12px/1.5 var(--mono);padding:4px 8px;border-radius:4px;white-space:nowrap;display:none}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:5px;overflow:hidden;vertical-align:middle}
+.seg button{border:0;background:#fff;padding:3px 12px;font:600 13px var(--sans);cursor:pointer;color:var(--sub)}
+.seg button.on{background:var(--ink);color:#fff}
+.colorbar{display:inline-flex;align-items:center;gap:6px;font:11.5px var(--mono);color:var(--dim)}
+.colorbar i{display:inline-block;width:90px;height:9px;border-radius:2px;background:linear-gradient(90deg,#2166ac,#67a9cf,#f7f7f7,#ef8a62,#b2182b)}
+
+@media(max-width:980px){
+  .layout{grid-template-columns:1fr}
+  aside.toc{display:none;position:fixed;top:52px;left:0;width:280px;z-index:30;background:var(--paper);box-shadow:4px 0 20px #0002}
+  aside.toc.open{display:block}
+  .top .menu{display:block}
+  main{padding:24px 16px 60px}
+  .roadmap{grid-template-columns:1fr 1fr}
+  .stage{padding:16px 12px}
+}
+@media print{.top,aside.toc,.ctrl{display:none}.layout{display:block}}
+
+/* ---------- 图内通用布局 ---------- */
+.fhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.sent{font:600 17px var(--serif)}
+.sent .ask{display:inline-block;min-width:44px;text-align:center;border-bottom:2px solid var(--accent);color:var(--accent);margin-left:4px}
+.grid{display:grid;align-items:center;column-gap:10px;row-gap:5px}
+.grid .th{font:600 12.5px var(--sans);color:var(--sub);text-align:left;white-space:nowrap;align-self:end;padding-bottom:2px}
+.grid .th small{display:block;font:11px var(--mono);color:var(--dim)}
+.cell{display:flex;align-items:center;gap:6px;min-height:26px}
+.cell.c{justify-content:center}
+.rowline{grid-column:1/-1;height:1px;background:var(--line)}
+.insets{display:grid;margin-top:16px;border-top:1px dashed var(--line2);padding-top:14px}
+.insets>*{grid-area:1/1}
+.calc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+.calc .lab{font:600 13px var(--sans);min-width:78px;color:var(--sub)}
+.vstack{display:flex;flex-direction:column;gap:4px}
+.mat{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px solid #9aa3ab;border-radius:3px;background:repeating-linear-gradient(90deg,#f3f1ec 0 3px,#fff 3px 6px);font:12px var(--mono);color:var(--sub);text-align:center}
+.mat b{font:700 14px var(--serif);color:var(--ink)}
+.wbar{height:14px;border-radius:2px;background:var(--accent);min-width:1px;transition:width .3s}
+.wcell{display:flex;align-items:center;gap:6px;width:100%}
+.wcell .num{min-width:42px}
+.pbars{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;max-width:420px}
+.pbars .tk{font:600 15px var(--sans);text-align:right}
+.pbars .bar{background:var(--accent)}
+.big-eq{font:15px var(--mono);background:#f7f5f0;padding:6px 12px;border-radius:4px;display:inline-block}
+.ell{font:600 14px var(--mono);color:var(--dim);text-align:center}
+.tag2{font:600 11px var(--sans);padding:0 6px;border-radius:3px;background:#f3e9e4;color:var(--accent);margin-left:4px;white-space:nowrap}
+.dl-rows>*{transition-delay:var(--dl,0s)!important}
+
+/* 图 5.1 全局数据流 */
+.vflow{display:grid;grid-template-columns:repeat(8,auto);gap:10px 18px;align-items:start;justify-content:space-between;padding-bottom:4px}
+.vstage{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:96px}
+.vstage .vt{font:600 12.5px var(--sans);color:var(--sub);white-space:nowrap}
+.vstage.hl{outline:none!important}
+.vstage.hl .vt{color:var(--track)}
+.vstage.hl>:nth-child(2){outline:2.5px solid var(--track);outline-offset:3px;border-radius:2px}
+.vstage:nth-child(9){grid-column:6;grid-row:2}
+.tok.gen{background:#f3e9e4;color:var(--accent)}
+.tok.ans{background:#f3e9e4;color:var(--accent);outline:1.5px solid var(--accent)}
+
+input[type=range]{accent-color:var(--accent)}
+/* 立方体张量示意 */
+.cflow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 4px}
+.citem{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 4px 2px;border-radius:4px}
+.citem .cn{font:600 12.5px var(--sans);color:var(--sub);white-space:nowrap}
+.citem .cnote{font:11.5px var(--sans);color:var(--dim);white-space:nowrap}
+.oparrow{display:flex;flex-direction:column;align-items:center;min-width:44px;padding:0 2px;color:var(--dim)}
+.oparrow span{font:12px var(--sans);white-space:nowrap;line-height:1.3;min-height:16px;color:var(--sub)}
+.oparrow i{display:block;width:100%;min-width:34px;height:10px;background:linear-gradient(currentColor,currentColor) 0 50%/calc(100% - 7px) 1.5px no-repeat;position:relative}
+.oparrow i::after{content:"";position:absolute;right:0;top:0;border-left:8px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.cnum{font:13px var(--sans);color:var(--sub);background:#f6f4ef;border-radius:4px;padding:6px 10px;line-height:1.7}
+.t.compact th,.t.compact td{padding:2px 10px;font-size:12.5px;line-height:1.5}
+
+/* 网络模块 */
+.clink{display:flex;align-items:center;flex:none}
+.car{display:block;width:16px;height:10px;flex:none;position:relative;color:#8a949e;background:linear-gradient(currentColor,currentColor) 0 50%/calc(100% - 6px) 1.5px no-repeat}
+.car::after{content:"";position:absolute;right:0;top:0;border-left:7px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.net{--bd:#8a96a3;--bg:#fff;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 10px;min-width:58px;border:1.5px solid var(--bd);border-radius:6px;background:var(--bg);text-align:center;line-height:1.25;position:relative;flex:none}
+.net b{font:600 12.5px var(--sans);color:var(--ink);white-space:nowrap}
+.net span{font:11px var(--mono);color:var(--dim);white-space:nowrap}
+.net.k-lin{--bd:#7f8b97;--bg:#f4f6f8;background:repeating-linear-gradient(90deg,#eaeef2 0 3px,#fff 3px 6px)}
+.net.k-norm{--bd:#9488c0;--bg:#f6f4fb;border-style:dashed}
+.net.k-attn{--bd:#bf7a69;--bg:#fbefec}
+.net.k-mlp{--bd:#c49a5a;--bg:#fbf4e8}
+.net.k-enc{--bd:#5b84b1;--bg:#eaf1fa}
+.net.k-llm{--bd:#5f8f62;--bg:#eef5ee}
+.net.k-emb{--bd:#2f62a8;--bg:#eef3fb}
+.net.k-op{--bd:#9aa3ab;border-radius:14px;padding:4px 10px;min-width:0}
+/* 叠放的几层：用阴影画在主块的右上后方 */
+.net.stk{margin:8px 8px 0 0;box-shadow:4px -4px 0 -1.5px var(--bg),4px -4px 0 0 var(--bd),8px -8px 0 -1.5px var(--bg),8px -8px 0 0 var(--bd)}
+.tokcol{display:flex;flex-direction:column}
+.tokcol .tr{display:flex;align-items:center;gap:6px;height:var(--rh,22px)}
+.tokcol .tr .tok{padding:0 6px;font-size:13px;line-height:20px}
+.vcol{display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:3px;overflow:hidden;background:#fff}
+.vcol .vr{display:flex;align-items:center;gap:6px;height:var(--rh,22px);padding:0 8px;font:12px var(--mono);color:var(--sub);border-top:1px solid #f0ede6}
+.vcol .vr:first-child{border-top:none}
+.vcol .vr.on{background:#fde8ef;color:var(--ink);font-weight:700}
+.vcol .vr .t{font:12px var(--sans);color:var(--dim);width:34px;text-align:right}
+/* 第三部分：奖励模型、价值模型、判题程序 */
+.net.k-rm{--bd:#b8860b;--bg:#fdf6e3}
+.net.k-val{--bd:#7a3fd6;--bg:#f4effc}
+.net.k-ref{--bd:#8a96a3;--bg:#f1f3f5;border-style:dashed}
+.net.k-code{--bd:#555;--bg:#fff;border-style:dotted;border-radius:3px}
+.net.k-code b{font-family:var(--mono);font-weight:600}
+.u-tag{display:inline-block;font:600 10.5px var(--sans);padding:0 5px;border-radius:3px;margin-left:4px;vertical-align:1px}
+.u-tag.train{background:#fde8ef;color:#b0245a}.u-tag.frz{background:#e9edf1;color:#5b6670}
+.gridt{display:grid;align-items:center;gap:4px 10px;font-size:13.5px}
+.gridt .h{font:600 12px var(--sans);color:var(--sub);white-space:nowrap}
+.gridt .num{text-align:right}
+/* 第四部分：对话记录、JSON 消息 */
+.tx{display:grid;grid-template-columns:70px minmax(0,1fr);gap:4px 8px;align-items:start;flex:1;min-width:0}
+.tx .role{font:600 11.5px var(--sans);padding:3px 4px;border-radius:3px;text-align:center;margin-top:2px}
+.tx .role.sys{background:#eceff3;color:#5b6670}.tx .role.usr{background:var(--text-bg);color:var(--text)}
+.tx .role.ast{background:#eef5ee;color:#2f6b33}.tx .role.tool{background:#fdf6e3;color:#8a6d0b}
+.tx pre,pre.json{margin:0;font:11.5px/1.5 var(--mono);white-space:pre-wrap;word-break:break-word;background:#fbfaf7;border:1px solid var(--line);border-radius:3px;padding:3px 8px;max-width:760px}
+.tx pre.gen{background:#f3f8f3;border-color:#cfe0cf}
+pre .sp{color:#b0245a;font-weight:600}
+.vlab{display:flex;flex-direction:column;align-items:center;gap:0;margin:2px 0}
+.mcp-host{border:1.5px solid var(--line2);border-radius:8px;padding:10px 14px 12px;background:#fcfbf8;display:flex;flex-direction:column;align-items:center}
+.mcp-host .mh{font:600 12.5px var(--sans);color:var(--sub);margin-bottom:8px}
+/* 时序图 */
+.seqd{display:grid;grid-template-columns:repeat(4,1fr);row-gap:4px;max-width:1020px;position:relative}
+.seqd .lane{grid-row:1/2;text-align:center;font:600 13px var(--sans);color:var(--sub);background:linear-gradient(#c9ced3,#c9ced3) 50% 24px/1.5px calc(100% - 24px) no-repeat;z-index:0}
+.seqd .lane b{display:inline-block;background:#f4f1ea;border:1px solid var(--line2);border-radius:4px;padding:2px 10px}
+.seqd .msg{position:relative;height:30px;z-index:1;--in:12.5%}
+.seqd .msg::before{content:"";position:absolute;left:var(--in);right:var(--in);top:22px;border-top:1.6px solid #5b6670}
+.seqd .msg::after{content:"";position:absolute;right:var(--in);top:17.5px;border-left:9px solid #5b6670;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.seqd .msg.back::after{right:auto;left:var(--in);border-left:0;border-right:9px solid #5b6670}
+.seqd .msg span{position:absolute;left:var(--in);right:var(--in);top:1px;text-align:center;font-size:12.5px;white-space:nowrap}
+.seqd .msg.lost::before{border-top:1.6px dashed #d6336c}.seqd .msg.lost::after{opacity:.35}
+.seqd .msg.lost span::after{content:"　✗ 丢失";color:#d6336c;font-weight:600}
+.seqd .snote{justify-self:center;align-self:center;font-size:12px;background:#fff;border:1px solid var(--line2);border-radius:4px;padding:2px 8px;z-index:1;max-width:96%}
+.seqd .snote.bad{border-color:#d6336c;color:#b0245a}.seqd .snote.ok{border-color:#5f8f62;color:#2f6b33}
+.seqd code{font:12px var(--mono);background:#f4f1ea;padding:0 3px;border-radius:2px}
+pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-settings:"calt" 0,"liga" 0}
+
+/* 逐步切换的同位叠放：子元素都放在同一格 */
+.gstack{display:grid}.gstack>*{grid-area:1/1}
+
+/* 主线分页：页末的上一部分 / 下一部分 */
+.pager{display:flex;justify-content:space-between;gap:16px;max-width:1100px;margin:56px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.pager a{font:600 15px var(--serif);color:var(--accent);text-decoration:none;padding:10px 14px;border:1px solid var(--line2);border-radius:6px;background:var(--card)}
+.pager a:hover{background:#f5efe6}
+
+/* 训练曲线诊断：现象 / 原因 / 怎么办 */
+.diag{display:grid;grid-template-columns:1fr 1.25fr 1.25fr;gap:10px;margin-top:10px;max-width:1000px}
+.diag>div{background:#f4f8f2;border-left:3px solid #2b8a3e;padding:8px 12px;font-size:13.5px;line-height:1.65;color:var(--sub)}
+.diag.bad>div{background:#fbf3f0;border-left-color:#c0392b}
+.diag b{display:block;font:700 13px var(--sans);color:var(--ink);margin-bottom:2px}
+
+/* 开源站点：反馈链接、赞赏与评论区 */
+.chno .fb{float:right;font:500 12.5px var(--sans);color:var(--sub);text-decoration:none;border:1px solid var(--line2);border-radius:4px;padding:1px 8px;margin-top:2px}
+.chno .fb:hover{color:var(--accent);border-color:var(--accent)}
+.support{max-width:1100px;margin:64px 0 0;padding-top:20px;border-top:1px solid var(--line)}
+.support-box{display:flex;gap:28px;align-items:center;background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:18px 22px}
+.support-text{flex:1;font-size:15px;line-height:1.75;color:var(--sub)}
+.support-text h3{margin:0 0 6px;font:700 18px var(--serif);color:var(--ink)}
+.support-text p{margin:4px 0}
+.support-box img{width:180px;height:180px;border-radius:6px;flex:none}
+.giscus-wrap{margin-top:24px}
+@media (max-width:760px){.support-box{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="top">
+  <button class="menu" aria-label="目录">☰</button>
+  <a class="brand" href="#top"><b>视频生成</b>讲义</a>
+  <nav class="books"><a href="index.html">语言模型</a><a href="vlm.html">视觉语言模型</a><a href="rl.html">强化学习</a><a href="agent.html">Agent</a><a href="improve.html">改进算法</a><a href="infra.html">Infra</a><span class="sep"></span><a href="vla.html">VLA</a><a class="on" href="#top">VideoGen</a></nav>
+</div>
+<div class="layout" id="top">
+<aside class="toc">
+<a href="#c1"><span class="n">1</span>一次文生视频：从提示词到 17 帧<span class="tag">起点</span></a>
+<a href="#c2"><span class="n">2</span>视频 VAE、切块与序列长度<span class="tag">必会</span></a>
+<a href="#c3"><span class="n">3</span>扩散与流匹配<span class="tag">必会</span></a>
+<a href="#c4"><span class="n">4</span>DiT 与时空注意力<span class="tag">必会</span></a>
+<a href="#c5"><span class="n">5</span>CFG 与图生视频<span class="tag">必会</span></a>
+<a href="#c6"><span class="n">6</span>架构演进：CogVideoX、混元、Wan<span class="tag">必会</span></a>
+<a href="#c7"><span class="n">7</span>加速、自回归与验收<span class="tag">必会</span></a>
+<div class="legend">
+  <div><span class="sw" style="background:#e8781c"></span>橙球　<span class="sw" style="background:#e3d6bd"></span>地面</div>
+  <div><span class="sw" style="background:none;outline:2px solid var(--track)"></span>当前这一步的张量或模块</div>
+  <div>长方体 = 张量（只示意形状）<br>圆角方框 = 网络模块</div>
+  <div>潜变量贴图：红 = 正，蓝 = 负</div>
+  <div style="margin-top:8px">图下按钮或键盘 ← → 逐步，空格播放</div>
+</div>
+
+</aside>
+<main>
+<div class="cover">
+  <div class="eyebrow">面试与研习 · 2026 冬 · 独立成册</div>
+  <h1>橙球向右落地，弹起一次：视频生成从一句话到 17 帧</h1>
+  <p>主线讲义讲了 Transformer 怎样一个 token 一个 token 地生成文字。视频生成换了一种做法：先把整段视频压成一块小的潜变量，从一整块噪声出发，让 DiT 反复预测「该往哪个方向改」，最后一次解码成画面。全书只用一个例子「橙球向右落地，弹起一次」（17 帧、128×192、8 fps），以开源的 Wan2.1 / Wan2.2 为主线，形状与官方实现一致，并对照 CogVideoX 和混元。</p>
+  <p>没有在本机运行视频模型。画面、轨迹和噪声都在浏览器里生成；形状推算、流匹配积分、时间偏移、计算量估计和接触检测都是真实的运算。潜变量的颜色是示意（用每个 8×8 块的橙色程度代替真实通道），图注里会注明。</p>
+  <div class="roadmap">
+    <div><b>1–2　压缩与序列</b>一次文生视频算了什么；视频 VAE、切块，序列长度怎么算</div>
+    <div><b>3–5　生成与条件</b>扩散与流匹配、时间偏移；DiT 的一层；CFG 与图生视频</div>
+    <div><b>6　演进</b>CogVideoX → 混元 → Wan2.1 → Wan2.2 两条路线 → 混元 1.5，点选对比</div>
+    <div><b>7　加速与验收</b>步数、引导、缓存、稀疏注意力；自回归生成；怎样查「弹几次」</div>
+  </div>
+</div>
+
+<section class="ch" id="c1" data-toc="1|一次文生视频：从提示词到 17 帧" data-tag="起点">
+<header><div class="chno">第 1 章 <span class="badge start">起点</span><span class="badge must">必会</span></div>
+<h3 class="title">模型是先画第一帧，还是一次生成整段？</h3></header>
+<p class="lead">主流开源模型（Wan、CogVideoX、混元）都是一次生成整段：先确定整段视频压缩后的形状，在这个形状上抽一整块噪声，然后让 DiT 反复预测「这块草稿该往哪个方向改」，几十步后得到干净的潜变量，最后由 VAE 解码成全部帧。下图上方两行是数据流（长方体是张量，圆角方框是网络），下方是当前这一步的细节。</p>
+
+<figure class="anim" data-fig="vgFlow"><div class="stage"></div>
+<ol class="cap">
+<li data-t="文本"><p>提示词经 umT5 编码器变成每个 token 一个 4096 维向量，补零到 512 行。文本只编码一次，之后每一步去噪都读它。</p></li>
+<li data-t="噪声"><p>按 VAE 的压缩规则，17 帧 128×192 的视频对应 [16, 5, 16, 24] 的潜变量。直接在这个形状上抽高斯噪声 z<sub>1</sub>，不需要先造 17 张噪声图。</p></li>
+<li data-t="切块"><p>每 1×2×2 个相邻潜格（16 通道，共 64 个数）合成一个 token，投影到 1536 维：5 × 8 × 12 = 480 个 token。</p></li>
+<li data-t="DiT"><p>30 层 DiT：每层先让 480 个视频 token 互相做自注意力，再用交叉注意力读文本，最后过前馈；噪声等级 σ 通过调制参数影响每一层。输出与潜变量同形的速度 v。</p></li>
+<li data-t="积分"><p>沿速度走一小步：z ← z + Δσ·v，σ 从 1 降到 0，重复 50 次（加 CFG 时每步要算两次，第 5 章）。拖动滑块看潜变量从噪声变成球；画面上的变化见图 1.2。</p></li>
+<li data-t="解码"><p>VAE 解码器把 5 个潜时间格还原成 17 帧。8 fps 播放，球在第 8 帧（1 秒）触地后向右弹起。</p></li>
+</ol>
+<figcaption><b>图 1.1</b>一次文生视频的完整数据流。网络尺寸取 Wan2.1-T2V-1.3B；潜变量贴图是示意，画面在浏览器中生成。</figcaption>
+</figure>
+
+<p>图 1.1 里的积分只画了一个通道的潜变量，变化不容易看出来。下图把这 50 步展开：上排是把当前的 z<sub>σ</sub> 直接解码会看到什么，下排是网络在这一步对最终视频的猜测 x̂<sub>0</sub>。可以连续播放，也可以拖动滑块停在任意一步。</p>
+
+<figure class="anim" data-fig="denoise"><div class="stage"></div>
+<ol class="cap">
+<li data-t="起点 · σ = 1"><p>z 是纯噪声。噪声住在潜空间，同一潜时间格的 4 帧共用一块噪声。此刻网络最好的猜测只是「所有符合提示的视频的平均」：只有模糊的天空和地面。</p></li>
+<li data-t="构图 · 第 25 步"><p>已经走了一半的步数，σ 仍有 0.83，直接解码 z 还几乎全是噪声。但 x̂<sub>0</sub> 里地面和球的大致位置已经出现：布局在高噪声段就定下来了。这就是要用 shift 把步数留给高噪声段的原因，也是 Wan2.2 让高噪专家专门负责这一段的原因。</p></li>
+<li data-t="成形 · 第 40 步"><p>σ ≈ 0.56。球的形状和整条运动轨迹都清楚了，边缘仍然模糊。直接解码的 z 里，球开始从噪声里透出来。</p></li>
+<li data-t="细节 · 第 47 步"><p>σ ≈ 0.24。最后几步的 Δσ 最大，z 的数值变化最多，但画面上只是在补边缘和纹理。</p></li>
+<li data-t="完成 · σ = 0"><p>z = z<sub>0</sub>，两排相同。交给 VAE 解码就是最终的 17 帧。</p></li>
+</ol>
+<figcaption><b>图 1.2</b>去噪过程中的变化。σ 网格与两个分量的取值是实际计算；画面里的噪声按潜空间分格生成，x̂<sub>0</sub> 由「模糊 + 球的透明度」随 σ 变化模拟真实网络从粗到细的行为，只作示意。</figcaption>
+</figure>
+
+<div class="box"><b class="h">记住这几个数（Wan2.1）</b>
+<ul>
+<li>VAE：时间 ×4、空间 ×8，16 个潜通道；帧数取 4k + 1（首帧单独一格）。</li>
+<li>DiT 切块 1×2×2；1.3B 宽 1536、30 层；14B 宽 5120、40 层，每头都是 128 维。</li>
+<li>480p、81 帧 → 21 × 30 × 52 = 32,760 个 token；720p → 75,600 个。默认 50 步、CFG 系数 5。</li>
+</ul></div>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>既然一次生成整段，为什么还需要 50 次循环？</dt><dd>「一次生成整段」说的是每次前向都处理全部帧，循环的是去噪步数。每一步只能在当前草稿附近做一个小修正，因为网络学的是局部的速度场，不是从噪声到视频的直接映射。步数决定修正次数，与帧数无关。</dd>
+<dt>提示词写「弹一次」，为什么还可能弹两次？</dt><dd>文本条件只是统计关联，没有物理约束。随机种子、训练数据里的运动模式、VAE 的时间压缩都可能改变触地次数。检查要看整条球心轨迹（第 7 章），不能只看一张清晰的帧。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c2" data-toc="2|视频 VAE、切块与序列长度" data-tag="必会">
+<header><div class="chno">第 2 章 <span class="badge must">必会</span></div>
+<h3 class="title">17 帧经过两次压缩，为什么剩下 480 个 token？</h3></header>
+<p class="lead">第一次压缩是 VAE：把 RGB 视频变成稠密的潜网格，时间和空间都变小，通道变多。第二次是切块：把相邻的潜格合成 Transformer 的一个 token。分别盯住时间、空间、通道三个轴发生了什么。</p>
+
+<figure class="anim" data-fig="vae"><div class="stage"></div>
+<ol class="cap">
+<li data-t="像素"><p>按 [B, C, T, H, W] 排列，[1, 3, 17, 128, 192] 共 1,253,376 个数，像素归一化到 [−1, 1]。</p></li>
+<li data-t="时间"><p>因果 3D 卷积只往过去看。首帧单独压成一格，之后每 4 帧一格：T′ = 1 + (T − 1)/4。点按钮换帧数。</p></li>
+<li data-t="空间"><p>高宽各缩 8 倍，通道从 3 变成 16。元素数缩小 40.8 倍，而不是 4 × 8 × 8 = 256 倍。</p></li>
+<li data-t="潜变量"><p>编码器输出 32 个通道：前 16 个是均值 μ，后 16 个是对数方差。推理取 μ，再逐通道标准化，得到 z。</p></li>
+<li data-t="切块"><p>每个 1×2×2 块的 4 个潜格、16 个通道拼成 64 个数，投影成一个 token。红框是球所在的块。</p></li>
+<li data-t="还原"><p>DiT 的输出头把每个 token 投回 64 个数，按块坐标放回原位，得到与 z 同形的速度 v。</p></li>
+</ol>
+<figcaption><b>图 2.1</b>视频 VAE 与切块。压缩倍率与通道数依据 Wan2.1；潜变量的颜色是每个 8×8 块的橙色程度，只作示意。</figcaption>
+</figure>
+
+<p>序列长度决定了计算量。下面的计算器按 Wan 的规则推算：分辨率要能被「VAE 空间倍率 × 2」整除，帧数要是 4k + 1。</p>
+
+<figure class="anim" data-fig="seqlen"><div class="stage"></div>
+<ol class="cap"><li data-t=""></li></ol>
+<figcaption><b>图 2.2</b>序列长度计算器。切块均为 1×2×2；「相对大小」以 Wan2.1 480p、81 帧（32,760 个 token）为 1。</figcaption>
+</figure>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>VAE 是时间因果的，DiT 也只能看过去吗？</dt><dd>不是。因果只是 VAE 编码解码的时间依赖，目的是让首帧可以当图片单独编码、长视频可以分块处理。整段去噪时 DiT 是双向的，早的位置可以读晚的位置。要做流式生成，DiT 也得改成因果的（第 7 章）。</dd>
+<dt>帧数从 17 加到 33，注意力开销涨几倍？</dt><dd>潜时间从 5 变成 9，token 从 480 变成 864，每个头的配对数变成 (864/480)² = 3.24 倍，而不是帧数比的平方 (33/17)² ≈ 3.77：首帧单独占一格，使得比例和帧数比不同。</dd>
+<dt>压缩倍率越高越好吗？</dt><dd>不是。空间压缩越高，每个潜格要重建的像素越多，细节（文字、小物体、快速运动）越容易丢。Wan2.2-5B 用 16×16 加 48 通道，是用更强的 VAE 换更短的序列；评估时要单独看 VAE 往返重建的质量。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c3" data-toc="3|扩散与流匹配" data-tag="必会">
+<header><div class="chno">第 3 章 <span class="badge must">必会</span></div>
+<h3 class="title">干净视频只在训练时出现，推理时往哪走？</h3></header>
+<p class="lead">训练时有真实视频，可以构造「已知答案的题」：混入一定比例的噪声，让网络预测某个量。推理时只有噪声，要沿着网络预测的方向一步步走回去。把潜变量里的一个分量单独拿出来，所有数都能手算。本书用噪声比例 σ：0 是干净数据，1 是纯噪声。</p>
+
+<figure class="anim" data-fig="vgFM"><div class="stage"></div>
+<ol class="cap">
+<li data-t="DDPM"><p>经典扩散：按保方差的系数混合数据和噪声，网络预测加入的噪声 ε。高噪声时反解会放大误差。</p></li>
+<li data-t="流匹配"><p>直线连接数据和噪声：z<sub>σ</sub> = (1 − σ)x<sub>0</sub> + σε。网络学这条直线的斜率 u = ε − x<sub>0</sub>，用均方误差训练。</p></li>
+<li data-t="采样"><p>从 σ = 1 的噪声出发，用欧拉法 z ← z + Δσ·v 走到 σ = 0。步长为负。轨迹越弯，需要的步数越多。</p></li>
+<li data-t="时间偏移"><p>σ 网格不均匀：shift 把更多步数留在高噪声段。分辨率越高、token 越多，需要的 shift 越大。</p></li>
+</ol>
+<figcaption><b>图 3.1</b>扩散与流匹配。数值为手算示例；σ 网格按 σ′ = sσ / (1 + (s − 1)σ) 实时计算。</figcaption>
+</figure>
+
+<table class="t">
+<tr><th></th><th>DDPM / DDIM</th><th>流匹配（Rectified Flow）</th></tr>
+<tr><td>加噪路径</td><td>√ᾱ x<sub>0</sub> + √(1−ᾱ) ε，系数平方和为 1</td><td>(1 − σ)x<sub>0</sub> + σε，系数和为 1</td></tr>
+<tr><td>网络预测</td><td>噪声 ε（或 v 参数化）</td><td>速度 ε − x<sub>0</sub></td></tr>
+<tr><td>采样</td><td>DDPM 随机采样，DDIM 确定性跳步</td><td>解常微分方程，常用欧拉法</td></tr>
+<tr><td>代表模型</td><td>早期视频扩散（SVD 等）、CogVideoX（v 预测）</td><td>SD3、混元、Wan</td></tr>
+</table>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>换一套时间方向（0 是噪声、1 是数据），怎么验证没写反？</dt><dd>拿一个可手算的标量走两步：令 s = 1 − σ，速度变成 x<sub>0</sub> − ε = +3，步长 +0.5，乘积仍是 +1.5，终点应相同。起点、目标导数、步长、调度器的时间换算四项里只翻了一项，采样就会往反方向走。openpi、diffusers 和 Wan 的约定都不一样，要逐项核对。</dd>
+<dt>DDIM 和流匹配都能确定性采样，训练目标一样吗？</dt><dd>不一样。DDIM 复用按噪声预测训练的扩散模型，换一种确定性的采样路径；流匹配直接回归所选路径的速度。「训练监督是什么」「采样时是否带随机性」「用什么数值求解器」是三个独立的问题。</dd>
+<dt>训练时 σ 怎么抽？</dt><dd>均匀抽会把大量算力花在很容易或很难的两端。SD3 用 logit-normal 分布，让中间噪声段更常被抽到；视频模型常配合按分辨率的偏移，和推理的 shift 对应。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c4" data-toc="4|DiT 与时空注意力" data-tag="必会">
+<header><div class="chno">第 4 章 <span class="badge must">必会</span></div>
+<h3 class="title">落地前后的球，怎么被当成同一个物体？</h3></header>
+<p class="lead">在 480 个 token 里挑出球所在的那一个。它需要知道自己在哪一帧、哪个位置（3D RoPE），能看到其他时刻的球（时空自注意力），知道提示词说的是什么（交叉注意力），还要知道现在的噪声有多大（调制）。下图是 DiT 的一层，重复 30 层。</p>
+
+<figure class="anim" data-fig="dit"><div class="stage"></div>
+<ol class="cap">
+<li data-t="索引"><p>480 个 token 按 (时间, 行, 列) 展平。红框是球所在的 token，它的一维序号由三个坐标算出。</p></li>
+<li data-t="3D RoPE"><p>每个头 128 维分成三段：44 维按时间坐标旋转，42 维按行，42 维按列。点积只依赖三个方向上的相对位移。</p></li>
+<li data-t="自注意力"><p>全 3D 注意力：球所在的查询能直接读上一格球的位置。计算量随 token 数平方增长，点按钮看 480p 和 720p。</p></li>
+<li data-t="交叉注意力"><p>查询来自视频，键和值来自 512 行文本。输出仍是 480 行，文本不会变成帧。</p></li>
+<li data-t="调制"><p>σ 经时间 MLP 变成 6 组向量：自注意力和前馈各用一组缩放、平移、门控。</p></li>
+</ol>
+<figcaption><b>图 4.1</b>DiT 的一层（Wan2.1 结构）。计算量按 Wan2.1-14B 粗估，只计矩阵乘法；球所在的 token 由浏览器中的画面算出。</figcaption>
+</figure>
+
+<div class="box"><b class="h">为什么是 DiT 而不是 U-Net</b>
+<ul>
+<li>早期视频模型在图像 U-Net 里插时间层（2D 空间 + 1D 时间）。DiT 把视频切成 token 统一处理，扩展规律和 LLM 类似：加宽、加深、加数据都稳定变好。</li>
+<li>全 3D 注意力让任意两个时空位置直接交互，物体移动、遮挡后重现都更一致；代价是 N² 的计算，所以 VAE 压缩率和稀疏注意力变得重要。</li>
+</ul></div>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>FlashAttention 改变了球能看到哪些位置吗？</dt><dd>没有。稠密 FlashAttention 分块计算并维护每行的在线最大值和归一化分母，数学上与标准注意力相同，只是减少了显存读写。真正减少计算的是稀疏或局部注意力（如滑动块注意力、混元 1.5 的 SSTA），它们改变了连接关系，需要相应的训练。</dd>
+<dt>长视频推理时怎么在多卡上切？</dt><dd>序列并行：把 token 分到多卡。Ulysses 在注意力前用 all-to-all 按头重新分配，Ring Attention 让 K、V 在卡间轮转。Wan 的开源推理同时用 FSDP 切权重、Ulysses 切序列。它们缩短时间，不减少总计算。</dd>
+<dt>全局注意力为什么还会让球变色？</dt><dd>能交互不等于学会了保持一致。训练数据、VAE 的细节损失、遮挡、提示条件都会影响。先固定种子比较遮挡前后，再单独检查 VAE 重建有没有丢色。</dd>
+</dl></div></details>
+</section>
+<section class="ch" id="c5" data-toc="5|CFG 与图生视频" data-tag="必会">
+<header><div class="chno">第 5 章 <span class="badge must">必会</span></div>
+<h3 class="title">给一张起始图，怎么让球既像原图又动起来？</h3></header>
+<p class="lead">条件进入模型有三条路：文本通过交叉注意力读取；引导强度通过两路预测的外推控制（CFG）；起始图同时走两条线：按时空位置对齐、沿通道拼进输入的局部外观，以及经图像编码器、被交叉注意力读取的整体语义。先看 CFG。</p>
+
+<figure class="anim" data-fig="cfg"><div class="stage"></div>
+<ol class="cap">
+<li data-t="两路"><p>同一个 z<sub>σ</sub>、同一个 σ，分别用正向提示和负向提示各算一次速度。差值就是「这句提示」带来的改变。</p></li>
+<li data-t="外推"><p>v = v<sub>u</sub> + w(v<sub>c</sub> − v<sub>u</sub>)。w = 1 就是条件分支本身，w > 1 沿差值方向外推。拖动滑块。</p></li>
+<li data-t="成本"><p>每步两次前向，50 步就是 100 次。拼成一个 batch 只省调度，不省计算。</p></li>
+</ol>
+<figcaption><b>图 5.1</b>无分类器引导（CFG）。速度贴图为示意；标量与向量的数值为手算示例。</figcaption>
+</figure>
+
+<figure class="anim" data-fig="i2v"><div class="stage"></div>
+<ol class="cap">
+<li data-t="首帧"><p>参考图放在第 0 帧，后面 16 帧补零，用同一个 VAE 编码成条件潜变量 y，与要生成的潜变量逐格对齐。</p></li>
+<li data-t="掩码"><p>告诉模型哪些位置是已知的：17 个逐帧标记打包成 4 个通道，只有第 0 格为 1。</p></li>
+<li data-t="拼接"><p>噪声 16 + 掩码 4 + y 16 = 36 个通道沿通道拼接，切块层的输入通道改为 36，输出仍是 16 通道的速度。</p></li>
+<li data-t="CLIP"><p>参考图另经 CLIP 图像编码器得到 257 个 token，投影后拼在文本前面，由交叉注意力单独读取。</p></li>
+</ol>
+<figcaption><b>图 5.2</b>图生视频的条件输入（Wan2.1 I2V）。通道数与掩码打包方式依据开源实现；条件潜变量与掩码贴图为示意。</figcaption>
+</figure>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>引导越强越贴提示，为什么球反而不动了？</dt><dd>外推太远会离开训练见过的预测范围。负向提示里有「静态」，正向提示里的外观描述也会和运动描述互相拉扯。固定种子，只改 w，同时记录首帧相似度和球的实际位移；单帧更像而运动退化，就要两项一起报告。</dd>
+<dt>条件图和噪声的通道顺序能换吗？</dt><dd>不能。第一层的权重按每个输入通道的角色训练，换了顺序不报错，但模型会把掩码当成图像特征。把 36 通道的图生视频权重和 16 通道的文生视频输入混用，则会直接形状不匹配。</dd>
+<dt>为什么既要 y 又要 CLIP 特征？</dt><dd>y 是逐格对齐的局部约束（球在哪、边缘和颜色），CLIP 是全局语义（「一个橙色的球」），在首帧之后的格子里没有对齐的 y 可读时尤其有用。可以分别去掉一路、固定种子对比，看首帧一致性和后续外观各掉多少。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c6" data-toc="6|架构演进：CogVideoX、混元、Wan" data-tag="必会">
+<header><div class="chno">第 6 章 <span class="badge must">必会</span></div>
+<h3 class="title">文本在每层只被读取，还是也被更新？Wan2.2 的两条路线各省了什么？</h3></header>
+<p class="lead">主流开源视频模型的骨架几乎一样：文本编码器、3D 因果 VAE、DiT、流匹配或扩散。区别集中在三处：文本怎样进入 DiT（交叉注意力、联合注意力、双流转单流）、VAE 压缩多狠、DiT 怎样省计算。点选下方按钮切换，红框是这一代改动的模块。</p>
+
+<figure class="anim" data-fig="vgEvo"><div class="stage"></div>
+<ol class="cap">
+<li data-t="CogVideoX · 2024.08"><p>文本和视频拼成一条序列做 3D 全注意力，两种 token 各用一套自适应 LayerNorm（专家 AdaLN）。第一代只框出下面要展开讲的骨干。</p></li>
+<li data-t="HunyuanVideo · 2024.12"><p>13B。前 20 块双流（两种模态分开投影，注意力里互读），后 40 块单流（拼接后共享权重）；文本编码器换成多模态 LLM。</p></li>
+<li data-t="Wan2.1 · 2025.02"><p>文本只经交叉注意力被读取；umT5 多语言编码；Wan-VAE 带特征缓存，可编码任意长的视频。开源生态的主要基座。</p></li>
+<li data-t="Wan2.2 A14B · 2025.07"><p>按去噪时间切换两个 14B 专家：高噪段定布局和运动，低噪段补细节。总参数 27B，每步计算量不变。</p></li>
+<li data-t="Wan2.2 TI2V-5B · 2025.07"><p>另一条路线：VAE 压缩到 4×16×16、48 通道，token 减到四分之一，5B 稠密模型出 720p、24 fps。</p></li>
+<li data-t="HunyuanVideo 1.5 · 2025.11"><p>8.3B；VAE 空间 16×；SSTA 块级稀疏注意力；DiT 只生成到 720p，再交给单独的视频超分网络到 1080p。</p></li>
+</ol>
+<figcaption><b>图 6.1</b>视频生成模型的演进对比。参数与配置取自各自的技术报告与开源配置；A14B 的步数分配按 40 步、shift = 5 / 12 实时计算。</figcaption>
+</figure>
+
+<table class="t">
+<tr><th>文本怎么进入 DiT</th><th>代表</th><th>文本表示是否逐层更新</th><th>成本与特点</th></tr>
+<tr><td>交叉注意力</td><td>Wan、PixArt</td><td>否，只作 K、V</td><td>文本 K、V 可缓存；视频序列不变长</td></tr>
+<tr><td>联合注意力（MM-DiT）</td><td>SD3、CogVideoX</td><td>是</td><td>序列变长；双向交互更充分</td></tr>
+<tr><td>双流 → 单流</td><td>混元、FLUX</td><td>是</td><td>先分开消化再深度融合</td></tr>
+</table>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>两句话区分 Wan2.2 的两条路线？</dt><dd>A14B 沿用 2.1 的 VAE，按去噪时间在两个 14B 专家之间切换，改的是去噪网络的分工，每步计算量不变。TI2V-5B 是单个稠密模型，用压缩更狠的 VAE 把 token 减到四分之一，改的是进入网络之前的表示。</dd>
+<dt>Wan2.2 的 MoE 和 LLM 的 MoE 一样吗？</dt><dd>不一样。LLM 的 MoE 按 token 在某些层路由到不同的前馈专家，同一批里不同 token 走不同专家；Wan2.2 按去噪时间整段切换整套 DiT，同一步里所有 token 走同一个专家，没有负载均衡问题，但两套完整权重都要占显存或来回换入。</dd>
+<dt>怎样快速读懂一个没见过的视频模型？</dt><dd>沿视频、文本、时间条件各画一条线，记下：是否分开投影、在哪个轴拼接（通道还是序列）、谁做查询、每块结束后更新了哪些流。再查 VAE 倍率和切块，算出序列长度。LTX-Video（高压缩、实时）、Mochi（非对称双流）都可以这样读。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c7" data-toc="7|加速、自回归与验收" data-tag="必会">
+<header><div class="chno">第 7 章 <span class="badge must">必会</span></div>
+<h3 class="title">怎样从几十分钟降到几十秒？球很清晰，为什么落地时突然跳帧？</h3></header>
+<p class="lead">推理成本 = 步数 × 每步的前向次数 × 每次前向的计算量。各种加速分别砍其中一项，可以叠加。之后看另一种生成方式（自回归分块），最后讨论怎样把「看起来不对」变成可以复查的检查。</p>
+
+<figure class="anim" data-fig="speed"><div class="stage"></div>
+<ol class="cap"><li data-t=""></li></ol>
+<figcaption><b>图 7.1</b>推理成本计算器。按 Wan2.1-14B 只计 DiT 的矩阵乘法；缓存跳过比例与稀疏比例为可调的示意值，不代表某个方法的实测加速。</figcaption>
+</figure>
+
+<figure class="anim" data-fig="causal"><div class="stage"></div>
+<ol class="cap">
+<li data-t="双向"><p>整段去噪：每个潜时间格都能看到全部格子。质量好，但要等整段生成完才能播放。</p></li>
+<li data-t="块因果"><p>第 i 格只看 0…i 格，生成完的格子存入 KV 缓存。可以边生成边播放，长度不受限。</p></li>
+<li data-t="Teacher Forcing"><p>训练时总以真实前文为条件。推理时前文是自己生成的，误差逐块累积（曝光偏差）。</p></li>
+<li data-t="Self Forcing"><p>训练时就用自己生成的前文滚动生成，再对整段算分布匹配损失，训练和推理一致。</p></li>
+</ol>
+<figcaption><b>图 7.2</b>整段生成与自回归分块生成。「自己生成的前文」中的漂移为示意。</figcaption>
+</figure>
+
+<figure class="anim" data-fig="evalBall"><div class="stage"></div>
+<ol class="cap">
+<li data-t="轨迹"><p>逐帧检测球心，得到离地高度曲线。「生成」的视频在触地后贴地抖动几帧，然后突然跳起。</p></li>
+<li data-t="检测"><p>接触用带滞回的上升沿计数，避免把抖动数成多次触地；跳帧用相邻帧位移的异常峰值检出。</p></li>
+<li data-t="定位"><p>沿采样、VAE 重建、生成、导出四个环节跑同一个检测，找到问题第一次出现的地方。</p></li>
+</ol>
+<figcaption><b>图 7.3</b>用球心轨迹做验收。轨迹与缺陷为浏览器中构造的示例。</figcaption>
+</figure>
+
+<p>最后看训练曲线。扩散和流匹配的 loss 与语言模型很不一样：它看上去几乎不降是正常的。</p>
+
+<figure class="anim" data-fig="vgDiag"><div class="stage"></div>
+<ol class="cap">
+<li data-t="正常"><p>总 loss 抖动、几乎不降；高 σ 段缓慢下降；FVD 稳定下降；动态程度稳定。</p></li>
+<li data-t="越训越静止"><p>loss、FVD 都正常，生成的视频动得越来越少。</p></li>
+<li data-t="换分辨率后 NaN"><p>序列变长进入下一阶段后，loss 尖峰并变成 NaN。</p></li>
+<li data-t="记住训练视频"><p>小数据微调：训练 loss 过低，验证 FVD 先降后升。</p></li>
+</ol>
+<figcaption><b>图 7.4</b>视频生成的训练曲线：正常与常见异常。曲线按典型形态合成，只作示意；灰色虚线是正常曲线。</figcaption>
+</figure>
+
+<table class="t">
+<tr><th>手段</th><th>砍哪一项</th><th>代表</th><th>需要训练吗</th></tr>
+<tr><td>步数蒸馏</td><td>步数 50 → 4–8</td><td>一致性模型、DMD / DMD2</td><td>要，学生模型</td></tr>
+<tr><td>CFG 蒸馏</td><td>每步 2 次 → 1 次</td><td>引导蒸馏</td><td>要</td></tr>
+<tr><td>特征缓存</td><td>部分步跳过前向</td><td>TeaCache 等</td><td>不要，需调阈值</td></tr>
+<tr><td>稀疏注意力</td><td>每次前向的注意力</td><td>滑动块注意力、SSTA</td><td>通常要微调</td></tr>
+<tr><td>序列并行</td><td>不减计算，只缩短时间</td><td>Ulysses、Ring Attention</td><td>不要</td></tr>
+</table>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>步数从 50 降到 8，为什么端到端不一定快 6 倍以上？</dt><dd>VAE 解码、文本编码、数据搬运是固定开销。假设它们共 2 秒、每次前向 0.1 秒：基线 2 + 100 × 0.1 = 12 秒，8 步且 CFG 蒸馏后 2 + 8 × 0.1 = 2.8 秒，只快约 4.3 倍。步数越少，固定开销占比越大，下一步就该优化 VAE。</dd>
+<dt>怎样确认微调后模型学到了运动，而不是背下了背景？</dt><dd>训练集和验证集按原视频、场景分组，避免同一长片的相邻片段跨集合。固定球的外观，分别测「向左」「向右」「不弹」三种指令；换背景和起始位置后仍然成功，才说明学到了运动。做 LoRA 时冻结原权重，只训练低秩增量 ΔW = (α/r)BA。</dd>
+<dt>自回归视频生成和 LLM 一样吗？</dt><dd>结构上相似（块因果掩码 + KV 缓存），但每一块内部仍是多步去噪，而不是一次采样一个离散 token。所以它同时需要步数蒸馏（每块几步）和抗曝光偏差的训练（Self Forcing）才能实时。</dd>
+</dl></div></details>
+</section>
+
+<section class="support" id="support"><div class="support-box"><div class="support-text"><h3>觉得有用？</h3><p>这份讲义开源、免费。如果它帮你准备了面试，或者弄懂了某个机制，欢迎微信扫码赞赏，金额随意，用来支持后续的更新。</p><p>发现错误、哪里没讲清楚：点各章标题右侧的「反馈本章」提交 Issue。</p></div><img src="assets/donate-wechat.png" alt="微信赞赏码" width="180" height="180" loading="lazy"></div></section><footer class="note" style="margin-top:60px;border-top:1px solid var(--line);padding-top:14px;max-width:1100px">
+结构与形状依据：Wan 技术报告（2025）与 Wan2.1 / Wan2.2 开源实现、CogVideoX（2024）、HunyuanVideo（2024）与 HunyuanVideo 1.5 技术报告（2025）；DDPM、DDIM、Flow Matching、Rectified Flow、SD3、DiT、Classifier-Free Guidance、CausVid、Self Forcing、VBench 原论文。画面与轨迹为浏览器内生成的示例；计算量为只计矩阵乘法的粗估，不代表任何模型的实测性能。
+</footer>
+
+</main>
+</div>
+<script>window.__DATA__={"t":{},"img":{},"n":{}};window.__SITE__={"repo": "https://github.com/Tttt0831/llm-interview-notes"};</script>
+<script>'use strict';
+/* ========== 基础工具 ========== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'style' && typeof v === 'object') Object.assign(e.style, v);
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c instanceof Node ? c : document.createTextNode(c));
+  return e;
+}
+const fmt = (x, d = 2) => (Math.abs(x) < 1e-9 ? 0 : x).toFixed(d);
+const pct = (x, d = 1) => (x * 100).toFixed(d) + '%';
+
+/* ========== 数据解码 ========== */
+const DATA = window.__DATA__ || {};
+const _cache = {};
+function T(key) {           // 返回 {sh, a: Float32Array}
+  if (_cache[key]) return _cache[key];
+  const d = DATA.t[key];
+  if (!d) throw new Error('缺少张量 ' + key);
+  const s = atob(d.b), n = s.length, a = new Float32Array(n);
+  if (d.k) for (let i = 0; i < n; i++) a[i] = d.c * Math.sinh(((s.charCodeAt(i) << 24) >> 24) / 127 * d.k);
+  else for (let i = 0; i < n; i++) a[i] = ((s.charCodeAt(i) << 24) >> 24) * d.sc;
+  return (_cache[key] = { sh: d.sh, a, ds: d.ds });
+}
+function row(key, r) { const t = T(key), w = t.sh[t.sh.length - 1]; return t.a.subarray(r * w, (r + 1) * w); }
+
+/* ========== 颜色 ========== */
+// 发散色：蓝(负)—白—红(正)，与论文常用 RdBu 一致
+const RDBU = [[33,102,172],[103,169,207],[209,229,240],[247,247,247],[253,219,199],[239,138,98],[178,24,43]];
+function div(v, s) {
+  let t = Math.max(-1, Math.min(1, v / (s || 1)));
+  t = (t + 1) / 2 * (RDBU.length - 1);
+  const i = Math.min(RDBU.length - 2, Math.floor(t)), f = t - i, a = RDBU[i], b = RDBU[i + 1];
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+}
+// 顺序色：白—深色，用于注意力权重、概率
+function seqc(v, base = [138, 43, 31]) {
+  const t = Math.max(0, Math.min(1, v));
+  return [255 + (base[0] - 255) * t, 255 + (base[1] - 255) * t, 255 + (base[2] - 255) * t];
+}
+const css = c => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
+
+/* ========== 张量可视化 ========== */
+const tip = h('div', { class: 'tip' });
+document.addEventListener('DOMContentLoaded', () => document.body.append(tip));
+function showTip(e, html) { tip.innerHTML = html; tip.style.display = 'block'; tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; }
+function hideTip() { tip.style.display = 'none'; }
+
+// 一行向量 → 彩色条。每个格子就是一维的数值，悬停可看具体数。
+function strip(v, o = {}) {
+  const n = v.length, s = o.scale || maxAbs(v) || 1;
+  const c = h('canvas', { class: 'strip ' + (o.cls || ''), width: n, height: 1 });
+  c.style.width = (o.w || 256) + 'px'; c.style.height = (o.hgt || 16) + 'px';
+  if (n > (o.w || 256) * 1.5) c.style.imageRendering = 'auto';
+  const g = c.getContext('2d'), im = g.createImageData(n, 1);
+  for (let i = 0; i < n; i++) {
+    const col = o.rgb ? o.rgb(v[i], i) : div(v[i], s);
+    im.data[i * 4] = col[0]; im.data[i * 4 + 1] = col[1]; im.data[i * 4 + 2] = col[2]; im.data[i * 4 + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  if (!o.notip) {
+    c.addEventListener('mousemove', e => {
+      const r = c.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / r.width * n)));
+      const lo = Math.max(0, i - 2), hi = Math.min(n, i + 3), parts = [];
+      for (let j = lo; j < hi; j++) parts.push((j === i ? '<b>' : '') + fmt(v[j], 3) + (j === i ? '</b>' : ''));
+      showTip(e, `${o.name || '向量'} · 第 ${i} 维 / 共 ${n} 维<br>… ${parts.join(', ')} …`);
+    });
+    c.addEventListener('mouseleave', hideTip);
+  }
+  return c;
+}
+function maxAbs(v) { let m = 0; for (const x of v) m = Math.max(m, Math.abs(x)); return m; }
+// 用分位数定颜色范围，避免少数离群维度把其他维度压成白色
+function qscale(v, q = .985) { const a = Array.from(v, Math.abs).sort((x, y) => x - y); return a[Math.floor(q * (a.length - 1))] || 1; }
+
+// 矩阵 → 热力图块
+function tile(m, rows, cols, o = {}) {
+  const c = h('canvas', { class: 'tile ' + (o.cls || ''), width: cols, height: rows });
+  if (o.w) c.style.width = o.w + 'px';
+  if (o.hgt) c.style.height = o.hgt + 'px';
+  if (o.smooth) c.style.imageRendering = 'auto';
+  const g = c.getContext('2d'), im = g.createImageData(cols, rows), s = o.scale || qscale(m);
+  for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
+    const i = r * cols + k, col = o.rgb ? o.rgb(m[i], r, k) : div(m[i], s);
+    im.data[i * 4] = col[0]; im.data[i * 4 + 1] = col[1]; im.data[i * 4 + 2] = col[2]; im.data[i * 4 + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  if (o.onhover) {
+    c.addEventListener('mousemove', e => { const r = c.getBoundingClientRect(); o.onhover(e, Math.floor((e.clientY - r.top) / r.height * rows), Math.floor((e.clientX - r.left) / r.width * cols)); });
+    c.addEventListener('mouseleave', hideTip);
+  }
+  return c;
+}
+function img(src, o = {}) { return h('img', { src: DATA.img[src] || src, alt: o.alt || '', class: o.cls, style: o.style, draggable: 'false' }); }
+
+/* ========== 动画图引擎 ==========
+   元素属性约定：
+   data-s="3"     第 3 步出现并一直保留
+   data-s="2-4"   只在第 2–4 步可见
+   data-f="3,5"   第 3、5 步加跟踪框（框画在元素本身上，所以不会偏）
+   步骤从 0 开始，对应 <ol class="cap"> 里的第几个 <li>。                       */
+const FIG = {};
+class Fig {
+  constructor(el) {
+    this.el = el; this.k = -1; this.wires = []; this.hooks = {}; this.timer = null;
+    this.stage = $('.stage', el);
+    this.caps = $$('ol.cap>li', el);
+    this.n = this.caps.length;
+    const b = FIG[el.dataset.fig];
+    if (b) this.hooks = b(this.stage, this) || {};
+    this.controls();
+    if (this.n <= 1) { $('.ctrl', el).style.display = 'none'; if (!this.caps[0] || !this.caps[0].innerHTML.trim()) this.cap.style.display = 'none'; }
+    this.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    this.svg.setAttribute('class', 'wires');
+    this.stage.append(this.svg);
+    this.go(0, true);
+    new ResizeObserver(() => this.drawWires()).observe(this.stage);
+  }
+  controls() {
+    const c = h('div', { class: 'ctrl' });
+    this.bPlay = h('button', { class: 'play', onclick: () => this.toggle() }, '▶ 播放');
+    this.bPrev = h('button', { onclick: () => this.go(this.k - 1), title: '上一步（←）' }, '←');
+    this.bNext = h('button', { onclick: () => this.go(this.k + 1), title: '下一步（→）' }, '→');
+    this.chips = this.caps.map((li, i) => h('span', { class: 'chip', onclick: () => { this.stop(); this.go(i); } }, h('i', null, i + 1), li.dataset.t || ''));
+    c.append(this.bPlay, this.bPrev, this.bNext, h('div', { class: 'chips' }, this.chips),
+      h('button', { class: 'big', onclick: () => this.el.requestFullscreen?.(), title: '全屏查看' }, '全屏'));
+    this.cap = h('div', { class: 'capbox' });
+    this.stage.after(c, this.cap);
+    this.el.tabIndex = 0;
+    this.el.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { this.stop(); this.go(this.k + 1); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { this.stop(); this.go(this.k - 1); e.preventDefault(); }
+      if (e.key === ' ') { this.toggle(); e.preventDefault(); }
+    });
+  }
+  toggle() { this.timer ? this.stop() : this.play(); }
+  play() {
+    if (this.k >= this.n - 1) this.go(0);
+    this.bPlay.textContent = '❚❚ 暂停';
+    const tick = () => {
+      const d = +(this.caps[this.k].dataset.d || 3000);
+      this.timer = setTimeout(() => { if (this.k < this.n - 1) { this.go(this.k + 1); tick(); } else this.stop(); }, d);
+    };
+    tick();
+  }
+  stop() { clearTimeout(this.timer); this.timer = null; this.bPlay.textContent = this.k >= this.n - 1 ? '↻ 重播' : '▶ 播放'; }
+  go(k, first) {
+    k = Math.max(0, Math.min(this.n - 1, k));
+    const prev = this.k; this.k = k;
+    for (const e of $$('[data-s]', this.stage)) {
+      const [a, b] = e.dataset.s.split('-').map(Number), on = k >= a && (isNaN(b) || k <= b);
+      e.classList.toggle('off', !on);
+      e.classList.toggle('past', on && a < k);
+      e.classList.toggle('cur', on && a === k);
+    }
+    for (const e of $$('[data-f]', this.stage)) e.classList.toggle('hl', e.dataset.f.split(',').map(Number).includes(k));
+    this.chips.forEach((c, i) => { c.classList.toggle('on', i === k); c.classList.toggle('done', i < k); });
+    this.bPrev.disabled = k === 0; this.bNext.disabled = k === this.n - 1;
+    const li = this.caps[k];
+    this.cap.innerHTML = `<div class="ct"><span>${k + 1} / ${this.n}</span>${li.dataset.t || ''}</div>` + li.innerHTML;
+    this.hooks.fill?.(this.cap);
+    this.hooks.step?.(k, prev, !!first);
+    this.drawWires();
+    if (!this.timer) this.bPlay.textContent = k >= this.n - 1 ? '↻ 重播' : '▶ 播放';
+  }
+  // 两个元素之间画连线：o.s 控制出现的步骤，o.from/o.to 取 'r','l','b','t' 边
+  wire(a, b, o = {}) { this.wires.push({ a, b, o }); }
+  drawWires() {
+    const svg = this.svg, st = this.stage;
+    svg.innerHTML = '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>';
+    svg.setAttribute('width', st.scrollWidth); svg.setAttribute('height', st.scrollHeight);
+    const R = st.getBoundingClientRect();
+    for (const { a, b, o } of this.wires) {
+      if (o.s != null) { const [x, y] = String(o.s).split('-').map(Number); if (this.k < x || (!isNaN(y) && this.k > y)) continue; }
+      if (!a.isConnected || !b.isConnected || a.closest('.off') || b.closest('.off')) continue;
+      const A = a.getBoundingClientRect(), B = b.getBoundingClientRect();
+      const pt = (r, side) => {
+        const x0 = r.left - R.left + st.scrollLeft, y0 = r.top - R.top + st.scrollTop;
+        return side === 'l' ? [x0, y0 + r.height / 2] : side === 't' ? [x0 + r.width / 2, y0] : side === 'b' ? [x0 + r.width / 2, y0 + r.height] : [x0 + r.width, y0 + r.height / 2];
+      };
+      const fs = o.from || 'r', ts = o.to || 'l', p = pt(A, fs), q = pt(B, ts);
+      const gap = 4, dir = s => s === 'r' ? [1, 0] : s === 'l' ? [-1, 0] : s === 'b' ? [0, 1] : [0, -1];
+      const d1 = dir(fs), d2 = dir(ts);
+      p[0] += d1[0] * gap; p[1] += d1[1] * gap; q[0] += d2[0] * gap; q[1] += d2[1] * gap;
+      const L = Math.max(24, Math.hypot(q[0] - p[0], q[1] - p[1]) * .4);
+      const path = document.createElementNS(svg.namespaceURI, 'path');
+      path.setAttribute('d', `M${p[0]},${p[1]} C${p[0] + d1[0] * L},${p[1] + d1[1] * L} ${q[0] + d2[0] * L},${q[1] + d2[1] * L} ${q[0]},${q[1]}`);
+      path.setAttribute('fill', 'none'); path.setAttribute('stroke', o.color || '#9aa3ab'); path.setAttribute('stroke-width', o.wd || 1.6);
+      if (o.dash) path.setAttribute('stroke-dasharray', '4 4');
+      if (!o.noarrow) path.setAttribute('marker-end', 'url(#ah)');
+      svg.append(path);
+      if (o.label) {
+        const t = document.createElementNS(svg.namespaceURI, 'text');
+        t.setAttribute('x', (p[0] + q[0]) / 2 + (o.lx || 0)); t.setAttribute('y', (p[1] + q[1]) / 2 - 6 + (o.ly || 0));
+        t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-size', '12'); t.setAttribute('fill', o.color || '#7b8590');
+        t.textContent = o.label; svg.append(t);
+      }
+    }
+  }
+}
+
+/* ========== 页面：目录高亮、移动端菜单 ========== */
+function initPage() {
+  for (const el of $$('figure.anim')) {
+    try { el._fig = new Fig(el); }
+    catch (err) { console.error(err); el.querySelector('.stage').append(h('pre', null, '图解加载失败：' + err.message)); }
+  }
+  const links = $$('aside.toc a[href^="#"]');
+  const targets = links.map(a => $(a.getAttribute('href'))).filter(Boolean);
+  const io = new IntersectionObserver(es => {
+    for (const e of es) if (e.isIntersecting) {
+      links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+    }
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  targets.forEach(t => io.observe(t));
+  $('.top .menu')?.addEventListener('click', () => $('aside.toc').classList.toggle('open'));
+  $$('aside.toc a').forEach(a => a.addEventListener('click', () => $('aside.toc').classList.remove('open')));
+  document.fonts?.ready.then(() => $$('figure.anim').forEach(f => f._fig?.drawWires()));
+}
+document.addEventListener('DOMContentLoaded', initPage);
+
+/* ========== 反馈：每章标题行右侧「反馈本章」，打开预填好的 GitHub Issue（_src/site.json 填了 repo 才显示） ========== */
+document.addEventListener('DOMContentLoaded', () => {
+  const S = window.__SITE__ || {};
+  if (!S.repo) return;
+  const page = location.protocol.startsWith('http') ? location.href.split('#')[0] : document.title;
+  const repo = S.repo.endsWith('/') ? S.repo.slice(0, -1) : S.repo;
+  for (const sec of $$('section.ch')) {
+    const hd = $('header .chno', sec), t = $('h3.title', sec);
+    if (!hd || !t) continue;
+    const [n, name] = (sec.dataset.toc || '|').split('|');
+    const title = `[反馈] 第 ${n} 章 ${name || ''}`;
+    const body = `页面：${page}#${sec.id}\n章节：${t.textContent.trim()}\n\n哪里有问题（可以写图号和第几步）：\n\n`;
+    const url = `${repo}/issues/new?template=feedback.md&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+    hd.append(h('a', { class: 'fb', href: url, target: '_blank', rel: 'noopener' }, '反馈本章 ↗'));
+  }
+});
+</script>
+<script>/* ===== 图解公共组件 ===== */
+const ND = k => DATA.n[k];
+function seg(labels, onpick, init = 0) {
+  const bs = labels.map((l, i) => h('button', { class: i === init ? 'on' : '', onclick: () => { bs.forEach((b, j) => b.classList.toggle('on', i === j)); onpick(i); } }, l));
+  return h('span', { class: 'seg' }, bs);
+}
+function tokText(t) { return t == null ? '' : t.replace(/\n/g, '↵'); }
+function tokEl(t, o = {}) {
+  const sp = /^<\|.*\|>$/.test(t || '');
+  return h('span', { class: 'tok' + (sp ? ' sp' : '') + (o.vis ? ' vis' : '') + (o.cls ? ' ' + o.cls : ''), title: o.title, ...(o.attrs || {}) }, tokText(t));
+}
+// 取张量某一行画成色条；scale 默认用整个张量的显示色阶，保证同一列各行可比
+function S(key, r, o = {}) {
+  const t = T(key);
+  const v = t.sh.length === 1 ? t.a : row(key, r);
+  return strip(v, Object.assign({ scale: t.ds, name: o.name || key }, o));
+}
+function vecNorm(v) { let s = 0; for (const x of v) s += x * x; return Math.sqrt(s); }
+function pbars(top, n = 6, o = {}) {
+  const g = h('div', { class: 'pbars' });
+  const mx = top[0].p;
+  top.slice(0, n).forEach((d, i) => g.append(
+    h('span', { class: 'tk' }, tokText(d.t)),
+    h('div', null, h('div', { class: 'bar', style: { width: Math.max(1, d.p / (o.max || mx) * 100) + '%', background: i === 0 ? 'var(--accent)' : '#c9b8b2' } })),
+    h('span', { class: 'num' }, pct(d.p, d.p < .01 ? 2 : 1))));
+  return g;
+}
+function at(s, f, ...kids) { return h('div', { 'data-s': s, ...(f != null ? { 'data-f': f } : {}) }, ...kids); }
+function cell(s, f, ...kids) { return h('div', { class: 'cell', 'data-s': s, ...(f != null ? { 'data-f': f } : {}) }, ...kids); }
+function mat(label, shape, w = 60, hgt = 60, extra) { return h('div', { class: 'mat', style: { width: w + 'px', height: hgt + 'px' } }, h('b', { html: label }), h('span', null, shape), extra); }
+function arrow(t = '→') { return h('span', { class: 'op' }, t); }
+
+/* ===== 立方体张量示意 =====
+   正面 = 行 × 列（行通常是 token），往右上方的深度 = 第三维（头数、通道数）。
+   o.w / o.hgt / o.d：正面宽、高与深度（像素，只表示大小关系，不按比例）
+   o.fill：颜色；o.tex：正面贴图（DATA.img 的键或 dataURL）
+   o.dims {w, h, d}：三条边上的维度标注
+   o.mark [a, b]：被跟踪的行（0–1 的比例），画成粉色横带并延伸到侧面
+   o.slices：深度方向分几层；o.hi：高亮其中第几层（0 = 最前）
+   o.stack：从前到后每一层的 {fill, tex}，如照片的 R、G、B 三个通道 */
+function cube(o = {}) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = o.w || 72, H = o.hgt || 36, D = o.d ?? 6, dx = D * .8, dy = D * .6, dm = o.dims || {};
+  const cw = 6.4;
+  const tw = t => [...String(t)].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 12.5 : 6.8), 0);
+  const padL = o.padL ?? (o.lrows ? 8 + Math.max(...o.lrows.map(tw)) : dm.h != null ? 8 + cw * String(dm.h).length : 2), padT = o.padT ?? dy + 3, padB = o.padB ?? (dm.w != null ? 16 : 2);
+  const padR = dx + (dm.d != null ? 6 + cw * String(dm.d).length : 2);
+  const SW = Math.ceil(padL + W + padR), SH = Math.ceil(padT + H + padB), x0 = padL, y0 = padT;
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('width', SW); svg.setAttribute('height', SH); svg.setAttribute('viewBox', `0 0 ${SW} ${SH}`);
+  svg.style.display = 'block'; svg.style.overflow = 'visible';
+  // CSS 变量写进 style（属性里不一定生效）
+  const add = (tag, a, txt) => { const e = document.createElementNS(NS, tag); for (const k in a) if (a[k] != null) { if (String(a[k]).startsWith('var(')) e.style.setProperty(k, a[k]); else e.setAttribute(k, a[k]); } if (txt != null) e.textContent = txt; svg.append(e); return e; };
+  const poly = (pts, a) => add('polygon', Object.assign({ points: pts.map(p => p.join(',')).join(' ') }, a));
+  const fill = o.fill || '#9aa7b4';
+  const front = (x, y, f, tex) => {
+    if (tex) { add('image', { href: DATA.img[tex] || tex, x, y, width: W, height: H, preserveAspectRatio: 'none', style: 'image-rendering:pixelated' }); add('rect', { x, y, width: W, height: H, fill: 'none', stroke: '#0003', 'stroke-width': 1 }); }
+    else add('rect', { x, y, width: W, height: H, fill: f, stroke: '#0002', 'stroke-width': 1 });
+  };
+  const faces = (x, y, ddx, ddy, f) => {
+    const top = [[x, y], [x + ddx, y - ddy], [x + W + ddx, y - ddy], [x + W, y]], side = [[x + W, y], [x + W + ddx, y - ddy], [x + W + ddx, y + H - ddy], [x + W, y + H]];
+    poly(top, { fill: f, stroke: '#0002' }); poly(top, { fill: '#fff', 'fill-opacity': .45 });
+    poly(side, { fill: f, stroke: '#0002' }); poly(side, { fill: '#000', 'fill-opacity': .16 });
+  };
+  if (o.stack) {                                   // 一层层叠放的卡片，从最后一层画起
+    const K = o.stack.length;
+    for (let k = K - 1; k >= 0; k--) {
+      const x = x0 + k * dx / K, y = y0 - k * dy / K, s = o.stack[k];
+      faces(x, y, dx / K, dy / K, s.fill || fill); front(x, y, s.fill || fill, s.tex);
+    }
+  } else {
+    faces(x0, y0, dx, dy, fill); front(x0, y0, fill, o.tex);
+    const n = o.slices || 0;
+    for (let k = 1; k < n; k++) {
+      const ox = k / n * dx, oy = k / n * dy;
+      add('line', { x1: x0 + ox, y1: y0 - oy, x2: x0 + W + ox, y2: y0 - oy, stroke: '#fff', 'stroke-opacity': .7, 'stroke-width': .8 });
+      add('line', { x1: x0 + W + ox, y1: y0 - oy, x2: x0 + W + ox, y2: y0 + H - oy, stroke: '#fff', 'stroke-opacity': .5, 'stroke-width': .8 });
+    }
+    if (o.hi != null && n) {                       // 高亮一层：顶面和侧面上的那一条
+      const a = o.hi / n, b = (o.hi + 1) / n, st = { fill: 'var(--track)', 'fill-opacity': .55, stroke: 'var(--track)', 'stroke-width': 1.2 };
+      poly([[x0 + a * dx, y0 - a * dy], [x0 + b * dx, y0 - b * dy], [x0 + W + b * dx, y0 - b * dy], [x0 + W + a * dx, y0 - a * dy]], st);
+      poly([[x0 + W + a * dx, y0 - a * dy], [x0 + W + b * dx, y0 - b * dy], [x0 + W + b * dx, y0 + H - b * dy], [x0 + W + a * dx, y0 + H - a * dy]], st);
+    }
+  }
+  if (o.rows) {                                    // 正面逐行写数：o.rows = [{t, fill, dark, b}]
+    const n = o.rows.length, rh = H / n;
+    o.rows.forEach((r, i) => {
+      const y = y0 + i * rh;
+      if (r.fill) add('rect', { x: x0, y, width: W, height: rh, fill: r.fill });
+      if (i) add('line', { x1: x0, y1: y, x2: x0 + W, y2: y, stroke: '#ffffff', 'stroke-opacity': .8, 'stroke-width': 1 });
+      if (r.t != null) add('text', { x: x0 + W / 2, y: y + rh / 2 + 4, 'text-anchor': 'middle', 'font-family': 'Cascadia Code,Consolas,monospace', 'font-size': 11, 'font-weight': r.b ? 700 : 400, fill: r.dark ? '#fff' : '#222' }, r.t);
+    });
+    add('rect', { x: x0, y: y0, width: W, height: H, fill: 'none', stroke: '#0003', 'stroke-width': 1 });
+  }
+  if (o.lrows) o.lrows.forEach((t, i, A) => add('text', { x: x0 - 6, y: y0 + (i + .5) * H / A.length + 4, 'text-anchor': 'end', 'font-size': 12.5, fill: '#333' }, t));
+  if (o.ticks) for (const [f, col] of o.ticks) {   // 细刻度线：如嵌入表里被取走的那几行
+    const y = y0 + f * H;
+    add('line', { x1: x0 - 3, y1: y, x2: x0 + W, y2: y, stroke: col || 'var(--text)', 'stroke-width': 1.6 });
+    add('line', { x1: x0 + W, y1: y, x2: x0 + W + dx, y2: y - dy, stroke: col || 'var(--text)', 'stroke-width': 1.2 });
+  }
+  if (o.mark) {                                    // 被跟踪的行
+    const [a, b] = o.mark, ya = y0 + a * H, yb = y0 + Math.max(b * H, a * H + 2);
+    add('rect', { x: x0, y: ya, width: W, height: yb - ya, fill: 'var(--track)', 'fill-opacity': .3, stroke: 'var(--track)', 'stroke-width': 1.4 });
+    poly([[x0 + W, ya], [x0 + W + dx, ya - dy], [x0 + W + dx, yb - dy], [x0 + W, yb]], { fill: 'var(--track)', 'fill-opacity': .3, stroke: 'var(--track)', 'stroke-width': 1 });
+  }
+  const T_ = { 'font-family': 'Cascadia Code,Consolas,monospace', 'font-size': 11, fill: '#5b6670' };
+  if (dm.h != null) add('text', Object.assign({ x: x0 - 5, y: y0 + H / 2 + 4, 'text-anchor': 'end' }, T_), dm.h);
+  if (dm.w != null) add('text', Object.assign({ x: x0 + W / 2, y: y0 + H + 13, 'text-anchor': 'middle' }, T_), dm.w);
+  if (dm.d != null) add('text', Object.assign({ x: x0 + W + dx + 4, y: y0 - dy + 9 }, T_), dm.d);
+  if (o.title) svg.append(Object.assign(document.createElementNS(NS, 'title'), { textContent: o.title }));
+  return svg;
+}
+// 带名字的立方体：名字在上，可选的小注在下
+function cubeItem(name, opts, note, attrs = {}) {
+  return h('div', Object.assign({ class: 'citem' }, attrs), h('div', { class: 'cn', html: name }), cube(opts), note ? h('div', { class: 'cnote', html: note }) : null);
+}
+// 带运算名的箭头
+function opArrow(label, attrs = {}) {
+  return h('div', Object.assign({ class: 'oparrow' }, attrs), h('span', { html: label || '' }), h('i'));
+}
+// 把真实矩阵等距抽样成小贴图（不做平均，避免数值被抹平）
+function texURL(m, R, C, o = {}) {
+  const r = Math.min(R, o.maxR || 32), c = Math.min(C, o.maxC || 96);
+  const cv = document.createElement('canvas'); cv.width = c; cv.height = r;
+  const g = cv.getContext('2d'), im = g.createImageData(c, r), s = o.scale || qscale(m);
+  for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) {
+    const k = Math.floor(i * R / r) * C + Math.floor(j * C / c), col = o.rgb ? o.rgb(m[k], k % C) : div(m[k], s);
+    im.data.set([col[0], col[1], col[2], 255], (i * c + j) * 4);
+  }
+  g.putImageData(im, 0, 0);
+  return cv.toDataURL();
+}
+
+// 一个向量画成长方体：正面一行贴真实数值的颜色（红正蓝负），有厚度，维度标在下边。
+// 只示意形状，宽度不随维度线性增长（最宽 150px），避免「完整张量太大」
+function vslab(vec, o = {}) {
+  const n = vec.length, w = Math.min(o.w || 110, 150);
+  return cube(Object.assign({ w, hgt: o.hgt || 16, d: o.d ?? 10, tex: texURL(vec, 1, n, { maxC: o.maxC || 64, scale: o.scale, rgb: o.rgb }), dims: { w: o.dimw || String(n) } }, o.cube || {}));
+}
+// 按色带生成贴图：bands = [[起, 止, 颜色]]，总行数 L
+function texBands(bands, L, cols = 8) {
+  const cv = document.createElement('canvas'); cv.width = cols; cv.height = L;
+  const g = cv.getContext('2d');
+  for (const [a, b, c] of bands) { g.fillStyle = c; g.fillRect(0, a, cols, b - a); }
+  return cv.toDataURL();
+}
+// 异步把照片的一块裁成贴图，贴到立方体正面
+function cropInto(svg, src, x, y, w, hh) {
+  const im = new Image();
+  im.onload = () => {
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
+    cv.getContext('2d').drawImage(im, x, y, w, hh, 0, 0, w, hh);
+    const e = svg.querySelector('image'); if (e) e.setAttribute('href', cv.toDataURL());
+  };
+  im.src = DATA.img[src] || src;
+  return svg;
+}
+
+/* ===== 网络模块 =====
+   kind：lin 权重矩阵 · norm 归一化 · attn 注意力 · mlp 前馈 · enc 视觉编码器 · llm 语言模型 · emb 查表 · op 简单运算
+   stack：画成几层叠放，表示同样的层重复多次 */
+function net(name, sub, o = {}) {
+  return h('div', Object.assign({ class: `net k-${o.kind || 'lin'}${o.stack ? ' stk' : ''}`, title: o.title }, o.attrs || {}),
+    h('b', { html: name }), sub ? h('span', { html: sub }) : null);
+}
+function car() { return h('i', { class: 'car' }); }
+// 箭头 → 网络 → 箭头，作为一个整体出现
+function link(name, sub, o = {}) {
+  return h('div', Object.assign({ class: 'clink' }, o.attrs || {}), car(), net(name, sub, o), car());
+}
+
+/* ===== 通用：带数的立方体、折线图、竖向色带 ===== */
+// 概率向量画成立方体：每行一个候选，正面写概率
+function probCube(t, p, o = {}) {
+  return cube(Object.assign({ w: o.w || 58, hgt: t.length * (o.rh || 15), d: o.d ?? 12, lrows: o.nolab ? null : t, padL: o.nolab ? 2 : undefined,
+    rows: p.map((x, i) => ({ t: pct(x, 1), fill: css(seqc(Math.sqrt(x) * .85)), dark: x > .2, b: o.hi === i })) }, o.cube || {}));
+}
+// 数值向量：红正蓝负，正面写数
+function numCube(v, o = {}) {
+  const s = o.scale || Math.max(1e-9, ...v.map(Math.abs));
+  return cube(Object.assign({ w: o.w || 50, hgt: v.length * (o.rh || 15), d: o.d ?? 10, lrows: o.lrows,
+    rows: v.map(x => ({ t: o.f ? o.f(x) : fmt(x, o.dp ?? 3), fill: css(div(x, s)), dark: Math.abs(x) / s > .7 })) }, o.cube || {}));
+}
+// token 列：每行一个回答
+function tokCube(toks, o = {}) {
+  return cube(Object.assign({ w: o.w || 44, hgt: toks.length * (o.rh || 15), d: o.d ?? 10, lrows: o.lrows,
+    rows: toks.map(t => ({ t, fill: o.fill || '#e6eefa' })) }, o.cube || {}));
+}
+// 简单折线图
+function lineChart(o) {
+  const NS = 'http://www.w3.org/2000/svg', W = o.w || 520, H = o.h || 190, L = 44, Rp = o.rr || 44, T0 = 12, B = 30;
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', W); svg.setAttribute('height', H);
+  const add = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.append(e); return e; };
+  const n = o.n, X = i => L + i / (n - 1) * (W - L - Rp), Y = (v, s) => T0 + (1 - (v - s.lo) / (s.hi - s.lo)) * (H - T0 - B);
+  add('line', { x1: L, y1: H - B, x2: W - Rp, y2: H - B, stroke: '#9aa3ab' });
+  for (const s of o.series) {
+    if (s.axis !== false) {
+      const right = s.axis === 'r', x = right ? W - Rp : L;
+      add('line', { x1: x, y1: T0, x2: x, y2: H - B, stroke: s.color, 'stroke-opacity': .5 });
+      for (const v of s.ticks || [s.lo, s.hi]) add('text', { x: right ? x + 4 : x - 4, y: Y(v, s) + 4, 'text-anchor': right ? 'start' : 'end', 'font-size': 11, fill: s.color }, s.tf ? s.tf(v) : v);
+    }
+    add('polyline', { points: s.y.map((v, i) => `${X(i)},${Y(v, s)}`).join(' '), fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-dasharray': s.dash || '' });
+    if (s.label) add('text', { x: X(s.lx ?? n - 1) + (s.ldx || 0), y: Y(s.y[s.lx ?? n - 1], s) - 7 + (s.ldy || 0), 'text-anchor': 'end', 'font-size': 12, 'font-weight': 600, fill: s.color }, s.label);
+    for (const i of s.dots || []) add('circle', { cx: X(i), cy: Y(s.y[i], s), r: 3.5, fill: '#fff', stroke: s.color, 'stroke-width': 1.6 });
+  }
+  for (let i = 0; i < n; i += o.xstep || 5) add('text', { x: X(i), y: H - B + 15, 'text-anchor': 'middle', 'font-size': 11, fill: '#7b8590' }, o.xf ? o.xf(i) : i);
+  for (const [i, t] of o.xmarks || []) { add('line', { x1: X(i), y1: T0, x2: X(i), y2: H - B, stroke: '#d6336c', 'stroke-dasharray': '3 3' }); add('text', { x: X(i) - 4, y: T0 + 12, 'text-anchor': 'end', 'font-size': 11.5, fill: '#d6336c' }, t); }
+  if (o.xlabel) add('text', { x: (L + W - Rp) / 2, y: H - 2, 'text-anchor': 'middle', 'font-size': 12, fill: '#5b6670' }, o.xlabel);
+  return svg;
+}
+
+function texVBands(segs, total, H = 4) {
+  const W = 400, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'); let x = 0;
+  for (const [n, c] of segs) { g.fillStyle = c; g.fillRect(Math.round(x / total * W), 0, Math.ceil(n / total * W), H); x += n; }
+  return cv.toDataURL();
+}
+
+/* ===== 训练曲线诊断 =====
+   每一步是一种情形：第 0 步是正常曲线，其余是常见异常（异常时用灰色虚线叠出正常曲线作对比）。
+   曲线按各现象的典型形态合成，只作示意。 */
+const CG = {
+  rng(seed) { return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; },
+  xs: n => [...Array(n).keys()],
+  // 平滑后的高斯噪声
+  noise(n, s, seed, k = .5) { const r = CG.rng(seed); let e = 0; return Array.from({ length: n }, () => { const g = Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r()); e = k * e + (1 - k) * g; return e * s / Math.sqrt((1 - k) / (1 + k)); }); },
+  f: (n, fn) => Array.from({ length: n }, (_, t) => fn(t)),
+  add: (...A) => A[0].map((_, i) => A.reduce((s, a) => s + (typeof a === 'number' ? a : a[i]), 0)),
+  clip: (a, lo, hi) => a.map(v => v == null ? v : Math.max(lo, Math.min(hi, v))),
+  cut: (a, at) => a.map((v, i) => i > at ? null : v),
+};
+function cPlot(o) {
+  const NS = 'http://www.w3.org/2000/svg', W = o.w || 240, H = o.h || 150, L = o.padL || 40, R = 10, T = 10, B = 24;
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', W); svg.setAttribute('height', H);
+  const add = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.append(e); return e; };
+  const [x0, x1] = o.xr, [y0, y1] = o.yr, X = x => L + (x - x0) / (x1 - x0) * (W - L - R), Y = y => T + (1 - (Math.max(y0, Math.min(y1, y)) - y0) / (y1 - y0)) * (H - T - B);
+  add('line', { x1: L, y1: H - B, x2: W - R, y2: H - B, stroke: '#9aa3ab' }); add('line', { x1: L, y1: T, x2: L, y2: H - B, stroke: '#9aa3ab' });
+  for (const v of o.yt || [y0, y1]) add('text', { x: L - 4, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 10.5, fill: '#7b8590' }, o.ytf ? o.ytf(v) : v);
+  for (const v of o.xt || [x0, x1]) add('text', { x: X(v), y: H - B + 13, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#7b8590' }, o.xtf ? o.xtf(v) : v);
+  for (const [y, t] of o.hl || []) { add('line', { x1: L, y1: Y(y), x2: W - R, y2: Y(y), stroke: '#d6336c', 'stroke-dasharray': '3 3' }); if (t) add('text', { x: W - R - 2, y: Y(y) - 3, 'text-anchor': 'end', 'font-size': 10, fill: '#d6336c' }, t); }
+  for (const [x, t] of o.vl || []) { add('line', { x1: X(x), y1: T, x2: X(x), y2: H - B, stroke: '#9aa3ab', 'stroke-dasharray': '2 3' }); if (t) add('text', { x: X(x) + 3, y: T + 9, 'font-size': 10, fill: '#7b8590' }, t); }
+  for (const s of o.series || []) {
+    let d = '', pen = false;
+    s.y.forEach((v, i) => { if (v == null || !isFinite(v)) { pen = false; return; } d += (pen ? 'L' : 'M') + X(i) + ',' + Y(v) + ' '; pen = true; });
+    add('path', { d, fill: 'none', stroke: s.c, 'stroke-width': s.w || 1.8, 'stroke-dasharray': s.dash || '', 'stroke-linejoin': 'round' });
+    if (s.label) { let i = s.lx ?? s.y.length - 1; while (i > 0 && s.y[i] == null) i--; add('text', { x: X(i) + (s.ldx || -2), y: Y(s.y[i]) + (s.ldy || -5), 'text-anchor': 'end', 'font-size': 10.5, 'font-weight': 600, fill: s.c }, s.label); }
+  }
+  for (const [x, y, t, c] of o.marks || []) { add('circle', { cx: X(x), cy: Y(y), r: 3.5, fill: '#fff', stroke: c || '#d6336c', 'stroke-width': 1.6 }); if (t) add('text', { x: X(x) + (x > (x0 + x1) / 2 ? -6 : 6), y: Y(y) - 6, 'text-anchor': x > (x0 + x1) / 2 ? 'end' : 'start', 'font-size': 10.5, 'font-weight': 600, fill: c || '#d6336c' }, t); }
+  return svg;
+}
+// D = { N, xl, panels: [{t, lo, hi, ticks, f, hl}], cases: [{curves: {面板序号: [{y, c, label}]}, yr: {面板序号: [lo, hi]}, marks: {面板序号: [[x, y, 文字]]}, vl, nobase, sym, cause, fix}] }
+function diagFig(st, fig, D) {
+  const box = h('div');
+  const draw = k => {
+    const C = D.cases[k], B0 = D.cases[0];
+    box.innerHTML = '';
+    const panels = D.panels.map((p, j) => {
+      const yr = (C.yr && C.yr[j]) || [p.lo, p.hi], series = [];
+      if (k && !C.nobase && B0.curves[j]) series.push(...B0.curves[j].map(s => ({ y: s.y, c: '#c9c9c9', dash: '4 3', w: 1.4 })));
+      series.push(...(C.curves[j] || []));
+      return h('div', { class: 'vstack', style: { gap: '2px' } }, h('span', { class: 'lbl', html: p.t }),
+        cPlot({ w: D.pw || 236, h: D.ph || 150, xr: [0, D.N - 1], yr, yt: (C.yt && C.yt[j]) || p.ticks, ytf: p.f, xt: [0, Math.round((D.N - 1) / 2), D.N - 1], xtf: D.xtf,
+          series, hl: p.hl, vl: C.vl || D.vl, marks: (C.marks && C.marks[j]) || [] }));
+    });
+    const labs = k ? ['现象', '可能的原因', '怎么办'] : ['正常时长什么样', '为什么是这样', '重点盯什么'];
+    box.append(h('div', { class: 'calc', style: { gap: '14px', flexWrap: 'nowrap', alignItems: 'flex-start' } }, ...panels),
+      h('div', { class: 'diag' + (k ? ' bad' : '') }, ...[C.sym, C.cause, C.fix].map((s, i) => h('div', null, h('b', null, labs[i]), h('span', { html: s })))));
+  };
+  draw(0);
+  if (D.note) st.append(h('div', { class: 'note', style: { marginBottom: '8px' }, html: D.note }));
+  st.append(box);
+  return { step: k => draw(k) };
+}
+/* ===== 视频生成讲义：公共场景 =====
+   贯穿例子「橙球向右落地，弹起一次」：17 帧、128×192、8 fps，画面在浏览器里实时画出。
+   潜变量用每个 8×8 像素块的「橙色程度」示意（真实 VAE 的通道没有直观含义），形状与 Wan2.1 一致。 */
+const VG = { W: 192, H: 128, T: 17, fps: 8, R: 11, floor: 104 };
+VG.pos = f => {                                   // 球心：前 8 帧下落，第 8 帧触地，之后弹起
+  const x = 22 + f * 9.4;
+  if (f <= 8) return [x, 30 + (VG.floor - VG.R - 30) * (f / 8) ** 2];
+  const u = (f - 14) / 6; return [x, VG.floor - VG.R - 38 * (1 - u * u)];
+};
+function vgDraw(g, f, s = 1, o = {}) {
+  const W = VG.W * s, H = VG.H * s, fl = VG.floor * s;
+  const sky = g.createLinearGradient(0, 0, 0, fl); sky.addColorStop(0, '#e3ecf6'); sky.addColorStop(1, '#f5f7fa');
+  g.fillStyle = sky; g.fillRect(0, 0, W, fl);
+  g.fillStyle = '#e3d6bd'; g.fillRect(0, fl, W, H - fl);
+  g.strokeStyle = '#c3ad84'; g.lineWidth = 1.2 * s; g.beginPath(); g.moveTo(0, fl); g.lineTo(W, fl); g.stroke();
+  const [x, y] = o.p || VG.pos(f), up = VG.floor - VG.R - y;
+  g.fillStyle = `rgba(80,60,30,${Math.max(.05, .3 - up / 260)})`; g.beginPath(); g.ellipse(x * s, (VG.floor + 2) * s, VG.R * (1 - up / 220) * s, 2.6 * s, 0, 0, 7); g.fill();
+  const grd = g.createRadialGradient((x - 4) * s, (y - 4) * s, 1, x * s, y * s, VG.R * s); grd.addColorStop(0, '#ffc27a'); grd.addColorStop(1, '#e8781c');
+  g.fillStyle = grd; g.beginPath(); g.arc(x * s, y * s, VG.R * s, 0, 7); g.fill(); g.strokeStyle = '#b85a10'; g.lineWidth = .8 * s; g.stroke();
+}
+VG.frames = () => VG._f || (VG._f = Array.from({ length: VG.T }, (_, f) => { const c = document.createElement('canvas'); c.width = VG.W; c.height = VG.H; vgDraw(c.getContext('2d'), f); return c; }));
+VG.url = f => { VG._u = VG._u || []; return VG._u[f] || (VG._u[f] = VG.frames()[f].toDataURL()); };
+VG.G = [[0], [1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]];   // 因果 VAE：首帧单独一格，之后每 4 帧一格
+VG.GC = ['#8a2b1f', '#2f62a8', '#2b8a3e', '#c26a12', '#7a3fd6'];
+VG.lat = () => {                                  // 示意潜变量 [5][16×24]：8×8 块的「橙色程度」(R − B − 40)/60（天空为负、地面约 0、球为正）
+  if (VG._lat) return VG._lat;
+  const B = VG.frames().map(c => {
+    const d = c.getContext('2d').getImageData(0, 0, VG.W, VG.H).data, m = new Float32Array(384);
+    for (let i = 0; i < 16; i++) for (let j = 0; j < 24; j++) { let s = 0; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const k = ((i * 8 + y) * VG.W + j * 8 + x) * 4; s += d[k] - d[k + 2]; } m[i * 24 + j] = s / 64 / 255; }
+    return m;
+  });
+  const Vf = B.map(m => m.map(v => (v * 255 - 40) / 60));
+  // 同组 4 帧：背景取平均，球（正值）取最大，于是一格里能看到球在这 4 帧里经过的轨迹
+  return VG._lat = VG.G.map(g => Float32Array.from({ length: 384 }, (_, i) => g.reduce((a, f) => a + Math.min(0, Vf[f][i]), 0) / g.length + Math.max(...g.map(f => Math.max(0, Vf[f][i])))));
+};
+function vgRng(seed) { return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function vgGauss(r) { return Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r()); }
+VG.eps = seed => { const r = vgRng(seed); return Array.from({ length: 5 }, () => Float32Array.from({ length: 384 }, () => vgGauss(r))); };
+VG.sig = (n = 50, s = 5) => Array.from({ length: n + 1 }, (_, i) => { const t = 1 - i / n; return s * t / (1 + (s - 1) * t); });   // 带偏移的 σ 网格
+VG.mix = (L, E, s) => L.map((m, k) => m.map((v, i) => (1 - s) * v + s * E[k][i]));
+// 潜变量立方体：5 个时间格叠成深度，正面是第 0 格的一个通道
+function latCube(maps, o = {}) {
+  return cube(Object.assign({ w: o.w || 48, hgt: o.hgt || 32, d: o.d ?? 22, fill: o.fill || '#d8cbe6', stack: maps.map(m => ({ tex: texURL(m, 16, 24, { scale: o.scale || 2.4 }) })), dims: o.dims || { h: '16', w: '24', d: '5' } }, o.cube || {}));
+}
+// 视频立方体：17 帧叠成深度
+function vidCube(o = {}) {
+  const fs = o.frames || [...Array(VG.T).keys()];
+  return cube(Object.assign({ w: o.w || 66, hgt: o.hgt || 44, d: o.d ?? 30, fill: '#cfd8e3', stack: fs.map(f => ({ tex: o.tex ? o.tex(f) : VG.url(f) })), dims: o.dims || { h: '128', w: '192', d: fs.length + ' 帧' } }, o.cube || {}));
+}
+function filmstrip(o = {}) {
+  const fs = o.frames || [...Array(VG.T).keys()], w = o.w || 48, hi = o.hi || [];
+  return h('div', { class: 'calc', style: { gap: o.gap || '3px', flexWrap: 'nowrap' } }, ...fs.map(f => {
+    const c = h('canvas', { width: w * 2, height: Math.round(w * 2 / 1.5), style: { width: w + 'px', height: Math.round(w / 1.5) + 'px', borderRadius: '2px', outline: hi.includes(f) ? '2px solid var(--track)' : '1px solid var(--line)', outlineOffset: hi.includes(f) ? '1px' : '0' } });
+    const g = c.getContext('2d'); if (o.draw) o.draw(g, f, c.width / VG.W); else g.drawImage(VG.frames()[f], 0, 0, c.width, c.height);
+    return h('div', { class: 'vstack', style: { alignItems: 'center', gap: '1px' } }, c, h('span', { class: 'num', style: { fontSize: '10.5px', color: o.col ? o.col(f) : 'var(--dim)' } }, o.lab ? o.lab(f) : String(f)));
+  }));
+}
+const vgEq = (s, fs = '13.5px') => h('span', { class: 'big-eq', style: { fontSize: fs }, html: s });
+const vgNote = (s, mw = '900px') => h('span', { class: 'note', style: { maxWidth: mw }, html: s });
+const nfmt = x => Math.round(x).toLocaleString('en-US');
+
+/* 图 1.1　一次文生视频：文本编码 → 噪声潜变量 → 切块 → DiT 反复预测速度 → 积分 → VAE 解码 */
+FIG.vgFlow = (st, fig) => {
+  const L = VG.lat(), E = VG.eps(11), V = L.map((m, k) => m.map((v, i) => E[k][i] - v));
+  const modRows = ['scale₁', 'shift₁', 'gate₁', 'scale₂', 'shift₂', 'gate₂'].map((t, i) => ({ fill: ['#e7dcf1', '#efe7f6'][i % 2] }));
+  const rowA = h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0' } },
+    h('div', { class: 'citem', 'data-f': '0' }, h('div', { class: 'cn' }, '提示词'), h('span', { class: 'tok', style: { fontSize: '13px' } }, '橙球向右落地，弹起一次')),
+    link('umT5 编码器', '24 层 · 冻结', { kind: 'enc', stack: true }),
+    cubeItem('文本特征', { w: 34, hgt: 62, d: 16, fill: '#f1dcc2', dims: { h: '512', w: '4096' } }, '有效约 10 行，其余补零', { 'data-f': '0' }),
+    h('div', { style: { width: '48px' } }),
+    h('div', { class: 'citem', 'data-s': '3' }, h('div', { class: 'cn' }, '噪声等级'), h('span', { class: 'tok', style: { fontFamily: 'var(--mono)' } }, 'σ')),
+    at('3', null, link('时间 MLP', '正弦编码 → 6 组', { kind: 'mlp' })),
+    cubeItem('调制参数', { w: 64, hgt: 42, d: 8, rows: modRows, dims: { h: '6', w: '1536' } }, '缩放 · 平移 · 门控 × 2', { 'data-s': '3', 'data-f': '3' }));
+  const z0 = h('div', { class: 'citem', 'data-s': '4', 'data-f': '4' }, h('div', { class: 'cn', html: '潜变量 z<sub>0</sub>' }), latCube(L), h('div', { class: 'cnote' }, '图中只画 1 个通道'));
+  const rowB = h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0', marginTop: '10px' } },
+    h('div', { class: 'citem', 'data-s': '1', 'data-f': '1' }, h('div', { class: 'cn', html: '噪声 z<sub>1</sub> ~ N(0, I)' }), latCube(E), h('div', { class: 'cnote' }, '[16, 5, 16, 24]')),
+    at('2', null, link('切块', '1×2×2 → 1536', { kind: 'lin', attrs: { 'data-f': '2' } })),
+    cubeItem('视频 token', { w: 38, hgt: 68, d: 12, fill: '#c9d9ef', dims: { h: '480', w: '1536' } }, '5 × 8 × 12', { 'data-s': '2', 'data-f': '2' }),
+    at('3', null, link('DiT', '30 层 · 读文本', { kind: 'llm', stack: true, attrs: { 'data-f': '3' } })),
+    h('div', { class: 'citem', 'data-s': '3', 'data-f': '3' }, h('div', { class: 'cn' }, '速度 v'), latCube(V), h('div', { class: 'cnote' }, '还原成潜变量形状')),
+    at('4', null, link('z ← z + Δσ·v', '× 50 步', { kind: 'op', attrs: { 'data-f': '4' } })), z0);
+  const dec = net('VAE 解码器', '时间 ×4 · 空间 ×8', { kind: 'enc', attrs: { 'data-f': '5' } });
+  const rowC = h('div', { class: 'cflow', 'data-s': '5', style: { flexWrap: 'nowrap', gap: '0', justifyContent: 'flex-end', marginTop: '2px' } },
+    dec, car(), h('div', { class: 'citem', 'data-f': '5' }, h('div', { class: 'cn' }, '视频'), vidCube(), h('div', { class: 'cnote' }, '[3, 17, 128, 192]')));
+  fig.wire(z0, dec, { s: '5', from: 'b', to: 't' });
+  const ins = h('div', { class: 'insets' });
+  ins.append(at('0-0', null, h('div', { class: 'vstack', style: { gap: '6px' } },
+    h('div', { class: 'calc', style: { gap: '4px' } }, ...['橙', '球', '向', '右', '落', '地', '，', '弹', '起', '一次', '</s>'].map(t => h('span', { class: 'tok', style: { fontSize: '13px', minWidth: '26px' } }, t)), h('span', { class: 'note', style: { marginLeft: '8px' } }, '（切分只是示意）')),
+    vgNote('umT5 是多语言 T5 的编码器（24 层，宽 4096）。每个 token 得到一个 4096 维向量，超出实际长度的位置补零到 512 行。它只算一次，后面 50 步去噪都读同一份文本特征；进入 DiT 前再由一个小 MLP 投影到 1536 维。'))));
+  ins.append(at('1-1', null, h('div', { class: 'vstack', style: { gap: '6px' } },
+    vgEq('T′ = 1 + (17 − 1) / 4 = 5　　H′ = 128 / 8 = 16　　W′ = 192 / 8 = 24　　→　z<sub>1</sub> 形状 [16, 5, 16, 24]，共 30,720 个数'),
+    vgNote('推理时没有真实视频，只知道要生成的尺寸。按 VAE 的压缩规则算出潜变量形状，直接在这个形状上抽高斯噪声；随机种子决定这一块噪声，因而决定最终的视频。下一章解释 4 和 8 这两个倍数的来历。'))));
+  ins.append(at('2-2', null, h('div', { class: 'vstack', style: { gap: '6px' } },
+    vgEq('每个 token = 1 × 2 × 2 个潜格 × 16 通道 = 64 个数　→　线性投影到 1536 维　　N = 5 × (16/2) × (24/2) = 480'),
+    vgNote('实现上是一个核与步长都为 (1, 2, 2) 的 3D 卷积，一次完成取块和投影。480 个 token 就是 Transformer 的序列：之后的计算量主要由它决定。'))));
+  ins.append(at('3-3', null, h('div', { class: 'vstack', style: { gap: '6px' } },
+    vgEq('每层：自注意力（480 个视频 token 互相看）→ 交叉注意力（读 512 行文本）→ 前馈；σ 决定每层的缩放、平移和门控'),
+    vgNote('这里的尺寸取 Wan2.1-T2V-1.3B：宽 1536、30 层、12 个头（每头 128 维）。最后一层后由输出头把每个 token 投回 64 个数，再拼回 [16, 5, 16, 24]。DiT 的输出不是视频，而是「当前这块潜变量该往哪个方向改」，即速度 v。'))));
+  {
+    const SG = VG.sig(50, 5), sl = h('input', { type: 'range', min: 0, max: 50, value: 0, style: { width: '220px' } }), lab = h('span', { class: 'num' }), pic = h('div');
+    const upd = () => { const i = +sl.value, s = SG[i]; lab.innerHTML = `第 ${i} 步后　σ = ${fmt(s, 3)}`; pic.innerHTML = ''; pic.append(latCube(VG.mix(L, E, s), { w: 96, hgt: 64, d: 34 })); };
+    sl.addEventListener('input', upd); upd();
+    ins.append(at('4-4', null, h('div', { class: 'calc', style: { gap: '22px', flexWrap: 'nowrap' } },
+      h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, '拖动看去噪过程'), sl, lab), pic,
+      h('div', { class: 'vstack', style: { gap: '6px', maxWidth: '520px' } },
+        vgEq('z<sub>σ<sub>i+1</sub></sub> = z<sub>σ<sub>i</sub></sub> + (σ<sub>i+1</sub> − σ<sub>i</sub>) · v'),
+        vgNote('σ 从 1（纯噪声）降到 0（干净），步长为负。网格用 shift = 5 拉向高噪声一端（第 3 章）：前 25 步 σ 只从 1 降到 0.83。这里假设网络已学好，v 恰为 ε − z<sub>0</sub>，所以中间状态是噪声和潜变量的线性混合。', '520px')))));
+  }
+  ins.append(at('5-5', null, h('div', { class: 'vstack', style: { gap: '6px' } },
+    filmstrip({ hi: [8], lab: f => f === 8 ? '8 落地' : String(f) }),
+    vgEq('5 个潜时间格 → 1 + 4 × (5 − 1) = 17 帧；8 fps 播放：第 8 帧在 1.0 s 触地，最后一帧在 2.0 s'))));
+  st.append(h('div', { class: 'vstack', style: { gap: '4px', display: 'inline-flex' } }, rowA, rowB, rowC), ins);
+};
+
+/* 图 2.1　视频 VAE 与切块：17 帧怎样变成 480 个 token，又怎样还原 */
+FIG.vae = (st, fig) => {
+  const L = VG.lat();
+  const statCube = cube({ w: 48, hgt: 32, d: 26, fill: '#e9e0f2', stack: [0, 1, 2, 3, 4].map(k => ({ tex: texURL(L[k], 16, 24, { scale: 2.4 }) })), dims: { h: '16', w: '24', d: '5' } });
+  const rowA = h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0' } },
+    h('div', { class: 'citem', 'data-f': '0,1' }, h('div', { class: 'cn' }, '视频 x'), vidCube(), h('div', { class: 'cnote' }, '[3, 17, 128, 192]')),
+    at('1', null, link('编码器', '因果 3D 卷积', { kind: 'enc', stack: true, attrs: { 'data-f': '1,2' } })),
+    h('div', { class: 'citem', 'data-s': '2', 'data-f': '2,3' }, h('div', { class: 'cn' }, '统计量'), statCube, h('div', { class: 'cnote', html: '32 通道 = μ 16 + log σ<sup>2</sup> 16' })),
+    at('3', null, link('取 μ · 标准化', '(μ − m<sub>c</sub>) / s<sub>c</sub>', { kind: 'op', attrs: { 'data-f': '3' } })),
+    h('div', { class: 'citem', 'data-s': '3', 'data-f': '3,4' }, h('div', { class: 'cn' }, '潜变量 z'), latCube(L), h('div', { class: 'cnote' }, '[16, 5, 16, 24]')),
+    at('4', null, link('切块', 'Conv3d 1×2×2', { kind: 'lin', attrs: { 'data-f': '4' } })),
+    cubeItem('token', { w: 36, hgt: 66, d: 12, fill: '#c9d9ef', dims: { h: '480', w: '1536' } }, '', { 'data-s': '4', 'data-f': '4' }));
+  const rowB = h('div', { class: 'cflow', 'data-s': '5', style: { flexWrap: 'nowrap', gap: '0', marginTop: '6px', justifyContent: 'flex-end' } },
+    cubeItem('DiT 输出', { w: 36, hgt: 66, d: 12, fill: '#c9d9ef', dims: { h: '480', w: '1536' } }, '', {}),
+    link('输出头', '1536 → 64', { kind: 'lin', attrs: { 'data-f': '5' } }),
+    cubeItem('每行 64 个数', { w: 22, hgt: 66, d: 10, fill: '#d9e6c9', dims: { h: '480', w: '64' } }, '', { 'data-f': '5' }),
+    link('还原', 'reshape + 交换轴', { kind: 'op', attrs: { 'data-f': '5' } }),
+    h('div', { class: 'citem', 'data-f': '5' }, h('div', { class: 'cn' }, '速度 v'), latCube(L.map(m => m.map(v => -v)), { fill: '#d9e6c9' }), h('div', { class: 'cnote' }, '[16, 5, 16, 24]')));
+  const ins = h('div', { class: 'insets' });
+  ins.append(at('0-0', null, h('div', { class: 'vstack', style: { gap: '6px' } },
+    vgEq('[B, C, T, H, W] = [1, 3, 17, 128, 192]　→　3 × 17 × 128 × 192 = 1,253,376 个数；像素 x / 127.5 − 1 ∈ [−1, 1]'),
+    vgNote('解码器读出的帧通常是 [T, H, W, C]，要先交换轴再送进网络；直接 reshape 会把颜色和时间混在一起。归一化区间也要和训练时一致。'))));
+  {
+    const out = h('span', { class: 'big-eq', style: { fontSize: '13.5px' } });
+    const pick = T => { out.textContent = `T = ${T} 帧　→　T′ = 1 + (${T} − 1) / 4 = ${1 + (T - 1) / 4}`; };
+    pick(17);
+    ins.append(at('1-1', null, h('div', { class: 'vstack', style: { gap: '8px' } },
+      h('div', { class: 'calc', style: { gap: '8px', flexWrap: 'nowrap' } }, ...VG.G.map((g, k) => h('div', { class: 'vstack', style: { alignItems: 'center', gap: '2px' } },
+        filmstrip({ frames: g, w: 42 }), h('div', { style: { height: '4px', background: VG.GC[k], alignSelf: 'stretch', borderRadius: '2px' } }), h('span', { class: 'num', style: { color: VG.GC[k], fontSize: '12px' } }, `t′ = ${k}`)))),
+      h('div', { class: 'calc', style: { gap: '10px' } }, seg(['17 帧', '33 帧', '81 帧', '121 帧'], i => pick([17, 33, 81, 121][i])), out),
+      vgNote('时间卷积是因果的：只在左侧补零，位置 t 只读 t 及更早的帧。所以第 0 帧单独编码成第一格（它也能当作一张图片来编码），之后每 4 帧压成一格，帧数要满足 4k + 1。长视频分块编码时，每块把上一块末尾的特征缓存下来接着用，边界不会断开。'))));
+  }
+  ins.append(at('2-2', null, h('div', { class: 'vstack', style: { gap: '6px' } },
+    vgEq('空间 128 / 8 = 16，192 / 8 = 24；时间 17 → 5；编码器最后一层输出 32 个通道'),
+    vgEq('元素数：1,253,376 → 16 × 5 × 16 × 24 = 30,720，少 40.8 倍　＝ 256 × (3 / 16) × (4.25 / 5)'),
+    vgNote('理想的 4 × 8 × 8 = 256 倍要打两个折扣：通道从 3 变成 16，首帧单独占一格（17 帧变成 5 格而不是 4.25 格）。这里画的潜变量是示意：用每个 8×8 块的橙色程度代替真实通道。'))));
+  ins.append(at('3-3', null, h('div', { class: 'vstack', style: { gap: '6px' } },
+    vgEq('32 通道 = μ（前 16）+ log σ<sup>2</sup>（后 16）　　z = (μ − m<sub>c</sub>) / s<sub>c</sub>　　例：μ = 5，m<sub>c</sub> = 1，s<sub>c</sub> = 2 → z = 2'),
+    vgNote('训练 VAE 时从 N(μ, σ²) 里采样，推理时直接取均值 μ。每个通道再用一组固定的均值 m<sub>c</sub> 和标准差 s<sub>c</sub> 标准化，让潜变量的尺度接近标准高斯，和噪声的尺度相当；解码前先乘回来。'))));
+  {
+    const k = 2, m = L[k], cs = 11, c = h('canvas', { width: 24 * cs * 2, height: 16 * cs * 2, style: { width: 24 * cs + 'px', height: 16 * cs + 'px', border: '1px solid var(--line)' } });
+    const g = c.getContext('2d'); g.scale(2, 2);
+    let best = [0, 0, -1e9];
+    for (let r = 0; r < 8; r++) for (let q = 0; q < 12; q++) { const s = m[2 * r * 24 + 2 * q] + m[2 * r * 24 + 2 * q + 1] + m[(2 * r + 1) * 24 + 2 * q] + m[(2 * r + 1) * 24 + 2 * q + 1]; if (s > best[2]) best = [r, q, s]; }
+    for (let i = 0; i < 16; i++) for (let j = 0; j < 24; j++) { g.fillStyle = css(div(m[i * 24 + j], 2.4)); g.fillRect(j * cs, i * cs, cs, cs); }
+    g.strokeStyle = '#ffffff'; g.lineWidth = .5; for (let i = 0; i <= 16; i++) { g.beginPath(); g.moveTo(0, i * cs); g.lineTo(24 * cs, i * cs); g.stroke(); } for (let j = 0; j <= 24; j++) { g.beginPath(); g.moveTo(j * cs, 0); g.lineTo(j * cs, 16 * cs); g.stroke(); }
+    g.strokeStyle = '#33333399'; g.lineWidth = 1.2; for (let i = 0; i <= 16; i += 2) { g.beginPath(); g.moveTo(0, i * cs); g.lineTo(24 * cs, i * cs); g.stroke(); } for (let j = 0; j <= 24; j += 2) { g.beginPath(); g.moveTo(j * cs, 0); g.lineTo(j * cs, 16 * cs); g.stroke(); }
+    const [r, q] = best; g.strokeStyle = '#d6336c'; g.lineWidth = 2.4; g.strokeRect(2 * q * cs, 2 * r * cs, 2 * cs, 2 * cs);
+    g.strokeStyle = '#222'; g.lineWidth = 2; g.strokeRect(0, 0, 2 * cs, 2 * cs);
+    const cells = [[2 * r, 2 * q], [2 * r, 2 * q + 1], [2 * r + 1, 2 * q], [2 * r + 1, 2 * q + 1]].map(([a, b]) => a * 24 + b), tok = (k * 8 + r) * 12 + q;
+    ins.append(at('4-4', null, h('div', { class: 'calc', style: { gap: '22px', flexWrap: 'nowrap' } },
+      h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, `t′ = ${k} 这一格的 16 × 24 网格（粗线 = 2×2 块）`), c),
+      h('div', { class: 'vstack', style: { gap: '6px', maxWidth: '660px' } },
+        vgEq(`黑框（第一块）= 潜格 0, 1, 24, 25；红框（球）= 潜格 ${cells.join(', ')}`),
+        vgEq(`红框的块坐标 (t′, r, c) = (${k}, ${r}, ${q})　→　token 序号 (${k} × 8 + ${r}) × 12 + ${q} = ${tok}`),
+        vgEq('每块 4 格 × 16 通道 = 64 个数；5 × 8 × 12 = 480 个 token；480 × 64 = 30,720'),
+        vgNote('同一块的 4 个格在展平后的内存里并不相邻（相差 1 和 24），不能把连续 4 个数直接 reshape 成一块，要按 (t, h, w) 恢复邻接关系再拼通道。', '660px')))));
+  }
+  ins.append(at('5-5', null, h('div', { class: 'vstack', style: { gap: '6px' } },
+    vgEq('[480, 64] → reshape [5, 8, 12, 1, 2, 2, 16] → 交换轴 → [16, 5, 16, 24]　　块 (r, c) 内偏移 (u, v) → 潜格 (2r + u, 2c + v)'),
+    vgNote('还原只是重排，没有可学习参数；可学习的是输出头。注意它还原的是速度 v，不是像素：VAE 解码只在 50 步全部走完后做一次。'))));
+  st.append(h('div', { class: 'vstack', style: { gap: '4px', display: 'inline-flex' } }, rowA, rowB), ins);
+};
+
+/* 图 2.2　序列长度计算器：分辨率、帧数、VAE 倍率 → token 数与注意力配对数 */
+FIG.seqlen = (st, fig) => {
+  const RES = [[192, 128, '192×128（本书例子）'], [832, 480, '832×480'], [1280, 720, '1280×720'], [1280, 704, '1280×704']];
+  const FR = [17, 49, 81, 121], VAE = [{ n: 'Wan2.1 VAE · 4×8×8 · 16 通道', t: 4, s: 8, c: 16 }, { n: 'Wan2.2 VAE · 4×16×16 · 48 通道', t: 4, s: 16, c: 48 }];
+  let ri = 1, fi = 2, vi = 0;
+  const out = h('div', { class: 'calc', style: { gap: '24px', flexWrap: 'nowrap', alignItems: 'flex-start' } });
+  const draw = () => {
+    const [W, H] = RES[ri], T = FR[fi], v = VAE[vi], Tp = 1 + (T - 1) / v.t, Hp = H / v.s, Wp = W / v.s;
+    const ok = Hp % 2 === 0 && Wp % 2 === 0 && Number.isInteger(Hp) && Number.isInteger(Wp);
+    const N = Tp * Math.floor(Hp / 2) * Math.floor(Wp / 2), base = 32760;
+    out.innerHTML = '';
+    const bw = Math.max(2, Math.min(360, N / 120000 * 360));
+    out.append(
+      h('div', { class: 'citem' }, h('div', { class: 'cn' }, '潜变量'), cube({ w: Math.max(18, Wp / 2), hgt: Math.max(12, Hp / 2), d: Math.max(6, Tp * 1.2), fill: '#d8cbe6', dims: { h: String(Hp), w: String(Wp), d: String(Tp) } }), h('div', { class: 'cnote' }, `${v.c} 通道`)),
+      h('div', { class: 'vstack', style: { gap: '6px' } },
+        vgEq(`T′ = 1 + (${T} − 1) / ${v.t} = ${Tp}　　H′ = ${H} / ${v.s} = ${Hp}　　W′ = ${W} / ${v.s} = ${Wp}`),
+        ok ? vgEq(`token 数 N = ${Tp} × ${Hp / 2} × ${Wp / 2} = <b>${nfmt(N)}</b>　　每个头每层的注意力配对 N² = ${(N * N).toExponential(2).replace('e+', ' × 10^')}`)
+          : vgEq(`<span style="color:#c0392b">${Hp} 或 ${Wp} 不能被 2 整除：1×2×2 切块放不下。Wan2.2-5B 因此把 720p 定为 1280×704。</span>`),
+        ok ? h('div', { class: 'calc', style: { gap: '8px' } }, h('span', { class: 'lbl' }, 'N 的相对大小'), h('div', { style: { width: bw + 'px', height: '10px', background: 'var(--accent)', borderRadius: '2px' } }), h('span', { class: 'num' }, `${fmt(N / base, 2)} × 「480p · 81 帧 · Wan2.1」`)) : null,
+        vgNote('注意力的计算量随 N² 增长：帧数翻倍，注意力约变成 4 倍。更强的 VAE 压缩（Wan2.2 的 16×16）把空间 token 减到四分之一，注意力减到约十六分之一，代价是每个潜格要装下更多信息（48 个通道）。', '620px')));
+  };
+  st.append(h('div', { class: 'vstack', style: { gap: '8px' } },
+    h('div', { class: 'calc', style: { gap: '10px' } }, h('span', { class: 'lbl' }, '分辨率'), seg(RES.map(r => r[2]), i => { ri = i; draw(); }, ri)),
+    h('div', { class: 'calc', style: { gap: '10px' } }, h('span', { class: 'lbl' }, '帧数'), seg(FR.map(f => f + ' 帧'), i => { fi = i; draw(); }, fi), h('span', { class: 'lbl', style: { marginLeft: '14px' } }, 'VAE'), seg(VAE.map(v => v.n), i => { vi = i; draw(); }, vi)),
+    out));
+  draw();
+};
+
+/* 图 1.2　去噪过程中的变化：直接解码的 z、网络对终点的猜测 x̂₀、σ 与两个分量随步数怎样变 */
+FIG.denoise = (st, fig) => {
+  const L = VG.lat(), E = VG.eps(11), SG = VG.sig(50, 5), FR = [0, 2, 4, 6, 8, 10, 12, 14, 16], TW = 96, TH = 64, CW = 62;
+  const gid = f => VG.G.findIndex(g => g.includes(f)), xs = [...Array(51).keys()];
+  // 噪声活在潜空间：每个潜时间格一块 24×16 的彩色噪声，放大到画面尺寸，所以同一格的 4 帧共用同一块噪声
+  const r = vgRng(31);
+  const noiseC = VG.G.map(() => { const c = document.createElement('canvas'); c.width = 24; c.height = 16; const g = c.getContext('2d'), im = g.createImageData(24, 16); for (let i = 0; i < 384; i++) im.data.set([...[0, 1, 2].map(() => Math.max(0, Math.min(255, 128 + 70 * vgGauss(r)))), 255], i * 4); g.putImageData(im, 0, 0); return c; });
+  const bg = document.createElement('canvas'); bg.width = VG.W; bg.height = VG.H; vgDraw(bg.getContext('2d'), 0, 1, { p: [-100, -100] });
+  const comp = document.createElement('canvas'); comp.width = VG.W; comp.height = VG.H; const cg = comp.getContext('2d');
+  const blurInto = (src, g, kb) => {                // 逐级减半缩小再放大 = 低通模糊（不依赖 ctx.filter）
+    const tw = Math.max(3, Math.round(VG.W / kb)), th = Math.max(2, Math.round(VG.H / kb));
+    let cur = src, cw = VG.W, ch = VG.H;
+    while (cw / 2 >= tw) { const n = document.createElement('canvas'); n.width = Math.round(cw / 2); n.height = Math.round(ch / 2); n.getContext('2d').drawImage(cur, 0, 0, n.width, n.height); cur = n; cw = n.width; ch = n.height; }
+    const n = document.createElement('canvas'); n.width = tw; n.height = th; const ng = n.getContext('2d'); ng.imageSmoothingQuality = 'high'; ng.drawImage(cur, 0, 0, tw, th);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(n, 0, 0, TW, TH);
+  };
+  const mkRow = () => FR.map(() => h('canvas', { width: TW, height: TH, style: { width: CW + 'px', height: Math.round(CW / 1.5) + 'px', borderRadius: '2px', border: '1px solid var(--line)' } }));
+  const rowZ = mkRow(), rowX = mkRow();
+  const drawZ = s => rowZ.forEach((c, k) => { const g = c.getContext('2d'), f = FR[k]; g.globalAlpha = 1; g.drawImage(VG.frames()[f], 0, 0, TW, TH); g.globalAlpha = s; g.drawImage(noiseC[gid(f)], 0, 0, TW, TH); g.globalAlpha = 1; });
+  const drawX = s => {                              // 模拟真实网络：高噪声时只能猜「所有可能视频的平均」，越往后越清楚
+    const kb = 1 + 20 * s * s, a = Math.min(1, .08 + (1 - s) * 2.2);
+    rowX.forEach((c, k) => { cg.globalAlpha = 1; cg.drawImage(bg, 0, 0); cg.globalAlpha = a; cg.drawImage(VG.frames()[FR[k]], 0, 0); cg.globalAlpha = 1; blurInto(comp, c.getContext('2d'), kb); });
+  };
+  // 两个被跟踪的分量：t′ = 2 里球所在的格，和左上角的天空
+  let ib = 0; L[2].forEach((v, i) => { if (v > L[2][ib]) ib = i; });
+  const isky = 2, path = i0 => SG.map(s => (1 - s) * L[2][i0] + s * E[2][i0]), PB = path(ib), PS = path(isky);
+  const lo = Math.floor(Math.min(...PB, ...PS) * 2) / 2 - .5, hi = Math.ceil(Math.max(...PB, ...PS) * 2) / 2 + .5;
+  const cube_ = h('div'), chS = h('div'), chC = h('div');
+  const lab = h('span', { class: 'big-eq', style: { fontSize: '13.5px', minWidth: '360px' } });
+  const sl = h('input', { type: 'range', min: 0, max: 50, value: 0, style: { width: '260px' } });
+  let I = 0, timer = null;
+  const upd = i => {
+    I = i; sl.value = i; const s = SG[i], ds = i ? SG[i] - SG[i - 1] : 0;
+    lab.innerHTML = `第 ${i} / 50 步　σ = ${fmt(s, 3)}　本步 Δσ = ${i ? fmt(ds, 3) : '—'}`;
+    drawZ(s); drawX(s);
+    cube_.innerHTML = ''; cube_.append(h('div', { class: 'citem' }, h('div', { class: 'cn', html: 'z<sub>σ</sub>（1 个通道）' }), latCube(VG.mix(L, E, s), { w: 66, hgt: 44, d: 26 })));
+    chS.innerHTML = ''; chS.append(h('span', { class: 'lbl' }, 'σ 随步数（shift = 5）'), vgPlot({ w: 230, h: 140, xr: [0, 50], yr: [0, 1], xt: [0, 25, 50], yt: [0, .5, 1], xl: '步', series: [{ x: xs, y: SG, c: '#ddd' }, { x: xs.slice(0, i + 1), y: SG.slice(0, i + 1), c: '#8a2b1f' }], pts: [[i, s, '', '#8a2b1f']] }));
+    chC.innerHTML = ''; chC.append(h('span', { class: 'lbl' }, '两个分量的取值'), vgPlot({ w: 230, h: 140, xr: [0, 50], yr: [lo, hi], xt: [0, 25, 50], yt: [lo, 0, hi], zero: true, xl: '步',
+      series: [{ x: xs, y: PB, c: '#f2c9c2', dash: '3 3' }, { x: xs, y: PS, c: '#c6d6ea', dash: '3 3' }, { x: xs.slice(0, i + 1), y: PB.slice(0, i + 1), c: '#c0392b' }, { x: xs.slice(0, i + 1), y: PS.slice(0, i + 1), c: '#2f62a8' }],
+      pts: [[i, PB[i], i > 40 ? '' : '球', '#c0392b', -4], [i, PS[i], i > 40 ? '' : '天空', '#2f62a8', 20]] }));
+  };
+  const stop = () => { clearInterval(timer); timer = null; btn.textContent = '▶ 连续走 50 步'; };
+  const btn = h('button', { class: 'play', style: { padding: '4px 12px' }, onclick: () => { if (timer) return stop(); if (I >= 50) upd(0); btn.textContent = '❚❚ 暂停'; timer = setInterval(() => { if (I >= 50) return stop(); upd(I + 1); }, 50); } }, '▶ 连续走 50 步');
+  sl.addEventListener('input', () => { stop(); upd(+sl.value); });
+  const rowLab = (t) => h('span', { class: 'lbl', style: { width: '150px', whiteSpace: 'normal', lineHeight: '1.35' }, html: t });
+  const strip = (lb, cs) => h('div', { class: 'calc', style: { gap: '3px', flexWrap: 'nowrap' } }, rowLab(lb), ...cs);
+  const idx = h('div', { class: 'calc', style: { gap: '3px', flexWrap: 'nowrap' } }, h('span', { style: { width: '150px' } }), ...FR.map(f => h('span', { class: 'num', style: { width: CW + 2 + 'px', textAlign: 'center', fontSize: '10.5px', color: VG.GC[gid(f)] } }, `帧 ${f}`)));
+  st.append(h('div', { class: 'vstack', style: { gap: '8px' } },
+    h('div', { class: 'calc', style: { gap: '12px' } }, btn, sl, lab),
+    strip('把此刻的 z<sub>σ</sub><br>直接解码', rowZ),
+    strip('网络此刻的猜测<br>x̂<sub>0</sub> = z<sub>σ</sub> − σ·v̂', rowX), idx,
+    h('div', { class: 'calc', style: { gap: '22px', flexWrap: 'nowrap', alignItems: 'flex-start', marginTop: '4px' } }, cube_, h('div', { class: 'vstack' }, chS), h('div', { class: 'vstack' }, chC),
+      vgNote('每一步都同时改整段 17 帧。上排：噪声住在潜空间，同一潜时间格（同色帧号）的 4 帧共用一块噪声，随 σ 线性褪去。下排：高噪声时网络只能猜出所有符合提示的视频的平均，于是先有天空和地面，再有一团模糊的球，最后才有清楚的边缘。右图：每个分量沿直线从噪声值走到终点，但 shift 让前面的步子很小，所以按步数看是一条弯线。', '260px'))));
+  upd(0);
+  const CK = [0, 25, 40, 47, 50];
+  return { step: k => { stop(); upd(CK[k]); } };
+};
+/* 小折线图：xs、ys 为数组，pts 为要打点的 [x, y, 标签] */
+function vgPlot(o) {
+  const NS = 'http://www.w3.org/2000/svg', W = o.w || 300, H = o.h || 170, L = 40, R = 14, T = o.yl ? 24 : 12, B = 28;
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', W); svg.setAttribute('height', H);
+  const add = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.append(e); return e; };
+  const [x0, x1] = o.xr, [y0, y1] = o.yr, X = x => L + (x - x0) / (x1 - x0) * (W - L - R), Y = y => T + (1 - (y - y0) / (y1 - y0)) * (H - T - B);
+  add('line', { x1: L, y1: H - B, x2: W - R, y2: H - B, stroke: '#9aa3ab' }); add('line', { x1: L, y1: T, x2: L, y2: H - B, stroke: '#9aa3ab' });
+  for (const v of o.yt || [y0, y1]) add('text', { x: L - 5, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#7b8590' }, v);
+  for (const v of o.xt || [x0, x1]) add('text', { x: X(v), y: H - B + 14, 'text-anchor': 'middle', 'font-size': 11, fill: '#7b8590' }, v);
+  if (o.xl) add('text', { x: W - R, y: H - 2, 'text-anchor': 'end', 'font-size': 11.5, fill: '#5b6670' }, o.xl);
+  if (o.yl) add('text', { x: L - 4, y: 12, 'font-size': 11.5, fill: '#5b6670' }, o.yl);
+  if (o.zero) add('line', { x1: L, y1: Y(0), x2: W - R, y2: Y(0), stroke: '#e4e4e4' });
+  for (const s of o.series || []) add('polyline', { points: s.x.map((x, i) => `${X(x)},${Y(s.y[i])}`).join(' '), fill: 'none', stroke: s.c, 'stroke-width': s.w || 2, 'stroke-dasharray': s.dash || '' });
+  for (const [x, y, t, c, dy] of o.pts || []) { add('circle', { cx: X(x), cy: Y(y), r: 3.8, fill: '#fff', stroke: c || '#8a2b1f', 'stroke-width': 1.8 }); if (t) add('text', { x: X(x) + 6, y: Y(y) - 6 + (dy || 0), 'font-size': 11.5, fill: c || '#8a2b1f' }, t); }
+  return svg;
+}
+
+/* 图 3.1　扩散与流匹配：同一个数手算 DDPM、流匹配训练、欧拉采样与时间偏移 */
+FIG.vgFM = (st, fig) => {
+  const L = VG.lat(), E = VG.eps(11), U = L.map((m, k) => m.map((v, i) => E[k][i] - v)), r = vgRng(4);
+  const P = U.map(m => m.map(v => v + .45 * vgGauss(r)));
+  const lc = (name, maps, note, attrs = {}, o = {}) => h('div', Object.assign({ class: 'citem' }, attrs), h('div', { class: 'cn', html: name }), latCube(maps, o), note ? h('div', { class: 'cnote', html: note }) : null);
+  const rowA = h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0' } },
+    h('span', { class: 'lbl', style: { width: '40px' } }, '训练'),
+    h('div', { class: 'vstack', style: { gap: '2px' } }, lc('干净 z<sub>0</sub>', L, '', { 'data-f': '0,1' }, { hgt: 26, w: 40, d: 16 }), lc('噪声 ε', E, '', { 'data-f': '0,1' }, { hgt: 26, w: 40, d: 16 })),
+    link('按 σ 混合', 'z<sub>σ</sub> = (1−σ)z<sub>0</sub> + σε', { kind: 'op', attrs: { 'data-f': '1' } }),
+    lc('z<sub>σ</sub>（σ = 0.5）', VG.mix(L, E, .5), '', { 'data-f': '1' }),
+    link('DiT', '+ 文本 + σ', { kind: 'llm', stack: true }),
+    lc('预测 v̂', P, '', { 'data-f': '1' }),
+    h('span', { class: 'big-eq', style: { margin: '0 8px', fontSize: '13px' } }, '‖v̂ − u‖²'),
+    lc('目标 u = ε − z<sub>0</sub>', U, '', { 'data-f': '1' }));
+  const rowB = h('div', { class: 'cflow', 'data-s': '2', style: { flexWrap: 'nowrap', gap: '0', marginTop: '8px' } },
+    h('span', { class: 'lbl', style: { width: '40px' } }, '推理'),
+    lc('z<sub>1</sub> = ε', E, '', { 'data-f': '2' }),
+    link('DiT', '预测 v', { kind: 'llm', stack: true, attrs: { 'data-f': '2' } }),
+    link('z ← z + Δσ·v', 'σ: 1 → 0', { kind: 'op', attrs: { 'data-f': '2,3' } }),
+    lc('z<sub>0</sub>', L, '', { 'data-f': '2' }),
+    h('span', { class: 'note', style: { marginLeft: '12px', maxWidth: '300px' } }, '推理时没有 z₀，只能从噪声出发沿预测的速度一步步走回来。'));
+  const ins = h('div', { class: 'insets' });
+  ins.append(at('0-0', null, h('div', { class: 'vstack', style: { gap: '6px' } },
+    vgEq('取一个分量：干净值 x<sub>0</sub> = 2，噪声 ε = −1，累计保真系数 ᾱ = 0.64'),
+    vgEq('DDPM 加噪：x<sub>t</sub> = √ᾱ · x<sub>0</sub> + √(1−ᾱ) · ε = 0.8 × 2 + 0.6 × (−1) = 1　　网络学预测 ε'),
+    vgEq('反解：x̂<sub>0</sub> = (x<sub>t</sub> − 0.6 ε̂) / 0.8 = (1 + 0.6) / 0.8 = 2'),
+    vgNote('经典扩散（DDPM）的两个系数平方和为 1（保方差），网络预测加进去的噪声。噪声很大时 √ᾱ 很小，ε̂ 的误差在反解时被放大，所以要走很多小步。'))));
+  ins.append(at('1-1', null, h('div', { class: 'calc', style: { gap: '22px', flexWrap: 'nowrap' } },
+    vgPlot({ xr: [0, 1], yr: [-1.2, 2.2], xt: [0, .5, 1], yt: [-1, 0, 1, 2], zero: true, xl: 'σ', yl: 'z', series: [{ x: [0, 1], y: [2, -1], c: '#2f62a8' }], pts: [[0, 2, 'x₀ = 2'], [.5, .5, '0.5'], [1, -1, 'ε = −1']] }),
+    h('div', { class: 'vstack', style: { gap: '6px', maxWidth: '600px' } },
+      vgEq('流匹配：z<sub>σ</sub> = (1 − σ) x<sub>0</sub> + σ ε = 2 − 3σ；σ = 0.5 时 z = 0.5'),
+      vgEq('目标速度 u = dz/dσ = ε − x<sub>0</sub> = −3；若预测 −2，损失 (−2 − (−3))² = 1'),
+      vgNote('两端用直线连起来，网络学这条直线的斜率。每次训练随机抽一个 σ，一次前向就给出全部 30,720 个分量的速度，不需要走完整条路径。同一个 z<sub>σ</sub> 可能来自很多对 (x<sub>0</sub>, ε)，网络学到的是它们的条件平均速度，所以真实的采样轨迹是弯的。', '600px')))));
+  {
+    const K = [1, 2, 4, 10, 50].map(k => [k, (1 - 1 / k) ** k]);
+    ins.append(at('2-2', null, h('div', { class: 'calc', style: { gap: '22px', flexWrap: 'nowrap' } },
+      vgPlot({ xr: [1, 0], yr: [-1.2, 2.2], xt: [1, .5, 0], yt: [-1, 0, 1, 2], zero: true, xl: 'σ（从 1 走到 0）', series: [{ x: [1, 0], y: [-1, 2], c: '#2f62a8', dash: '4 3' }], pts: [[1, -1, '起点 −1'], [.5, .5, '0.5'], [0, 2, '2']] }),
+      h('div', { class: 'vstack', style: { gap: '6px', maxWidth: '600px' } },
+        vgEq('Δσ = −0.5：−1 + (−0.5) × (−3) = 0.5　→　0.5 + (−0.5) × (−3) = 2'),
+        vgEq(`弯曲的场 dz/dσ = z，从 z = 1 走到 σ = 0：${K.map(([k, v]) => `${k} 步 ${fmt(v, 3)}`).join('，')}，精确值 e<sup>−1</sup> = 0.368`),
+        vgNote('步长为负、速度为负，乘积为正：这是最常见的符号错误。直线场一步就准；轨迹越弯，欧拉法每步的误差越大，需要的步数越多。蒸馏（第 7 章）的目标就是把轨迹「拉直」，用 4 步甚至 1 步走完。', '600px')))));
+  }
+  {
+    const box = h('div');
+    const draw = s => {
+      const g1 = VG.sig(50, 1), gs = VG.sig(50, s), n = gs.slice(0, 50).filter(v => v > .5).length, xs = [...Array(51).keys()];
+      box.innerHTML = '';
+      box.append(h('div', { class: 'calc', style: { gap: '22px', flexWrap: 'nowrap' } },
+        vgPlot({ w: 320, xr: [0, 50], yr: [0, 1], xt: [0, 25, 50], yt: [0, .5, 1], xl: '第几步', yl: 'σ', series: [{ x: xs, y: g1, c: '#bbb' }, { x: xs, y: gs, c: '#8a2b1f' }] }),
+        h('div', { class: 'vstack', style: { gap: '6px', maxWidth: '560px' } },
+          vgEq(`σ′ = sσ / (1 + (s − 1)σ)，s = ${s}：50 步中有 ${n} 步在 σ > 0.5 的高噪声区（s = 1 时 25 步）`),
+          vgNote('同样的 σ 对大分辨率视频「不够吵」：相邻 token 高度冗余，加了噪声也能从邻居猜回来，构图在很高的噪声下就已经定了。shift 把更多步数留给高噪声段，专门决定构图和运动。Wan2.1 推理脚本默认 s = 5，480p 图生视频用 3；SD3 也按分辨率调这个值。', '560px'))));
+    };
+    const sg = seg(['s = 1', 's = 3', 's = 5', 's = 12'], i => draw([1, 3, 5, 12][i]), 2);
+    ins.append(at('3-3', null, h('div', { class: 'vstack', style: { gap: '8px' } }, sg, box)));
+    draw(5);
+  }
+  st.append(h('div', { class: 'vstack', style: { gap: '4px' } }, rowA, rowB), ins);
+};
+
+/* 图 4.1　DiT 的一层：调制、3D RoPE 自注意力、交叉注意力、前馈 */
+FIG.dit = (st, fig) => {
+  const L = VG.lat();
+  const tokCube = (nm, att) => cubeItem(nm, { w: 36, hgt: 66, d: 12, fill: '#c9d9ef', dims: { h: '480', w: '1536' } }, '', att);
+  const plus = () => h('span', { class: 'big-eq', style: { padding: '2px 7px', margin: '0 2px', fontSize: '14px' } }, '+');
+  const n1 = net('① 自注意力', '调制 · 3D RoPE · 12 头', { kind: 'attn', attrs: { 'data-f': '0,1,2' } });
+  const n2 = net('② 交叉注意力', 'Q 视频 · K/V 文本', { kind: 'attn', attrs: { 'data-f': '3' } });
+  const n3 = net('③ 前馈', '调制 · 1536 → 8960 → 1536', { kind: 'mlp' });
+  const txt = cubeItem('文本 C', { w: 34, hgt: 48, d: 12, fill: '#f1dcc2', dims: { h: '512', w: '1536' } }, '', { 'data-s': '3', 'data-f': '3' });
+  const mod = cubeItem('调制 [6, 1536]', { w: 70, hgt: 36, d: 8, rows: [0, 1, 2, 3, 4, 5].map(i => ({ fill: i < 3 ? ['#d9cdea', '#e6dcf2', '#f1ebf8'][i] : ['#d4e5d0', '#e1eedd', '#eef6ec'][i - 3] })), dims: { h: '6', w: '1536' } }, '自注意力 3 组 · 前馈 3 组', { 'data-s': '4', 'data-f': '4' });
+  const tnet = net('时间 MLP', 'σ → 正弦 256 维 → 6 × 1536', { kind: 'mlp', attrs: { 'data-s': '4', 'data-f': '4' } });
+  const main = h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0', marginTop: '8px' } },
+    tokCube('x', { 'data-f': '0' }), car(), n1, plus(), car(), n2, plus(), car(), n3, plus(), car(), tokCube('x′', {}), h('span', { class: 'lbl', style: { marginLeft: '8px' } }, '× 30 层'));
+  const top = h('div', { class: 'cflow', style: { flexWrap: 'nowrap', justifyContent: 'center', gap: '0', minHeight: '96px' } }, txt);
+  const bot = h('div', { class: 'cflow', 'data-s': '4', style: { flexWrap: 'nowrap', justifyContent: 'center', gap: '0', marginTop: '30px' } }, tnet, car(), mod);
+  fig.wire(txt, n2, { s: '3', from: 'b', to: 't', label: 'K、V' });
+  fig.wire(mod, n1, { s: '4', from: 't', to: 'b', label: '缩放 · 平移 · 门控' });
+  fig.wire(mod, n3, { s: '4', from: 't', to: 'b' });
+  const ins = h('div', { class: 'insets' });
+  // 0：token 的三维坐标
+  const NT = 5, NH = 8, NW = 12, pooled = L.map(m => { const o = new Float32Array(96); for (let r = 0; r < 8; r++) for (let c = 0; c < 12; c++) o[r * 12 + c] = (m[2 * r * 24 + 2 * c] + m[2 * r * 24 + 2 * c + 1] + m[(2 * r + 1) * 24 + 2 * c] + m[(2 * r + 1) * 24 + 2 * c + 1]) / 4; return o; });
+  const ballAt = t => { let b = 0; pooled[t].forEach((v, i) => { if (v > pooled[t][b]) b = i; }); return [Math.floor(b / 12), b % 12]; };
+  const [qr, qc] = ballAt(2), [kr, kc] = ballAt(1), qi = (2 * 8 + qr) * 12 + qc, ki = (1 * 8 + kr) * 12 + kc;
+  const grid = (hiQ, hiK) => {
+    const cs = 9, c = h('canvas', { width: (NW * cs * NT + 12 * (NT - 1)) * 2, height: NH * cs * 2, style: { width: (NW * cs * NT + 12 * (NT - 1)) + 'px', height: NH * cs + 'px' } });
+    const g = c.getContext('2d'); g.scale(2, 2);
+    for (let t = 0; t < NT; t++) { const ox = t * (NW * cs + 12); for (let r = 0; r < NH; r++) for (let q = 0; q < NW; q++) { g.fillStyle = css(div(pooled[t][r * 12 + q], 2.4)); g.fillRect(ox + q * cs, r * cs, cs - .6, cs - .6); }
+      if (hiQ && t === 2) { g.strokeStyle = '#d6336c'; g.lineWidth = 2; g.strokeRect(ox + qc * cs - 1, qr * cs - 1, cs + 1.4, cs + 1.4); }
+      if (hiK && t === 1) { g.strokeStyle = '#2f62a8'; g.lineWidth = 2; g.strokeRect(ox + kc * cs - 1, kr * cs - 1, cs + 1.4, cs + 1.4); } }
+    return h('div', { class: 'vstack' }, c, h('div', { class: 'calc', style: { gap: '0', justifyContent: 'space-between', width: (NW * cs * NT + 12 * (NT - 1)) + 'px' } }, ...[0, 1, 2, 3, 4].map(t => h('span', { class: 'num', style: { fontSize: '11px', width: NW * cs + 'px', textAlign: 'center', color: VG.GC[t] } }, `t′ = ${t}`))));
+  };
+  ins.append(at('0-0', null, h('div', { class: 'calc', style: { gap: '20px', flexWrap: 'nowrap' } }, grid(true, false),
+    h('div', { class: 'vstack', style: { gap: '6px', maxWidth: '420px' } },
+      vgEq(`球所在的 token：(t′, h, w) = (2, ${qr}, ${qc})`), vgEq(`序号 = (2 × 8 + ${qr}) × 12 + ${qc} = ${qi}`),
+      vgNote('480 个 token 按 (时间, 行, 列) 展平成一维序列。相邻列差 1，相邻行差 12，相邻时间差 96：一维序号本身不知道这三个方向，位置要另外告诉模型。', '420px')))));
+  // 1：3D RoPE
+  {
+    const band = h('div', { class: 'vstack', style: { gap: '2px' } }, h('span', { class: 'lbl' }, '一个头的 q（128 维）按通道分三段'),
+      cube({ w: 256, hgt: 16, d: 8, tex: texVBands([[44, '#c0392b'], [42, '#2f62a8'], [42, '#2b8a3e']], 128), dims: { w: '128' } }),
+      h('div', { class: 'calc', style: { gap: '0', width: '256px' } }, h('span', { class: 'num', style: { width: 256 * 44 / 128 + 'px', color: '#c0392b', fontSize: '11.5px' } }, '时间 44'), h('span', { class: 'num', style: { width: 256 * 42 / 128 + 'px', color: '#2f62a8', fontSize: '11.5px' } }, '高 42'), h('span', { class: 'num', style: { width: 256 * 42 / 128 + 'px', color: '#2b8a3e', fontSize: '11.5px' } }, '宽 42')));
+    ins.append(at('1-1', null, h('div', { class: 'calc', style: { gap: '24px', flexWrap: 'nowrap' } }, band,
+      h('div', { class: 'vstack', style: { gap: '6px', maxWidth: '600px' } },
+        vgEq('128 − 4 × ⌊128 / 6⌋ = 44 维给时间，2 × ⌊128 / 6⌋ = 42 维各给高、宽'),
+        vgEq(`q 在 (2, ${qr}, ${qc})，k 在 (1, ${kr}, ${kc})：q·k 只依赖相对位移 (${2 - 1}, ${qr - kr}, ${qc - kc})`),
+        vgNote('每两维是一个旋转平面，第 j 个平面转过 位置 × 10000<sup>−2j/d</sup> 弧度。q 转 a、k 转 b，点积里只剩 b − a。三段各用自己那条轴的坐标旋转，所以注意力分数同时编码了时间、高、宽三个方向的相对距离，换分辨率也不用重学位置表。V 不旋转。', '600px')))));
+  }
+  // 2：自注意力与它的代价
+  {
+    const C = [['本书例子', 480], ['480p · 81 帧', 32760], ['720p · 81 帧', 75600]], D = 5120, F = 13824, NL = 40;
+    const box = h('div');
+    const draw = i => {
+      const N = C[i][1], lin = 2 * N * (6 * D * D + 2 * D * F), att = 4 * N * N * D, tot = (lin + att) * NL;
+      box.innerHTML = '';
+      box.append(h('div', { class: 'vstack', style: { gap: '6px' } },
+        vgEq(`N = ${nfmt(N)}：每头每层 N² = ${(N * N).toExponential(2).replace('e+', ' × 10^')} 个配对`),
+        vgEq(`Wan2.1-14B（宽 5120、40 层）一次前向 ≈ ${fmt(tot / 1e15, 2)} PFLOPs，注意力占 ${pct(att / (lin + att), 0)}　×　50 步 × 2（CFG）= ${fmt(tot * 100 / 1e15, 0)} PFLOPs`),
+        h('div', { class: 'calc', style: { gap: '0' } }, h('div', { style: { width: 360 * lin / (lin + att) + 'px', height: '12px', background: '#9aa7b4' } }), h('div', { style: { width: 360 * att / (lin + att) + 'px', height: '12px', background: '#8a2b1f' } }), h('span', { class: 'note', style: { marginLeft: '8px' } }, '灰 = 线性层，红 = 注意力'))));
+    };
+    ins.append(at('2-2', null, h('div', { class: 'calc', style: { gap: '22px', flexWrap: 'nowrap', alignItems: 'flex-start' } },
+      h('div', { class: 'vstack', style: { gap: '8px' } }, grid(true, true), seg(C.map(c => c[0]), draw, 1)),
+      h('div', { class: 'vstack', style: { gap: '6px', maxWidth: '560px' } }, box,
+        vgNote(`全 3D 注意力里，球所在的查询（红框）可以直接读上一格球的位置（蓝框），不管它在哪。若拆成「每格内的空间注意力 + 同一位置跨时间」，本例配对从 480² = 230,400 降到 5 × 96² + 96 × 5² = 48,480，但斜向运动要分两跳传递。只算矩阵乘法的粗估。`, '560px')))));
+    draw(1);
+  }
+  ins.append(at('3-3', null, h('div', { class: 'calc', style: { gap: '14px', flexWrap: 'nowrap' } },
+    cubeItem('Q（视频）', { w: 22, hgt: 66, d: 8, fill: 'var(--q)', dims: { h: '480', w: '128' } }), h('span', { class: 'big-eq' }, '×'),
+    cubeItem('Kᵀ（文本）', { w: 66, hgt: 22, d: 8, fill: 'var(--k)', dims: { h: '128', w: '512' } }), h('span', { class: 'big-eq' }, '→'),
+    cubeItem('权重', { w: 66, hgt: 66, d: 8, fill: '#e7d3cf', dims: { h: '480', w: '512' } }), h('span', { class: 'big-eq' }, '×'),
+    cubeItem('V（文本）', { w: 22, hgt: 66, d: 8, fill: 'var(--v)', dims: { h: '512', w: '128' } }), h('span', { class: 'big-eq' }, '→'),
+    cubeItem('输出', { w: 22, hgt: 66, d: 8, fill: '#c9d9ef', dims: { h: '480', w: '128' } }),
+    vgNote('查询来自视频，键和值来自文本：输出行数等于查询数，所以文本不会变成额外的帧。例：「向右」这一列权重 0.6、它的 V 某维为 2，贡献 1.2。每个头一份，12 个头拼回 1536 维，再经残差加回 x。文本的 K、V 每步都一样，可以缓存。', '380px'))));
+  ins.append(at('4-4', null, h('div', { class: 'vstack', style: { gap: '6px' } },
+    vgEq('h = (1 + scale) ⊙ LN(x) + shift　　　x ← x + gate ⊙ Attn(h)'),
+    vgEq('例：LN(x) = 2，scale = 0.5，shift = −1 → h = 1.5 × 2 − 1 = 2；Attn 输出 4，gate = 0.25 → 写回 1'),
+    vgNote('σ 经正弦编码和 MLP 变成 6 组 1536 维向量，所有 token 共用。Wan2.1 的这个 MLP 由 30 层共享，每层只另学一组 6 × 1536 的偏置，比每层一个 MLP 省参数。gate 初始化为 0 时整个块是恒等映射（DiT 的 adaLN-Zero），深层网络从「什么都不做」开始训练，更稳定。'))));
+  st.append(h('div', { class: 'vstack', style: { gap: '0', display: 'inline-flex', alignItems: 'center' } }, top, main, bot), ins);
+};
+
+/* 图 5.1　无分类器引导：两路预测与外推 */
+FIG.cfg = (st, fig) => {
+  const L = VG.lat(), E = VG.eps(11), r = vgRng(9);
+  const vc = L.map((m, k) => m.map((v, i) => E[k][i] - v)), vu = vc.map(m => m.map(v => .45 * v + .5 * vgGauss(r)));
+  const z = VG.mix(L, E, .7);
+  const outC = h('div', { class: 'citem', 'data-s': '1', 'data-f': '1' }, h('div', { class: 'cn' }, '引导后的 v'), latCube(vc.map((m, k) => m.map((v, i) => vu[k][i] + 5 * (v - vu[k][i]))), { fill: '#d9e6c9' }), h('div', { class: 'cnote' }, 'w = 5'));
+  const branch = (lab, p, maps, f) => h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0' } },
+    h('span', { class: 'tok', style: { fontSize: '12.5px', minWidth: '150px' } }, p), car(), net('DiT', lab, { kind: 'llm', stack: true }), car(),
+    h('div', { class: 'citem', 'data-f': f }, h('div', { class: 'cn', html: lab === '正向提示' ? 'v<sub>c</sub>' : 'v<sub>u</sub>' }), latCube(maps, { fill: '#d9e6c9' })));
+  const top = branch('正向提示', '橙球向右落地，弹起一次', vc, '0'), bottom = branch('负向提示', '静态，模糊，过曝…', vu, '0');
+  const comb = net('v<sub>u</sub> + w (v<sub>c</sub> − v<sub>u</sub>)', '逐元素', { kind: 'op', attrs: { 'data-s': '1', 'data-f': '1' } });
+  const layout = h('div', { class: 'calc', style: { gap: '18px', flexWrap: 'nowrap' } },
+    h('div', { class: 'citem' }, h('div', { class: 'cn', html: '同一个 z<sub>σ</sub>' }), latCube(z)),
+    h('div', { class: 'vstack', style: { gap: '8px' } }, top, bottom), comb, outC);
+  fig.wire(top.lastChild, comb, { s: '1' }); fig.wire(bottom.lastChild, comb, { s: '1' }); fig.wire(comb, outC, { s: '1' });
+  const ins = h('div', { class: 'insets' });
+  ins.append(at('0-0', null, h('div', { class: 'vstack', style: { gap: '6px' } },
+    vgEq('取一个分量：v<sub>u</sub> = 0.2，v<sub>c</sub> = 0.6，差 Δv = 0.4 就是「这句提示」带来的改变'),
+    vgNote('训练时以一定概率（如 10%）把文本换成空文本，同一个网络就学会了有条件和无条件两种预测。推理时两路必须用同一个 z<sub>σ</sub> 和同一个 σ，差值才只反映文本的作用。Wan 默认的基准分支不是空文本，而是一长串中文负向提示（色调艳丽、过曝、静态、细节模糊……），差值方向因此还会远离这些毛病。'))));
+  {
+    const NS = 'http://www.w3.org/2000/svg', S = 260;
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', S + 40); svg.setAttribute('height', S * .62);
+    const lab = h('span', { class: 'big-eq', style: { fontSize: '13.5px' } }), sl = h('input', { type: 'range', min: 1, max: 9, step: .5, value: 3, style: { width: '200px' } });
+    const U = [70, -18], Cc = [105, -52], O = [20, S * .62 - 20];
+    const draw = () => {
+      const w = +sl.value, V = [U[0] + w * (Cc[0] - U[0]), U[1] + w * (Cc[1] - U[1])];
+      svg.innerHTML = '<defs><marker id="cfgah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>';
+      const ln = (a, b, c, t, dash) => { const e = document.createElementNS(NS, 'line'); Object.entries({ x1: O[0] + a[0], y1: O[1] + a[1], x2: O[0] + b[0], y2: O[1] + b[1], stroke: c, 'stroke-width': 2.2, 'marker-end': 'url(#cfgah)', 'stroke-dasharray': dash || '' }).forEach(([k, v]) => e.setAttribute(k, v)); svg.append(e); if (t) { const x = document.createElementNS(NS, 'text'); x.setAttribute('x', O[0] + b[0] + 4); x.setAttribute('y', O[1] + b[1] - 4); x.setAttribute('font-size', 12.5); x.setAttribute('fill', c); const [m, sb] = t.split('_'); x.append(m); if (sb) { const ts = document.createElementNS(NS, 'tspan'); ts.setAttribute('font-size', 9.5); ts.setAttribute('dy', 3); ts.textContent = sb; x.append(ts); } svg.append(x); } };
+      ln([0, 0], U, '#9aa3ab', 'v_u'); ln([0, 0], Cc, '#2f62a8', 'v_c'); ln(U, [Math.min(V[0], S + 10), Math.max(V[1], -S * .62 + 25)], '#8a2b1f', `w = ${w}`, '5 3');
+      lab.innerHTML = `0.2 + ${w} × (0.6 − 0.2) = ${fmt(.2 + w * .4, 1)}`;
+    };
+    sl.addEventListener('input', draw); draw();
+    ins.append(at('1-1', null, h('div', { class: 'calc', style: { gap: '22px', flexWrap: 'nowrap' } }, svg,
+      h('div', { class: 'vstack', style: { gap: '6px', maxWidth: '560px' } }, h('span', { class: 'lbl' }, '拖动引导系数 w'), sl, lab,
+        vgNote('w = 1 就是条件分支本身；w > 1 沿 Δv 方向外推，画面更贴提示、对比更强。Wan2.1 默认 w = 5。太大时预测离开训练见过的范围：颜色过饱和、运动僵住或抖动。有的模型在低噪声段换更小的 w，Wan2.2 的两个专家就各用一个系数。', '560px')))));
+  }
+  ins.append(at('2-2', null, h('div', { class: 'vstack', style: { gap: '6px' } },
+    vgEq('50 步 × 2 路 = 100 次 DiT 前向；把两路拼成 batch = 2 只是省调度，计算量不变'),
+    vgNote('CFG 让推理成本翻倍。办法：把引导蒸馏进模型（训练一个学生直接输出 v<sub>u</sub> + w Δv，一路即可）；或者在部分步骤跳过无条件分支。第 7 章把这些加速手段放在一起算。'))));
+  st.append(layout, ins);
+};
+
+/* 图 5.2　图生视频（Wan2.1 I2V）：首帧条件怎样进入 DiT */
+FIG.i2v = (st, fig) => {
+  const L = VG.lat(), E = VG.eps(11), zero = new Float32Array(384);
+  const Y = [L[0], ...[1, 2, 3, 4].map(() => L[0].map(v => v * 0 - .35))];   // 示意：首帧 + 补零帧编码后的条件
+  const condVid = vidCube({ tex: f => f === 0 ? VG.url(0) : null, cube: { fill: '#eef0f2' } });
+  const M = [0, 1, 2, 3, 4].map(t => new Float32Array(384).fill(t === 0 ? 3 : -3));
+  const r1 = h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0' } },
+    h('div', { class: 'citem', 'data-f': '0,3' }, h('div', { class: 'cn' }, '参考图'), cube({ w: 66, hgt: 44, d: 4, tex: VG.url(0) }), h('div', { class: 'cnote' }, '第 0 帧')),
+    car(), h('div', { class: 'citem', 'data-f': '0' }, h('div', { class: 'cn' }, '条件视频'), condVid, h('div', { class: 'cnote' }, '第 0 帧 + 16 帧补零')),
+    link('VAE 编码', '同一个 VAE', { kind: 'enc' }),
+    h('div', { class: 'citem', 'data-f': '0,2' }, h('div', { class: 'cn' }, '条件潜变量 y'), latCube(Y, { fill: '#f0d9c4' }), h('div', { class: 'cnote' }, '16 通道')));
+  const r2 = h('div', { class: 'cflow', 'data-s': '1', style: { flexWrap: 'nowrap', gap: '0', marginTop: '8px' } },
+    h('div', { class: 'citem', 'data-f': '2' }, h('div', { class: 'cn', html: '噪声 z<sub>σ</sub>' }), latCube(E), h('div', { class: 'cnote' }, '16 通道')),
+    h('span', { class: 'big-eq', style: { margin: '0 6px' } }, '⊕'),
+    h('div', { class: 'citem', 'data-f': '1,2' }, h('div', { class: 'cn' }, '掩码 m'), latCube(M, { fill: '#e0e0e0' }), h('div', { class: 'cnote' }, '4 通道')),
+    h('span', { class: 'big-eq', style: { margin: '0 6px' } }, '⊕'),
+    h('div', { class: 'citem', 'data-f': '2' }, h('div', { class: 'cn' }, 'y'), latCube(Y, { fill: '#f0d9c4' }), h('div', { class: 'cnote' }, '16 通道')),
+    at('2', null, link('沿通道拼接', '16 + 4 + 16', { kind: 'op', attrs: { 'data-f': '2' } })),
+    cubeItem('DiT 输入', { w: 48, hgt: 32, d: 22, fill: '#d8cbe6', dims: { h: '16', w: '24', d: '5' } }, '每格 36 通道 · 切块 Conv3d 36 → D', { 'data-s': '2', 'data-f': '2' }),
+    at('2', null, link('DiT', '输出仍是 16 通道', { kind: 'llm', stack: true })));
+  const r3 = h('div', { class: 'cflow', 'data-s': '3', style: { flexWrap: 'nowrap', gap: '0', marginTop: '8px' } },
+    h('div', { class: 'citem' }, h('div', { class: 'cn' }, '参考图'), cube({ w: 44, hgt: 30, d: 4, tex: VG.url(0) })),
+    link('CLIP ViT-H/14', '图像编码器 · 冻结', { kind: 'enc', attrs: { 'data-f': '3' } }),
+    cubeItem('图像特征', { w: 30, hgt: 50, d: 12, fill: '#c9d9ef', dims: { h: '257', w: '1280' } }, '', { 'data-f': '3' }),
+    link('MLP', '1280 → D', { kind: 'mlp' }),
+    cubeItem('拼在文本前', { w: 30, hgt: 72, d: 12, rows: [{ fill: '#c9d9ef', t: '图' }, { fill: '#f1dcc2', t: '文' }, { fill: '#f1dcc2' }], dims: { h: '257 + 512', w: 'D' } }, '', { 'data-f': '3' }),
+    h('span', { class: 'note', style: { marginLeft: '12px', maxWidth: '260px' } }, '交叉注意力分两次：读图像 token 和读文本 token 各用各的 K、V，结果相加。'));
+  const ins = h('div', { class: 'insets' });
+  ins.append(at('0-0', null, vgNote('参考图放在第 0 帧，其余 16 帧补零，组成 17 帧的条件视频，用同一个 VAE 编码成 [16, 5, 16, 24]。这样条件和要生成的潜变量在时间、空间上逐格对齐：第 0 格对应参考图，DiT 在同一位置就能读到它。为什么不把参考图复制到每一帧？那等于告诉模型「每一帧都长这样」，球就不动了。')));
+  {
+    const m = [1, ...Array(16).fill(0)], pk = [1, 1, 1, 1, ...m.slice(1)];
+    const cell = (v, c) => h('span', { class: 'num', style: { display: 'inline-block', width: '18px', textAlign: 'center', background: v ? '#8a2b1f' : '#eee', color: v ? '#fff' : '#888', borderRadius: '2px', fontSize: '11px', margin: '1px', outline: c ? `2px solid ${c}` : '' } }, v);
+    ins.append(at('1-1', null, h('div', { class: 'calc', style: { gap: '20px', flexWrap: 'nowrap' } },
+      h('div', { class: 'vstack', style: { gap: '4px' } }, h('span', { class: 'lbl' }, '17 帧的「已知」标记'), h('div', null, ...m.map(v => cell(v))),
+        h('span', { class: 'lbl' }, '首个复制成 4 个 → 20 个，每 4 个一组'), h('div', null, ...pk.map((v, i) => cell(v, VG.GC[Math.floor(i / 4)])))),
+      h('div', { class: 'vstack', style: { gap: '6px', maxWidth: '520px' } },
+        vgEq('17 → 20 → reshape [5, 4] → 转置 [4, 5] → 广播到 [4, 5, 16, 24]'),
+        vgNote('时间压缩后一个潜格对应 4 帧，所以把逐帧标记打包成 4 个通道：第 j 个通道取第 j、j+4、j+8… 项。首帧被复制 4 次，正好让第 0 格的 4 个通道全为 1，其余格全为 0。光靠 y 分不清「这里是黑色」和「这里未知」，掩码补上这个信息。', '520px')))));
+  }
+  ins.append(at('2-2', null, h('div', { class: 'vstack', style: { gap: '6px' } },
+    vgEq('输入 16 + 4 + 16 = 36 通道；每个 1×2×2 块 36 × 4 = 144 个数 → 投影到 D；输出头只出 16 × 4 = 64 个数'),
+    vgNote('求解器只更新带噪的 16 个通道，掩码和 y 每一步都原样拼进去。通道顺序是训练时定死的：调换不会报形状错误，但模型会把掩码读成图像。'))));
+  ins.append(at('3-3', null, vgNote('y 提供逐格对齐的局部外观（球在哪、什么颜色），CLIP 特征提供整体语义（「一个橙色的球」）。CLIP 输入 224×224，输出 257 个 token（256 个图块 + 1 个 CLS），每个 1280 维。')));
+  st.append(h('div', { class: 'vstack', style: { gap: '2px' } }, r1, r2, r3), ins);
+};
+/* 小注意力矩阵：rows/cols 为标签，cell(i, j) 返回颜色或 null */
+function attnGrid(rows, cols, cell, o = {}) {
+  const cs = o.cs || 22;
+  const g = h('div', { style: { display: 'grid', gridTemplateColumns: `auto repeat(${cols.length}, ${cs}px)`, gap: '2px', alignItems: 'center', fontSize: '11.5px' } });
+  g.append(h('span'), ...cols.map(c => h('span', { class: 'num', style: { textAlign: 'center', color: 'var(--sub)', fontSize: '11px' } }, c)));
+  rows.forEach((r, i) => { g.append(h('span', { class: 'num', style: { textAlign: 'right', paddingRight: '4px', color: 'var(--sub)', fontSize: '11px' } }, r)); cols.forEach((_, j) => { const c = cell(i, j); g.append(h('span', { style: { width: cs + 'px', height: cs + 'px', borderRadius: '2px', background: c || '#f0f0f0' } })); }); });
+  return o.title ? h('div', { class: 'vstack', style: { gap: '4px', alignItems: 'center' } }, h('span', { class: 'lbl' }, o.title), g) : g;
+}
+const VC = { vv: '#2f62a8', vt: '#7aa0d8', tv: '#d9a066', tt: '#c26a12' };
+
+/* 图 6.1　架构演进：同一条骨架，点选看每一代改了哪里 */
+FIG.vgEvo = (st, fig) => {
+  const G = [
+    { txt: ['T5-XXL', '226 个 token'], dit: ['专家 Transformer', '文本 + 视频拼成一条序列'], vae: ['3D 因果 VAE', '4×8×8 · 16 通道'], out: '49 帧 · 720×480 · 8 fps', ch: ['dit'] },
+    { txt: ['多模态 LLM + CLIP', '解码器特征 + 双向精炼'], dit: ['双流 → 单流', '20 + 40 块 · 13B'], vae: ['3D 因果 VAE', '4×8×8 · 16 通道'], out: '129 帧 · 720p · 24 fps', ch: ['txt', 'dit'] },
+    { txt: ['umT5', '多语言 · 512 个 token'], dit: ['交叉注意力 DiT', '1.3B / 14B'], vae: ['Wan-VAE', '4×8×8 · 16 通道 · 特征缓存'], out: '81 帧 · 480p / 720p · 16 fps', ch: ['txt', 'dit', 'vae'] },
+    { txt: ['umT5', '同 2.1'], dit: ['高噪 / 低噪两个专家', '各 14B · 每步只用一个'], vae: ['Wan-VAE', '同 2.1'], out: '81 帧 · 480p / 720p · 16 fps', ch: ['dit'] },
+    { txt: ['umT5', '同 2.1'], dit: ['稠密 DiT · 5B', '文生、图生共用'], vae: ['Wan2.2-VAE', '4×16×16 · 48 通道'], out: '121 帧 · 1280×704 · 24 fps', ch: ['vae', 'dit'] },
+    { txt: ['文本编码器', ''], dit: ['DiT · 8.3B', 'SSTA 稀疏注意力'], vae: ['3D 因果 VAE', '时间 4× · 空间 16×'], sr: ['视频超分', '→ 1080p'], out: '480p / 720p → 1080p', ch: ['dit', 'vae', 'sr'] },
+  ];
+  const V = ['视', '视', '视', '视'], T2 = ['文', '文'];
+  const panels = [
+    () => h('div', { class: 'calc', style: { gap: '28px', flexWrap: 'nowrap' } },
+      attnGrid([...V, ...T2], [...V, ...T2], (i, j) => i < 4 ? (j < 4 ? VC.vv : VC.vt) : (j < 4 ? VC.tv : VC.tt), { title: '联合注意力 6 × 6' }),
+      h('div', { class: 'vstack', style: { gap: '6px', maxWidth: '640px' } },
+        vgEq('49 帧 720×480：T′ = 1 + 48/4 = 13，潜网格 60 × 90，2×2 切块 → 13 × 30 × 45 = 17,550 个视频 token + 226 个文本 token'),
+        vgNote('文本和视频 token 拼成一条序列做完整的 3D 注意力：视频读文本，文本也读视频并在每层被更新（右下和左下的块）。两种 token 的分布差别很大，所以各用一套自适应 LayerNorm 的调制参数（「专家」AdaLN），其余权重共享。', '640px'))),
+    () => h('div', { class: 'calc', style: { gap: '20px', flexWrap: 'nowrap' } },
+      h('div', { class: 'vstack', style: { gap: '4px', alignItems: 'center' } }, h('span', { class: 'lbl' }, '双流块 × 20'),
+        h('div', { class: 'calc', style: { gap: '6px', flexWrap: 'nowrap' } }, net('视频权重', 'QKV · 前馈', { kind: 'lin' }), net('文本权重', 'QKV · 前馈', { kind: 'lin' })),
+        h('span', { class: 'note' }, '↓ Q、K、V 拼起来做一次联合注意力，再拆回两路')),
+      h('span', { class: 'big-eq' }, '→'),
+      h('div', { class: 'vstack', style: { gap: '4px', alignItems: 'center' } }, h('span', { class: 'lbl' }, '单流块 × 40'), net('共享权重', '视频 + 文本一条序列', { kind: 'llm' })),
+      vgNote('前 20 块两种模态各用各的投影和前馈（先各自消化），注意力里互相读；后 40 块拼成一条序列、完全共享权重（深度融合）。文本编码器换成多模态 LLM：解码器的因果特征再经一个双向的 token 精炼模块，另用 CLIP 的全局特征做调制。', '420px')),
+    () => h('div', { class: 'calc', style: { gap: '28px', flexWrap: 'nowrap' } },
+      attnGrid(V, [...V, ...T2], (i, j) => j < 4 ? VC.vv : VC.vt, { title: '自注意力 4 × 4 + 交叉注意力 4 × 2' }),
+      h('div', { class: 'vstack', style: { gap: '6px', maxWidth: '620px' } },
+        vgEq('1.3B：宽 1536、30 层，推理约 8 GB 显存　　14B：宽 5120、40 层、40 头'),
+        vgNote('文本只作为交叉注意力的 K、V 被读取，本身不更新，所以文本 K、V 每一步都可以缓存。Wan-VAE 用因果卷积加特征缓存，按「首帧 + 每 4 帧」分块编码解码，任意长的 1080p 视频也不会爆显存。这是之后整个开源社区（LoRA、加速、可控生成）的主要基座。', '620px'))),
+    () => {
+      const box = h('div');
+      const draw = s => {
+        const sg = VG.sig(40, s).slice(0, 40), hi = sg.filter(v => v >= .875).length;
+        box.innerHTML = '';
+        box.append(h('div', { class: 'vstack', style: { gap: '6px' } },
+          h('div', { class: 'calc', style: { gap: '1px', flexWrap: 'nowrap' } }, ...sg.map(v => h('span', { title: `t = ${Math.round(v * 1000)}`, style: { width: '16px', height: '18px', borderRadius: '2px', background: v >= .875 ? '#8a2b1f' : '#2b8a3e' } }))),
+          vgEq(`40 步、shift = ${s}：t = σ′ × 1000 ≥ 875 的有 <b>${hi}</b> 步走高噪专家（红），其余 ${40 - hi} 步走低噪专家（绿）`)));
+      };
+      const sgb = seg(['shift = 5', 'shift = 12'], i => draw([5, 12][i]), 1);
+      draw(12);
+      return h('div', { class: 'vstack', style: { gap: '8px' } }, h('div', { class: 'calc', style: { gap: '12px' } }, sgb),
+        box, vgNote('总参数 27B，每步只激活一个 14B 专家，计算量和 2.1 的 14B 相同。路由变量是去噪时间而不是 token：整段视频这一步交给同一个专家。高噪专家定布局和大运动，低噪专家补纹理。边界 0.875 是时间刻度，不是步数比例：shift 越大，越多步数落在高噪段。两套权重都要驻留或来回换入，显存比单个 14B 大。'));
+    },
+    () => {
+      const a = 31 * 44 * 80, b = 31 * 22 * 40;
+      return h('div', { class: 'vstack', style: { gap: '6px' } },
+        vgEq(`1280×704、121 帧：用 2.1 的 VAE → 31 × 44 × 80 = ${nfmt(a)} 个 token；用 2.2 的 VAE → 31 × 22 × 40 = ${nfmt(b)} 个`),
+        h('div', { class: 'calc', style: { gap: '8px' } }, h('span', { class: 'lbl', style: { width: '64px' } }, '2.1 VAE'), h('div', { style: { width: '400px', height: '10px', background: '#9aa7b4' } }), h('span', { class: 'lbl', style: { width: '64px', marginLeft: '12px' } }, '2.2 VAE'), h('div', { style: { width: 400 * b / a + 'px', height: '10px', background: 'var(--accent)' } })),
+        vgNote('VAE 空间压缩到 16×16、通道加到 48，再加 1×2×2 切块，总压缩 4 × 32 × 32。token 减到四分之一，注意力约降到十六分之一，5B 的稠密模型就能在单张消费级显卡上出 720p、24 fps 的视频。代价转移到 VAE：每个潜格要重建 16×16 个像素，重建质量是这条路线的关键。'));
+    },
+    () => {
+      const n = 12, keep = (i, j) => Math.abs(i - j) <= 1 || (j * 7 + i * 3) % 11 === 0;
+      return h('div', { class: 'calc', style: { gap: '28px', flexWrap: 'nowrap' } },
+        attnGrid([...Array(n).keys()].map(i => i % 3 === 0 ? String(i) : ''), [...Array(n).keys()].map(() => ''), (i, j) => keep(i, j) ? '#8a2b1f' : null, { cs: 13, title: '块级稀疏：只算保留的 K/V 块（示意）' }),
+        vgNote('把时空 token 按小块（tile）划分，每个查询块只算邻近的滑动窗口和少数被选中的 K/V 块，其余跳过。技术报告给出：生成 10 秒 720p 视频，端到端比 FlashAttention-3 快 1.87 倍。两阶段：DiT 先出 480p / 720p，再用单独的视频超分网络提到 1080p，高分辨率的细节不用在 DiT 的长序列里生成。', '560px'));
+    },
+  ];
+  const wrap = h('div', { class: 'gstack' });
+  G.forEach((g, k) => {
+    const f = key => g.ch.includes(key) ? String(k) : null;
+    const sk = h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0', justifyContent: 'center' } },
+      h('div', { class: 'citem' }, h('div', { class: 'cn' }, '提示词'), h('span', { class: 'tok', style: { fontSize: '12.5px' } }, '橙球向右落地')),
+      car(), net(g.txt[0], g.txt[1], { kind: 'enc', attrs: { 'data-f': f('txt') } }), car(),
+      net(g.dit[0], g.dit[1], { kind: 'llm', stack: true, attrs: { 'data-f': f('dit') } }), car(),
+      net(g.vae[0] + ' 解码', g.vae[1], { kind: 'enc', attrs: { 'data-f': f('vae') } }), car(),
+      ...(g.sr ? [net(g.sr[0], g.sr[1], { kind: 'mlp', attrs: { 'data-f': f('sr') } }), car()] : []),
+      h('div', { class: 'citem' }, h('div', { class: 'cn' }, '视频'), vidCube({ w: 54, hgt: 36, d: 22, dims: {} }), h('div', { class: 'cnote' }, g.out)));
+    const el = at(`${k}-${k}`, null, h('div', { class: 'vstack', style: { gap: '8px' } }, sk, h('div', { class: 'insets', style: { marginTop: '6px' } }, h('div', null, panels[k]()))));
+    el.style.gridArea = '1/1'; wrap.append(el);
+  });
+  st.append(wrap);
+};
+
+/* 图 7.1　推理成本：步数 × 每步前向次数 × 每次前向的计算量，各种加速分别砍哪一项 */
+FIG.speed = (st, fig) => {
+  const S = { steps: 50, cfg: 2, cache: 0, res: 1 };
+  const RES = [['480p · 81 帧', 32760], ['720p · 81 帧', 75600]], D = 5120, F = 13824, NL = 40;
+  const fwd = (N, sparse) => (2 * N * (6 * D * D + 2 * D * F) + 4 * N * N * D * (sparse ? .3 : 1)) * NL;
+  const out = h('div');
+  let sparse = false;
+  const draw = () => {
+    const N = RES[S.res][1], base = 50 * 2 * fwd(N, false), nfe = S.steps * S.cfg * (1 - S.cache), now = nfe * fwd(N, sparse);
+    out.innerHTML = '';
+    out.append(h('div', { class: 'vstack', style: { gap: '6px' } },
+      vgEq(`DiT 前向次数 = ${S.steps} 步 × ${S.cfg} 路 × (1 − ${pct(S.cache, 0)} 缓存跳过) = <b>${fmt(nfe, 0)}</b>　　每次 ≈ ${fmt(fwd(N, sparse) / 1e15, 2)} PFLOPs${sparse ? '（注意力只算 30%）' : ''}`),
+      h('div', { class: 'calc', style: { gap: '8px' } }, h('span', { class: 'lbl', style: { width: '40px' } }, '基线'), h('div', { style: { width: '440px', height: '12px', background: '#9aa7b4' } }), h('span', { class: 'num' }, fmt(base / 1e15, 0) + ' PFLOPs')),
+      h('div', { class: 'calc', style: { gap: '8px' } }, h('span', { class: 'lbl', style: { width: '40px' } }, '当前'), h('div', { style: { width: Math.max(2, 440 * now / base) + 'px', height: '12px', background: 'var(--accent)' } }), h('span', { class: 'num' }, `${fmt(now / 1e15, 1)} PFLOPs　快 ${fmt(base / now, 1)} 倍（只计 DiT）`))));
+  };
+  const row = (lab, el) => h('div', { class: 'calc', style: { gap: '10px' } }, h('span', { class: 'lbl', style: { width: '76px' } }, lab), el);
+  const ck = h('input', { type: 'checkbox', onchange: e => { sparse = e.target.checked; draw(); } });
+  st.append(h('div', { class: 'vstack', style: { gap: '8px' } },
+    row('分辨率', seg(RES.map(r => r[0]), i => { S.res = i; draw(); }, 1)),
+    row('步数', seg(['50 步', '8 步（蒸馏）', '4 步（蒸馏）'], i => { S.steps = [50, 8, 4][i]; draw(); })),
+    row('引导', seg(['两路 CFG', 'CFG 蒸馏成一路'], i => { S.cfg = [2, 1][i]; draw(); })),
+    row('特征缓存', seg(['不用', '跳过 30% 前向', '跳过 50% 前向'], i => { S.cache = [0, .3, .5][i]; draw(); })),
+    row('稀疏注意力', h('label', { class: 'note' }, ck, ' 注意力只算 30% 的块')),
+    out,
+    vgNote('四类手段砍不同的项：<b>步数蒸馏</b>（一致性模型、DMD 分布匹配蒸馏）把 50 步压到 4–8 步；<b>CFG 蒸馏</b>把两路并成一路；<b>特征缓存</b>（如 TeaCache）在相邻两步的输入变化很小时直接复用上一步的输出；<b>稀疏注意力</b>减少每次前向的注意力。并行（序列并行把一条长序列分到多卡）不减总计算，只缩短时间。VAE 解码、文本编码另算：步数很少时它们会变成瓶颈。', '980px')));
+  draw();
+};
+
+/* 图 7.2　整段生成 vs 自回归分块生成，以及 Self Forcing 的训练方式 */
+FIG.causal = (st, fig) => {
+  const n = 5, lab = ['0', '1', '2', '3', '4'];
+  const mk = (cell, title) => attnGrid(lab, lab, cell, { cs: 24, title });
+  const drift = (f, k) => { const [x, y] = VG.pos(f); return [x + k * (f - 8) * (f > 8 ? 1.6 : 0), y + k * (f > 8 ? (f - 8) * 1.2 : 0)]; };
+  const strip = (mode) => filmstrip({ frames: [0, 2, 4, 6, 8, 10, 12, 14, 16], w: 52, draw: (g, f, s) => vgDraw(g, f, s, mode === 'self' && f > 8 ? { p: drift(f, 1) } : {}), lab: f => mode === 'tf' ? (f <= 8 ? `${f} 真` : `${f}`) : (f <= 8 ? `${f}` : `${f} 自`), col: f => (mode === 'tf' && f <= 8) ? '#2b8a3e' : (mode === 'self' && f > 8) ? '#8a2b1f' : 'var(--dim)' });
+  const ins = h('div', { class: 'insets', style: { borderTop: 0, marginTop: 0, paddingTop: 0 } });
+  ins.append(at('0-0', null, h('div', { class: 'calc', style: { gap: '28px', flexWrap: 'nowrap' } }, mk(() => '#2f62a8', '整段双向（5 个潜时间格）'),
+    vgNote('前面各章的模型一次去噪整段：每一格都能看到所有格，包括「未来」。质量好，但必须等整段生成完才能播放，长度受显存限制，也不能根据用户的实时操作改变后面的内容。', '520px'))));
+  ins.append(at('1-1', null, h('div', { class: 'calc', style: { gap: '28px', flexWrap: 'nowrap' } }, mk((i, j) => j <= i ? '#2f62a8' : null, '块因果：只看自己和过去'),
+    vgNote('改成块因果掩码：第 i 格只读 0…i 格。每生成完一格（或一块），把它的 K、V 存进缓存，下一格只算自己的 token，像语言模型逐 token 生成一样，可以边生成边播放、无限延长。CausVid 用这种结构，再用分布匹配蒸馏把每块压到几步。', '520px'))));
+  ins.append(at('2-2', null, h('div', { class: 'vstack', style: { gap: '6px' } }, strip('tf'),
+    vgNote('Teacher Forcing：训练时下一块总以<b>真实</b>的前文为条件（绿色）。但推理时前文是模型自己生成的，带着小误差；训练从没见过这种前文，误差逐块累积，几秒后球就开始漂移、变形（曝光偏差）。'))));
+  ins.append(at('3-3', null, h('div', { class: 'vstack', style: { gap: '6px' } }, strip('self'),
+    vgNote('Self Forcing：训练时就按推理的方式滚动生成，用 KV 缓存把模型<b>自己</b>生成的前文（红色）接着往下生成，再对整段结果算一个视频级的分布匹配损失。训练和推理看到的前文一致，误差不再单向累积。代价是训练要做完整的滚动，比 Teacher Forcing 贵。'))));
+  st.append(ins);
+};
+
+/* 图 7.3　验收：从生成视频里提取球心，检查「只弹一次」和「不跳帧」 */
+FIG.evalBall = (st, fig) => {
+  const T = VG.T, real = [...Array(T).keys()].map(f => VG.pos(f)), fl = VG.floor - VG.R;
+  // 「生成」的轨迹：第 8–10 帧贴在地上抖动，第 11 帧起直接跳到参考的下一帧（少了一帧的运动）
+  const gen = real.map(([x, y], f) => f === 8 ? [x, fl - .5] : f === 9 ? [x, fl - 2.5] : f === 10 ? [x, fl - 1] : f > 10 ? VG.pos(f + 1) : [x, y]);
+  const gap = p => VG.floor - (p[1] + VG.R);
+  const contacts = (P, on, off) => { let s = false; const ev = []; P.forEach((p, f) => { const d = gap(p); if (!s && d <= on) { s = true; ev.push(f); } else if (s && d > off) s = false; }); return ev; };
+  const dpos = P => P.map((p, f) => f ? Math.hypot(p[0] - P[f - 1][0], p[1] - P[f - 1][1]) : 0);
+  const plot = (series, pts, yr, yl) => vgPlot({ w: 300, h: 150, xr: [0, 16], yr, xt: [0, 8, 16], yt: [0, Math.round(yr[1] / 2), yr[1]], xl: '帧', yl, series, pts });
+  const H = P => P.map(gap), xs = [...Array(T).keys()];
+  const e1 = contacts(real, 2, 6), eA = contacts(gen, 2, 2), eB = contacts(gen, 2, 6);
+  const dr = dpos(real), dg = dpos(gen), mr = Math.max(...dr), jg = dg.indexOf(Math.max(...dg));
+  const ins = h('div', { class: 'insets', style: { borderTop: 0, marginTop: 0, paddingTop: 0 } });
+  ins.append(at('0-0', null, h('div', { class: 'calc', style: { gap: '22px', flexWrap: 'nowrap' } },
+    h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, '离地高度：参考（蓝）与「生成」（红）'), plot([{ x: xs, y: H(real), c: '#2f62a8' }, { x: xs, y: H(gen), c: '#8a2b1f', dash: '5 3' }], [], [0, 70], '像素')),
+    filmstrip({ frames: [7, 8, 9, 10, 11, 12], w: 56, draw: (g, f, s) => vgDraw(g, f, s, { p: gen[f] }), hi: [11], lab: f => f === 11 ? '11 跳' : String(f) }),
+    vgNote('先把「看起来不对」变成可计算的量：逐帧检测球心（颜色阈值或检测器），得到离地高度曲线。「生成」的视频每一帧都很清晰，但球在 8–10 帧贴地抖动，第 11 帧突然跳起。', '300px'))));
+  ins.append(at('1-1', null, h('div', { class: 'calc', style: { gap: '22px', flexWrap: 'nowrap' } },
+    h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, `接触检测：单阈值 ${eA.length} 次，加滞回 ${eB.length} 次`), plot([{ x: xs, y: H(gen), c: '#8a2b1f' }], eA.map(f => [f, gap(gen[f]), eB.includes(f) ? '接触' : '误报', eB.includes(f) ? '#d6336c' : '#c26a12']), [0, 70], '像素')),
+    h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, '相邻帧球心位移：参考（蓝）与「生成」（红）'), plot([{ x: xs, y: dr, c: '#2f62a8' }, { x: xs, y: dg, c: '#8a2b1f' }], [[jg, dg[jg], `${fmt(dg[jg], 1)} px`, '#8a2b1f']], [0, 40], '像素')),
+    vgNote(`接触 = 离地距离进入阈值的上升沿。单阈值（≤ 2）下，第 9 帧抖到 2.5 像素又落回，被数成第二次触地；加滞回（进入 ≤ 2、离开要 > 6）后是 ${eB.length} 次，和参考的 ${e1.length} 次一致。真正的毛病在右图：第 ${jg} 帧位移 ${fmt(dg[jg], 1)} 像素，参考的最大值只有 ${fmt(mr, 1)}，这就是跳帧。`, '300px'))));
+  ins.append(at('2-2', null, h('div', { class: 'vstack', style: { gap: '6px' } },
+    vgEq('定位顺序：原视频采样 → VAE 往返重建 → 生成 → 导出 / 插帧，每一环都跑同一个检测'),
+    vgNote('若 VAE 往返重建就已经跳帧，问题在编码解码（分块接缝、时间裁剪），不用动 DiT；若只在生成里出现，再查训练数据：采样帧率是否一致、完整的触地-反弹片段是否够多。公开基准 VBench 把质量拆成 16 个维度（主体一致性、背景一致性、运动平滑度、动态程度、成像质量、物体类别、空间关系等），每个维度用专门的检测器自动打分；但「弹几次」「有没有跳帧」这类具体的物理事件，仍要像上面这样自己写检查。'))));
+  st.append(ins);
+};
+/* 图 7.4　视频生成的训练曲线：正常与常见异常（曲线按典型形态合成，只作示意） */
+FIG.vgDiag = (st, fig) => {
+  const N = 200, f = fn => CG.f(N, fn), nz = (s, seed, k) => CG.noise(N, s, seed, k), A = CG.add;
+  const C = (y, c, label, o = {}) => Object.assign({ y, c, label }, o);
+  const loss = A(f(t => .108 + .014 * Math.exp(-t / 40)), nz(.006, 1, .2)), hi = A(f(t => .165 + .03 * Math.exp(-t / 60)), nz(.004, 2, .6));
+  const fvd = A(f(t => 230 + 380 * Math.exp(-t / 50)), nz(10, 3, .6)), dyn = A(f(() => .62), nz(.02, 4, .6));
+  const P = [{ t: '训练 loss（全部 σ 平均 / 只看高 σ）', lo: 0, hi: .25, ticks: [0, .1, .2] }, { t: '验证集 FVD（越低越好）', lo: 0, hi: 700, ticks: [0, 300, 600] }, { t: '生成样本的动态程度', lo: 0, hi: 1, ticks: [0, .5, 1] }];
+  const set = (l, h2, v, d) => ({ 0: [C(l, '#4f7fd9', '全部'), C(h2, '#c26a12', '高 σ', { ldy: -6 })], 1: [C(v, '#7a3fd6')], 2: [C(d, '#2b8a3e')] });
+  const after = (c, w) => t => t > c ? 1 - Math.exp(-(t - c) / w) : 0;
+  const nanAt = 128, blow = f(t => t >= 120 ? .02 * Math.exp((t - 120) / 2.2) : 0);
+  return diagFig(st, fig, { N, panels: P, xtf: v => v ? Math.round(v * 100 / 1000) + 'k' : '0',
+    cases: [
+      { curves: set(loss, hi, fvd, dyn),
+        sym: '总 loss 抖动、看上去几乎不降；只看高噪声等级的 loss 能看到缓慢下降；FVD 稳定下降，动态程度保持稳定。',
+        cause: '每一步随机抽噪声等级 σ：高 σ 的预测天然难、误差大，低 σ 的很容易，总 loss 被这种随机性主导，进步只有几个百分点（第 3 章）。所以不能只看总 loss 判断训练好坏。',
+        fix: '按 σ 分桶记录 loss（高 σ 段的下降最能反映构图和运动）；定期用固定种子和提示生成样本，看 FVD、VBench 与动态程度；保留一组固定的验证提示做人工对比。' },
+      { curves: set(A(loss, -.004), A(hi, .01), A(f(t => 300 + 300 * Math.exp(-t / 50)), nz(10, 5, .6)), A(f(t => .62 - .42 * (1 - Math.exp(-t / 70))), nz(.02, 6, .6))),
+        sym: 'loss 和 FVD 都正常，但生成的视频动得越来越少。',
+        cause: '训练数据里静态或慢镜头占比高；运动主要在高 σ 段学到，时间偏移 shift 太小、高噪声段训练不足；CFG 系数过大也会让画面变「僵」（第 5 章）。',
+        fix: '按光流或运动强度筛选、重采样训练数据；增大训练与推理的 shift；提示里写明运动；监控动态程度。' },
+      { vl: [[120, '切到 720p']],
+        curves: { 0: [C(CG.cut(A(loss, blow), nanAt), '#c0392b'), C(CG.cut(A(hi, blow), nanAt), '#c26a12')], 1: [C(CG.cut(fvd, 120), '#7a3fd6')], 2: [C(CG.cut(dyn, 120), '#2b8a3e')] },
+        marks: { 0: [[nanAt, .24, 'NaN', '#c0392b']] },
+        sym: '提高分辨率或帧数（序列变长）进入下一阶段后，loss 出现尖峰并很快变成 NaN。',
+        cause: 'token 数成倍增加，注意力 logits 变大、softmax 溢出（没有 QK-Norm 时更明显）；时间采样与 shift 没有随分辨率调整；学习率沿用了小分辨率阶段的值。',
+        fix: '加 QK-Norm 或对 logits 截断；阶段切换时降学习率并短暂 warmup；按分辨率调整 shift（第 3 章）；检查注意力累加的精度。' },
+      { curves: set(A(f(t => .095 + .025 * Math.exp(-t / 30) - .03 * t / N), nz(.004, 7, .2)), A(f(t => .15 + .04 * Math.exp(-t / 40) - .03 * t / N), nz(.003, 8, .6)),
+          A(f(t => 260 + 200 * Math.exp(-t / 25) + (t > 70 ? 1.3 * (t - 70) : 0)), nz(8, 9, .6)), dyn),
+        sym: '小数据集微调（例如 LoRA）：训练 loss 持续下降、低于正常水平，验证 FVD 先降后升，生成的视频和训练集里的片段几乎一样。',
+        cause: '数据太少、步数太多，模型直接记住了训练样本，对新提示的泛化变差。',
+        fix: '按留出提示的样本质量早停；减少步数、降低 LoRA 的秩或学习率；增加数据多样性；检查生成结果与训练集的相似度。' },
+    ] });
+};
+</script>
+</body>
+</html>

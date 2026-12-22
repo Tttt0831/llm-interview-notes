@@ -1,0 +1,11 @@
+# 检查脚本生成的截图
+_src/shots/
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini

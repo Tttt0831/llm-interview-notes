@@ -1,0 +1,66 @@
+
+<div class="partHead" id="p1" data-name="Ⅰ　语言模型">
+  <div class="pn">第一部分</div>
+  <h2>语言模型：一句话怎样变成下一个字</h2>
+  <p>这一部分只做一件事：把 Qwen3-VL-2B 的语言部分拆开，看「一只小猫的叫声是“」这 7 个 token 怎样一步步算出「喵」。第二部分的视觉模型，就是把其中「小猫」这个词换成一张照片。</p>
+</div>
+
+<section class="ch" id="c1" data-toc="1|最小语言模型" data-tag="起点">
+<header><div class="chno">第 1 章 <span class="badge start">起点</span><span class="badge must">必会</span></div>
+<h3 class="title">「一只小猫的叫声是“」，模型怎么知道下一个字是「喵」？</h3></header>
+<p class="lead">语言模型只会做一件事：给定前面的 token，算出词表里每个 token 作为下一个的概率。下面用真实模型完整走一遍。张量画成立方体，网络画成模块；左边的词和编号与每个立方体正面的行对齐，第 i 行就是第 i 个 token。后面的步骤只往右、往下加，不会把前面的内容拿掉。</p>
+
+<figure class="anim" data-fig="llmFlow">
+<div class="stage"></div>
+<ol class="cap">
+<li data-t="切词"><p>分词器把句子切成 <span data-v="L">7</span> 个 token。词表一共 151,936 个 token。「小猫」被切成「小」「猫」两块，「小狗」却是一整块，因为切法取决于训练语料里哪些片段经常一起出现（BPE）。</p></li>
+<li data-t="编号"><p>每个 token 对应词表里的一个整数编号。模型只看编号，不认识汉字本身。</p></li>
+<li data-t="查表"><p>用编号去嵌入表 E 里取出对应的一行，得到 2048 维的词向量 x。几个 token 就取几行，所以输入是一个 [<span data-v="L">7</span>, 2048] 的矩阵。立方体正面的每一行就是一个 token 的向量，颜色是真实取值（每行等距取 96 维显示），红正蓝负；粉带是「猫」这一行。</p></li>
+<li data-t="逐层更新"><p>这些行要依次经过 28 层 Transformer。每层把「注意力」和「MLP」算出的结果加回原来的行上。我们停在第 20 层的入口，看其中第 13 个注意力头做了什么。选它是因为它的作用最好讲：找主语。</p></li>
+<li data-t="算 q、k、v"><p>每一行都乘同样的三个矩阵，得到三个 128 维向量。q 表示「我在找什么」，k 表示「我能被怎样找到」，v 表示「被找到后交出什么」。要预测下一个字的是最后一行「“」，所以重点看它的 q。</p></li>
+<li data-t="打分"><p>先完整算一对：q「“」和 k「<span data-v="subj">猫</span>」逐位相乘，128 个乘积求和得 <span data-v="sum">159.72</span>，再除以 √128，得到 <b data-v="score">14.12</b>。同样的计算对每一行各做一次，就是下面的分数列。</p></li>
+<li data-t="softmax"><p>分数经过 softmax 变成加起来为 1 的权重。「<span data-v="subj">猫</span>」拿到 <b data-v="w">90.5%</b>，这个头在最后一个位置上专门去找句子的主语。</p></li>
+<li data-t="加权求和"><p>按权重把各行的 v 加起来，得到这一头的输出 z。权重集中在「<span data-v="subj">猫</span>」，所以 z 基本就是 v「<span data-v="subj">猫</span>」。主语的信息就这样被搬到了要做预测的位置。</p></li>
+<li data-t="输出"><p>16 个头的输出拼接、投影，加回残差，再经过 MLP 和后面 7 层。最后一行乘上词表矩阵，得到 151,936 个分数，softmax 后「<span data-v="top">喵</span>」占 <b data-v="ptop">86.1%</b>。切到「一只小狗」，同一个头把约 91% 的权重给了「小狗」，答案变成「汪」。</p></li>
+</ol>
+<figcaption><b>图 1.1</b>Qwen3-VL-2B 对「一只小猫的叫声是“」的真实前向。q、k、v、分数、权重取自第 20 层第 13 个注意力头。</figcaption>
+</figure>
+
+<div class="box"><b class="h">记住这张表的规模</b>
+<ul>
+<li>上面只看了 1 个头、1 层、1 个查询位置。实际每层 16 个头都在做同样的计算，一共 28 层，而且每个位置都有自己的查询，不只是最后一行。</li>
+<li>q、k、v 都是向量，只有 q·k 的点积和 softmax 之后的权重是标量。加权求和的结果 z 又是向量。</li>
+<li>训练时每一行都在预测「自己的下一个 token」，一次前向就能得到 7 个训练信号（第 3 章）。推理时只需要最后一行。</li>
+</ul></div>
+
+<table class="t">
+<tr><th>张量</th><th>形状（本例 7 个 token）</th><th>说明</th></tr>
+<tr><td>输入 ID</td><td class="num">[7]</td><td>整数</td></tr>
+<tr><td>嵌入表 E</td><td class="num">[151936, 2048]</td><td>3.11 亿参数，输出层与它共享（tie_word_embeddings）</td></tr>
+<tr><td>每层输入 h</td><td class="num">[7, 2048]</td><td>28 层逐层累加更新（残差流）</td></tr>
+<tr><td>W<sub>Q</sub>／W<sub>K</sub>／W<sub>V</sub></td><td class="num">[2048, 16×128]／[2048, 8×128]／[2048, 8×128]</td><td>16 个查询头共用 8 组 k、v（GQA，第 2 章）</td></tr>
+<tr><td>注意力权重</td><td class="num">[16, 7, 7]</td><td>每个头一张下三角矩阵</td></tr>
+<tr><td>输出 logits</td><td class="num">[7, 151936]</td><td>每个位置对整个词表打分</td></tr>
+</table>
+
+<p>第一步「切词」里，为什么「小猫」被切成两块、「小狗」却是一整块？分词器是用 BPE 从语料里统计出来的。下面在一个小语料上把它的训练过程完整走一遍。</p>
+
+<figure class="anim" data-fig="bpe"><div class="stage"></div>
+<ol class="cap">
+<li data-t="起点"><p>训练语料先拆成最小单位。为了好读这里用单字，真实的 Qwen 分词器从 UTF-8 字节开始。</p></li>
+<li data-t="数相邻对"><p>统计每对相邻单位一起出现的次数（按短语出现次数加权），「小 + 狗」最多。</p></li>
+<li data-t="合并"><p>把最多的一对合成新单位，记进合并表，重新计数，再合并。点按钮看每一次合并。</p></li>
+<li data-t="切新句子"><p>按合并表的顺序套用规则。合并 3 次以后，「一只小猫的叫声是」的切法已经和真实分词器一样。</p></li>
+<li data-t="真实分词器"><p>Qwen 的真实切分和 token ID。哪些片段成为 token 只取决于语料里的频率。</p></li>
+</ol>
+<figcaption><b>图 1.2</b>BPE 的训练与切分。合并过程在浏览器里实时计算；最后一步的切分与 ID 取自 Qwen3-VL-2B 的分词器。</figcaption>
+</figure>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>为什么要除以 √d<sub>k</sub>？</dt><dd>q·k 是 d<sub>k</sub> 个乘积之和。若各分量方差约为 1，点积的方差约为 d<sub>k</sub>，数值会随维度变大。不缩放时 softmax 容易饱和成接近 one-hot 的分布，梯度很小、训练不稳。本例 159.7 → 14.1 就是这一步。</dd>
+<dt>只有最后一行的输出被用来预测，前面几行算了有什么用？</dt><dd>推理时前面几行的 k、v 要留给后面的 token 读（KV Cache，第 4 章）。训练时每一行都在预测各自的下一个 token，是并行得到的训练信号。</dd>
+<dt>k 和 v 为什么要分开，不能用同一个向量？</dt><dd>「凭什么被找到」和「被找到后交出什么」是两回事。例如「猫」用 k 表明「我是这句话的主语名词」，用 v 交出「猫科、会喵喵叫」这类内容。分开后两者可以各自学习。</dd>
+<dt>权重里有 6.9% 给了第一个 token「一只」，这是在读它吗？</dt><dd>多半不是。很多头会把用不完的注意力停在序列开头的位置上，称为 attention sink。本模型中后层平均 57%–68% 的注意力落在第一个 token 上，第 2 章会看到。</dd>
+<dt>输入嵌入和输出层为什么可以共用一张表？</dt><dd>两者形状都是「词表 × 隐藏维度」，含义也对称：输入时按行取向量，输出时用向量和每一行做点积打分。共用可以省下 3.11 亿参数，约占这个 2B 模型的 15%。小模型常这样做，大模型词表矩阵占比小，多数不共享。</dd>
+</dl></div></details>
+</section>

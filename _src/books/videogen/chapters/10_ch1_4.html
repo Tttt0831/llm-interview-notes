@@ -1,0 +1,132 @@
+<section class="ch" id="c1" data-toc="1|一次文生视频：从提示词到 17 帧" data-tag="起点">
+<header><div class="chno">第 1 章 <span class="badge start">起点</span><span class="badge must">必会</span></div>
+<h3 class="title">模型是先画第一帧，还是一次生成整段？</h3></header>
+<p class="lead">主流开源模型（Wan、CogVideoX、混元）都是一次生成整段：先确定整段视频压缩后的形状，在这个形状上抽一整块噪声，然后让 DiT 反复预测「这块草稿该往哪个方向改」，几十步后得到干净的潜变量，最后由 VAE 解码成全部帧。下图上方两行是数据流（长方体是张量，圆角方框是网络），下方是当前这一步的细节。</p>
+
+<figure class="anim" data-fig="vgFlow"><div class="stage"></div>
+<ol class="cap">
+<li data-t="文本"><p>提示词经 umT5 编码器变成每个 token 一个 4096 维向量，补零到 512 行。文本只编码一次，之后每一步去噪都读它。</p></li>
+<li data-t="噪声"><p>按 VAE 的压缩规则，17 帧 128×192 的视频对应 [16, 5, 16, 24] 的潜变量。直接在这个形状上抽高斯噪声 z<sub>1</sub>，不需要先造 17 张噪声图。</p></li>
+<li data-t="切块"><p>每 1×2×2 个相邻潜格（16 通道，共 64 个数）合成一个 token，投影到 1536 维：5 × 8 × 12 = 480 个 token。</p></li>
+<li data-t="DiT"><p>30 层 DiT：每层先让 480 个视频 token 互相做自注意力，再用交叉注意力读文本，最后过前馈；噪声等级 σ 通过调制参数影响每一层。输出与潜变量同形的速度 v。</p></li>
+<li data-t="积分"><p>沿速度走一小步：z ← z + Δσ·v，σ 从 1 降到 0，重复 50 次（加 CFG 时每步要算两次，第 5 章）。拖动滑块看潜变量从噪声变成球；画面上的变化见图 1.2。</p></li>
+<li data-t="解码"><p>VAE 解码器把 5 个潜时间格还原成 17 帧。8 fps 播放，球在第 8 帧（1 秒）触地后向右弹起。</p></li>
+</ol>
+<figcaption><b>图 1.1</b>一次文生视频的完整数据流。网络尺寸取 Wan2.1-T2V-1.3B；潜变量贴图是示意，画面在浏览器中生成。</figcaption>
+</figure>
+
+<p>图 1.1 里的积分只画了一个通道的潜变量，变化不容易看出来。下图把这 50 步展开：上排是把当前的 z<sub>σ</sub> 直接解码会看到什么，下排是网络在这一步对最终视频的猜测 x̂<sub>0</sub>。可以连续播放，也可以拖动滑块停在任意一步。</p>
+
+<figure class="anim" data-fig="denoise"><div class="stage"></div>
+<ol class="cap">
+<li data-t="起点 · σ = 1"><p>z 是纯噪声。噪声住在潜空间，同一潜时间格的 4 帧共用一块噪声。此刻网络最好的猜测只是「所有符合提示的视频的平均」：只有模糊的天空和地面。</p></li>
+<li data-t="构图 · 第 25 步"><p>已经走了一半的步数，σ 仍有 0.83，直接解码 z 还几乎全是噪声。但 x̂<sub>0</sub> 里地面和球的大致位置已经出现：布局在高噪声段就定下来了。这就是要用 shift 把步数留给高噪声段的原因，也是 Wan2.2 让高噪专家专门负责这一段的原因。</p></li>
+<li data-t="成形 · 第 40 步"><p>σ ≈ 0.56。球的形状和整条运动轨迹都清楚了，边缘仍然模糊。直接解码的 z 里，球开始从噪声里透出来。</p></li>
+<li data-t="细节 · 第 47 步"><p>σ ≈ 0.24。最后几步的 Δσ 最大，z 的数值变化最多，但画面上只是在补边缘和纹理。</p></li>
+<li data-t="完成 · σ = 0"><p>z = z<sub>0</sub>，两排相同。交给 VAE 解码就是最终的 17 帧。</p></li>
+</ol>
+<figcaption><b>图 1.2</b>去噪过程中的变化。σ 网格与两个分量的取值是实际计算；画面里的噪声按潜空间分格生成，x̂<sub>0</sub> 由「模糊 + 球的透明度」随 σ 变化模拟真实网络从粗到细的行为，只作示意。</figcaption>
+</figure>
+
+<div class="box"><b class="h">记住这几个数（Wan2.1）</b>
+<ul>
+<li>VAE：时间 ×4、空间 ×8，16 个潜通道；帧数取 4k + 1（首帧单独一格）。</li>
+<li>DiT 切块 1×2×2；1.3B 宽 1536、30 层；14B 宽 5120、40 层，每头都是 128 维。</li>
+<li>480p、81 帧 → 21 × 30 × 52 = 32,760 个 token；720p → 75,600 个。默认 50 步、CFG 系数 5。</li>
+</ul></div>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>既然一次生成整段，为什么还需要 50 次循环？</dt><dd>「一次生成整段」说的是每次前向都处理全部帧，循环的是去噪步数。每一步只能在当前草稿附近做一个小修正，因为网络学的是局部的速度场，不是从噪声到视频的直接映射。步数决定修正次数，与帧数无关。</dd>
+<dt>提示词写「弹一次」，为什么还可能弹两次？</dt><dd>文本条件只是统计关联，没有物理约束。随机种子、训练数据里的运动模式、VAE 的时间压缩都可能改变触地次数。检查要看整条球心轨迹（第 7 章），不能只看一张清晰的帧。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c2" data-toc="2|视频 VAE、切块与序列长度" data-tag="必会">
+<header><div class="chno">第 2 章 <span class="badge must">必会</span></div>
+<h3 class="title">17 帧经过两次压缩，为什么剩下 480 个 token？</h3></header>
+<p class="lead">第一次压缩是 VAE：把 RGB 视频变成稠密的潜网格，时间和空间都变小，通道变多。第二次是切块：把相邻的潜格合成 Transformer 的一个 token。分别盯住时间、空间、通道三个轴发生了什么。</p>
+
+<figure class="anim" data-fig="vae"><div class="stage"></div>
+<ol class="cap">
+<li data-t="像素"><p>按 [B, C, T, H, W] 排列，[1, 3, 17, 128, 192] 共 1,253,376 个数，像素归一化到 [−1, 1]。</p></li>
+<li data-t="时间"><p>因果 3D 卷积只往过去看。首帧单独压成一格，之后每 4 帧一格：T′ = 1 + (T − 1)/4。点按钮换帧数。</p></li>
+<li data-t="空间"><p>高宽各缩 8 倍，通道从 3 变成 16。元素数缩小 40.8 倍，而不是 4 × 8 × 8 = 256 倍。</p></li>
+<li data-t="潜变量"><p>编码器输出 32 个通道：前 16 个是均值 μ，后 16 个是对数方差。推理取 μ，再逐通道标准化，得到 z。</p></li>
+<li data-t="切块"><p>每个 1×2×2 块的 4 个潜格、16 个通道拼成 64 个数，投影成一个 token。红框是球所在的块。</p></li>
+<li data-t="还原"><p>DiT 的输出头把每个 token 投回 64 个数，按块坐标放回原位，得到与 z 同形的速度 v。</p></li>
+</ol>
+<figcaption><b>图 2.1</b>视频 VAE 与切块。压缩倍率与通道数依据 Wan2.1；潜变量的颜色是每个 8×8 块的橙色程度，只作示意。</figcaption>
+</figure>
+
+<p>序列长度决定了计算量。下面的计算器按 Wan 的规则推算：分辨率要能被「VAE 空间倍率 × 2」整除，帧数要是 4k + 1。</p>
+
+<figure class="anim" data-fig="seqlen"><div class="stage"></div>
+<ol class="cap"><li data-t=""></li></ol>
+<figcaption><b>图 2.2</b>序列长度计算器。切块均为 1×2×2；「相对大小」以 Wan2.1 480p、81 帧（32,760 个 token）为 1。</figcaption>
+</figure>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>VAE 是时间因果的，DiT 也只能看过去吗？</dt><dd>不是。因果只是 VAE 编码解码的时间依赖，目的是让首帧可以当图片单独编码、长视频可以分块处理。整段去噪时 DiT 是双向的，早的位置可以读晚的位置。要做流式生成，DiT 也得改成因果的（第 7 章）。</dd>
+<dt>帧数从 17 加到 33，注意力开销涨几倍？</dt><dd>潜时间从 5 变成 9，token 从 480 变成 864，每个头的配对数变成 (864/480)² = 3.24 倍，而不是帧数比的平方 (33/17)² ≈ 3.77：首帧单独占一格，使得比例和帧数比不同。</dd>
+<dt>压缩倍率越高越好吗？</dt><dd>不是。空间压缩越高，每个潜格要重建的像素越多，细节（文字、小物体、快速运动）越容易丢。Wan2.2-5B 用 16×16 加 48 通道，是用更强的 VAE 换更短的序列；评估时要单独看 VAE 往返重建的质量。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c3" data-toc="3|扩散与流匹配" data-tag="必会">
+<header><div class="chno">第 3 章 <span class="badge must">必会</span></div>
+<h3 class="title">干净视频只在训练时出现，推理时往哪走？</h3></header>
+<p class="lead">训练时有真实视频，可以构造「已知答案的题」：混入一定比例的噪声，让网络预测某个量。推理时只有噪声，要沿着网络预测的方向一步步走回去。把潜变量里的一个分量单独拿出来，所有数都能手算。本书用噪声比例 σ：0 是干净数据，1 是纯噪声。</p>
+
+<figure class="anim" data-fig="vgFM"><div class="stage"></div>
+<ol class="cap">
+<li data-t="DDPM"><p>经典扩散：按保方差的系数混合数据和噪声，网络预测加入的噪声 ε。高噪声时反解会放大误差。</p></li>
+<li data-t="流匹配"><p>直线连接数据和噪声：z<sub>σ</sub> = (1 − σ)x<sub>0</sub> + σε。网络学这条直线的斜率 u = ε − x<sub>0</sub>，用均方误差训练。</p></li>
+<li data-t="采样"><p>从 σ = 1 的噪声出发，用欧拉法 z ← z + Δσ·v 走到 σ = 0。步长为负。轨迹越弯，需要的步数越多。</p></li>
+<li data-t="时间偏移"><p>σ 网格不均匀：shift 把更多步数留在高噪声段。分辨率越高、token 越多，需要的 shift 越大。</p></li>
+</ol>
+<figcaption><b>图 3.1</b>扩散与流匹配。数值为手算示例；σ 网格按 σ′ = sσ / (1 + (s − 1)σ) 实时计算。</figcaption>
+</figure>
+
+<table class="t">
+<tr><th></th><th>DDPM / DDIM</th><th>流匹配（Rectified Flow）</th></tr>
+<tr><td>加噪路径</td><td>√ᾱ x<sub>0</sub> + √(1−ᾱ) ε，系数平方和为 1</td><td>(1 − σ)x<sub>0</sub> + σε，系数和为 1</td></tr>
+<tr><td>网络预测</td><td>噪声 ε（或 v 参数化）</td><td>速度 ε − x<sub>0</sub></td></tr>
+<tr><td>采样</td><td>DDPM 随机采样，DDIM 确定性跳步</td><td>解常微分方程，常用欧拉法</td></tr>
+<tr><td>代表模型</td><td>早期视频扩散（SVD 等）、CogVideoX（v 预测）</td><td>SD3、混元、Wan</td></tr>
+</table>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>换一套时间方向（0 是噪声、1 是数据），怎么验证没写反？</dt><dd>拿一个可手算的标量走两步：令 s = 1 − σ，速度变成 x<sub>0</sub> − ε = +3，步长 +0.5，乘积仍是 +1.5，终点应相同。起点、目标导数、步长、调度器的时间换算四项里只翻了一项，采样就会往反方向走。openpi、diffusers 和 Wan 的约定都不一样，要逐项核对。</dd>
+<dt>DDIM 和流匹配都能确定性采样，训练目标一样吗？</dt><dd>不一样。DDIM 复用按噪声预测训练的扩散模型，换一种确定性的采样路径；流匹配直接回归所选路径的速度。「训练监督是什么」「采样时是否带随机性」「用什么数值求解器」是三个独立的问题。</dd>
+<dt>训练时 σ 怎么抽？</dt><dd>均匀抽会把大量算力花在很容易或很难的两端。SD3 用 logit-normal 分布，让中间噪声段更常被抽到；视频模型常配合按分辨率的偏移，和推理的 shift 对应。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c4" data-toc="4|DiT 与时空注意力" data-tag="必会">
+<header><div class="chno">第 4 章 <span class="badge must">必会</span></div>
+<h3 class="title">落地前后的球，怎么被当成同一个物体？</h3></header>
+<p class="lead">在 480 个 token 里挑出球所在的那一个。它需要知道自己在哪一帧、哪个位置（3D RoPE），能看到其他时刻的球（时空自注意力），知道提示词说的是什么（交叉注意力），还要知道现在的噪声有多大（调制）。下图是 DiT 的一层，重复 30 层。</p>
+
+<figure class="anim" data-fig="dit"><div class="stage"></div>
+<ol class="cap">
+<li data-t="索引"><p>480 个 token 按 (时间, 行, 列) 展平。红框是球所在的 token，它的一维序号由三个坐标算出。</p></li>
+<li data-t="3D RoPE"><p>每个头 128 维分成三段：44 维按时间坐标旋转，42 维按行，42 维按列。点积只依赖三个方向上的相对位移。</p></li>
+<li data-t="自注意力"><p>全 3D 注意力：球所在的查询能直接读上一格球的位置。计算量随 token 数平方增长，点按钮看 480p 和 720p。</p></li>
+<li data-t="交叉注意力"><p>查询来自视频，键和值来自 512 行文本。输出仍是 480 行，文本不会变成帧。</p></li>
+<li data-t="调制"><p>σ 经时间 MLP 变成 6 组向量：自注意力和前馈各用一组缩放、平移、门控。</p></li>
+</ol>
+<figcaption><b>图 4.1</b>DiT 的一层（Wan2.1 结构）。计算量按 Wan2.1-14B 粗估，只计矩阵乘法；球所在的 token 由浏览器中的画面算出。</figcaption>
+</figure>
+
+<div class="box"><b class="h">为什么是 DiT 而不是 U-Net</b>
+<ul>
+<li>早期视频模型在图像 U-Net 里插时间层（2D 空间 + 1D 时间）。DiT 把视频切成 token 统一处理，扩展规律和 LLM 类似：加宽、加深、加数据都稳定变好。</li>
+<li>全 3D 注意力让任意两个时空位置直接交互，物体移动、遮挡后重现都更一致；代价是 N² 的计算，所以 VAE 压缩率和稀疏注意力变得重要。</li>
+</ul></div>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>FlashAttention 改变了球能看到哪些位置吗？</dt><dd>没有。稠密 FlashAttention 分块计算并维护每行的在线最大值和归一化分母，数学上与标准注意力相同，只是减少了显存读写。真正减少计算的是稀疏或局部注意力（如滑动块注意力、混元 1.5 的 SSTA），它们改变了连接关系，需要相应的训练。</dd>
+<dt>长视频推理时怎么在多卡上切？</dt><dd>序列并行：把 token 分到多卡。Ulysses 在注意力前用 all-to-all 按头重新分配，Ring Attention 让 K、V 在卡间轮转。Wan 的开源推理同时用 FSDP 切权重、Ulysses 切序列。它们缩短时间，不减少总计算。</dd>
+<dt>全局注意力为什么还会让球变色？</dt><dd>能交互不等于学会了保持一致。训练数据、VAE 的细节损失、遮挡、提示条件都会影响。先固定种子比较遮挡前后，再单独检查 VAE 重建有没有丢色。</dd>
+</dl></div></details>
+</section>

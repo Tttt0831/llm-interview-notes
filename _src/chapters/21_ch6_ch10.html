@@ -1,0 +1,179 @@
+
+<section class="ch" id="c6" data-toc="6|视觉编码器：CLIP → SigLIP" data-tag="经典">
+<header><div class="chno">第 6 章 <span class="badge classic">经典</span><span class="badge must">必会</span></div>
+<h3 class="title">ViT 为什么不从头训练，而要用 CLIP、SigLIP 这类图文对比模型来初始化？</h3></header>
+<p class="lead">第 5 章里 ViT 的中间层特征就已经「懂语义」：第 11 层时眼睛、鼻子、耳朵、背景分得很开。这种能力来自图文对比预训练。Qwen3-VL 2B 的 ViT 就是从 SigLIP2-Large 初始化的。</p>
+
+<figure class="anim" data-fig="contrast">
+<div class="stage"></div>
+<ol class="cap">
+<li data-t="相似度矩阵"><p>图像编码器和文本编码器各自把输入变成一个向量，归一化后两两做点积。一个批次 N 张图、N 段文字，得到 N×N 的相似度矩阵，对角线是配对的图文。</p></li>
+<li data-t="CLIP：行 softmax"><p>CLIP（2021）把每一行当成一个 N 选 1 的分类：这张图对应哪段文字？用 softmax 加交叉熵，让对角线那格的概率最大。</p></li>
+<li data-t="CLIP：列 softmax"><p>每一列也做一次：这段文字对应哪张图？两个方向的损失取平均。CLIP 用 4 亿图文对训练，得到第一个可以零样本分类的视觉编码器。</p></li>
+<li data-t="SigLIP：逐格 sigmoid"><p>SigLIP（2023）把每格改成独立的二分类：配对为正，其余为负。不再需要整行归一化，批次可以做得很大，计算也能分块进行。在同样算力下效果更好，成为 2024 年以后开源 VLM 视觉塔的主流初始化。</p></li>
+</ol>
+<figcaption><b>图 6.1</b>对比学习的两种损失。相似度为示意数值；图片取自前文的猫、狗照片和猫眼特写。</figcaption>
+</figure>
+
+<table class="t">
+<tr><th>视觉编码器</th><th>训练信号</th><th>特点</th><th>典型使用者</th></tr>
+<tr><td>CLIP ViT-L/14</td><td>图文对比，softmax</td><td>奠基工作，语义对齐好，分辨率固定 224/336</td><td>LLaVA-1.5</td></tr>
+<tr><td>SigLIP / SigLIP2</td><td>图文对比，sigmoid；SigLIP2 加入描述生成、自蒸馏和可变分辨率</td><td>同等规模效果更好，支持原生宽高比</td><td>Qwen3-VL、Gemma 3、PaliGemma、LLaVA-OneVision</td></tr>
+<tr><td>InternViT</td><td>先对比学习，再接语言模型联合训练</td><td>参数可达 6B，按块切图</td><td>InternVL 系列</td></tr>
+<tr><td>DINOv2 / v3</td><td>纯图像自监督，不看文字</td><td>空间细节和定位强，但语义未与语言对齐</td><td>常与 SigLIP 拼接使用，在机器人 VLA 中常见</td></tr>
+</table>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>CLIP 的损失为什么依赖大批次？</dt><dd>softmax 的分母是同一批次里的全部负样本。批次越大，负样本越多、越难，学到的特征区分度越高。CLIP 用了 32K 的批次，需要在所有卡之间汇总特征。</dd>
+<dt>SigLIP 的 sigmoid 损失有什么问题需要处理？</dt><dd>正负样本极不平衡（N 个正、N²−N 个负）。SigLIP 用一个可学习的偏置（初始化为 −10）让初始的预测接近「全负」，避免训练初期被负样本淹没。</dd>
+<dt>为什么 VLM 一般取 ViT 倒数第二层或最后一层，而不用 CLIP 的池化向量？</dt><dd>池化向量只有一个，丢掉了空间信息。VLM 需要每个图块的特征来回答细节问题，所以取逐图块的特征图。LLaVA 取 CLIP 的倒数第二层，Qwen3-VL 取最后一层并额外用了中间层（DeepStack）。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c7" data-toc="7|分辨率与 token 预算" data-tag="必会">
+<header><div class="chno">第 7 章 <span class="badge must">必会</span></div>
+<h3 class="title">把图放大一倍看清小字，代价为什么是四倍？各家怎么省？</h3></header>
+<p class="lead">每 32×32 像素变成 1 个视觉 token。看清细节需要高分辨率，但 token 数随边长平方增长，ViT 的注意力还随图块数平方增长。</p>
+
+<figure class="anim" data-fig="tokenBudget"><div class="stage"></div><ol class="cap"><li></li></ol>
+<figcaption><b>图 7.1</b>Qwen3-VL 的 token 预算。边长翻倍，视觉 token 变 4 倍，ViT 注意力计算量变 16 倍。</figcaption></figure>
+
+<table class="t">
+<tr><th>路线</th><th>做法</th><th>代价</th><th>代表</th></tr>
+<tr><td>固定缩放</td><td>任何图都缩放到 336×336，固定 576 个 token</td><td>小字看不清，长条图被压扁</td><td>LLaVA-1.5（2023，经典）</td></tr>
+<tr><td>切块拼图</td><td>按宽高比切成若干 448×448 子图，再加一张缩略图</td><td>子图之间有接缝，token 随块数增加</td><td>LLaVA-NeXT、InternVL（pixel shuffle 每块 256 token）</td></tr>
+<tr><td>原生动态分辨率</td><td>保持宽高比，缩放到 32 的倍数直接切块，ViT 用二维 RoPE 处理任意网格</td><td>需要支持变长序列的注意力实现</td><td>Qwen2-VL 以后、Qwen3-VL、Qwen3.5</td></tr>
+</table>
+<p>工程上通过 <code>min_pixels</code> 和 <code>max_pixels</code> 控制预算：文档、表格、小字场景调高上限，普通看图问答调低以节省延迟。视频还要再乘以帧数，这时 2 帧合 1 的时间压缩和抽帧策略同样重要。</p>
+
+<h4>空间位置怎么告诉语言模型：M-RoPE</h4>
+<p>第 5 章已经看到，每个视觉 token 有 (t, h, w) 三个坐标。RoPE 的 64 对频率要分给这三个轴，怎么分决定了模型对时间和空间的分辨能力。</p>
+<figure class="anim" data-fig="mrope"><div class="stage"></div><ol class="cap"><li></li></ol>
+<figcaption><b>图 7.2</b>RoPE 的 64 对频率如何分给 t、h、w。这两种分法都可以在 transformers 的 Qwen2-VL 和 Qwen3-VL 实现中找到（mrope_section 与 mrope_interleaved）。</figcaption></figure>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>动态分辨率下，一个批次里图片大小不同，怎么组批？</dt><dd>把所有图片的图块拼成一条长序列，用 cu_seqlens 记录每张图的边界，注意力只在同一张图内部计算（变长 FlashAttention）。Qwen2.5-VL 进一步只在少数层做全局注意力，其余层在 8×8 的窗口内计算。</dd>
+<dt>为什么文字从图片之后的位置编号会「跳回」到较小的值？</dt><dd>图片在 M-RoPE 里只占 max(h, w) 个位置的跨度，而不是 256 个。这样一张大图不会把后面文字的位置推得很远，长上下文更省位置空间。</dd>
+<dt>InternVL 的 pixel shuffle 和 Qwen 的 2×2 合并是一回事吗？</dt><dd>效果相同：都把相邻 2×2 个特征在通道维拼起来，token 数降为 1/4，再用 MLP 投影。叫法不同而已。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c8" data-toc="8|Qwen-VL 系列演进" data-tag="必会">
+<header><div class="chno">第 8 章 <span class="badge must">必会</span></div>
+<h3 class="title">从 Qwen-VL 到 Qwen3.5，每一代改了哪个模块、解决了什么问题？</h3></header>
+<p class="lead">每一代只看三件事：图像怎样变成 token、token 怎样进入语言模型、位置怎样编码。</p>
+
+<figure class="anim" data-fig="qwenEvo"><div class="stage"></div><ol class="cap">
+<li data-t="Qwen-VL · 2023.08"><p>起点。图缩放到固定的 448×448，ViT-bigG 输出 1024 个图块特征，再用一层交叉注意力把它们压成 256 个向量：查询是 256 个训练出来的参数，键和值是图块特征。计算和第 1 章完全一样，下面先把一条查询算完整，再 ×256。这种「查询式重采样」（Perceiver Resampler、Q-Former 同类）的好处是 token 数固定；代价是大图、小字都被硬压进 256 个向量，图块之间的空间关系也要靠查询自己学。</p></li>
+<li data-t="Qwen2-VL · 2024.09"><p>两处大改。ViT 里用二维 RoPE 代替固定的位置表，所以能吃任意分辨率，图多大 token 就多少；连接器从查询式重采样改成 2×2 合并 + MLP，每个视觉 token 只对应固定的 4 个图块，空间结构原样保留。语言侧换成 M-RoPE，视觉 token 带着 (t, h, w) 三个坐标。</p></li>
+<li data-t="Qwen2.5-VL · 2025.02"><p>动态分辨率带来新问题：图块一多，ViT 的全局注意力按平方增长。Qwen2.5-VL 让 32 层里的 28 层只在 8×8 的窗口内算注意力，保留 4 层全局。点「全局层」对比同一个图块能看到的范围。视频的时间坐标改为对齐绝对时间，不再只是帧序号。</p></li>
+<li data-t="Qwen3-VL · 2025.09"><p>ViT 改用 SigLIP2 初始化，切块从 14 像素变成 16 像素。连接器多了 DeepStack：除了 ViT 最后一层，再从第 5、11、17 层各取一份特征，经各自的 merger 加到语言模型第 0、1、2 层输出的视觉位置上，不增加序列长度。下面是本书一路跟踪的那个视觉 token 的四份真实特征。位置编码改成交错 M-RoPE（第 7 章）。</p></li>
+<li data-t="Qwen3.5 · 2026"><p>改动落在语言模型主干：每 4 层里 3 层换成 Gated DeltaNet 线性注意力，只留 1 层全注意力。线性注意力用固定大小的状态代替不断增长的 KV 缓存，视觉 token 多（尤其视频）时省得最多。视觉塔沿用 Qwen3-VL 的结构，但<b>去掉了 DeepStack</b>。官方没有说明原因；一种合理的解释是视觉和语言从头联合训练后，不再需要这个弥补「后接」式信息损失的设计。</p></li>
+</ol>
+<figcaption><b>图 8.1</b>五代 Qwen 视觉模型画在同一条骨架上，点选切换；粉框是与上一代相比改动的模块（第一代框出下方讲解的连接器）。立方体只示意形状，token 数按同一张 512×512 的猫图计算。下方是这一代的关键机制，Qwen-VL 和 Qwen3-VL 两格用的是真实的 ViT 特征。</figcaption></figure>
+
+<p>第一代的连接器常被问到：「256 条可学习查询」到底是什么？它就是一个 [256, 4096] 的参数矩阵，和其他权重一样训练出来，推理时对每张图都一样；图片的信息只从键和值进来。下图按官方实现把它拆开。</p>
+
+<figure class="anim" data-fig="qvlResampler"><div class="stage"></div>
+<ol class="cap">
+<li data-t="可学习查询"><p>256 条 4096 维的向量，是模型参数而不是从图片算出来的。每张图用的都是同一组。</p></li>
+<li data-t="位置编码"><p>查询先做 LayerNorm，再加上固定的 16 × 16 二维正弦位置编码，于是每条查询对应网格上的一个位置。点按钮看不同查询的位置相似度落在哪里。</p></li>
+<li data-t="键和值"><p>ViT-bigG 的 1024 个图块特征投影到 4096 维、做 LayerNorm，同时作为键和值；键另加插值到 32 × 32 的位置编码，值不加。</p></li>
+<li data-t="交叉注意力"><p>一层 32 头的多头注意力：256 条查询各对 1024 个图块打分、softmax、加权求和，输出 256 行。</p></li>
+<li data-t="按内容读图"><p>除了位置，查询还按内容相似度读图。用真实 ViT 特征演示一条查询读出的权重分布（查询用区域平均特征代替）。</p></li>
+<li data-t="输出"><p>输出经 LayerNorm 和 4096 × 4096 投影，成为 256 个视觉 token。整个连接器约 9200 万参数，查询只占约 100 万。</p></li>
+</ol>
+<figcaption><b>图 8.2</b>Qwen-VL 的交叉注意力连接器（Resampler）。结构与形状按官方实现；位置编码与参数量为实际计算，位置相似度图省去了 W 投影、温度为示意，第 5 步的查询用区域平均特征代替。</figcaption>
+</figure>
+
+<p>最后一代的改动在语言模型主干：「Gated DeltaNet」到底怎样用固定大小的状态代替 KV 缓存？同样拆开来，用 2 维的小例子手算。</p>
+
+<figure class="anim" data-fig="qwenDelta"><div class="stage"></div>
+<ol class="cap">
+<li data-t="对照"><p>softmax 注意力每一步都要读全部历史 k、v，缓存随长度线性增长。</p></li>
+<li data-t="线性注意力"><p>去掉 softmax 后，o = Σ(q·k<sub>i</sub>)v<sub>i</sub> = (Σ v<sub>i</sub>k<sub>i</sub><sup>T</sup>) q：所有历史可以累加成一个固定大小的矩阵 S，读的时候乘 q。</p></li>
+<li data-t="记忆混叠"><p>只加不减，相似的键会互相污染：用 k<sub>1</sub> 读不回 v<sub>1</sub>。用真实的 k、v 看混叠有多严重。</p></li>
+<li data-t="delta 规则"><p>写入前先读出这个地址的旧值，只写入差值。写完再读，正好得到新值；旧记忆被部分覆盖。</p></li>
+<li data-t="门控"><p>再给整个状态乘一个由当前 token 决定的衰减系数 α，需要时整体遗忘。这就是 Gated DeltaNet。</p></li>
+<li data-t="3:1 混合"><p>每 4 层留 1 层全注意力负责精确检索，其余 3 层用常数大小的状态。</p></li>
+</ol>
+<figcaption><b>图 8.3</b>Gated DeltaNet 的推导。2 维的数字是手算示例；存取实验借用本模型第 20 层第 13 号头的真实 k、v（来自 softmax 注意力层，不是 Qwen3.5 的参数），在浏览器里实时计算。</figcaption>
+</figure>
+
+<p>五代连起来看，一条主线是「视觉 token 怎样又多又省」：先是固定 256 个（压缩），再按分辨率给（保留细节），再在 ViT 里省计算（窗口），在语言模型里多取几层（DeepStack），最后在语言模型主干省缓存（线性注意力）。下表是速查版。</p>
+
+<table class="t">
+<tr><th>代</th><th>上一代的瓶颈</th><th>这一代的改动</th><th>改动位置</th></tr>
+<tr><td>Qwen-VL<br><span class="note">2023.08</span></td><td>—（起点）</td><td>ViT-bigG + 单层交叉注意力，用 256 条可学习查询把任意数量的图块压成 256 个向量</td><td>连接器</td></tr>
+<tr><td>Qwen2-VL<br><span class="note">2024.09</span></td><td>固定 448 分辨率，小字和长图丢细节；查询压缩丢空间结构</td><td>原生动态分辨率（ViT 内二维 RoPE）；连接器改为 2×2 合并 + MLP；语言侧 M-RoPE</td><td>ViT、连接器、位置编码</td></tr>
+<tr><td>Qwen2.5-VL<br><span class="note">2025.02</span></td><td>高分辨率下 ViT 全局注意力太贵</td><td>ViT 大多数层改为 8×8 窗口注意力，只有 4 层全局；ViT 换成 RMSNorm + SwiGLU；视频的时间位置对齐到绝对时间</td><td>ViT、视频位置</td></tr>
+<tr><td>Qwen3-VL<br><span class="note">2025.09</span></td><td>只用 ViT 最后一层，浅层细节丢失；分段 M-RoPE 对长视频不友好</td><td>ViT 改用 SigLIP2 初始化（二维 RoPE + 插值的绝对位置）；DeepStack 把 ViT 第 5/11/17 层特征注入语言模型前 3 层；交错 M-RoPE；视频用文本时间戳</td><td>ViT、连接器、位置编码</td></tr>
+<tr><td>Qwen3.5<br><span class="note">2026</span></td><td>长上下文下全注意力的计算和 KV 缓存过大</td><td>原生多模态从头联合训练；语言模型 3 层 Gated DeltaNet 线性注意力 + 1 层全注意力交替；视觉塔沿用 Qwen3-VL 结构但<b>去掉了 DeepStack</b></td><td>语言模型主干</td></tr>
+</table>
+<p class="note">Qwen3.5 一行依据 transformers 中 qwen3_5 的官方实现与 Qwen3.5-2B 的配置文件：layer_types 为「3 个 linear_attention + 1 个 full_attention」循环，视觉模型初始化时删除了 deepstack 相关模块。</p>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>Q-Former / Resampler 为什么逐渐被 MLP 连接器取代？</dt><dd>LLaVA 的实验表明，简单的 MLP 投影在数据充足时效果不差，而且保留了每个图块的空间信息、训练更稳定。查询式压缩在高分辨率、OCR 场景下损失明显。现在的主流是「合并 + MLP」，用合并控制 token 数。</dd>
+<dt>Qwen2.5-VL 的窗口注意力会不会丢失全局信息？</dt><dd>32 层里保留了 4 层全局注意力（第 7、15、23、31 层），信息可以在这些层里跨窗口传播。窗口内计算量与图块数成线性关系，所以高分辨率下省得多。</dd>
+<dt>DeepStack 和简单地把多层 ViT 特征拼起来有什么区别？</dt><dd>拼接会让每个视觉 token 的维度或数量增加；DeepStack 把不同层的特征分别加到语言模型不同层的残差流上，序列长度和宽度都不变，额外开销只有三个 merger。</dd>
+<dt>Qwen3.5 换成线性注意力，对多模态有什么影响？</dt><dd>视觉 token 很多（视频尤甚），全注意力的计算和 KV 缓存随长度增长。Gated DeltaNet 用固定大小的状态代替不断增长的 KV 缓存，每 4 层保留 1 层全注意力来保证精确检索。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c9" data-toc="9|训练：对齐与指令微调" data-tag="必会">
+<header><div class="chno">第 9 章 <span class="badge must">必会</span></div>
+<h3 class="title">语言模型从没见过视觉向量，它是怎么学会读的？梯度怎样传回图像？</h3></header>
+<p class="lead">损失和第 3 章一样，只在回答上算。区别在于分阶段决定「哪些参数可以动」。</p>
+
+<table class="t">
+<tr><th>阶段（Qwen3-VL）</th><th>可训练</th><th>冻结</th><th>数据量</th><th>目的</th></tr>
+<tr><td>S0 视觉-语言对齐</td><td>merger</td><td>ViT、语言模型</td><td class="num">约 67B token</td><td>让 merger 学会把视觉特征映射到语言模型的输入空间</td></tr>
+<tr><td>S1 多模态预训练</td><td colspan="2">全部参数</td><td class="num">约 1T token，8K 长度</td><td>图文交错、OCR、定位、视频等大规模学习</td></tr>
+<tr><td>S2 长上下文预训练</td><td colspan="2">全部参数</td><td class="num">约 1T token，32K</td><td>长文档、长视频</td></tr>
+<tr><td>S3 超长上下文</td><td colspan="2">全部参数</td><td class="num">100B token，256K</td><td>扩展到 256K 上下文</td></tr>
+<tr><td>后训练</td><td colspan="2">SFT → 强到弱蒸馏 → 强化学习</td><td class="num">—</td><td>指令遵循、推理（第三部分）</td></tr>
+</table>
+<p class="note">依据 Qwen3-VL 技术报告第 3.1 节与第 4 节。经典的 LLaVA 两阶段（先只训投影层，再全参或部分参数做指令微调）就是 S0 和后训练的雏形。</p>
+
+<h4>梯度传回图像：语言模型到底从哪几个视觉 token 读出了答案</h4>
+<p>对答案的损失求梯度，回传到 256 个视觉 token 的输入向量上，再与向量本身逐元素相乘求和（梯度 × 输入），就能估计每个位置对答案的贡献。训练时，同样的梯度继续穿过 merger；S0 阶段只有 merger 被更新。梯度只是局部的线性估计，所以再做一个遮挡实验验证：把一部分视觉 token 换成这张图 256 个视觉 token 的平均向量（DeepStack 的三份特征同样处理），重新前向，看答案的概率怎么变。</p>
+<figure class="anim" data-fig="saliency"><div class="stage"></div>
+<ol class="cap">
+<li data-t="梯度 × 输入"><p>颜色越深，这个视觉 token 越支持答案；粉框是贡献最大的 10 个。它们和第 5 章里最后一个位置注意力最集中的那几个 token 基本是同一批，散落在脸颊、头顶、下巴和背景上，并不在眼睛或嘴上。猫图的答案概率是 99.8%，梯度几乎饱和，数值很小，但相对大小仍然可读。</p></li>
+<li data-t="遮挡实验"><p>狗图的答案本来就不确定（「汪」58%，「呜」31%），遮挡效果很明显：去掉梯度最大的 10 个，「汪」降到 38%；随机去掉 10 个几乎不变；只保留这 10 个（其余 246 个换成平均向量）反而升到 91%；只保留中央 8×8 的脸部，只剩 15%。猫图怎么遮都在 99.5% 以上。要注意平均向量本身也混有整张图的信息，所以这个实验只能比较各种遮法之间的差别，不能说被替换的位置「没有信息」。</p></li>
+</ol>
+<figcaption><b>图 9.1</b>Qwen3-VL-2B 的真实梯度与遮挡结果。人眼觉得重要的区域（脸）不一定是模型读取信息的位置：经过 ViT 的全局注意力，信息会汇聚到少数 token 上。</figcaption></figure>
+
+<p>多模态训练除了 loss，还要盯两条线：语言能力有没有退化，模型是否真的在用图像。</p>
+
+<figure class="anim" data-fig="vlmDiag"><div class="stage"></div>
+<ol class="cap">
+<li data-t="正常"><p>S0 只训练 merger，loss 快降后变平；S1 全参继续缓降；纯文本能力基本保持；去掉图片后 loss 明显变大。</p></li>
+<li data-t="遗忘语言能力"><p>多模态 loss 正常下降，纯文本评测持续下滑。</p></li>
+<li data-t="不看图"><p>loss 在降，去掉图片却几乎没影响：模型在靠文字猜答案。</p></li>
+<li data-t="对齐阶段不收敛"><p>S0 阶段 loss 几乎不降，进入 S1 后起点也高。</p></li>
+</ol>
+<figcaption><b>图 9.2</b>VLM 训练曲线：正常与常见异常。曲线按典型形态合成，只作示意；「图像消融差」= 去掉图片后的 loss 减去有图时的 loss。</figcaption>
+</figure>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>为什么第一阶段要冻结 ViT 和语言模型？</dt><dd>刚初始化的 merger 输出是随机的，此时放开语言模型，随机的视觉输入会产生很大的梯度，破坏语言能力。先只训 merger，把视觉特征对齐到语言模型熟悉的分布，再放开全部参数。</dd>
+<dt>多模态训练会让语言能力变差吗？怎么缓解？</dt><dd>会，常见现象是纯文本能力下降。做法包括在多模态数据中混入纯文本数据、控制学习率、在后训练里用纯文本数据做蒸馏。Qwen3-VL 报告里专门用纯文本的强到弱蒸馏来保住语言能力。</dd>
+<dt>ViT 要不要一起训练？</dt><dd>早期 LLaVA 冻结 ViT；现在主流在预训练阶段放开 ViT，用较小学习率，使视觉特征适应 OCR、定位等细粒度任务。数据少的微调场景仍常冻结 ViT 以防过拟合。</dd>
+<dt>注意力热图能用来解释模型「看了哪里」吗？</dt><dd>只能作参考。本例中最后一个位置每层分给整张图的注意力合计只有约 1%–20%，而且集中在少数几个 token 上。梯度和遮挡更可靠，但也各有前提：梯度是局部线性近似，概率接近 1 时会饱和（猫图 99.8% 时梯度几乎为零）；遮挡的结论取决于拿什么去替换（置零、平均向量还是模糊图）。面试中能说出这些局限，比只给一张热图更有说服力。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c10" data-toc="10|其他主流路线对照" data-tag="了解">
+<header><div class="chno">第 10 章 <span class="badge know">了解</span></div>
+<h3 class="title">视觉信息进入语言模型，一共有几种接法？</h3></header>
+<table class="t">
+<tr><th>接法</th><th>视觉信息在哪里进入</th><th>代表</th><th>现状</th></tr>
+<tr><td>输入层拼接（本书主线）</td><td>视觉 token 直接放进输入序列，与文字一起做自注意力</td><td>LLaVA、Qwen2-VL 及以后、InternVL、Gemma 3</td><td>当前主流</td></tr>
+<tr><td>输入层拼接 + 多层注入</td><td>同上，另把 ViT 中间层特征加到语言模型前几层</td><td>Qwen3-VL（DeepStack）</td><td>增强手段</td></tr>
+<tr><td>查询式压缩</td><td>固定数量的查询先读图，再把结果放进输入序列</td><td>BLIP-2（Q-Former，32 条）、Qwen-VL（256 条）</td><td>经典，已少用</td></tr>
+<tr><td>交叉注意力层</td><td>语言模型中间插入门控交叉注意力层，文字去读图，视觉不占序列长度</td><td>Flamingo、Llama 3.2 Vision</td><td>经典，部分保留</td></tr>
+<tr><td>原生多模态</td><td>从预训练开始图文混合训练，不再是「先有语言模型再接视觉」</td><td>Qwen3.5、Gemini 系列</td><td>新趋势</td></tr>
+</table>
+<p>面试时可以按「视觉编码器（第 6 章）→ token 数控制（第 7 章）→ 连接方式（本章）→ 训练阶段（第 9 章）」四个维度对比任意两个模型。</p>
+</section>

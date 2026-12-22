@@ -1,0 +1,95 @@
+<section class="ch" id="c17" data-toc="17|检索增强 RAG" data-tag="必会">
+<header><div class="chno">第 17 章 <span class="badge must">必会</span></div>
+<h3 class="title">问「第二针什么时候打」，为什么排第一的是狂犬病疫苗？</h3></header>
+<p class="lead">模型的参数里没有这家诊所的规定，也可能记错疫苗时间。检索增强生成（RAG）先从知识库里找证据，再让模型基于证据回答。下面的向量和相似度都是本机 bge-small-zh-v1.5 对 8 段示例知识库的真实计算（内容为常识性示例，不是医疗建议）。</p>
+
+<figure class="anim" data-fig="rag"><div class="stage"></div>
+<ol class="cap">
+<li data-t="建库"><p>每段文字过一遍编码器（4 层 BERT），取 [CLS] 位置的输出，归一化成 512 维单位向量。8 段堆成一个 [8, 512] 的矩阵。</p></li>
+<li data-t="查询编码"><p>查询用同一个编码器，前面加上 bge 规定的检索指令。这就是「双塔」：文档向量提前算好，查询时只算一次。</p></li>
+<li data-t="打分"><p>q 和每段向量逐维相乘再求和。两边都是单位向量，点积就是余弦相似度。</p></li>
+<li data-t="排序"><p>按分数取前 k。三种问法对比看：用户原话的第 1 名并不是最该返回的那段。</p></li>
+<li data-t="词项检索"><p>BM25 按相同的词打分，罕见词权重大。它和稠密检索各有盲区。</p></li>
+<li data-t="融合"><p>RRF 只按名次融合两张榜，不需要对齐分数的量纲。</p></li>
+<li data-t="放进上下文"><p>带编号放进 &lt;tool_response&gt;，回答时逐条引用。</p></li>
+</ol>
+<figcaption><b>图 17.1</b>一次检索的完整计算。上方切换三种问法：用户原话、模型改写后的查询、没有任何相同字词的说法。</figcaption>
+</figure>
+
+<table class="t">
+<tr><th>环节</th><th>常见做法</th><th>排查时先看</th></tr>
+<tr><td>切块</td><td>按段落或标题切，300–800 token，相邻块重叠 10%–20%；保留标题路径作元数据</td><td>答案是否被切在两块之间</td></tr>
+<tr><td>召回</td><td>稠密 + BM25 混合，各取几十条，RRF 融合</td><td>正确段落是否在前 50 里（召回率）</td></tr>
+<tr><td>重排</td><td>交叉编码器对前 20–50 条逐一打分，取前 3–5</td><td>正确段落是否进入前 5</td></tr>
+<tr><td>生成</td><td>要求逐句引用，证据不足时明确说不知道</td><td>引用的段落是否真的支持这句话</td></tr>
+</table>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>为什么检索到了正确段落，模型还是答错？</dt><dd>常见原因：正确段落排在很多相似段落中间被忽略（长上下文的「中间丢失」）；多段之间有冲突，模型选错；段落里关键条件被切到了另一块。先看排序，再看切块，最后才怀疑生成。</dd>
+<dt>ColBERT 在双塔和交叉编码器之间做了什么取舍？</dt><dd>双塔每段只存一个向量，快但粗；交叉编码器逐词交互，准但每次都要把查询和每段一起过模型。ColBERT 给每个 token 存一个向量，查询时做 token 级的最大相似度求和（late interaction）：文档仍可离线编码，精度接近交叉编码器，代价是存储大得多。</dd>
+<dt>什么时候用 Agent 式检索，而不是一次检索？</dt><dd>问题包含多个子问题、需要根据第一次结果决定下一次查什么（多跳），或者第一次结果明显不够时。图 15.1 就是两次检索：先查时间，再查预约规则。代价是更多轮次和延迟。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c18" data-toc="18|上下文、记忆与编排" data-tag="必会">
+<header><div class="chno">第 18 章 <span class="badge must">必会</span></div>
+<h3 class="title">对话越来越长，模型该记住什么？什么时候值得把循环改成图？</h3></header>
+<p class="lead">模型本身没有记忆，每一轮都只看当前上下文。所谓记忆，是运行程序决定把什么放进这个有限的窗口里。</p>
+
+<figure class="anim" data-fig="ctx"><div class="stage"></div>
+<ol class="cap">
+<li data-t="组成"><p>第 1 轮：system 和工具定义 1,600，长期记忆摘要 300，图像 258（256 个视觉 token 加首尾 2 个特殊 token），对话和工具结果约 520，另给回答预留 1,200。窗口按 8K 演示。</p></li>
+<li data-t="增长"><p>每轮对话加上工具结果约 520 个 token。到第 9 轮，剩下的空间已经放不下回答。拖动滑块看每一轮的变化。</p></li>
+<li data-t="压缩"><p>只保留最近 3 轮原文，更早的对话压缩成一段约 400 token 的摘要。旧的工具结果可以直接删掉，需要时重新检索。压缩是有损的：要明确保留用户的决定和更正（例如「刚才说错了，是周日」）。</p></li>
+<li data-t="长期记忆"><p>跨会话的信息（宠物的品种、上次接种日期）写进外部存储，下次会话开始时检索出相关的几条放进「长期记忆摘要」。写入前要判断来源：用户亲口说的可以记，检索结果里的内容不能当成用户的偏好。</p></li>
+</ol>
+<figcaption><b>图 18.1</b>上下文预算。长方体是整个窗口，颜色是各部分占用的 token。数值为示意。</figcaption>
+</figure>
+
+<p>当流程里出现分支、并行、等待人确认时，一个 while 循环就不好管理了。把每一步写成节点、把转移写成边，就是状态图（LangGraph 等框架的做法）。下面用同一个宠物助手，一次只加一个机制。</p>
+
+<figure class="anim" data-fig="graph"><div class="stage"></div>
+<ol class="cap">
+<li data-t="固定流程"><p>理解 → 检索 → 回答，路径写死。</p></li>
+<li data-t="条件分支"><p>证据不够就换个查询再搜：下一步由模型判断，这时它才是 Agent。</p></li>
+<li data-t="并行"><p>两个子问题并行检索，结果按 reducer 合并。</p></li>
+<li data-t="暂停与恢复"><p>写操作前中断，状态存进检查点，用户确认后从断点恢复。</p></li>
+</ol>
+<figcaption><b>图 18.2</b>从工作流到 Agent：每一步只加解决当前问题所需的机制。</figcaption>
+</figure>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>需要多个 Agent 吗？</dt><dd>先问能否用一个 Agent 加更好的工具解决。多 Agent 适合子任务彼此独立、可以并行、各自需要大量上下文的场景（如并行调研多个方向），由协调者汇总。代价是 token 消耗成倍增加，信息在 Agent 之间传递时会丢失，出错更难追踪。</dd>
+<dt>LangChain、LangGraph、MCP 怎么放在一张图里？</dt><dd>MCP 负责「工具从哪里来、怎么调用」；LangGraph 负责「步骤之间怎么流转、状态怎么保存」；LangChain 提供模型、检索等组件的统一接口。三者在不同层次，可以一起用。</dd>
+<dt>提示缓存（prompt caching）和上下文管理有什么关系？</dt><dd>前缀不变才能命中缓存。所以把稳定的内容（system、工具定义）放最前面，变化的内容放后面；压缩时尽量不改动前缀。频繁改写早期内容会让缓存失效，延迟和成本都上升。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c19" data-toc="19|写操作与评测" data-tag="必会">
+<header><div class="chno">第 19 章 <span class="badge must">必会</span></div>
+<h3 class="title">超时后重试，为什么多了一张预约单？最终答对了，过程就合格吗？</h3></header>
+<p class="lead">读操作做错了可以重来，写操作做错了会留在真实世界里。一次写操作要分清三件事：用户是否同意、服务是否已经执行、调用方是否收到了回执。</p>
+
+<figure class="anim" data-fig="idem"><div class="stage"></div>
+<ol class="cap">
+<li data-t="确认"><p>模型生成预约草稿，运行程序把具体内容展示给用户，拿到明确的「确认」。确认绑定的是这份草稿，不是一句笼统的「好」。</p></li>
+<li data-t="提交"><p>提交前生成幂等键 K8，和草稿一起存入检查点。服务端写入预约单 T42，同时记下 K8 对应 T42。</p></li>
+<li data-t="超时"><p>服务端已经写完，回执却在网络上丢了。此时运行程序不知道成没成功，状态是 UNKNOWN，不能当成失败。</p></li>
+<li data-t="重试"><p>用同一个 K8 重试。服务端发现这个键已经处理过，直接返回 T42。预约单仍然只有一张。</p></li>
+<li data-t="对照"><p>没有幂等键时，重试就是一个新请求。这类错误在测试里很难出现，上线后却必然发生。</p></li>
+</ol>
+<figcaption><b>图 19.1</b>一次预约写操作的时序。幂等键让「至少一次」的重试达到「恰好一次」的效果。</figcaption>
+</figure>
+
+<p>评测 Agent 不能只看最后一句回答。把一条用例拆开：检索到的证据对不对、工具调用和参数对不对、最终回答对不对、外部状态（数据库里的预约单）对不对。同一条用例还要跑多次，因为 Agent 的每一步都有随机性。</p>
+
+<figure class="anim" data-fig="passk"><div class="stage"></div><ol class="cap"><li></li></ol>
+<figcaption><b>图 19.2</b>同样的单次成功率，两种指标给出的结论完全不同。拖动滑块改变单次成功率。</figcaption>
+</figure>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>写操作失败都要重试吗？</dt><dd>按错误类型分：参数错误（4xx）重试也没用，应交给模型修正或告诉用户；限流和服务端错误可以退避重试，但前提是有幂等键；结果不明（超时）先查询是否已执行，再决定是否重发。</dd>
+<dt>可以只用另一个 LLM 当裁判吗？</dt><dd>能做初筛，不能单独依赖。LLM 裁判有位置偏好、长度偏好、偏爱自己风格的问题。能用程序检查的（数据库里是否恰好一张单、引用的段落是否包含这个数字）就用程序；主观部分用 LLM 裁判时，要和人工标注对比校准。</dd>
+<dt>线上 Agent 很慢，怎么排查？</dt><dd>先还原一条完整的时间线（trace）：每次模型调用的输入 token、输出 token、耗时，每次工具调用的耗时。常见瓶颈是轮次太多、每轮重读很长的上下文（缓存未命中）、串行执行本可并行的工具。</dd>
+</dl></div></details>
+</section>

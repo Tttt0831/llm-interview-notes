@@ -1,0 +1,97 @@
+
+<section class="ch" id="c3" data-toc="3|训练：预训练与指令微调" data-tag="必会">
+<header><div class="chno">第 3 章 <span class="badge must">必会</span></div>
+<h3 class="title">模型是怎么学会说「喵」的？为什么直接问「小猫的叫声是」它反而答不好？</h3></header>
+<p class="lead">训练目标只有一个：让正确的下一个 token 概率变大。区别只在于喂什么数据、哪些位置算损失。</p>
+
+<h4>预训练：错开一位，每个位置都是一道题</h4>
+<figure class="anim" data-fig="trainShift">
+<div class="stage"></div>
+<ol class="cap">
+<li data-t="错位标签"><p>把句子整体左移一位就得到标签：位置 t 要预测的就是位置 t+1 的 token。不需要人工标注，任何文本都能直接拿来训练。</p></li>
+<li data-t="并行预测"><p>因果掩码保证每个位置只看得到自己和前文，所以一次前向就能让 8 个位置同时给出预测。这是 Transformer 训练效率高的根本原因。</p></li>
+<li data-t="交叉熵"><p>取出每个位置上正确答案的概率，取负对数就是损失。「“」→「喵」模型给了 86.1%，损失只有 0.15；「一只」后面接「小」几乎猜不到，损失 7.7。开头的词信息少，损失天然更高。</p></li>
+<li data-t="平均与反向"><p>所有位置的损失取平均，一次反向传播更新全部参数。预训练就是在数万亿 token 上重复这一步。</p></li>
+</ol>
+<figcaption><b>图 3.1</b>「一只小猫的叫声是“喵”。」每个位置的真实预测概率与损失。答案确定的位置损失很低（「“」→「喵」只有 0.15）；答案开放的位置损失仍然高，例如「一只」后面可以接任何名词，这部分损失降不到 0。</figcaption>
+</figure>
+
+<h4>指令微调（SFT）：同样的损失，换成对话数据，并且只在回答上算</h4>
+<figure class="anim" data-fig="sftMask">
+<div class="stage"></div>
+<ol class="cap">
+<li data-t="对话模板"><p>SFT 数据被包装成固定格式：&lt;|im_start|&gt; 标出说话的角色，&lt;|im_end|&gt; 标出一轮结束。模型从这些特殊 token 学会区分「用户在问」和「该我回答了」。</p></li>
+<li data-t="损失掩码"><p>用户的问题不需要模型学会去「生成」，所以这些位置的标签设为 −100（PyTorch 的 ignore_index），不产生损失。只有回答「喵」和结束符 &lt;|im_end|&gt; 参与训练。学会输出结束符，模型才知道什么时候停。</p></li>
+<li data-t="每个位置的损失"><p>划掉的数字是这些位置本来的损失，训练时被丢弃。回答部分的损失很低：这个模型已经过充分的指令微调。</p></li>
+<li data-t="格式的作用"><p>同一个模型，直接续写「小猫的叫声是」时第一名是「通过」（8.6%），套上对话模板问同样的问题，「喵」是 99.7%。指令模型见惯了对话格式，用错格式就像换了一个任务。</p></li>
+</ol>
+<figcaption><b>图 3.2</b>Qwen 对话模板下的真实 token 与逐位置损失。</figcaption>
+</figure>
+
+<div class="box"><b class="h">从预训练到后训练</b>
+<ul>
+<li><b>预训练</b>：海量网页、书籍、代码，下一个 token 预测。模型学到语言和知识。</li>
+<li><b>SFT</b>：数十万到数百万条高质量对话，同样的损失加掩码。模型学会按指令格式回答，这是「instruction following」的起点（经典工作：FLAN、InstructGPT 的 SFT 阶段）。</li>
+<li><b>偏好对齐与强化学习</b>：SFT 只教「照着写」，没法告诉模型两个都对的回答哪个更好，也没法奖励「算对了」。这由第三部分的 RLHF、DPO、GRPO 解决。</li>
+</ul></div>
+
+<p>训练时最先看的就是曲线。下图第 1 步是正常的样子，后面每一步是一种常见异常：先认出现象，再对照原因和处理办法。</p>
+
+<figure class="anim" data-fig="lmDiag"><div class="stage"></div>
+<ol class="cap">
+<li data-t="正常"><p>预训练 loss 从约 11.9 起步按幂律下降，验证紧贴训练；梯度范数先大后稳；学习率 warmup 后余弦衰减。</p></li>
+<li data-t="尖峰"><p>loss 突然跳高后又回到原趋势。常见原因是坏数据批次、学习率偏大、注意力 logits 增长。</p></li>
+<li data-t="发散"><p>loss 指数上升直到 NaN，梯度范数同步爆炸。</p></li>
+<li data-t="不下降"><p>loss 停在 ln(词表) 附近，梯度接近 0：模型根本没在学。</p></li>
+<li data-t="低得可疑"><p>loss 几十步就接近 0：标签没错位、数据泄漏或 padding 也算了损失。</p></li>
+<li data-t="过拟合（SFT）"><p>多轮 SFT：每轮开头训练 loss 阶梯下降，验证 loss 第 1 轮后上升。</p></li>
+</ol>
+<figcaption><b>图 3.3</b>预训练与 SFT 的训练曲线：正常与常见异常。曲线按各现象的典型形态合成，只作示意；灰色虚线是正常曲线。</figcaption>
+</figure>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>SFT 为什么只在回答上算损失？在问题上也算会怎样？</dt><dd>问题部分来自用户，让模型学会「生成用户的话」没有意义，还会稀释回答部分的梯度。短回答、长提示的数据里尤其明显。有些多轮数据会选择只在最后一轮回答上计算损失。</dd>
+<dt>多条长短不一的样本怎样拼进一个批次？</dt><dd>常用打包（packing）：把多条样本首尾相连填满一个序列，再用分块的注意力掩码或 cu_seqlens 让样本之间互相看不见，避免大量 padding 浪费算力。</dd>
+<dt>teacher forcing 有什么问题？</dt><dd>训练时每个位置看到的前文都是正确答案，推理时前文却是模型自己生成的，错一步可能一路错下去（exposure bias）。强化学习阶段用模型自己采样的结果训练，部分缓解了这个问题。</dd>
+<dt>损失为什么用平均而不是求和？按 token 平均还是按样本平均？</dt><dd>平均让损失大小与序列长度无关，学习率更好调。按 token 平均时长回答权重更大，按样本平均时每条样本权重相同。两种都有人用，第三部分讲 GRPO 变体时会再遇到这个问题。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c4" data-toc="4|推理：KV 缓存与采样" data-tag="必会">
+<header><div class="chno">第 4 章 <span class="badge must">必会</span></div>
+<h3 class="title">生成一句话要跑几遍模型？显存都花在哪里？</h3></header>
+<p class="lead">训练时整句并行，推理时只能一个一个地生成：每生成一个 token 都要再跑一遍 28 层。真正省下来的，是不再重复计算前文的 k、v。</p>
+
+<figure class="anim" data-fig="decode">
+<div class="stage"></div>
+<ol class="cap">
+<li data-t="预填充"><p>先把整段提示并行算一遍（prefill），把每一层、每一组的 k、v 存起来。这一步是计算密集的，耗时主要由提示长度决定，决定了首个 token 的延迟。</p></li>
+<li data-t="第 1 个"><p>预填充时最后一行的输出，就是第一个新 token 的分布：86.1% 选中「喵」。</p></li>
+<li data-t="第 2 个"><p>把「喵」送进模型：只为这一个 token 算 q、k、v，新的 k、v 追加进缓存（高亮那一列），q 和缓存里全部 8 行打分。这次「喵」和「”，」几乎一样可能（43.9% 对 38.3%），贪心解码取最大的「喵」。</p></li>
+<li data-t="第 3 个"><p>缓存又多一行。每步的计算量很小，但要把全部权重和整个 KV 缓存从显存读一遍，所以解码阶段受显存带宽限制，而不是算力。</p></li>
+<li data-t="第 4 个"><p>贪心解码容易重复（「喵喵喵」）。实际使用会加采样、重复惩罚，或者让模型生成结束符后停止。</p></li>
+<li data-t="第 5 个"><p>没有结束符，模型就一直续写下去：「那么」。这是指令模型在不用对话格式时的典型表现，与第 3 章的结论一致。</p></li>
+<li data-t="第 6 个"><p>生成 6 个 token：1 次预填充加 5 次单 token 前向，缓存从 7 行涨到 12 行（最后生成的那个还没送进去）。上下文越长，每一步要读的缓存越多。</p></li>
+</ol>
+<figcaption><b>图 4.1</b>从「一只小猫的叫声是“」开始的真实贪心解码，生成「喵喵喵”，那么“」。</figcaption>
+</figure>
+
+<table class="t">
+<tr><th>KV 缓存（本模型，bf16）</th><th>每个 token</th><th>32K 上下文</th></tr>
+<tr><td>GQA：16 个查询头共用 8 组 KV（实际）</td><td class="num">28 层 × 2 × 8 × 128 × 2 B = 112 KB</td><td class="num">3.5 GB</td></tr>
+<tr><td>若改成 MHA（16 组 KV）</td><td class="num">224 KB</td><td class="num">7.0 GB</td></tr>
+<tr><td>若改成 MQA（1 组 KV）</td><td class="num">14 KB</td><td class="num">0.44 GB</td></tr>
+</table>
+<p>对比一下：模型权重本身约 4.3 GB。长上下文或高并发时，KV 缓存很容易超过权重，这就是 GQA、MLA（DeepSeek 把 KV 压成低秩潜向量）、KV 量化和 PagedAttention（vLLM 按页管理缓存）这些工作存在的原因。第五部分会逐一展开（第 21、26 章）。</p>
+
+<h4>温度与 top-p：同一组分数，不同的选法</h4>
+<figure class="anim" data-fig="sampling"><div class="stage"></div><ol class="cap"><li></li></ol>
+<figcaption><b>图 4.2</b>第 1 步的真实 logits。温度把分数整体除以 T 再做 softmax：T 小于 1 时分布更尖，大于 1 时更平。top-p 只保留累计概率达到 p 的最少候选，再重新归一化。</figcaption></figure>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>prefill 和 decode 的瓶颈分别是什么？</dt><dd>prefill 一次处理整段提示，矩阵乘法大，受算力限制。decode 每步只处理一个 token，却要读全部权重和 KV 缓存，受显存带宽限制。因此推理系统常把两者分开调度，甚至放到不同的机器上（PD 分离）。</dd>
+<dt>连续批处理（continuous batching）解决什么问题？</dt><dd>不同请求生成长度不一。静态批次要等最长的那条结束，连续批处理在每个 decode 步把结束的请求换成新请求，GPU 利用率高得多，vLLM、SGLang 都以此为基础。（见第 26 章。）</dd>
+<dt>投机解码（speculative decoding）为什么能加速又不改变输出分布？</dt><dd>用小模型一次猜出几个 token，大模型一次前向并行验证。被接受的部分省去了多次 decode。拒绝采样的规则保证最终分布与大模型单独采样完全一致。（第 25 章用本模型的真实分布手算一遍。）</dd>
+<dt>温度设为 0 是什么意思？</dt><dd>相当于贪心解码，每步取概率最大的 token，输出确定、可复现，但容易重复。代码、数学等需要稳定输出的任务常用低温度。</dd>
+</dl></div></details>
+</section>

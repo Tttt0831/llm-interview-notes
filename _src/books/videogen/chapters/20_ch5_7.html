@@ -1,0 +1,118 @@
+<section class="ch" id="c5" data-toc="5|CFG 与图生视频" data-tag="必会">
+<header><div class="chno">第 5 章 <span class="badge must">必会</span></div>
+<h3 class="title">给一张起始图，怎么让球既像原图又动起来？</h3></header>
+<p class="lead">条件进入模型有三条路：文本通过交叉注意力读取；引导强度通过两路预测的外推控制（CFG）；起始图同时走两条线：按时空位置对齐、沿通道拼进输入的局部外观，以及经图像编码器、被交叉注意力读取的整体语义。先看 CFG。</p>
+
+<figure class="anim" data-fig="cfg"><div class="stage"></div>
+<ol class="cap">
+<li data-t="两路"><p>同一个 z<sub>σ</sub>、同一个 σ，分别用正向提示和负向提示各算一次速度。差值就是「这句提示」带来的改变。</p></li>
+<li data-t="外推"><p>v = v<sub>u</sub> + w(v<sub>c</sub> − v<sub>u</sub>)。w = 1 就是条件分支本身，w > 1 沿差值方向外推。拖动滑块。</p></li>
+<li data-t="成本"><p>每步两次前向，50 步就是 100 次。拼成一个 batch 只省调度，不省计算。</p></li>
+</ol>
+<figcaption><b>图 5.1</b>无分类器引导（CFG）。速度贴图为示意；标量与向量的数值为手算示例。</figcaption>
+</figure>
+
+<figure class="anim" data-fig="i2v"><div class="stage"></div>
+<ol class="cap">
+<li data-t="首帧"><p>参考图放在第 0 帧，后面 16 帧补零，用同一个 VAE 编码成条件潜变量 y，与要生成的潜变量逐格对齐。</p></li>
+<li data-t="掩码"><p>告诉模型哪些位置是已知的：17 个逐帧标记打包成 4 个通道，只有第 0 格为 1。</p></li>
+<li data-t="拼接"><p>噪声 16 + 掩码 4 + y 16 = 36 个通道沿通道拼接，切块层的输入通道改为 36，输出仍是 16 通道的速度。</p></li>
+<li data-t="CLIP"><p>参考图另经 CLIP 图像编码器得到 257 个 token，投影后拼在文本前面，由交叉注意力单独读取。</p></li>
+</ol>
+<figcaption><b>图 5.2</b>图生视频的条件输入（Wan2.1 I2V）。通道数与掩码打包方式依据开源实现；条件潜变量与掩码贴图为示意。</figcaption>
+</figure>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>引导越强越贴提示，为什么球反而不动了？</dt><dd>外推太远会离开训练见过的预测范围。负向提示里有「静态」，正向提示里的外观描述也会和运动描述互相拉扯。固定种子，只改 w，同时记录首帧相似度和球的实际位移；单帧更像而运动退化，就要两项一起报告。</dd>
+<dt>条件图和噪声的通道顺序能换吗？</dt><dd>不能。第一层的权重按每个输入通道的角色训练，换了顺序不报错，但模型会把掩码当成图像特征。把 36 通道的图生视频权重和 16 通道的文生视频输入混用，则会直接形状不匹配。</dd>
+<dt>为什么既要 y 又要 CLIP 特征？</dt><dd>y 是逐格对齐的局部约束（球在哪、边缘和颜色），CLIP 是全局语义（「一个橙色的球」），在首帧之后的格子里没有对齐的 y 可读时尤其有用。可以分别去掉一路、固定种子对比，看首帧一致性和后续外观各掉多少。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c6" data-toc="6|架构演进：CogVideoX、混元、Wan" data-tag="必会">
+<header><div class="chno">第 6 章 <span class="badge must">必会</span></div>
+<h3 class="title">文本在每层只被读取，还是也被更新？Wan2.2 的两条路线各省了什么？</h3></header>
+<p class="lead">主流开源视频模型的骨架几乎一样：文本编码器、3D 因果 VAE、DiT、流匹配或扩散。区别集中在三处：文本怎样进入 DiT（交叉注意力、联合注意力、双流转单流）、VAE 压缩多狠、DiT 怎样省计算。点选下方按钮切换，红框是这一代改动的模块。</p>
+
+<figure class="anim" data-fig="vgEvo"><div class="stage"></div>
+<ol class="cap">
+<li data-t="CogVideoX · 2024.08"><p>文本和视频拼成一条序列做 3D 全注意力，两种 token 各用一套自适应 LayerNorm（专家 AdaLN）。第一代只框出下面要展开讲的骨干。</p></li>
+<li data-t="HunyuanVideo · 2024.12"><p>13B。前 20 块双流（两种模态分开投影，注意力里互读），后 40 块单流（拼接后共享权重）；文本编码器换成多模态 LLM。</p></li>
+<li data-t="Wan2.1 · 2025.02"><p>文本只经交叉注意力被读取；umT5 多语言编码；Wan-VAE 带特征缓存，可编码任意长的视频。开源生态的主要基座。</p></li>
+<li data-t="Wan2.2 A14B · 2025.07"><p>按去噪时间切换两个 14B 专家：高噪段定布局和运动，低噪段补细节。总参数 27B，每步计算量不变。</p></li>
+<li data-t="Wan2.2 TI2V-5B · 2025.07"><p>另一条路线：VAE 压缩到 4×16×16、48 通道，token 减到四分之一，5B 稠密模型出 720p、24 fps。</p></li>
+<li data-t="HunyuanVideo 1.5 · 2025.11"><p>8.3B；VAE 空间 16×；SSTA 块级稀疏注意力；DiT 只生成到 720p，再交给单独的视频超分网络到 1080p。</p></li>
+</ol>
+<figcaption><b>图 6.1</b>视频生成模型的演进对比。参数与配置取自各自的技术报告与开源配置；A14B 的步数分配按 40 步、shift = 5 / 12 实时计算。</figcaption>
+</figure>
+
+<table class="t">
+<tr><th>文本怎么进入 DiT</th><th>代表</th><th>文本表示是否逐层更新</th><th>成本与特点</th></tr>
+<tr><td>交叉注意力</td><td>Wan、PixArt</td><td>否，只作 K、V</td><td>文本 K、V 可缓存；视频序列不变长</td></tr>
+<tr><td>联合注意力（MM-DiT）</td><td>SD3、CogVideoX</td><td>是</td><td>序列变长；双向交互更充分</td></tr>
+<tr><td>双流 → 单流</td><td>混元、FLUX</td><td>是</td><td>先分开消化再深度融合</td></tr>
+</table>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>两句话区分 Wan2.2 的两条路线？</dt><dd>A14B 沿用 2.1 的 VAE，按去噪时间在两个 14B 专家之间切换，改的是去噪网络的分工，每步计算量不变。TI2V-5B 是单个稠密模型，用压缩更狠的 VAE 把 token 减到四分之一，改的是进入网络之前的表示。</dd>
+<dt>Wan2.2 的 MoE 和 LLM 的 MoE 一样吗？</dt><dd>不一样。LLM 的 MoE 按 token 在某些层路由到不同的前馈专家，同一批里不同 token 走不同专家；Wan2.2 按去噪时间整段切换整套 DiT，同一步里所有 token 走同一个专家，没有负载均衡问题，但两套完整权重都要占显存或来回换入。</dd>
+<dt>怎样快速读懂一个没见过的视频模型？</dt><dd>沿视频、文本、时间条件各画一条线，记下：是否分开投影、在哪个轴拼接（通道还是序列）、谁做查询、每块结束后更新了哪些流。再查 VAE 倍率和切块，算出序列长度。LTX-Video（高压缩、实时）、Mochi（非对称双流）都可以这样读。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c7" data-toc="7|加速、自回归与验收" data-tag="必会">
+<header><div class="chno">第 7 章 <span class="badge must">必会</span></div>
+<h3 class="title">怎样从几十分钟降到几十秒？球很清晰，为什么落地时突然跳帧？</h3></header>
+<p class="lead">推理成本 = 步数 × 每步的前向次数 × 每次前向的计算量。各种加速分别砍其中一项，可以叠加。之后看另一种生成方式（自回归分块），最后讨论怎样把「看起来不对」变成可以复查的检查。</p>
+
+<figure class="anim" data-fig="speed"><div class="stage"></div>
+<ol class="cap"><li data-t=""></li></ol>
+<figcaption><b>图 7.1</b>推理成本计算器。按 Wan2.1-14B 只计 DiT 的矩阵乘法；缓存跳过比例与稀疏比例为可调的示意值，不代表某个方法的实测加速。</figcaption>
+</figure>
+
+<figure class="anim" data-fig="causal"><div class="stage"></div>
+<ol class="cap">
+<li data-t="双向"><p>整段去噪：每个潜时间格都能看到全部格子。质量好，但要等整段生成完才能播放。</p></li>
+<li data-t="块因果"><p>第 i 格只看 0…i 格，生成完的格子存入 KV 缓存。可以边生成边播放，长度不受限。</p></li>
+<li data-t="Teacher Forcing"><p>训练时总以真实前文为条件。推理时前文是自己生成的，误差逐块累积（曝光偏差）。</p></li>
+<li data-t="Self Forcing"><p>训练时就用自己生成的前文滚动生成，再对整段算分布匹配损失，训练和推理一致。</p></li>
+</ol>
+<figcaption><b>图 7.2</b>整段生成与自回归分块生成。「自己生成的前文」中的漂移为示意。</figcaption>
+</figure>
+
+<figure class="anim" data-fig="evalBall"><div class="stage"></div>
+<ol class="cap">
+<li data-t="轨迹"><p>逐帧检测球心，得到离地高度曲线。「生成」的视频在触地后贴地抖动几帧，然后突然跳起。</p></li>
+<li data-t="检测"><p>接触用带滞回的上升沿计数，避免把抖动数成多次触地；跳帧用相邻帧位移的异常峰值检出。</p></li>
+<li data-t="定位"><p>沿采样、VAE 重建、生成、导出四个环节跑同一个检测，找到问题第一次出现的地方。</p></li>
+</ol>
+<figcaption><b>图 7.3</b>用球心轨迹做验收。轨迹与缺陷为浏览器中构造的示例。</figcaption>
+</figure>
+
+<p>最后看训练曲线。扩散和流匹配的 loss 与语言模型很不一样：它看上去几乎不降是正常的。</p>
+
+<figure class="anim" data-fig="vgDiag"><div class="stage"></div>
+<ol class="cap">
+<li data-t="正常"><p>总 loss 抖动、几乎不降；高 σ 段缓慢下降；FVD 稳定下降；动态程度稳定。</p></li>
+<li data-t="越训越静止"><p>loss、FVD 都正常，生成的视频动得越来越少。</p></li>
+<li data-t="换分辨率后 NaN"><p>序列变长进入下一阶段后，loss 尖峰并变成 NaN。</p></li>
+<li data-t="记住训练视频"><p>小数据微调：训练 loss 过低，验证 FVD 先降后升。</p></li>
+</ol>
+<figcaption><b>图 7.4</b>视频生成的训练曲线：正常与常见异常。曲线按典型形态合成，只作示意；灰色虚线是正常曲线。</figcaption>
+</figure>
+
+<table class="t">
+<tr><th>手段</th><th>砍哪一项</th><th>代表</th><th>需要训练吗</th></tr>
+<tr><td>步数蒸馏</td><td>步数 50 → 4–8</td><td>一致性模型、DMD / DMD2</td><td>要，学生模型</td></tr>
+<tr><td>CFG 蒸馏</td><td>每步 2 次 → 1 次</td><td>引导蒸馏</td><td>要</td></tr>
+<tr><td>特征缓存</td><td>部分步跳过前向</td><td>TeaCache 等</td><td>不要，需调阈值</td></tr>
+<tr><td>稀疏注意力</td><td>每次前向的注意力</td><td>滑动块注意力、SSTA</td><td>通常要微调</td></tr>
+<tr><td>序列并行</td><td>不减计算，只缩短时间</td><td>Ulysses、Ring Attention</td><td>不要</td></tr>
+</table>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>步数从 50 降到 8，为什么端到端不一定快 6 倍以上？</dt><dd>VAE 解码、文本编码、数据搬运是固定开销。假设它们共 2 秒、每次前向 0.1 秒：基线 2 + 100 × 0.1 = 12 秒，8 步且 CFG 蒸馏后 2 + 8 × 0.1 = 2.8 秒，只快约 4.3 倍。步数越少，固定开销占比越大，下一步就该优化 VAE。</dd>
+<dt>怎样确认微调后模型学到了运动，而不是背下了背景？</dt><dd>训练集和验证集按原视频、场景分组，避免同一长片的相邻片段跨集合。固定球的外观，分别测「向左」「向右」「不弹」三种指令；换背景和起始位置后仍然成功，才说明学到了运动。做 LoRA 时冻结原权重，只训练低秩增量 ΔW = (α/r)BA。</dd>
+<dt>自回归视频生成和 LLM 一样吗？</dt><dd>结构上相似（块因果掩码 + KV 缓存），但每一块内部仍是多步去噪，而不是一次采样一个离散 token。所以它同时需要步数蒸馏（每块几步）和抗曝光偏差的训练（Self Forcing）才能实时。</dd>
+</dl></div></details>
+</section>

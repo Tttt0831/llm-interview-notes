@@ -1,0 +1,71 @@
+<div class="partHead" id="p4" data-name="Ⅳ　Agent">
+  <div class="pn">第四部分</div>
+  <h2>Agent：模型只生成文字，谁去真的执行？</h2>
+  <p>用户发来第二部分那张狗的照片，问「它第二针疫苗什么时候打？这周六上午能约吗？」。模型要查知识库、读结果、可能再查一次，最后在用户确认后去预约。这一部分沿着这一次对话，看工具调用的格式、运行程序的职责、检索怎样找到证据、上下文怎样管理，以及写操作和评测。知识库检索用的是本机 bge-small-zh-v1.5 的真实向量。最后一章把这些多轮轨迹拿来做强化学习（Agentic RL）。</p>
+</div>
+
+<section class="ch" id="c15" data-toc="15|最小 Agent 循环" data-tag="起点">
+<header><div class="chno">第 15 章 <span class="badge start">起点</span><span class="badge must">必会</span></div>
+<h3 class="title">模型说「我去查一下」，到底是谁查的？</h3></header>
+<p class="lead">Agent = 模型 + 一个循环。模型只负责生成下一段文字；运行程序在文字里找到工具调用，执行它，把结果作为新消息接到上下文末尾，再让模型继续。下面左边是模型实际看到的 token 序列（Qwen 的对话模板，省略了部分说明文字）。</p>
+
+<figure class="anim" data-fig="agentLoop"><div class="stage"></div>
+<ol class="cap">
+<li data-t="工具定义"><p>工具的名字、用途、参数格式用 JSON Schema 写进 system 提示。模型没有任何「工具接口」，它对工具的全部了解就是这段文字。</p></li>
+<li data-t="用户消息"><p>照片变成 256 个视觉 token 放在问题前面（第 5 章），问题里有两件事：什么时候打第二针、能不能约。</p></li>
+<li data-t="调用 1"><p>模型判断需要查资料，按约定输出一个 <code>&lt;tool_call&gt;</code>，然后停止。注意查询词是模型自己写的：它没有照抄「德国牧羊犬幼犬第二针」，而是改成了文档里更可能出现的说法。</p></li>
+<li data-t="执行与回填"><p>运行程序解析 JSON、校验参数、调用检索，把结果包在 <code>&lt;tool_response&gt;</code> 里，作为一条 user 消息追加。模型从没「执行」过任何东西。</p></li>
+<li data-t="调用 2"><p>第一次的结果只回答了「什么时候打」。模型读完后自己决定再查「周六能不能约」，于是又一轮。这种「想一步、做一步、看结果」的循环就是 ReAct。</p></li>
+<li data-t="回答"><p>输出里没有工具调用，循环结束。回答里的每个事实都带上出处。预约是写操作，模型只提议，等用户确认。</p></li>
+<li data-t="训练"><p>训练 Agent 时只对模型自己生成的 token 算损失，工具结果的掩码为 0。这和第 3 章 SFT 只在回答上算损失是同一个道理。</p></li>
+</ol>
+<figcaption><b>图 15.1</b>一次完整的工具调用循环。模板格式与 Qwen3 系列的官方模板一致；两次检索结果来自真实的向量检索（第 17 章）。</figcaption>
+</figure>
+
+<div class="box"><b class="h">模型和运行程序的分工</b>
+<ul>
+<li><b>模型</b>：决定要不要调用、调用哪个、参数是什么、拿到结果后下一步做什么。</li>
+<li><b>运行程序</b>：解析与校验、执行、超时与重试、权限与用户确认、上下文拼接、最大轮数。凡是必须保证的事（例如写操作前确认），都放在这一侧，不依赖模型「记得」。</li>
+</ul></div>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>模型一次输出三个工具调用，算三步推理吗？</dt><dd>不算。那是并行调用：三个调用在同一次生成里决定，彼此看不到对方的结果。只有拿到结果之后再生成的下一步，才是基于新信息的又一步。互不依赖的查询适合并行，有依赖的必须串行。</dd>
+<dt>工具结果为什么用 user 角色？会不会被当成用户的话？</dt><dd>Qwen 的模板把工具结果放在 user 回合里、包上 &lt;tool_response&gt; 标签，训练数据里也一直这样，模型学会了区分。其他模型可能用单独的 tool 角色，本质一样：都是模板约定。换模型时要用它自己的模板，否则调用格式会出错。</dd>
+<dt>怎么判断该停了？</dt><dd>模型自己不再调用工具是正常结束。运行程序另设兜底：最大轮数、总 token 预算、连续两次相同查询且没有新结果就停止，并如实告诉用户查到了什么、没查到什么。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c16" data-toc="16|工具协议与 MCP" data-tag="必会">
+<header><div class="chno">第 16 章 <span class="badge must">必会</span></div>
+<h3 class="title">模型能生成 JSON，接工具还缺什么？</h3></header>
+<p class="lead">还缺三样：工具从哪里来（发现）、调用怎样送到工具那里（协议）、结果出错或有害时怎么办（边界）。MCP（Model Context Protocol）把宿主程序和工具服务器之间的这三件事标准化了。</p>
+
+<figure class="anim" data-fig="mcp"><div class="stage"></div>
+<ol class="cap">
+<li data-t="初始化"><p>宿主为每个服务器建一个 MCP 客户端（一对一）。连接后先握手，交换协议版本和各自支持的能力。本地服务器走 stdio，远程走 Streamable HTTP，消息都是 JSON-RPC 2.0。</p></li>
+<li data-t="发现"><p>tools/list 返回每个工具的名字、说明和参数的 JSON Schema。这正是第 15 章写进 system 提示的那段内容的来源。</p></li>
+<li data-t="交给模型"><p>宿主把所有服务器的工具合并，转成模型自己的格式。MCP 不管模型怎么调用工具，所以同一个服务器可以给任何模型用。</p></li>
+<li data-t="调用"><p>模型输出 &lt;tool_call&gt;，宿主把它转成 tools/call 请求发给对应的服务器。</p></li>
+<li data-t="返回"><p>结果是一组内容块（文本、图片等）。工具自己失败时也返回 result，只是 isError = true，让模型看到原因、自己修正。</p></li>
+<li data-t="边界"><p>工具结果可能混进指令。写操作的授权必须来自宿主和用户，而不是来自模型读到的文字。</p></li>
+</ol>
+<figcaption><b>图 16.1</b>MCP 的一次发现与调用。消息格式按 MCP 规范（2025-06-18 版）简写。</figcaption>
+</figure>
+
+<p>模型生成的 JSON 偶尔会不合法：少一个引号、参数类型错了。除了校验后让模型重试，还可以在解码时直接约束：把 JSON Schema 转成一个状态机，每一步只允许合法的 token。</p>
+
+<figure class="anim" data-fig="jsonMask"><div class="stage"></div>
+<ol class="cap">
+<li data-t="不约束"><p>此时应该输出工具名，但「查」「我」等不合法的 token 也有不小的概率。</p></li>
+<li data-t="加掩码"><p>不合法 token 的 logit 加上 −∞，softmax 后概率为 0，其余按比例放大。这就是结构化输出（structured outputs）的实现方式，数值为示意。</p></li>
+<li data-t="状态机"><p>哪些 token 合法，由 JSON Schema 编译成的状态机决定：把候选 token 接在已写出的部分后面，状态机还能走下去就合法。实际的库会为每个状态预先算好合法 token 集合。</p></li>
+</ol>
+<figcaption><b>图 16.2</b>受约束解码：用语法掩码保证输出一定能被解析。</figcaption>
+</figure>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>开了结构化输出，还需要校验参数吗？</dt><dd>需要。语法只保证格式合法，不保证内容正确：日期格式对但日期已过、宠物 ID 不属于这个用户。业务校验和权限检查必须在执行前由程序完成。</dd>
+<dt>MCP 和函数调用（function calling）是什么关系？</dt><dd>函数调用是模型这一侧的能力：按格式输出调用。MCP 是宿主和工具之间的协议：工具怎样被发现、调用、返回结果。一个 Agent 通常两者都用：MCP 拿到工具列表，再按模型的函数调用格式交给模型。</dd>
+<dt>工具很多（上百个）时怎么办？</dt><dd>全部写进提示既占上下文，又让模型难以选择。常见做法：先按用户问题检索出相关的十几个工具再放进提示；或按场景分组，由路由先选组。</dd>
+</dl></div></details>
+</section>

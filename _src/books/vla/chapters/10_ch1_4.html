@@ -1,0 +1,124 @@
+<section class="ch" id="c1" data-toc="1|一次推理：从观测到动作块" data-tag="起点">
+<header><div class="chno">第 1 章 <span class="badge start">起点</span><span class="badge must">必会</span></div>
+<h3 class="title">看到桌上的蓝杯，π0 一次推理到底算出了什么？</h3></header>
+<p class="lead">VLA = 视觉语言模型 + 动作输出。输入是几路相机、一句指令和机器人自己的关节读数，输出是未来 50 个控制步的动作。下图上方是全局数据流（长方体是张量，只示意形状；圆角方框是网络），下方是当前这一步的细节。</p>
+
+<figure class="anim" data-fig="vlaFlow"><div class="stage"></div>
+<ol class="cap">
+<li data-t="观测"><p>一次观测包括 3 张图（主视角和两个腕部相机）、指令「把蓝杯放到杯垫上」、本体状态（关节角、夹爪开合）。不同机器人的状态和动作维度不同，统一补零到 32 维。</p></li>
+<li data-t="前缀"><p>每张图 224×224，SigLIP 切成 16×16 = 256 个 token，3 张共 768 个；加上指令，送进 PaliGemma（SigLIP + Gemma 2B 的 VLM）。这一段叫前缀，它的每层 K、V 算一次后缓存起来。</p></li>
+<li data-t="噪声"><p>动作块从纯高斯噪声开始，形状 [50, 32]。每一行是未来一个控制步的动作。再混入流匹配的时间 t（从 1 开始）。</p></li>
+<li data-t="动作专家"><p>动作专家是另一套小权重（约 3 亿参数），和 PaliGemma 层数相同。每层里，状态和动作 token 读前缀的 K、V 和彼此，输出同形状的速度 v。</p></li>
+<li data-t="积分"><p>沿 −v 走 0.1，重复 10 次，t 从 1 走到 0，噪声变成平滑的动作块。拖动滑块看中间状态。</p></li>
+<li data-t="执行"><p>把归一化的动作还原到真实单位，执行前一段（这里 25 步）后重新观测、重新推理。50 Hz 的机器人一块覆盖 1 秒。</p></li>
+</ol>
+<figcaption><b>图 1.1</b>π0 一次推理的完整数据流。形状依据 π0 论文与 openpi；动作块的内容是浏览器里生成的示例轨迹。</figcaption>
+</figure>
+
+<div class="box"><b class="h">记住这几个数</b>
+<ul>
+<li>3 路相机 × 256 = 768 个图像 token；指令最多 48 个 token（π0.5 放宽到 200，因为状态也写成了文字）。</li>
+<li>动作块 [50, 32]；10 次积分；骨干宽 2048，动作专家宽 1024，都是 18 层。</li>
+<li>动作和状态按训练数据的 1%/99% 分位数（或均值方差）归一化，部署时用同一套统计量还原：换机器人就要换统计量。</li>
+</ul></div>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>动作是关节角还是末端位姿？绝对量还是增量？</dt><dd>取决于数据集。π0 系列常用关节角（相对当前状态的增量或绝对目标），夹爪单独一维。增量对绝对位置误差不敏感，但误差会累积；绝对目标更稳定，但对标定更敏感。训练和部署必须用同一种约定。</dd>
+<dt>为什么要输入本体状态？图里不是能看到手臂吗？</dt><dd>相机看不全关节角，尤其是遮挡和腕部相机视角下。状态是精确、低维的信号，对夹取瞬间、接触力度这类细节很关键。但状态也容易让模型「抄近道」（只按状态轨迹回放），部分工作会对状态加噪或随机丢弃。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c2" data-toc="2|动作块与生成式策略" data-tag="必会">
+<header><div class="chno">第 2 章 <span class="badge must">必会</span></div>
+<h3 class="title">为什么要一次生成一整段？为什么不直接回归下一个动作？</h3></header>
+<p class="lead">示范数据里同一个场景常有好几种合理做法。直接用均方误差回归，学到的是它们的平均，可能是一个谁都没做过、还会撞上障碍的动作。</p>
+
+<figure class="anim" data-fig="bimodal"><div class="stage"></div>
+<ol class="cap">
+<li data-t="示范"><p>中间有障碍。10 条示范一半从上面绕，一半从下面绕，两种都对。</p></li>
+<li data-t="回归"><p>均方误差的最优解是条件均值：每个时刻取上下两类的平均，正好从障碍中间穿过。</p></li>
+<li data-t="生成"><p>扩散、流匹配学的是整个分布，每次采样落在一个峰上；整块一起生成，前后自洽。ACT 用 CVAE 的隐变量做同样的事。</p></li>
+</ol>
+<figcaption><b>图 2.1</b>多峰示范下回归与生成的区别。示范轨迹在浏览器里随机生成，回归结果是它们逐点的平均。</figcaption>
+</figure>
+
+<p>动作块还解决另一个问题：逐步预测时，每一步的小误差会把机器人带到示范里没见过的状态，误差越积越大（复合误差）。一次预测一段，再只执行其中一部分就重新观测，在「动作连贯」和「反馈及时」之间折中。</p>
+
+<figure class="anim" data-fig="chunkExec"><div class="stage"></div>
+<ol class="cap">
+<li data-t="一块"><p>每次推理预测 8 步，只执行前 4 步。</p></li>
+<li data-t="重规划"><p>执行完 4 步就用新观测再推理一次，旧块剩下的 4 步被丢弃。执行步数越短，反馈越及时，但推理越频繁，块与块之间也越容易不连贯。</p></li>
+<li data-t="时间集成"><p>ACT 的做法是每一步都推理，同一时刻会有好几块都预测了它，按指数权重平均，使动作更平滑。代价是每步都要调用模型。</p></li>
+</ol>
+<figcaption><b>图 2.2</b>动作块的执行方式。π0 一块 50 步，常执行其中 25 步左右再重推理。</figcaption>
+</figure>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>动作块长度怎么选？</dt><dd>看控制频率和任务节奏：块要覆盖一个有意义的动作片段（如一次抓取接近），常见 0.5–2 秒。太短，回到逐步预测的问题；太长，对意外的反应慢，而且远端的动作本来就难预测。执行步数通常是块长的一半左右，再结合推理延迟决定（第 7 章）。</dd>
+<dt>ACT 和 Diffusion Policy 的区别？</dt><dd>ACT（2023）用 Transformer + CVAE，一次前向输出整块，训练时用 L1 损失加 KL；Diffusion Policy（2023）对整块动作做 DDPM/DDIM 去噪，表达多峰分布的能力更强，但推理要迭代多次。二者都是 VLA 动作头的直接前身。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c3" data-toc="3|动作的表示：分箱与 FAST" data-tag="必会">
+<header><div class="chno">第 3 章 <span class="badge must">必会</span></div>
+<h3 class="title">怎样让语言模型「说出」一段运动？</h3></header>
+<p class="lead">最直接的办法：把动作也变成 token，和文字一样做下一个 token 预测。关键在于怎样切：逐维逐步分箱（RT-2、OpenVLA），还是把整段轨迹当信号压缩（FAST）。下面对同一个 [50, 7] 的动作块实时计算。</p>
+
+<figure class="anim" data-fig="fast"><div class="stage"></div>
+<ol class="cap">
+<li data-t="动作块"><p>50 步 × 7 维（3 个位移、3 个转角、夹爪），已归一化到 [−1, 1]。轨迹是平滑的，相邻两步差别很小。</p></li>
+<li data-t="分箱"><p>每个数单独分到 256 个箱之一：350 个 token。误差很小，问题在于相邻 token 几乎相同，下一个 token 太好猜，训练信号很弱。</p></li>
+<li data-t="DCT"><p>对每一维沿时间做离散余弦变换。平滑曲线的能量集中在最低的几个频率上。</p></li>
+<li data-t="量化"><p>系数乘以 γ 再取整，绝大多数高频系数变成 0。切换 γ 看非零个数和还原误差的权衡。</p></li>
+<li data-t="展平与 BPE"><p>按频率从低到高展平，再用 BPE 合并常见组合。序列从 350 降到几十个 token，而且是可逆的。</p></li>
+</ol>
+<figcaption><b>图 3.1</b>两种动作分词方式。DCT、量化、还原误差都在浏览器里对示例轨迹实时计算；BPE 部分只作说明。</figcaption>
+</figure>
+
+<table class="t">
+<tr><th>路线</th><th>一块动作的输出</th><th>代价在哪里</th><th>代表</th></tr>
+<tr><td>逐维分箱</td><td>H × D 个 token（如 350）</td><td>序列长、信息密度低；自回归解码慢</td><td>RT-2、OpenVLA</td></tr>
+<tr><td>FAST</td><td>几十个 token，长度可变</td><td>需要编解码；解码出错可能得到不合法的系数</td><td>π0-FAST、π0.5 预训练</td></tr>
+<tr><td>连续动作头</td><td>一个 [H, D] 浮点张量</td><td>扩散 / 流匹配要多次迭代；回归头只能出均值</td><td>π0、GR00T、SmolVLA</td></tr>
+</table>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>为什么不直接用连续动作，还要研究离散化？</dt><dd>离散 token 让 VLA 的训练和 VLM 完全一样（交叉熵、同一套基础设施），容易与网页数据共训练，也方便直接用 GRPO 这类基于 log 概率的 RL。π0.5 的做法是两者都要：骨干用 FAST token 学，动作专家用流匹配出连续动作。</dd>
+<dt>FAST 的 γ 怎么选？</dt><dd>在验证集上看还原误差和 token 数：误差要小于机器人能执行的精度，token 数越少越好。论文默认 γ = 10。不同机器人的动作统计量不同，FAST+ 在大量轨迹上训练了一个通用的 BPE 词表。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c4" data-toc="4|流匹配：从噪声到动作" data-tag="必会">
+<header><div class="chno">第 4 章 <span class="badge must">必会</span></div>
+<h3 class="title">从噪声到动作，为什么推理时要「减去」速度？</h3></header>
+<p class="lead">流匹配在噪声和数据之间连直线，训练网络预测直线的方向；推理时从噪声出发，沿着学到的方向走回数据。本章沿用 openpi 代码的约定：t = 1 是噪声，t = 0 是动作。</p>
+
+<figure class="anim" data-fig="flow"><div class="stage"></div>
+<ol class="cap">
+<li data-t="训练"><p>只看动作块里的一个数 A = 2。抽噪声 ε = −1、时间 t = 0.5，构造 x<sub>t</sub> = 0.5，目标速度 u = ε − A = −3。损失就是网络输出与 −3 的平方差。</p></li>
+<li data-t="推理"><p>从 x<sub>1</sub> = −1 出发，步长 −0.5，两步回到 2。因为 Δt 是负的，所以是减去速度的方向。</p></li>
+<li data-t="只走 1 步"><p>二维动作有两种走法。只积分 1 步时，所有粒子都落在两峰中点，和回归一模一样：t = 1 时网络只看到纯噪声，它能给出的最优速度只指向数据的平均。</p></li>
+<li data-t="走 10 步"><p>10 步后粒子分成两群，各自落在一个峰上。可以切换 1 / 2 / 10 步对比。这是流匹配能表达多峰的原因，也是步数不能太少的原因。</p></li>
+</ol>
+<figcaption><b>图 4.1</b>流匹配的手算与粒子演示。二维部分的速度场是两峰高斯混合分布的精确解析解，等价于一个完美训练的网络。</figcaption>
+</figure>
+
+<p>流匹配策略的 loss 不会降到 0，也不能直接说明机器人好不好用。下图对照几种常见情形，看应该盯哪些曲线。</p>
+
+<figure class="anim" data-fig="vlaDiag"><div class="stage"></div>
+<ol class="cap">
+<li data-t="正常"><p>loss 抖动并停在大于 0 的平台；动作误差稳定下降；成功率滞后上升；新指令低于训练过的任务。</p></li>
+<li data-t="离线好、真机差"><p>loss 和动作误差都好，闭环成功率很低。</p></li>
+<li data-t="loss 低、成功率为 0"><p>训练指标正常，机械臂完全不按预期动。</p></li>
+<li data-t="过拟合示范"><p>动作误差先降后升，成功率中途见顶后下降。</p></li>
+<li data-t="遗忘语言能力"><p>训练过的任务在涨，新指令的成功率先涨后降。</p></li>
+</ol>
+<figcaption><b>图 4.2</b>VLA 训练曲线：正常与常见异常。曲线按典型形态合成，只作示意；灰色虚线是正常曲线。</figcaption>
+</figure>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>流匹配和扩散（DDPM）有什么区别？</dt><dd>两者都把数据和噪声连成一族中间分布。DDPM 用弯曲的方差保持路径、预测噪声，采样常需几十步；流匹配（rectified flow）用直线路径、预测速度，路径更直，少量步数就能得到好结果。在高斯噪声下二者可以互相换算，主要差别在路径和参数化。</dd>
+<dt>积分步数能不能降到 1 步？</dt><dd>直接降到 1 步会退化成均值（本图第 3 步）。要做到 1–2 步，需要蒸馏（一致性模型、shortcut 模型等），让网络直接学「跳到终点」。π0 用 10 步，在动作专家很小、前缀可缓存的情况下代价不大（第 5 章）。</dd>
+<dt>为什么时间 t 要偏向噪声一端采样？</dt><dd>动作的条件分布往往很集中（给定观测，可行动作不多），靠近数据端的去噪很容易，难的是从噪声决定走向哪个峰。π0 用 Beta(1.5, 1) 让 t 更多落在噪声大的一侧。</dd>
+</dl></div></details>
+</section>

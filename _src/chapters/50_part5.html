@@ -1,0 +1,62 @@
+<div class="partHead" id="p5" data-name="Ⅴ　关键改进算法">
+  <div class="pn">第五部分</div>
+  <h2>关键改进算法：更省显存、更快、更长、更大</h2>
+  <p>第一部分的模型能跑，但离工业部署还差几步：长上下文时 KV 缓存比权重还大，注意力的显存随长度平方增长，模型想再变大计算就跟着变大，解码一次只出一个 token。这一部分讲主流模型为解决这些问题普遍采用的改进，仍然用第一部分的句子「一只小猫的叫声是“」和 Qwen3-VL-2B 的真实配置与张量：每一项都先说清它省的是什么，再把一次计算完整算一遍。</p>
+</div>
+
+<section class="ch" id="c21" data-toc="21|KV 压缩：MHA → GQA → MLA" data-tag="必会">
+<header><div class="chno">第 21 章 <span class="badge must">必会</span></div>
+<h3 class="title">KV 缓存比模型还大，能少存一点吗？</h3></header>
+<p class="lead">第 4 章算过：本模型每个 token 的 KV 缓存 112 KB，32K 上下文一条序列 3.5 GB，接近权重本身。解码时每一步都要把整段缓存读一遍，所以缓存越大，显存越紧、解码越慢。四种注意力的区别只在「K、V 存几份、怎么存」。下图在同一个模型尺寸上点选对比，红框是改动的部分。</p>
+
+<figure class="anim" data-fig="kvVariants"><div class="stage"></div>
+<ol class="cap">
+<li data-t="MHA"><p>多头注意力：16 个查询头各有一组 K、V。表达力最强，缓存最大。第一代只框出下面要逐代改动的 K、V 投影。</p></li>
+<li data-t="MQA"><p>多查询注意力：16 个头共用一组 K、V，缓存降到 1/16，质量有损失。</p></li>
+<li data-t="GQA"><p>分组查询注意力（本模型）：每 2 个查询头共用一组，共 8 组。点按钮换组数看缓存怎样变。</p></li>
+<li data-t="MLA"><p>多头潜在注意力（DeepSeek）：只缓存 512 维潜向量和 64 维共享的位置键，每个头的 K、V 用时再还原。</p></li>
+</ol>
+<figcaption><b>图 21.1</b>四种注意力的 KV 缓存。尺寸按本模型（28 层、16 个查询头、每头 128 维）计算；MLA 的 512 + 64 取自 DeepSeek-V2/V3。</figcaption>
+</figure>
+
+<p>MLA 省缓存的代价看起来是计算：每一步都要把历史 token 的潜向量还原成 K、V。关键在于这一步可以通过矩阵结合律省掉。</p>
+
+<figure class="anim" data-fig="mlaAbsorb"><div class="stage"></div>
+<ol class="cap">
+<li data-t="压缩"><p>当前 token 的隐状态下投影成 512 维潜向量 c，缓存它而不是 K、V。</p></li>
+<li data-t="还原"><p>需要时用每个头自己的上投影把 c 还原成 K、V。显式还原会把省下的显存换成计算。</p></li>
+<li data-t="吸收"><p>q·(W<sub>UK</sub> c) = (W<sub>UK</sub><sup>T</sup> q)·c：把上投影并进 W<sub>Q</sub>，直接和缓存的 c 做点积；W<sub>UV</sub> 同理并进 W<sub>O</sub>。</p></li>
+<li data-t="RoPE 解耦"><p>RoPE 的旋转夹在中间会破坏吸收，所以位置信息单独走一个 64 维、所有头共享的键 k<sup>R</sup>，也放进缓存。</p></li>
+</ol>
+<figcaption><b>图 21.2</b>MLA 的低秩压缩与矩阵吸收。手算用 3 维潜向量、2 维头的小例子，两条路径的结果逐位相同。</figcaption>
+</figure>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>GQA 为什么能从 MHA 的检查点得到？</dt><dd>把同一组里几个头的 K、V 投影矩阵取平均作为共享的投影，再用原来约 5% 的训练量继续训练（uptraining），模型就能适应。这比从头训练便宜得多，LLaMA-2-70B 等都这样做。</dd>
+<dt>MLA 的缓存和 MQA 差不多，为什么质量更好？</dt><dd>MQA 是所有头读同一份 K、V；MLA 缓存的是一个更宽的潜向量（512 维 vs 128 维），每个头用自己的上投影从中取出不同的 K、V，相当于每个头仍有独立的 K、V，只是它们被约束在同一个 512 维子空间里。DeepSeek-V2 报告 MLA 的效果略好于 MHA。</dd>
+<dt>KV 缓存小了，除了省显存还有什么好处？</dt><dd>解码是访存受限的：每生成一个 token 都要读一遍全部缓存。缓存小，每步读的字节少，解码就快；同样的显存还能放下更多并发请求，吞吐量更高。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c22" data-toc="22|FlashAttention" data-tag="必会">
+<header><div class="chno">第 22 章 <span class="badge must">必会</span></div>
+<h3 class="title">注意力要算 N × N 个分数，能不能不把它们存下来？</h3></header>
+<p class="lead">注意力的乘法本身并不慢，慢在把 N × N 的分数矩阵写回显存再读出来。FlashAttention 把 Q、K、V 切成能放进片上 SRAM 的小块，在块内算完 softmax 和加权求和，只把结果写回去。难点是 softmax 需要整行的最大值和总和，而分块时只能看到一部分：在线 softmax 解决这个问题。下面用第 2 章那个头（第 20 层第 13 号头）对 7 个 token 的真实分数手算一遍。</p>
+
+<figure class="anim" data-fig="flashAttn"><div class="stage"></div>
+<ol class="cap">
+<li data-t="标准做法"><p>S = QK<sup>T</sup> 写回显存，softmax 后的 P 再写回，最后读 P 乘 V。N = 32K 时一个头的 S 就有 2 GB。</p></li>
+<li data-t="分块"><p>Q 按行、K/V 按列切块，一块 S<sub>ij</sub> 只在 SRAM 里存在。外层取一块 Q，内层依次读入 K、V 块。</p></li>
+<li data-t="在线 softmax"><p>每来一块，更新每行的最大值 m、分母 l 和未归一化的输出 o；最大值变了，之前的 l 和 o 一起乘一个缩放系数。点按钮看每一块之后的状态。</p></li>
+<li data-t="结果一致"><p>最后 o / l 与整行 softmax 再乘 V 的结果逐位相同：FlashAttention 是精确算法，不是近似。</p></li>
+<li data-t="代价"><p>额外显存从 O(N²) 降到 O(N)。点按钮看不同长度下要存多少。</p></li>
+</ol>
+<figcaption><b>图 22.1</b>FlashAttention 的分块与在线 softmax。分数、softmax 权重和 v 都是本模型对这句话的真实计算结果；每块 2 个键只为便于手算。</figcaption>
+</figure>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>FlashAttention 减少了计算量吗？</dt><dd>没有，前向的乘法次数不变，反向还因为重算 P 略有增加。它减少的是显存读写（HBM 访问），而注意力恰恰是被带宽卡住的，所以更快。它也不改变结果，不会影响模型质量。</dd>
+<dt>和稀疏注意力、线性注意力有什么区别？</dt><dd>FlashAttention 仍是完整的稠密注意力，每对 token 都算。稀疏注意力只算部分配对，线性注意力（如第 8 章 Qwen3.5 的 Gated DeltaNet）把 softmax 换掉、复杂度降到 O(N)：它们改变了模型本身，需要相应的训练。</dd>
+<dt>解码阶段也用 FlashAttention 吗？</dt><dd>解码时查询只有 1 行，瓶颈是读 KV 缓存。FlashDecoding 把长 KV 序列切成多段，让多个线程块并行处理同一条查询，最后用和在线 softmax 相同的公式合并各段的 (m, l, o)。</dd>
+</dl></div></details>
+</section>
