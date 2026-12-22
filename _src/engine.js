@@ -229,6 +229,14 @@ document.addEventListener('DOMContentLoaded', initPage);
 
 /* ========== 反馈：每章标题行右侧「反馈本章」，打开预填好的 GitHub Issue（_src/site.json 填了 repo 才显示） ========== */
 document.addEventListener('DOMContentLoaded', () => {
+  // 只在线加载评论，避免把本机文件路径发给 giscus。首页两个入口共用同一条讨论。
+  const comments = document.querySelector('.giscus-wrap template');
+  if (comments && ['http:', 'https:'].includes(location.protocol)) {
+    if (location.pathname.endsWith('/index.html')) {
+      history.replaceState(history.state, '', './' + location.search + location.hash);
+    }
+    comments.replaceWith(document.importNode(comments.content, true));
+  }
   const S = window.__SITE__ || {};
   if (!S.repo) return;
   const page = location.protocol.startsWith('http') ? location.href.split('#')[0] : document.title;

@@ -45,13 +45,13 @@ def support_html():
     if SITE.get('repo'):
         fb.append('点各章标题右侧的「反馈本章」提交 Issue')
     if has_g:
-        fb.append('在下面的评论区留言')
+        fb.append('在线阅读时在下方评论区留言')
     fbtxt = f'<p>发现错误、哪里没讲清楚：{"，或".join(fb)}。</p>' if fb else ''
     img = f'<img src="{SITE["donate"]}" alt="微信赞赏码" width="180" height="180" loading="lazy">' if SITE.get('donate') else ''
-    giscus = ('<div class="giscus-wrap"><script src="https://giscus.app/client.js" '
+    giscus = ('<div class="giscus-wrap"><template><script src="https://giscus.app/client.js" '
               f'data-repo="{g["repo"]}" data-repo-id="{g["repoId"]}" data-category="{g["category"]}" data-category-id="{g["categoryId"]}" '
-              'data-mapping="pathname" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" '
-              'data-theme="light" data-lang="zh-CN" crossorigin="anonymous" async></script></div>') if has_g else ''
+              'data-mapping="pathname" data-strict="1" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" '
+              'data-theme="light" data-lang="zh-CN" crossorigin="anonymous" async></script></template></div>') if has_g else ''
     return (f'<section class="support" id="support"><div class="support-box"><div class="support-text">'
             f'<h3>觉得有用？</h3><p>这份讲义开源、免费。如果它帮你准备了面试，或者弄懂了某个机制，欢迎微信扫码赞赏，金额随意，用来支持后续的更新。</p>{fbtxt}'
             f'</div>{img}</div>{giscus}</section>')
