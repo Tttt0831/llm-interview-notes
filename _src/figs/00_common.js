@@ -159,9 +159,44 @@ function cropInto(svg, src, x, y, w, hh) {
 /* ===== 网络模块 =====
    kind：lin 权重矩阵 · norm 归一化 · attn 注意力 · mlp 前馈 · enc 视觉编码器 · llm 语言模型 · emb 查表 · op 简单运算
    stack：画成几层叠放，表示同样的层重复多次 */
+// 数据流图里的网络方块按名字自动链接到附录「组件图鉴」对应的一节（components.html#cp-…）
+const COMP_LINKS = [
+  [/在线|dit|vae|策略|奖励|价值|参考模型|路由|草稿|目标模型|主模型|mtp|子层|反归一化/i, null],
+  [/^第 .*层$/, 'cp-resid', '一层的结构与残差'],
+  [/切块|patch/i, 'cp-patch', '切块嵌入'],
+  [/merger|连接器|projector/i, 'cp-merger', '连接器'],
+  [/交叉注意力|cross/i, 'cp-cross', '交叉注意力'],
+  [/vit|siglip|视觉编码器|图像编码器|dinov2/i, 'cp-vit', 'ViT 视觉编码器'],
+  [/rmsnorm|layernorm|归一化|norm/i, 'cp-norm', '归一化'],
+  [/rope/i, 'cp-rope', '位置编码 RoPE'],
+  [/注意力|attention|attn|w<sub>[qkvo]<\/sub>/i, 'cp-attn', '自注意力'],
+  [/swiglu|mlp|前馈|ffn|silu|w<sub>(gate|up|down)/i, 'cp-mlp', '前馈层'],
+  [/嵌入|embedding|查表/i, 'cp-embed', '词嵌入'],
+  [/× ?e<sup>t|lm head/i, 'cp-head', '输出头'],
+  [/softmax/i, 'cp-head', '输出头与 softmax'],
+  [/分词|tokenizer/i, 'cp-token', '分词器'],
+];
+// 只按方块的名字匹配（小字说明里常提到别的组件，容易误链）；Qwen-VL 的「交叉注意力」连接器靠小字里的「可学习查询」识别
+function compOf(name, sub) {
+  const s = (name || '').trim();
+  if (/可学习查询/.test(sub || '')) return ['cp-merger', '连接器'];
+  for (const [re, id, t] of COMP_LINKS) if (re.test(s)) return id ? [id, t] : null;
+  return null;
+}
 function net(name, sub, o = {}) {
-  return h('div', Object.assign({ class: `net k-${o.kind || 'lin'}${o.stack ? ' stk' : ''}`, title: o.title }, o.attrs || {}),
+  const cp = o.nolink ? null : compOf(name, sub), a = Object.assign({}, o.attrs || {});
+  if (cp) { a['data-comp'] = cp[0]; if (!a.title && !o.title) a.title = `点击查看组件说明：${cp[1]}`; }
+  return h('div', Object.assign({ class: `net k-${o.kind || 'lin'}${o.stack ? ' stk' : ''}${cp ? ' golink' : ''}`, title: o.title }, a),
     h('b', { html: name }), sub ? h('span', { html: sub }) : null);
+}
+if (!window.__compClick) {
+  window.__compClick = true;
+  document.addEventListener('click', e => {
+    const n = e.target.closest && e.target.closest('.net[data-comp]');
+    if (!n) return;
+    const here = /components\.html$/.test(location.pathname);
+    location.href = (here ? '' : 'components.html') + '#' + n.dataset.comp;
+  });
 }
 function car() { return h('i', { class: 'car' }); }
 // 箭头 → 网络 → 箭头，作为一个整体出现

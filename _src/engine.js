@@ -245,7 +245,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const hd = $('header .chno', sec), t = $('h3.title', sec);
     if (!hd || !t) continue;
     const [n, name] = (sec.dataset.toc || '|').split('|');
-    const title = `[反馈] 第 ${n} 章 ${name || ''}`;
+    const title = /^\d+$/.test(n) ? `[反馈] 第 ${n} 章 ${name || ''}` : `[反馈] 附录 ${n} ${name || ''}`;
     const body = `页面：${page}#${sec.id}\n章节：${t.textContent.trim()}\n\n哪里有问题（可以写图号和第几步）：\n\n`;
     const url = `${repo}/issues/new?template=feedback.md&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
     hd.append(h('a', { class: 'fb', href: url, target: '_blank', rel: 'noopener' }, '反馈本章 ↗'));

@@ -245,6 +245,7 @@ input[type=range]{accent-color:var(--accent)}
 .net.k-emb{--bd:#2f62a8;--bg:#eef3fb}
 .net.k-op{--bd:#9aa3ab;border-radius:14px;padding:4px 10px;min-width:0}
 /* 叠放的几层：用阴影画在主块的右上后方 */
+.net.golink{cursor:pointer}.net.golink b{text-decoration:underline dotted #8a96a3;text-underline-offset:3px}.net.golink:hover{outline:2px solid #8a2b1f66;outline-offset:2px}
 .net.stk{margin:8px 8px 0 0;box-shadow:4px -4px 0 -1.5px var(--bg),4px -4px 0 0 var(--bd),8px -8px 0 -1.5px var(--bg),8px -8px 0 0 var(--bd)}
 .tokcol{display:flex;flex-direction:column}
 .tokcol .tr{display:flex;align-items:center;gap:6px;height:var(--rh,22px)}

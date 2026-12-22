@@ -1,0 +1,207 @@
+<div class="partHead" id="p0" data-name="附录　组件图鉴">
+  <div class="pn">附录</div>
+  <h2>组件图鉴：每个网络方块里是什么，有什么性质</h2>
+  <p>正文的数据流图里，每个圆角方框都是一个组件。这里把它们逐个拆开：先画架构和形状，再讲它的基本性质，能算的都用真实数据算出来。正文里点数据流图中的网络方块，会跳到这里对应的一节。A 组是语言模型的组件，B 组是视觉部分。</p>
+</div>
+
+<section class="ch" id="cp-token" data-toc="A1|分词器" data-tag="必会">
+<header><div class="chno">附录 A1 <span class="badge must">必会</span></div>
+<h3 class="title">分词器：文字怎样变成编号</h3></header>
+<p class="lead">分词器把字符串切成词表里的片段（token），再换成整数编号。它不是神经网络，而是训练模型之前用 BPE 从语料里统计出来的一张合并表。</p>
+<figure class="anim" data-fig="cpToken"><div class="stage"></div>
+<ol class="cap"><li data-t="结构"><p>文本 → 切成 token → 查词表得到编号。模型从这里开始只认编号，不认识汉字本身。</p></li></ol>
+<figcaption><b>图 A1.1</b>分词。token 与编号是本书模型分词器的真实输出。</figcaption>
+</figure>
+<div class="box"><b class="h">基本性质</b><ul>
+<li><b>由频率决定，与语义无关</b>：常一起出现的片段被合并成一个 token。「小狗」是一个 token、「小猫」却是两个，只是因为训练分词器的语料里前者更常见（图 1.2）。</li>
+<li><b>词表大小是一种权衡</b>：词表越大，同一段文字切出的 token 越少（序列短、算得快），但嵌入表和输出头越大，低频 token 也越难训练。本模型 151,936 个 token。</li>
+<li><b>不会遇到「词表外」的字</b>：Qwen 的 BPE 从 UTF-8 字节出发，任何文字最差也能拆成字节。</li>
+<li><b>切法影响能力</b>：数字、代码缩进、外语怎样切，会直接影响算术和多语言表现；同一个词在句首、有无空格时可能切得不同。</li>
+</ul></div>
+<p class="note">在书中：<a href="index.html#c1">图 1.1 第 1 步</a>、<a href="index.html#c1">图 1.2 BPE</a>。</p>
+</section>
+
+<section class="ch" id="cp-embed" data-toc="A2|词嵌入" data-tag="必会">
+<header><div class="chno">附录 A2 <span class="badge must">必会</span></div>
+<h3 class="title">词嵌入：一个编号怎样变成有意义的向量</h3></header>
+<p class="lead">嵌入表 E 是一个 [词表大小, 宽度] 的可训练矩阵，每个 token 对应一行。训练前它是随机数；训练后，意思相近的词落在相近的方向上，「关系」也变成了可以加减的方向。</p>
+<figure class="anim" data-fig="cpEmbed"><div class="stage"></div>
+<ol class="cap">
+<li data-t="查表"><p>编号取出 E 的一行，等价于 one-hot 向量乘 E。本模型 E 有 3.1 亿个参数，和输出头共用。</p></li>
+<li data-t="相近的词靠近"><p>余弦相似度衡量方向是否一致。同一类事物（猫、喵、小猫、狗）聚在一起。点按钮换一个词。</p></li>
+<li data-t="类比"><p>「国王 − 男人 + 女人」最接近「女王」：关系近似是一个固定的方向。选不同的类比看看，它并不总是成立。</p></li>
+<li data-t="方向一致"><p>把 8 对「男—女」词投到二维，从男到女的箭头大多同向、等长，这就是类比能成立的原因。</p></li>
+<li data-t="局限"><p>词向量挤在一个锥里（各向异性），字面相同的词容易被判得相似，低频词训练不充分。</p></li>
+</ol>
+<figcaption><b>图 A2.1</b>词嵌入的性质。第 1 步是本书模型的真实词向量；第 2–5 步用 bge-small-zh-v1.5 对单个词编码的真实向量，近邻、类比和主成分投影都是实际计算（浏览器里的向量为 int8 量化版本）。</figcaption>
+</figure>
+<div class="box"><b class="h">基本性质</b><ul>
+<li><b>语义相近 → 向量相近</b>：分布相似的词（出现在相似上下文里）会被训练到相近的方向。</li>
+<li><b>线性类比</b>：差向量近似编码一种关系，比如「男 → 女」「国家 → 首都」「原形 → 过去式」，于是 国王 − 男人 + 女人 ≈ 女王。这一现象最早在 word2vec 上被系统报告，大模型的嵌入和内部表示里也普遍存在（「线性表示假说」）。</li>
+<li><b>嵌入本身没有上下文</b>：「苹果」在「吃苹果」和「苹果手机」里查到的是同一行，词义要靠后面的注意力层结合上下文区分。所以第 1 层的输入只是「这个字是什么」，到深层才是「这个字在这句话里是什么意思」。</li>
+<li><b>低维稠密</b>：用 2048 维代替 15 万维的 one-hot，参数和计算都省，而且相似的词可以共享统计信息。</li>
+<li><b>各向异性与偏差</b>：训练后的向量集中在一个锥里，原始余弦普遍偏高；低频 token 训练得少，向量质量差；子词模型里字面相同的 token 会互相靠近。</li>
+<li><b>与输出头共享</b>：本模型输出头直接用 E<sup>T</sup>（A8），输入、输出用同一套「词的坐标」。</li>
+</ul></div>
+<details class="code">
+<summary><span>伪代码</span>查表、余弦与类比</summary>
+<div class="in">
+<pre tabindex="0"><code>x = E[ids]                                   <span class="c"># [T, 2048]，等价于 one_hot(ids) @ E</span>
+def cos(a, b): return (a @ b) / (norm(a) * norm(b))
+q = V['国王'] - V['男人'] + V['女人']
+q = q / norm(q)
+ranked = sorted(words - {'国王', '男人', '女人'}, key=lambda w: -cos(q, V[w]))
+ranked[0]                                    <span class="c"># '女王'</span></code></pre>
+</div>
+</details>
+<p class="note">在书中：<a href="index.html#c1">图 1.1 第 3 步</a>（查表）、<a href="index.html#c3">第 3 章</a>（嵌入表也是训练出来的参数）。</p>
+</section>
+
+<section class="ch" id="cp-rope" data-toc="A3|位置编码 RoPE" data-tag="必会">
+<header><div class="chno">附录 A3 <span class="badge must">必会</span></div>
+<h3 class="title">位置编码：注意力怎么知道谁在前、谁在后</h3></header>
+<p class="lead">注意力本身不认顺序（A5 第 4 步），必须把位置告诉它。RoPE 不把位置加到向量上，而是按位置把 q、k 旋转一个角度，点积里就只剩下两者的相对距离。</p>
+<figure class="anim" data-fig="cpRope"><div class="stage"></div>
+<ol class="cap">
+<li data-t="旋转"><p>每两维组成一个平面，按「位置 × 频率」旋转。64 个平面频率各不相同，从快到慢。v 不旋转。</p></li>
+<li data-t="只看相对位置"><p>同一对 q、k 放在不同位置，只要距离相同，分数就完全相同。</p></li>
+<li data-t="远程衰减"><p>方向完全一致的 q、k，距离越远点积越小：近处的 token 天然更容易被关注。base 越大衰减越慢。</p></li>
+</ol>
+<figcaption><b>图 A3.1</b>RoPE 的性质。频率是本书模型的真实 inv_freq；q、k 为固定种子的随机向量。</figcaption>
+</figure>
+<div class="box"><b class="h">基本性质</b><ul>
+<li><b>相对位置</b>：(R<sub>m</sub>q)·(R<sub>n</sub>k) = q·R<sub>n−m</sub>k，分数只依赖 n − m。</li>
+<li><b>不改长度、不加参数</b>：旋转保持向量模长，频率是固定的公式，没有可学习参数。</li>
+<li><b>远程衰减</b>：距离越远，各平面转过的角度越不一致，点积的上界越小。</li>
+<li><b>多尺度</b>：快的平面区分相邻 token，慢的平面管远距离；长上下文外推就是在缩放这些频率（第 24 章）。</li>
+<li><b>容易扩展到多维</b>：把通道分给时间、高、宽三个坐标，就是 M-RoPE（第 7 章）和视频生成里的 3D RoPE。</li>
+<li><b>对比</b>：原始 Transformer 把正弦位置向量加到输入上；BERT、GPT-2 学一张位置表，长度超过训练上限就无法处理。</li>
+</ul></div>
+<p class="note">在书中：<a href="index.html#c2">图 2.3</a>、<a href="vlm.html#c7">第 7 章 M-RoPE</a>、<a href="improve.html#c24">第 24 章长上下文</a>。</p>
+</section>
+
+<section class="ch" id="cp-norm" data-toc="A4|归一化 RMSNorm" data-tag="必会">
+<header><div class="chno">附录 A4 <span class="badge must">必会</span></div>
+<h3 class="title">归一化：为什么每个子层前都要先除一下</h3></header>
+<p class="lead">残差流上的向量越加越大，各维的尺度也不稳定。归一化把它缩放到固定的长度再交给子层，让每一层看到的输入尺度一致。</p>
+<figure class="anim" data-fig="cpNorm"><div class="stage"></div>
+<ol class="cap">
+<li data-t="公式"><p>RMSNorm 除以均方根再乘可学习的 γ；LayerNorm 还要先减均值、再加偏置 β。</p></li>
+<li data-t="尺度不变"><p>输入放大 10 倍，RMSNorm 输出不变；整体平移会改变 RMSNorm 的输出，但不改变 LayerNorm 的输出。</p></li>
+</ol>
+<figcaption><b>图 A4.1</b>归一化的性质。输入是本书模型「猫」的真实词向量，γ 取 1。</figcaption>
+</figure>
+<div class="box"><b class="h">基本性质</b><ul>
+<li><b>尺度不变</b>：RMSNorm(αx) = RMSNorm(x)（α > 0），LayerNorm 还对平移不变。</li>
+<li><b>只改长度、不改方向</b>（γ = 1 时）：信息主要存在方向里。</li>
+<li><b>Pre-Norm 与 Post-Norm</b>：先归一化再进子层（Pre-Norm），残差路径上没有归一化，深层训练更稳定，是现在的主流；原始 Transformer 是 Post-Norm。</li>
+<li><b>RMSNorm 更省</b>：少一次求均值，效果相当，LLaMA、Qwen 都用它；Qwen3 还在每个头的 q、k 上加 QK-Norm，防止注意力分数在训练中变得过大。</li>
+</ul></div>
+<details class="code">
+<summary><span>伪代码</span>RMSNorm 与 LayerNorm</summary>
+<div class="in">
+<pre tabindex="0"><code>def rms_norm(x, g, eps=1e-6):
+    return x / sqrt(mean(x**2, -1, keepdim=True) + eps) * g
+def layer_norm(x, g, b, eps=1e-5):
+    m = mean(x, -1, keepdim=True); v = var(x, -1, keepdim=True)
+    return (x - m) / sqrt(v + eps) * g + b</code></pre>
+</div>
+</details>
+<p class="note">在书中：<a href="index.html#c2">图 2.1 第 1、3 步</a>。</p>
+</section>
+
+<section class="ch" id="cp-attn" data-toc="A5|自注意力" data-tag="必会">
+<header><div class="chno">附录 A5 <span class="badge must">必会</span></div>
+<h3 class="title">自注意力：每个位置从别的位置读信息</h3></header>
+<p class="lead">每个位置生成一个查询 q，和所有允许看的位置的键 k 打分，softmax 成权重，再对值 v 加权求和。这是 token 之间交换信息的唯一途径。</p>
+<figure class="anim" data-fig="cpAttn"><div class="stage"></div>
+<ol class="cap">
+<li data-t="结构"><p>三个投影得到 q、k、v，打分、加掩码、softmax、加权求和。每个头独立做一遍，再拼接、乘 W<sub>O</sub>。</p></li>
+<li data-t="因果掩码"><p>真实的 7 × 7 权重矩阵：右上角被挡住，每个位置只看自己和前面；每行加起来是 1。</p></li>
+<li data-t="除以 √d"><p>不缩放时分数方差随维度变大，softmax 几乎变成 one-hot、梯度消失；除以 √d 把方差拉回 1。</p></li>
+<li data-t="置换等变"><p>不加位置编码时，打乱输入顺序，输出只是跟着打乱：注意力本身不认顺序。</p></li>
+</ol>
+<figcaption><b>图 A5.1</b>自注意力的性质。第 2 步是本书模型第 20 层第 13 号头的真实权重；第 3、4 步是固定种子的随机向量和手算的小例子。</figcaption>
+</figure>
+<div class="box"><b class="h">基本性质</b><ul>
+<li><b>输出是 v 的加权平均</b>：权重非负、和为 1，所以每个位置的输出落在被看到的那些 v 的「凸包」里。</li>
+<li><b>置换等变</b>：没有位置编码时不认顺序，必须配合 RoPE 等位置编码（A3）。</li>
+<li><b>除以 √d</b>：保持分数方差约为 1，softmax 不饱和。</li>
+<li><b>因果掩码让训练并行</b>：一次前向就能让所有位置同时预测下一个 token（第 3 章）；推理时把算过的 k、v 缓存起来（第 4 章）。</li>
+<li><b>复杂度 O(N<sup>2</sup>d)</b>：每对位置都要打分，长上下文的主要开销（第 22 章 FlashAttention、第 21 章 GQA / MLA）。</li>
+<li><b>多头</b>：16 个头在不同的子空间里各自找关系（有的找主语，多数停在注意力汇上，图 2.4）。</li>
+</ul></div>
+<details class="code">
+<summary><span>伪代码</span>带因果掩码的单头注意力</summary>
+<div class="in">
+<pre tabindex="0"><code>q, k, v = x @ Wq, x @ Wk, x @ Wv          <span class="c"># [T, 128]</span>
+s = q @ k.T / sqrt(128)                   <span class="c"># [T, T]</span>
+s = s.masked_fill(triu(ones(T, T), 1).bool(), -inf)   <span class="c"># 挡住未来</span>
+w = softmax(s, -1)                        <span class="c"># 每行和为 1</span>
+z = w @ v</code></pre>
+</div>
+</details>
+<p class="note">在书中：<a href="index.html#c1">图 1.1 第 5–8 步</a>、<a href="index.html#c2">图 2.1</a>、<a href="improve.html#c21">第 21 章</a>。</p>
+</section>
+
+<section class="ch" id="cp-mlp" data-toc="A6|前馈层 SwiGLU" data-tag="必会">
+<header><div class="chno">附录 A6 <span class="badge must">必会</span></div>
+<h3 class="title">前馈层：每个 token 自己加工信息</h3></header>
+<p class="lead">注意力负责在 token 之间搬运，前馈层在每个 token 内部做非线性变换：升维、门控、再降回来。一层里大部分参数在这里。</p>
+<figure class="anim" data-fig="cpMlp"><div class="stage"></div>
+<ol class="cap">
+<li data-t="结构"><p>两个矩阵升到 6144 维，一路过 SiLU 当门，与另一路逐元素相乘，再降回 2048 维。</p></li>
+<li data-t="激活函数"><p>SiLU 光滑、负半轴有一个浅浅的负区，不会像 ReLU 那样让一部分神经元永远没有梯度。</p></li>
+<li data-t="参数与记忆"><p>前馈层占一层参数的 3/4，常被看成一张存储知识的键值表。</p></li>
+</ol>
+<figcaption><b>图 A6.1</b>前馈层。参数量按本书模型的真实配置计算。</figcaption>
+</figure>
+<div class="box"><b class="h">基本性质</b><ul>
+<li><b>逐 token 独立</b>：不同位置之间没有交互，可以对任意一个 token 单独计算。</li>
+<li><b>参数大头</b>：本模型每层前馈 3770 万参数，注意力 1260 万。</li>
+<li><b>门控</b>：SwiGLU 让「放多少」由输入决定，同等参数量下比普通 MLP 效果好。</li>
+<li><b>键值记忆</b>：W<sub>up</sub> 的行检测输入模式，W<sub>down</sub> 的列把对应内容写回残差流；很多事实性知识可以定位到这里的特定神经元。</li>
+<li><b>可以稀疏化</b>：MoE 把它换成多个专家，每个 token 只走其中几个（第 23 章）。</li>
+</ul></div>
+<p class="note">在书中：<a href="index.html#c2">图 2.1 第 7 步</a>、<a href="improve.html#c23">第 23 章 MoE</a>。</p>
+</section>
+
+<section class="ch" id="cp-resid" data-toc="A7|残差连接" data-tag="必会">
+<header><div class="chno">附录 A7 <span class="badge must">必会</span></div>
+<h3 class="title">残差连接：为什么几十层也能训练</h3></header>
+<p class="lead">每个子层的输出不是替换输入，而是加回输入上。这条「原样相加」的路径让信息和梯度都能直接穿过很多层。</p>
+<figure class="anim" data-fig="cpResid"><div class="stage"></div>
+<ol class="cap">
+<li data-t="结构"><p>h′ = h + F(RMSNorm(h))。一层两次：注意力一次，前馈层一次。</p></li>
+<li data-t="梯度"><p>梯度至少能沿着恒等项传回去；没有残差时要连乘每层的雅可比，很快衰减到接近 0。</p></li>
+</ol>
+<figcaption><b>图 A7.1</b>残差连接。第 2 步的每层缩放系数为示意数值。</figcaption>
+</figure>
+<div class="box"><b class="h">基本性质</b><ul>
+<li><b>恒等梯度</b>：∂h′/∂h = I + ∂F/∂h，梯度不会因为层数多而消失。</li>
+<li><b>残差流</b>：可以把整条残差看成一条「总线」，每个子层从上面读、往上面写增量；这也是逐层读出（logit lens，图 2.2）能看出中间层在想什么的原因。</li>
+<li><b>范数随深度增长</b>：增量不断累加，残差流的数值越来越大，所以每个子层前、输出头前都要归一化（A4）。</li>
+</ul></div>
+<p class="note">在书中：<a href="index.html#c2">图 2.1 第 6、8 步</a>。</p>
+</section>
+
+<section class="ch" id="cp-head" data-toc="A8|输出头与 softmax" data-tag="必会">
+<header><div class="chno">附录 A8 <span class="badge must">必会</span></div>
+<h3 class="title">输出头与 softmax：向量怎样变回一个字</h3></header>
+<p class="lead">最后一个位置的向量乘词表矩阵，得到每个 token 的分数（logits），softmax 变成概率，再按解码策略选出下一个 token。</p>
+<figure class="anim" data-fig="cpHead"><div class="stage"></div>
+<ol class="cap">
+<li data-t="结构"><p>归一化后乘 E<sup>T</sup>（与嵌入表共用），得到 151,936 个分数，softmax 后「喵」86.1%。</p></li>
+<li data-t="温度"><p>分数除以温度 T 再 softmax：T 小更确定，T 大更随机。</p></li>
+<li data-t="平移不变"><p>所有分数加同一个常数，概率不变：只有分数之差有意义。</p></li>
+</ol>
+<figcaption><b>图 A8.1</b>输出头与 softmax。第 1 步的概率是本书模型在全词表上的真实输出；温度演示只用前 40 个真实 logits 归一化。</figcaption>
+</figure>
+<div class="box"><b class="h">基本性质</b><ul>
+<li><b>权重共享</b>：输出头复用嵌入矩阵，省参数，也让输入、输出用同一套词的坐标（小模型普遍这样做，大模型常常不共享）。</li>
+<li><b>平移不变</b>：softmax(z + c) = softmax(z)；实现时先减最大值防溢出。</li>
+<li><b>温度</b>：控制分布的尖锐程度；T → 0 即贪心解码（第 4 章采样）。</li>
+<li><b>交叉熵</b>：训练损失是 −log p<sub>正确答案</sub>；完全随机时等于 ln(词表大小) ≈ 11.9，这是检查训练起点的常用基准（图 3.3）。</li>
+</ul></div>
+<p class="note">在书中：<a href="index.html#c1">图 1.1 第 9 步</a>、<a href="index.html#c4">第 4 章采样</a>、<a href="index.html#c3">图 3.3 训练曲线</a>。</p>
+</section>

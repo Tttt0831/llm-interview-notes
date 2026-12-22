@@ -1,14 +1,14 @@
 """用本机 Edge 打开成品页，逐图逐步截图，并收集控制台错误。
-用法：python 新版/_src/check.py [@main|@llm|@vlm|@rl|@agent|@improve|@infra|@vla|@videogen] [图名前缀...]
-默认 @main：依次检查主线 6 页。截图存到 新版/_src/shots/（VLA、VideoGen 在各自的子目录）"""
+用法：python 新版/_src/check.py [@main|@llm|@vlm|@rl|@agent|@improve|@infra|@comp|@vla|@videogen] [图名前缀...]
+默认 @main：依次检查主线 6 页和组件图鉴附录。截图存到 新版/_src/shots/（VLA、VideoGen 在各自的子目录）"""
 import sys, asyncio
 from pathlib import Path
 from playwright.async_api import async_playwright
 
 SRC = Path(__file__).resolve().parent
-MAIN = ['llm', 'vlm', 'rl', 'agent', 'improve', 'infra']
+MAIN = ['llm', 'vlm', 'rl', 'agent', 'improve', 'infra', 'comp']
 OUTS = {'llm': 'index.html', 'vlm': 'vlm.html', 'rl': 'rl.html', 'agent': 'agent.html',
-        'improve': 'improve.html', 'infra': 'infra.html', 'vla': 'vla.html', 'videogen': 'videogen.html'}
+        'improve': 'improve.html', 'infra': 'infra.html', 'comp': 'components.html', 'vla': 'vla.html', 'videogen': 'videogen.html'}
 args = sys.argv[1:]
 book = args.pop(0)[1:] if args and args[0].startswith('@') else 'main'
 pages = MAIN if book == 'main' else [book]

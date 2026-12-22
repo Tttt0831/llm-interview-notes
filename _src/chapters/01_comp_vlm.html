@@ -1,0 +1,101 @@
+<section class="ch" id="cp-patch" data-toc="B1|切块嵌入" data-tag="必会">
+<header><div class="chno">附录 B1 <span class="badge must">必会</span></div>
+<h3 class="title">切块嵌入：一张图怎样变成一串 token</h3></header>
+<p class="lead">ViT 把图像切成固定大小的块，每块展平后乘同一个矩阵，得到和词向量一样「一行一个 token」的矩阵。</p>
+<figure class="anim" data-fig="cpPatch"><div class="stage"></div>
+<ol class="cap">
+<li data-t="结构"><p>512 × 512 的图切成 32 × 32 = 1024 块，每块 1536 个数，乘 W<sub>patch</sub> 变成 1024 维，再加上位置。</p></li>
+<li data-t="等价于卷积"><p>切块再乘同一个矩阵，等价于核大小和步长都等于块大小的卷积。用 4 × 4 的小图手算验证。</p></li>
+</ol>
+<figcaption><b>图 B1.1</b>切块嵌入。尺寸按本书模型（Qwen3-VL 的 ViT，16 像素切块）；第 2 步为手算的小例子。</figcaption>
+</figure>
+<div class="box"><b class="h">基本性质</b><ul>
+<li><b>等价于卷积</b>：实现里通常就是一个 Conv2d / Conv3d。</li>
+<li><b>token 数 = (边长 / 块大小)<sup>2</sup></b>：分辨率翻倍，token 数变 4 倍，视觉 token 的预算由此而来（第 7 章）。</li>
+<li><b>位置要另外给</b>：早期 ViT 学一张固定大小的位置表；Qwen2-VL 起在 ViT 里用二维 RoPE，能处理任意分辨率。</li>
+</ul></div>
+<p class="note">在书中：<a href="vlm.html#c5">图 5.1 第 1–3 步</a>。</p>
+</section>
+
+<section class="ch" id="cp-vit" data-toc="B2|ViT 视觉编码器" data-tag="必会">
+<header><div class="chno">附录 B2 <span class="badge must">必会</span></div>
+<h3 class="title">ViT：图块之间互相看</h3></header>
+<p class="lead">视觉编码器就是一叠 Transformer 层，和语言模型的层几乎一样，只是没有因果掩码，每个图块都能看到全部图块。</p>
+<figure class="anim" data-fig="cpVit"><div class="stage"></div>
+<ol class="cap"><li data-t="结构"><p>视觉 token 加位置，经过 24 层双向自注意力和前馈层，输出同样形状的图块特征。</p></li></ol>
+<figcaption><b>图 B2.1</b>ViT 的结构（本书模型的视觉塔）。</figcaption>
+</figure>
+<div class="box"><b class="h">基本性质</b><ul>
+<li><b>双向</b>：没有「先后」，所以不需要因果掩码，也不能像语言模型那样逐个生成。</li>
+<li><b>层次化的特征</b>：浅层偏边缘、纹理，中层按部位分组，深层每个块都混入了全图信息（图 5.1 的主成分着色）；DeepStack 就利用了不同层的特征（第 8 章）。</li>
+<li><b>初始化很重要</b>：视觉塔通常从 CLIP / SigLIP 这类对比学习模型初始化（B5），已经和语言对齐过。</li>
+</ul></div>
+<p class="note">在书中：<a href="vlm.html#c5">图 5.1 第 4 步</a>、<a href="vlm.html#c8">第 8 章窗口注意力与 DeepStack</a>。</p>
+</section>
+
+<section class="ch" id="cp-merger" data-toc="B3|连接器" data-tag="必会">
+<header><div class="chno">附录 B3 <span class="badge must">必会</span></div>
+<h3 class="title">连接器：把视觉特征变成语言模型能读的 token</h3></header>
+<p class="lead">连接器做两件事：把宽度对齐到语言模型，决定给语言模型多少个视觉 token。主流做法是相邻 2 × 2 个图块拼接后过一个 MLP。</p>
+<figure class="anim" data-fig="cpMerger"><div class="stage"></div>
+<ol class="cap">
+<li data-t="结构"><p>相邻 4 个图块拼成 4096 维，经两层 MLP 变成 2048 维，正好是语言模型的宽度。</p></li>
+<li data-t="几种做法"><p>MLP 投影、2 × 2 合并、可学习查询、Q-Former：在 token 数和细节之间取舍。</p></li>
+</ol>
+<figcaption><b>图 B3.1</b>连接器。尺寸按本书模型（Qwen3-VL-2B）。</figcaption>
+</figure>
+<div class="box"><b class="h">基本性质</b><ul>
+<li><b>决定视觉 token 的数量</b>：token 越多细节越多，但序列越长、越慢。</li>
+<li><b>是最先被训练的部分</b>：对齐阶段只训练连接器，视觉塔和语言模型都冻结（第 9 章）。</li>
+<li><b>保留空间结构更好</b>：固定的 2 × 2 合并保留了每个 token 的位置，可学习查询则把位置打散了（图 8.2）。</li>
+</ul></div>
+<p class="note">在书中：<a href="vlm.html#c5">图 5.1 第 5 步</a>、<a href="vlm.html#c8">图 8.2 Qwen-VL 的连接器</a>。</p>
+</section>
+
+<section class="ch" id="cp-splice" data-toc="B4|视觉 token 拼接" data-tag="必会">
+<header><div class="chno">附录 B4 <span class="badge must">必会</span></div>
+<h3 class="title">拼接：视觉 token 怎样放进文字序列</h3></header>
+<p class="lead">文字里先用占位符占好位置，查表后再把这些行整行替换成连接器的输出，语言模型从此一视同仁地处理。</p>
+<figure class="anim" data-fig="cpSplice"><div class="stage"></div>
+<ol class="cap"><li data-t="结构"><p>256 个 &lt;|image_pad|&gt; 占位，替换成 256 个视觉 token，整条序列 278 行。</p></li></ol>
+<figcaption><b>图 B4.1</b>视觉 token 的拼接（本书模型的真实序列长度）。</figcaption>
+</figure>
+<div class="box"><b class="h">基本性质</b><ul>
+<li><b>视觉 token 没有词表编号</b>：编号只用来找到要替换的位置，语言模型接收的只是向量。</li>
+<li><b>位置用三个坐标</b>：视觉 token 带 (t, h, w)，语言模型因此知道哪些 token 上下、左右相邻（第 7 章 M-RoPE）。</li>
+<li><b>另一条路线是交叉注意力</b>：不把视觉 token 放进序列，而是在语言模型中间插读图层（B6，第 10 章）。</li>
+</ul></div>
+<p class="note">在书中：<a href="vlm.html#c5">图 5.1 第 6–8 步</a>。</p>
+</section>
+
+<section class="ch" id="cp-clip" data-toc="B5|对比学习编码器" data-tag="必会">
+<header><div class="chno">附录 B5 <span class="badge must">必会</span></div>
+<h3 class="title">对比学习：图和文怎样进入同一个空间</h3></header>
+<p class="lead">CLIP、SigLIP 各用一个编码器把图和文变成向量，训练目标是让配对的图文靠近、不配对的远离。训练好的视觉塔常被拿来初始化 VLM。</p>
+<figure class="anim" data-fig="cpClip"><div class="stage"></div>
+<ol class="cap"><li data-t="结构"><p>图、文各自编码、归一化，两两点积得到相似度矩阵，对角线是配对的图文。</p></li></ol>
+<figcaption><b>图 B5.1</b>对比学习的结构（相似度矩阵为示意）。</figcaption>
+</figure>
+<div class="box"><b class="h">基本性质</b><ul>
+<li><b>共享空间</b>：图和文可以直接比较相似度，零样本分类、图文检索都靠这一点。</li>
+<li><b>批越大越好</b>：每个样本的「负例」来自同一批的其他样本；SigLIP 把 softmax 换成逐格 sigmoid，更容易把批做大（第 6 章）。</li>
+<li><b>擅长「是什么」，不擅长细节</b>：对比目标只要求整体对上，计数、文字、位置关系等细节要靠后续的 VLM 训练补。</li>
+</ul></div>
+<p class="note">在书中：<a href="vlm.html#c6">第 6 章</a>。</p>
+</section>
+
+<section class="ch" id="cp-cross" data-toc="B6|交叉注意力" data-tag="必会">
+<header><div class="chno">附录 B6 <span class="badge must">必会</span></div>
+<h3 class="title">交叉注意力：一方提问，另一方作答</h3></header>
+<p class="lead">和自注意力公式相同，只是查询来自一方，键和值来自另一方。输出的行数由查询决定，所以不会让序列变长。</p>
+<figure class="anim" data-fig="cpCross"><div class="stage"></div>
+<ol class="cap"><li data-t="结构"><p>A 方 N<sub>q</sub> 行查询，读 B 方 N<sub>kv</sub> 行键值，输出 N<sub>q</sub> 行。</p></li></ol>
+<figcaption><b>图 B6.1</b>交叉注意力的结构。</figcaption>
+</figure>
+<div class="box"><b class="h">基本性质</b><ul>
+<li><b>输出长度 = 查询长度</b>：可以把任意多的输入压成固定数量的输出（Qwen-VL 的 256 条查询，图 8.2）。</li>
+<li><b>不占序列长度</b>：Flamingo、Llama 3.2 Vision 用它读图，视觉信息不进语言模型的序列；代价是要在语言模型里插新层。</li>
+<li><b>被读的一方可以缓存</b>：键和值只依赖 B 方，B 不变就只算一次（视频生成里 DiT 读文本，文本的 K、V 每步都一样）。</li>
+</ul></div>
+<p class="note">在书中：<a href="vlm.html#c8">图 8.2</a>、<a href="vlm.html#c10">第 10 章其他路线</a>、视频生成讲义<a href="videogen.html#c4">第 4 章</a>。</p>
+</section>

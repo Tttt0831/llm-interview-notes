@@ -16,6 +16,7 @@
 | [Agent](agent.html) | 工具调用循环、MCP、RAG、上下文与编排、写操作与评测、Agentic RL（第 15–20 章） |
 | [改进算法](improve.html) | MHA → GQA → MLA、FlashAttention、MoE、长上下文、投机解码、推理服务（第 21–26 章） |
 | [Infra](infra.html) | 显存账本、数据并行与 ZeRO、张量与流水线并行、多维组合、RL 训练系统（第 27–31 章） |
+| [组件图鉴](components.html) | 附录：分词器、词嵌入、RoPE、归一化、注意力、前馈层、残差、输出头，以及切块嵌入、ViT、连接器等视觉组件的结构与性质；数据流图里的网络方块可直接点击跳转 |
 | [VLA](vla.html) | 以 π0 / π0.5 为主线：动作块、FAST、流匹配、部署与强化学习 |
 | [视频生成](videogen.html) | 以 Wan2.1 / Wan2.2 为主线：视频 VAE、DiT、CFG 与图生视频、加速与验收 |
 
@@ -26,7 +27,7 @@
 ## 从源码构建
 
 ```bash
-python _src/build.py        # 生成全部 8 个页面到仓库根目录
+python _src/build.py        # 生成全部 9 个页面到仓库根目录
 python _src/check.py        # 可选：用本机 Edge 逐图逐步截图，检查横向溢出与控制台报错（需要 playwright）
 ```
 

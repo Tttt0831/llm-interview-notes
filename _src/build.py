@@ -1,9 +1,9 @@
 """把 _src 下的样式、引擎、图解、章节和数据打包成可离线打开的 HTML。
-主线按部分拆成 6 页（顶栏点选切换），另有 VLA、VideoGen 两册，输出到仓库根目录：
-  index.html（语言模型 + 封面）  vlm.html  rl.html  agent.html  improve.html  infra.html  vla.html  videogen.html
+主线分为 6 页，另有组件图鉴附录、VLA 和 VideoGen 两册，输出到仓库根目录：
+  index.html（语言模型 + 封面）  vlm.html  rl.html  agent.html  improve.html  infra.html  components.html（附录：组件图鉴）  vla.html  videogen.html
 站点配置（仓库地址、giscus 评论区、赞赏码）在 _src/site.json，留空则不显示对应部分。
-用法：python 新版/_src/build.py [main|vla|videogen|llm|vlm|rl|agent|improve|infra ...]   不带参数时全部生成
-主线的章节文件按文件名首位数字分页（1x → 第一部分 … 6x → 第六部分）；每页只嵌入它用到的数据。
+用法：python 新版/_src/build.py [main|vla|videogen|llm|vlm|rl|agent|improve|infra|comp ...]   不带参数时全部生成
+主线的章节文件按文件名首位数字分页（0x → 组件图鉴，1x → 第一部分 … 6x → 第六部分）；每页只嵌入它用到的数据。
 """
 from pathlib import Path
 import json, re, base64, sys
@@ -17,6 +17,7 @@ MAIN = [  # key, 输出文件, 顶栏名, 页标题, 章节前缀, 数据文件,
     dict(key='agent', out='agent.html', nav='Agent', name='Ⅳ Agent', prefix='4', data=['rag'], img=['cat512', 'dog512']),
     dict(key='improve', out='improve.html', nav='改进算法', name='Ⅴ 关键改进算法', prefix='5', data=['llm'], img=[]),
     dict(key='infra', out='infra.html', nav='Infra', name='Ⅵ 训练与推理系统', prefix='6', data=[], img=[]),
+    dict(key='comp', out='components.html', nav='组件图鉴', name='附录 组件图鉴', prefix='0', data=['llm', 'words'], img=['cat512']),
 ]
 BOOKS = {
     'vla': dict(out='vla.html', title='VLA 讲义 · 视觉-语言-动作模型', brand='<b>VLA</b> 讲义',
