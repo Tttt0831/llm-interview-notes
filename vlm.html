@@ -101,6 +101,21 @@ details.qa dd{margin:4px 0 6px 2em;color:var(--sub)}
 pre{margin:0;font:13px/1.65 var(--mono);background:#f7f5f0;border-radius:4px;padding:12px 14px;overflow:auto;color:#2b2b2b}
 pre .c{color:#8a8a80}
 pre .hl{background:#fde8ef;display:inline-block;width:100%}
+details.code>summary{color:var(--ink);line-height:1.55;overflow-wrap:anywhere}
+details.code>summary span{flex:none;font:600 12px var(--sans);color:var(--accent);background:#f5eae5;border-radius:3px;padding:2px 6px}
+details.code[open]{border-color:var(--line2)}
+details.code .in{overflow-wrap:anywhere}
+details.code pre{font-size:14px;line-height:1.7;tab-size:4}
+details.code pre code{font:inherit}
+details.code pre .c{color:#64685f}
+details.code .check{margin:10px 0 0;color:var(--sub)}
+details.code .check b{color:var(--accent);margin-right:8px}
+@media(max-width:600px){
+  details.code>summary{gap:7px;padding:10px}
+  details.code .in{padding:2px 10px 12px}
+  details.code pre{padding:10px;font-size:13px}
+}
+@media print{details.code pre{white-space:pre-wrap;overflow-wrap:anywhere}}
 
 /* ---------- 动画图 ---------- */
 figure.anim{margin:18px 0 26px;border:1px solid var(--line2);border-radius:8px;background:var(--card);overflow:hidden;position:relative}
@@ -366,6 +381,23 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 <figcaption><b>图 5.1</b>Qwen3-VL-2B 对一张 512×512 照片的真实前向。上：全局数据流，张量画成立方体（只示意形状，不按比例），网络画成模块；下：当前这一步的计算，立方体正面的颜色是真实数值。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>把相邻图块合成视觉 token</summary>
+<div class="in">
+<p>从 ViT 输出开始，先按原图坐标还原为 [32, 32, 1024] 的网格。这里单独看最后一层的 merger。</p>
+<pre tabindex="0"><code>grid = layer_norm(grid)
+x = grid.reshape(16, 2, 16, 2, 1024)
+x = x.permute(0, 2, 1, 3, 4)       <span class="c"># 把块内的两条轴放在一起</span>
+x = x.reshape(256, 4096)
+visual = linear2(gelu(linear1(x)))
+assert visual.shape == (256, 2048)
+h = embed(input_ids)
+assert image_slots.sum() == len(visual)
+h[image_slots] = visual</code></pre>
+<p class="check"><b>对照看</b>第一组应包含左上角的 2×2 块。直接按行每四个拼接，会把一条横线误当作一个方块。若上游已排好分组顺序，就跳过重排。</p>
+</div>
+</details>
+
 <div class="box"><b class="h">这一章的三个结论</b>
 <ul>
 <li><b>图像 → token 的数量</b>：每 32×32 像素（2×2 个图块）变成 1 个视觉 token。512×512 的图得到 256 个，1024×1024 的图就是 1024 个。分辨率翻倍，token 数翻四倍（第 7 章）。</li>
@@ -407,6 +439,23 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 <figcaption><b>图 6.1</b>对比学习的两种损失。相似度为示意数值；图片取自前文的猫、狗照片和猫眼特写。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>同一批图文算两种对比损失</summary>
+<div class="in">
+<p>一批 N 对图文按相同顺序排列。I、T 各有 N 行，scale 是一个正数。</p>
+<pre tabindex="0"><code>I = normalize(image_encoder(images), dim=-1)
+T = normalize(text_encoder(texts), dim=-1)
+S = scale * (I @ T.T)
+target = arange(N)
+clip = (cross_entropy(S, target) +
+        cross_entropy(S.T, target)) / 2
+
+sign = 2 * eye(N) - 1              <span class="c"># 配对为 +1，其余为 -1</span>
+siglip = -logsigmoid(sign * (S + bias)).sum() / N</code></pre>
+<p class="check"><b>对照看</b>N = 3 时有 3 个正对、6 个负对。CLIP 在行和列里分别竞争，SigLIP 对每个格子做二分类。</p>
+</div>
+</details>
+
 <table class="t">
 <tr><th>视觉编码器</th><th>训练信号</th><th>特点</th><th>典型使用者</th></tr>
 <tr><td>CLIP ViT-L/14</td><td>图文对比，softmax</td><td>奠基工作，语义对齐好，分辨率固定 224/336</td><td>LLaVA-1.5</td></tr>
@@ -429,6 +478,22 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 
 <figure class="anim" data-fig="tokenBudget"><div class="stage"></div><ol class="cap"><li></li></ol>
 <figcaption><b>图 7.1</b>Qwen3-VL 的 token 预算。边长翻倍，视觉 token 变 4 倍，ViT 注意力计算量变 16 倍。</figcaption></figure>
+
+<details class="code">
+<summary><span>伪代码</span>估算照片占用的上下文</summary>
+<div class="in">
+<p>H、W 是缩放后的像素尺寸，均为 32 的倍数。边界标记按每张照片两个计算。</p>
+<pre tabindex="0"><code>def budget(H, W, text_len, reserve):
+    patches = (H // 16) * (W // 16)
+    visual = patches // 4
+    total = text_len + visual + 2 + reserve
+    return visual, total
+
+visual, total = budget(512, 512, 100, 128)
+assert (visual, total) == (256, 486)</code></pre>
+<p class="check"><b>对照看</b>reserve 是留给回答的空间。换成 1024×1024 后，视觉部分增至 1024，文字和回答预算不变。</p>
+</div>
+</details>
 
 <table class="t">
 <tr><th>路线</th><th>做法</th><th>代价</th><th>代表</th></tr>
@@ -492,6 +557,22 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 <figcaption><b>图 8.3</b>Gated DeltaNet 的推导。2 维的数字是手算示例；存取实验借用本模型第 20 层第 13 号头的真实 k、v（来自 softmax 注意力层，不是 Qwen3.5 的参数），在浏览器里实时计算。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>先衰减，再把记忆中的误差写回去</summary>
+<div class="in">
+<p>把状态写成 [键维度, 值维度] 的矩阵。单头示例里 k 已归一化，α 控制遗忘，β 控制写入。</p>
+<pre tabindex="0"><code>S = zeros(d_key, d_value)
+for q, k, v, alpha, beta in stream:
+    S = alpha * S
+    old = k @ S
+    error = v - old
+    S = S + beta * outer(k, error)
+    output = q @ S
+    emit(output)</code></pre>
+<p class="check"><b>对照看</b>令 q = k、β = 1，写入后应读到 v。若 k 与另一把键正交，此次写入不会改变另一把键在衰减后的读数。</p>
+</div>
+</details>
+
 <p>五代连起来看，一条主线是「视觉 token 怎样又多又省」：先是固定 256 个（压缩），再按分辨率给（保留细节），再在 ViT 里省计算（窗口），在语言模型里多取几层（DeepStack），最后在语言模型主干省缓存（线性注意力）。下表是速查版。</p>
 
 <table class="t">
@@ -536,6 +617,23 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 </ol>
 <figcaption><b>图 9.1</b>Qwen3-VL-2B 的真实梯度与遮挡结果。人眼觉得重要的区域（脸）不一定是模型读取信息的位置：经过 ViT 的全局注意力，信息会汇聚到少数 token 上。</figcaption></figure>
 
+<details class="code">
+<summary><span>伪代码</span>按梯度贡献遮挡视觉 token</summary>
+<div class="in">
+<p>固定问题、目标字和其他输入，只改这一组视觉向量。这里用目标字对数概率的梯度。</p>
+<pre tabindex="0"><code>x = visual.detach().requires_grad_(True)     <span class="c"># [256, 2048]</span>
+score = log_softmax(next_logits(x), dim=-1)[target]
+g = grad(score, x)
+importance = (g * x).sum(dim=-1)
+selected = topk_indices(importance, 10)
+masked = x.detach().clone()
+masked[selected] = x.detach().mean(dim=0)
+before = exp(score.detach())
+after = softmax(next_logits(masked), dim=-1)[target]</code></pre>
+<p class="check"><b>对照看</b>再随机选 10 个位置做同样替换，比较概率变化。平均向量仍含全图信息，遮挡结果要连同替换方法一起解释。</p>
+</div>
+</details>
+
 <p>多模态训练除了 loss，还要盯两条线：语言能力有没有退化，模型是否真的在用图像。</p>
 
 <figure class="anim" data-fig="vlmDiag"><div class="stage"></div>
@@ -567,6 +665,23 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 <tr><td>交叉注意力层</td><td>语言模型中间插入门控交叉注意力层，文字去读图，视觉不占序列长度</td><td>Flamingo、Llama 3.2 Vision</td><td>经典，部分保留</td></tr>
 <tr><td>原生多模态</td><td>从预训练开始图文混合训练，不再是「先有语言模型再接视觉」</td><td>Qwen3.5、Gemini 系列</td><td>新趋势</td></tr>
 </table>
+
+<details class="code">
+<summary><span>伪代码</span>对照视觉拼接和交叉注意力</summary>
+<div class="in">
+<p>假设只有一张图，视觉向量已映射到语言模型宽度。把它插到文字的第 cut 个位置前。</p>
+<pre tabindex="0"><code>text = embed(ids)                        <span class="c"># [T, D]</span>
+image = projector(vision(photo))         <span class="c"># [M, D]</span>
+
+joint = concat([text[:cut], image, text[cut:]], dim=0)
+out_a = causal_block(joint)              <span class="c"># [T+M, D]</span>
+
+h = causal_block(text)
+delta = cross_attention(q=h, k=image, v=image)
+out_b = h + tanh(gate) * delta           <span class="c"># [T, D]</span></code></pre>
+<p class="check"><b>对照看</b>看输出行数即可区分两种接法。第二种保留 T 个查询位置，仍需另外保存图像的键和值。</p>
+</div>
+</details>
 <p>面试时可以按「视觉编码器（第 6 章）→ token 数控制（第 7 章）→ 连接方式（本章）→ 训练阶段（第 9 章）」四个维度对比任意两个模型。</p>
 </section>
 <nav class="pager"><a href="index.html">← Ⅰ 语言模型</a><a href="rl.html">Ⅲ 强化学习后训练 →</a></nav>

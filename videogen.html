@@ -101,6 +101,21 @@ details.qa dd{margin:4px 0 6px 2em;color:var(--sub)}
 pre{margin:0;font:13px/1.65 var(--mono);background:#f7f5f0;border-radius:4px;padding:12px 14px;overflow:auto;color:#2b2b2b}
 pre .c{color:#8a8a80}
 pre .hl{background:#fde8ef;display:inline-block;width:100%}
+details.code>summary{color:var(--ink);line-height:1.55;overflow-wrap:anywhere}
+details.code>summary span{flex:none;font:600 12px var(--sans);color:var(--accent);background:#f5eae5;border-radius:3px;padding:2px 6px}
+details.code[open]{border-color:var(--line2)}
+details.code .in{overflow-wrap:anywhere}
+details.code pre{font-size:14px;line-height:1.7;tab-size:4}
+details.code pre code{font:inherit}
+details.code pre .c{color:#64685f}
+details.code .check{margin:10px 0 0;color:var(--sub)}
+details.code .check b{color:var(--accent);margin-right:8px}
+@media(max-width:600px){
+  details.code>summary{gap:7px;padding:10px}
+  details.code .in{padding:2px 10px 12px}
+  details.code pre{padding:10px;font-size:13px}
+}
+@media print{details.code pre{white-space:pre-wrap;overflow-wrap:anywhere}}
 
 /* ---------- 动画图 ---------- */
 figure.anim{margin:18px 0 26px;border:1px solid var(--line2);border-radius:8px;background:var(--card);overflow:hidden;position:relative}
@@ -366,6 +381,23 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 <figcaption><b>图 1.1</b>一次文生视频的完整数据流。网络尺寸取 Wan2.1-T2V-1.3B；潜变量贴图是示意，画面在浏览器中生成。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>从整块噪声生成 17 帧视频</summary>
+<div class="in">
+<p>沿用图中的单样本尺寸和 50 步欧拉更新。先忽略 CFG，文本只编码一次。</p>
+<pre tabindex="0"><code>context = text_encoder(prompt)
+z = randn(16, 5, 16, 24)           <span class="c"># 通道、时间、高、宽</span>
+grid = linspace(1, 0, 51)
+sigmas = 5 * grid / (1 + 4 * grid)
+for s, next_s in zip(sigmas, sigmas[1:]):
+    v = dit(z, s, context)
+    z = z + (next_s - s) * v
+frames = vae_decode(z)
+assert frames.shape == (3, 17, 128, 192)</code></pre>
+<p class="check"><b>对照看</b>51 个网格点产生 50 次更新。每次都处理完整潜变量。17 帧来自时间解码倍率，与迭代次数无关。</p>
+</div>
+</details>
+
 <p>图 1.1 里的积分只画了一个通道的潜变量，变化不容易看出来。下图把这 50 步展开：上排是把当前的 z<sub>σ</sub> 直接解码会看到什么，下排是网络在这一步对最终视频的猜测 x̂<sub>0</sub>。可以连续播放，也可以拖动滑块停在任意一步。</p>
 
 <figure class="anim" data-fig="denoise"><div class="stage"></div>
@@ -409,6 +441,20 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 <figcaption><b>图 2.1</b>视频 VAE 与切块。压缩倍率与通道数依据 Wan2.1；潜变量的颜色是每个 8×8 块的橙色程度，只作示意。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>把潜网格重排成视频 token</summary>
+<div class="in">
+<p>略去批次轴，z 的顺序是 [C, T, H, W]。每个 token 收集相邻 1×2×2 格的所有通道。</p>
+<pre tabindex="0"><code>C, T, H, W = z.shape
+assert H % 2 == 0 and W % 2 == 0
+blocks = z.reshape(C, T, H//2, 2, W//2, 2)
+blocks = blocks.permute(1, 2, 4, 0, 3, 5)
+patches = blocks.reshape(T * (H//2) * (W//2), 4*C)
+tokens = patches @ W_patch + bias</code></pre>
+<p class="check"><b>对照看</b>输入 [16, 5, 16, 24]，切块后得到 [480, 64]。480 × 64 等于原始元素数，投影前没有丢掉任何潜格。</p>
+</div>
+</details>
+
 <p>序列长度决定了计算量。下面的计算器按 Wan 的规则推算：分辨率要能被「VAE 空间倍率 × 2」整除，帧数要是 4k + 1。</p>
 
 <figure class="anim" data-fig="seqlen"><div class="stage"></div>
@@ -437,6 +483,21 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 </ol>
 <figcaption><b>图 3.1</b>扩散与流匹配。数值为手算示例；σ 网格按 σ′ = sσ / (1 + (s − 1)σ) 实时计算。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>从带噪样本反推干净潜变量</summary>
+<div class="in">
+<p>用直线流匹配的定义，s 是噪声比例。训练时既知道 x0，也知道抽到的噪声。</p>
+<pre tabindex="0"><code>eps = randn_like(x0)
+z = (1 - s) * x0 + s * eps
+target = eps - x0
+v = dit(z, s, context)
+loss = mean((v - target)**2)
+x0_hat = z - s * v
+eps_hat = z + (1 - s) * v</code></pre>
+<p class="check"><b>对照看</b>把 v 替换为 target，最后两行应精确还原 x0 和 eps。这里的反推只对本章这条直线加噪路径成立。</p>
+</div>
+</details>
 
 <table class="t">
 <tr><th></th><th>DDPM / DDIM</th><th>流匹配（Rectified Flow）</th></tr>
@@ -469,6 +530,24 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 <figcaption><b>图 4.1</b>DiT 的一层（Wan2.1 结构）。计算量按 Wan2.1-14B 粗估，只计矩阵乘法；球所在的 token 由浏览器中的画面算出。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>从一维序号找回三维位置</summary>
+<div class="in">
+<p>按时间、行、列展开。先定位 token，再看视频自注意力和文本交叉注意力各自从哪里读信息。省略调制和前馈。</p>
+<pre tabindex="0"><code>T, H, W = 5, 8, 12
+idx = arange(T * H * W)
+time = idx // (H * W)
+row = (idx // W) % H
+col = idx % W
+q, k, v = project_qkv(x)
+q = rope3d(q, time, row, col)
+k = rope3d(k, time, row, col)
+x = x + self_attn(q, k, v)
+x = x + cross_attn(q=x, k=text, v=text)</code></pre>
+<p class="check"><b>对照看</b>编号 96 对应 (1, 0, 0)。交叉注意力仍有 480 个查询，文本改变的是键和值的来源。</p>
+</div>
+</details>
+
 <div class="box"><b class="h">为什么是 DiT 而不是 U-Net</b>
 <ul>
 <li>早期视频模型在图像 U-Net 里插时间层（2D 空间 + 1D 时间）。DiT 把视频切成 token 统一处理，扩展规律和 LLM 类似：加宽、加深、加数据都稳定变好。</li>
@@ -494,6 +573,21 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 </ol>
 <figcaption><b>图 5.1</b>无分类器引导（CFG）。速度贴图为示意；标量与向量的数值为手算示例。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>在同一份潜变量上合并两路预测</summary>
+<div class="in">
+<p>正向提示和负向提示分别编码。两路必须看到相同的 z 和 s，合并完才更新状态。</p>
+<pre tabindex="0"><code>neg = text_encoder(negative_prompt)
+pos = text_encoder(prompt)
+for s, next_s in zip(sigmas, sigmas[1:]):
+    v_neg = dit(z, s, neg)
+    v_pos = dit(z, s, pos)
+    v = v_neg + scale * (v_pos - v_neg)
+    z = z + (next_s - s) * v</code></pre>
+<p class="check"><b>对照看</b>scale = 0 时只剩负向预测，取 1 时恰好得到正向预测。大于 1 才会沿两路差值继续外推。</p>
+</div>
+</details>
 
 <figure class="anim" data-fig="i2v"><div class="stage"></div>
 <ol class="cap">
@@ -528,6 +622,21 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 </ol>
 <figcaption><b>图 6.1</b>视频生成模型的演进对比。参数与配置取自各自的技术报告与开源配置；A14B 的步数分配按 40 步、shift = 5 / 12 实时计算。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>按噪声等级切换整套专家</summary>
+<div class="in">
+<p>沿用上图的双专家思路。boundary 和 sigmas 在同一噪声尺度上，具体阈值由模型配置决定。</p>
+<pre tabindex="0"><code>counts = {"high": 0, "low": 0}
+for s, next_s in zip(sigmas, sigmas[1:]):
+    name = "high" if s &gt;= boundary else "low"
+    counts[name] += 1
+    v = experts[name](z, s, context)
+    z = z + (next_s - s) * v
+assert sum(counts.values()) == len(sigmas) - 1</code></pre>
+<p class="check"><b>对照看</b>每一步整段视频只选一个专家。把 shift 调大后，同样的步数里有更多时间点留在高噪声区。</p>
+</div>
+</details>
 
 <table class="t">
 <tr><th>文本怎么进入 DiT</th><th>代表</th><th>文本表示是否逐层更新</th><th>成本与特点</th></tr>
@@ -571,6 +680,25 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 </ol>
 <figcaption><b>图 7.3</b>用球心轨迹做验收。轨迹与缺陷为浏览器中构造的示例。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>区分真正的触地和贴地抖动</summary>
+<div class="in">
+<p>gap 保存每帧球底离地的像素距离。用进入和离开两个阈值计数，再单独检查相邻帧位移。</p>
+<pre tabindex="0"><code>touching = False
+hits = []
+for frame, distance in enumerate(gap):
+    if not touching and distance &lt;= 2:
+        hits.append(frame)
+        touching = True
+    elif touching and distance &gt; 6:
+        touching = False
+
+jumps = [norm(centers[i] - centers[i-1]) for i in range(1, len(gap))]
+largest_jump_frame = argmax(jumps) + 1</code></pre>
+<p class="check"><b>对照看</b>距离依次为 [8, 1, 2.5, 1, 9] 时，只记一次触地。即使次数正确，位移曲线仍可能暴露跳帧。</p>
+</div>
+</details>
 
 <p>最后看训练曲线。扩散和流匹配的 loss 与语言模型很不一样：它看上去几乎不降是正常的。</p>
 

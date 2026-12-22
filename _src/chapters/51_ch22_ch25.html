@@ -14,6 +14,24 @@
 <figcaption><b>图 23.1</b>混合专家的路由与负载均衡。隐状态为本模型的真实张量，路由器权重与第 5 步的训练过程为模拟。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>Top-2 路由与负载偏置</summary>
+<div class="in">
+<p>按图中的简化路由器计算。bias 只改变选择顺序，混合专家输出时仍读原始概率。</p>
+<pre tabindex="0"><code>load = zeros(num_experts)
+outputs = []
+for x in tokens:
+    p = softmax(x @ router, dim=-1)
+    ids = topk_indices(p + bias, 2)
+    w = p[ids] / p[ids].sum()
+    y = sum(w[j] * experts[e](x) for j, e in enumerate(ids))
+    outputs.append(y)
+    load[ids] += 1
+bias += step_size * sign(load.mean() - load)</code></pre>
+<p class="check"><b>对照看</b>512 个 token 各选 2 个专家，总计 1024 次分派。8 个专家的平均负载为 128，负载超过平均的专家偏置会下降。</p>
+</div>
+</details>
+
 <table class="t">
 <tr><th>模型</th><th>总参数 / 激活</th><th>专家配置</th><th>特点</th></tr>
 <tr><td>Mixtral 8×7B（2023）</td><td>47B / 13B</td><td>8 选 2</td><td>开源 MoE 的起点，粗粒度专家</td></tr>
@@ -45,6 +63,21 @@
 <figcaption><b>图 24.1</b>RoPE 外推方法的对比。频率取自本模型的 inv_freq（base ≈ 5 × 10<sup>6</sup>）；训练长度 32K 为演示用的假设，Qwen3-VL 本身原生支持 256K。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>比较位置插值前后的旋转角</summary>
+<div class="in">
+<p>设训练长度为 32K，目标长度 128K。只实现图中的全频率位置插值 PI。</p>
+<pre tabindex="0"><code>train_len, target_len = 32768, 131072
+scale = target_len / train_len
+i = arange(64)
+freq = base ** (-2 * i / 128)
+old_angle = pos * freq
+new_angle = pos * (freq / scale)
+turns = new_angle / (2 * pi)</code></pre>
+<p class="check"><b>对照看</b>新位置 400 的旋转角等于原位置 100 的角度。代价是相邻位置的角度差也缩小到原来的四分之一。</p>
+</div>
+</details>
+
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
 <dt>为什么现在的模型 base 都很大（10<sup>6</sup> 量级）？</dt><dd>base 越大，频率越低、波长越长，同样的训练长度里越多平面能「转满」或接近转满，外推时越界的平面越少。Qwen3 用 10<sup>6</sup>，Qwen3-VL 用 5 × 10<sup>6</sup>。代价是低频平面的位置分辨率变粗。</dd>
 <dt>只改位置编码就能真正用好长上下文吗？</dt><dd>不能。外推只解决「不崩」，要真正利用远处的信息，还需要长文本数据上的继续训练（通常分阶段把长度从 4K 拉到 32K、128K），以及「大海捞针」之类的评测。训练长文本还要配合 FlashAttention、序列并行和更省的 KV 缓存。</dd>
@@ -68,6 +101,26 @@
 <figcaption><b>图 25.1</b>投机解码。目标模型的分布是本模型的真实输出（前 5 个候选加「其他」）；草稿模型的分布和随机数 u 为示意。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>投机解码一轮怎样接受和重采样</summary>
+<div class="in">
+<p>draft 依次从 q[i] 抽样。目标模型一次验证得到对齐的 p[0] 到 p[k]，最后一项用于全接受后的额外采样。</p>
+<pre tabindex="0"><code>def verify(draft, p, q):
+    emitted = []
+    for i, token in enumerate(draft):
+        accept = min(1.0, p[i][token] / q[i][token])
+        if uniform(0, 1) &gt;= accept:
+            residual = maximum(p[i] - q[i], 0)
+            new = categorical(residual / residual.sum())
+            return emitted + [new]
+        emitted.append(token)
+        if token == EOS:
+            return emitted
+    return emitted + [categorical(p[len(draft)])]</code></pre>
+<p class="check"><b>对照看</b>第一次拒绝就停止验证，缓存只保留已接受的前缀。若两种分布完全相同，所有草稿都会通过，遇到 EOS 时不再多采一个。</p>
+</div>
+</details>
+
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
 <dt>贪心解码时还需要接受-拒绝吗？</dt><dd>不需要概率规则：只要草稿 token 等于目标模型在该位置的 argmax 就接受，否则用 argmax 替换并丢弃后面的草稿。采样解码时才需要 min(1, p/q) 和剩余分布，以保证输出分布不变。</dd>
 <dt>批量很大时投机解码还有用吗？</dt><dd>效果会下降。大批量时 GPU 已经被多个请求的计算填满，不再是访存受限，验证多出来的位置不再「免费」。投机解码最适合低延迟、小批量的场景。</dd>
@@ -90,6 +143,24 @@
 <figcaption><b>图 26.1</b>PagedAttention 与连续批处理。请求长度与块的物理位置为示例。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>从逻辑位置定位物理缓存块</summary>
+<div class="in">
+<p>每个请求有自己的块表，块大小为 16。这里顺序追加，暂时不共享前缀。</p>
+<pre tabindex="0"><code>table = []
+for pos, kv in enumerate(stream):
+    logical, offset = divmod(pos, 16)
+    if logical == len(table):
+        table.append(pool.allocate())
+    physical = table[logical]
+    cache[physical, offset] = kv
+
+for physical in table:
+    pool.release(physical)</code></pre>
+<p class="check"><b>对照看</b>编号 15 写在首块末尾，编号 16 切到下一块的第 0 格。两块的物理编号可以相隔很远。</p>
+</div>
+</details>
+
 <figure class="anim" data-fig="quant"><div class="stage"></div>
 <ol class="cap">
 <li data-t="INT8"><p>对称量化：用最大绝对值定一个 scale，每个数存成 8 位整数。误差很小。</p></li>
@@ -99,6 +170,19 @@
 </ol>
 <figcaption><b>图 26.2</b>量化的误差。被量化的是「猫」在第 20 层的真实 k 向量（128 维）；误差条与正文的数值都在浏览器中实时计算。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>做一次对称 INT8 量化和还原</summary>
+<div class="in">
+<p>用一组向量共用一个缩放因子。对称范围取 −127 到 127，保留浮点精度计算误差。</p>
+<pre tabindex="0"><code>peak = abs(x).max()
+scale = peak / 127 if peak &gt; 0 else 1.0
+q = clip(round(x / scale), -127, 127).astype(int8)
+restored = q.astype(float32) * scale
+error = abs(restored - x).max()</code></pre>
+<p class="check"><b>对照看</b>未发生截断时，舍入误差通常不超过半个量化步长。把一个元素放大十倍，观察其余小值的分辨率如何变化。</p>
+</div>
+</details>
 
 <table class="t">
 <tr><th>手段</th><th>省什么</th><th>代表</th></tr>

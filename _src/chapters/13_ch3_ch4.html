@@ -28,6 +28,22 @@
 <figcaption><b>图 3.2</b>Qwen 对话模板下的真实 token 与逐位置损失。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>给 SFT 标签错位并屏蔽非回答区</summary>
+<div class="in">
+<p>ids、is_answer 和 valid 长度相同。is_answer 标出要监督的回答 token，valid 排除补齐位置。</p>
+<pre tabindex="0"><code>logits = model(ids, attention_mask=valid)
+pred = logits[:-1]                     <span class="c"># [T-1, 词表大小]</span>
+target = ids[1:].clone()
+keep = is_answer[1:] &amp; valid[1:] &amp; valid[:-1]
+target[~keep] = -100
+if keep.any():
+    loss = cross_entropy(pred, target, ignore_index=-100)
+    loss.backward()</code></pre>
+<p class="check"><b>对照看</b>要预测回答的第一个字，用的是它前一个位置的 logits。若模型接口会在内部错位，就传入未错位的标签，避免错两次。</p>
+</div>
+</details>
+
 <div class="box"><b class="h">从预训练到后训练</b>
 <ul>
 <li><b>预训练</b>：海量网页、书籍、代码，下一个 token 预测。模型学到语言和知识。</li>
@@ -76,6 +92,23 @@
 <figcaption><b>图 4.1</b>从「一只小猫的叫声是“」开始的真实贪心解码，生成「喵喵喵”，那么“」。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>用 KV 缓存逐字生成</summary>
+<div class="in">
+<p>forward 返回输入各位置的 logits 和更新后的逐层缓存。约定提示词非空，先完整读一次。</p>
+<pre tabindex="0"><code>logits, cache = forward(prompt, cache=None)
+out = []
+for step in range(max_new_tokens):
+    token = argmax(logits[-1])
+    if token == eos_id:
+        break
+    out.append(token)
+    pos = cache.length
+    logits, cache = forward([token], cache=cache, position=pos)</code></pre>
+<p class="check"><b>对照看</b>提示词有 7 个 token，第一次增量前向的位置编号是 7，算完缓存长度为 8。把同一步的输出与完整重算对照，结果应接近。</p>
+</div>
+</details>
+
 <table class="t">
 <tr><th>KV 缓存（本模型，bf16）</th><th>每个 token</th><th>32K 上下文</th></tr>
 <tr><td>GQA：16 个查询头共用 8 组 KV（实际）</td><td class="num">28 层 × 2 × 8 × 128 × 2 B = 112 KB</td><td class="num">3.5 GB</td></tr>
@@ -87,6 +120,22 @@
 <h4>温度与 top-p：同一组分数，不同的选法</h4>
 <figure class="anim" data-fig="sampling"><div class="stage"></div><ol class="cap"><li></li></ol>
 <figcaption><b>图 4.2</b>第 1 步的真实 logits。温度把分数整体除以 T 再做 softmax：T 小于 1 时分布更尖，大于 1 时更平。top-p 只保留累计概率达到 p 的最少候选，再重新归一化。</figcaption></figure>
+
+<details class="code">
+<summary><span>伪代码</span>温度缩放与 top-p 采样</summary>
+<div class="in">
+<p>假设 0 &lt; p ≤ 1。先排序再累计，把第一次达到阈值的那个词也留下。</p>
+<pre tabindex="0"><code>def sample_next(logits, T, p):
+    if T == 0:
+        return argmax(logits)
+    probs = softmax(logits / T, dim=-1)
+    values, ids = sort_descending(probs)
+    end = searchsorted(cumsum(values), p) + 1
+    kept = values[:end]
+    return ids[categorical(kept / kept.sum())]</code></pre>
+<p class="check"><b>对照看</b>若概率为 [0.6, 0.3, 0.1]，p = 0.8 时保留前两个，重归一化后按 2/3、1/3 抽样。</p>
+</div>
+</details>
 
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
 <dt>prefill 和 decode 的瓶颈分别是什么？</dt><dd>prefill 一次处理整段提示，矩阵乘法大，受算力限制。decode 每步只处理一个 token，却要读全部权重和 KV 缓存，受显存带宽限制。因此推理系统常把两者分开调度，甚至放到不同的机器上（PD 分离）。</dd>

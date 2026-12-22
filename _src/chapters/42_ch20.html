@@ -14,6 +14,23 @@
 <figcaption><b>图 20.1</b>一条多轮轨迹怎样变成训练信号。各段 token 数按第 15、19 章的模板估算，4 条轨迹、奖励和教师概率为示意；掩码比例、优势在浏览器里实时计算。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>只对策略生成的 token 反传</summary>
+<div class="in">
+<p>每个片段标明来源。完整轨迹作为输入，模型主动生成的工具参数也要算损失，工具返回的结果只提供上下文。</p>
+<pre tabindex="0"><code>ids, active = [], []
+for span in trajectory:
+    ids.extend(span.ids)
+    active.extend([span.generated_by_policy] * len(span.ids))
+mask = tensor(active[1:], dtype=bool)
+scores = policy(ids)[:-1]
+logp = gather_target_logp(scores, ids[1:])
+if mask.any():
+    loss = -stop_gradient(advantage) * logp[mask].mean()</code></pre>
+<p class="check"><b>对照看</b>这里用一个标量优势演示单条轨迹的策略梯度。检查工具结果的第一个 token 应被屏蔽，下一次模型回答的第一个 token 应被保留。</p>
+</div>
+</details>
+
 <figure class="anim" data-fig="agenticRollout"><div class="stage"></div>
 <ol class="cap">
 <li data-t="按轮同步"><p>所有轨迹一起生成、一起等工具：每轮都要等最慢的那条，工具在跑时 GPU 闲着。</p></li>

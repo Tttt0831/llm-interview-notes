@@ -22,6 +22,28 @@
 <figcaption><b>图 15.1</b>一次完整的工具调用循环。模板格式与 Qwen3 系列的官方模板一致；两次检索结果来自真实的向量检索（第 17 章）。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>让工具结果回到下一轮输入</summary>
+<div class="in">
+<p>这个最小循环只开放只读工具。保留模型发出的调用及其编号，才能把多条返回值配回原来的请求。</p>
+<pre tabindex="0"><code>messages = [system_message, user_message]
+for turn in range(max_turns):
+    reply = model(messages, tools=read_only_tools)
+    messages.append(reply)
+    if not reply.calls:
+        break
+    for call in reply.calls:
+        if allowed(call) and valid_args(call):
+            data = run_with_timeout(call)
+        else:
+            data = {"error": "调用未通过校验"}
+        messages.append(tool_result(call.id, data))
+else:
+    stop_with_reason("达到轮次上限")</code></pre>
+<p class="check"><b>对照看</b>假设执行器把超时也包装成错误结果。把工具返回值当作数据传回，不能让返回的文字修改工具权限。</p>
+</div>
+</details>
+
 <div class="box"><b class="h">模型和运行程序的分工</b>
 <ul>
 <li><b>模型</b>：决定要不要调用、调用哪个、参数是什么、拿到结果后下一步做什么。</li>
@@ -62,6 +84,28 @@
 </ol>
 <figcaption><b>图 16.2</b>受约束解码：用语法掩码保证输出一定能被解析。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>在采样前屏蔽非法 token</summary>
+<div class="in">
+<p>语法状态记录已生成的 JSON 前缀。候选 token 可能包含好几个字符，要检查完整片段。</p>
+<pre tabindex="0"><code>state = grammar.start()
+for step in range(max_tokens):
+    valid = grammar.valid_next_ids(state, tokenizer)
+    if not valid:
+        raise DecodeError("没有合法续写")
+    raw = logits(prefix)
+    scores = full_like(raw, -inf)
+    scores[valid] = raw[valid]
+    t = sample(softmax(scores, dim=-1))
+    if t == EOS:
+        break
+    state = grammar.advance(state, token_bytes(t))
+    prefix.append(t)
+assert grammar.complete(state)</code></pre>
+<p class="check"><b>对照看</b>只有完整状态才允许 EOS。语法通过后，仍要由宿主检查工具名、参数范围和调用权限。</p>
+</div>
+</details>
 
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
 <dt>开了结构化输出，还需要校验参数吗？</dt><dd>需要。语法只保证格式合法，不保证内容正确：日期格式对但日期已过、宠物 ID 不属于这个用户。业务校验和权限检查必须在执行前由程序完成。</dd>

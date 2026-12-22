@@ -14,6 +14,23 @@
 <figcaption><b>图 13.1</b>GRPO 的组内优势。起点概率来自 Qwen3-VL-2B 对两张照片的真实输出，采样用分层抽样以便复现。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>按题分组计算 GRPO 损失</summary>
+<div class="in">
+<p>reward 形状为 [题数, 组大小]，logp、old_logp 和 mask 再多一维时间。这里保留原版的逐回答平均，省略 KL 项。</p>
+<pre tabindex="0"><code>r = reward.float()
+center = r - r.mean(dim=1, keepdim=True)
+std = sqrt((center**2).mean(dim=1, keepdim=True))
+A = (center / (std + 1e-8)).detach()[..., None]
+ratio = exp(logp - old_logp.detach())
+gain = minimum(ratio * A, clamp(ratio, 0.8, 1.2) * A)
+length = mask.sum(dim=-1)
+per_answer = (gain * mask).sum(dim=-1) / length.clamp_min(1)
+loss = -per_answer[length &gt; 0].mean()</code></pre>
+<p class="check"><b>对照看</b>假设批中至少一条回答非空。5 对 3 错时，正负优势约为 +0.775 和 −1.291。整组同分时，策略项为零。</p>
+</div>
+</details>
+
 <p>原始 GRPO 的损失在「每条回答内部平均、再在组内平均」，这个看似自然的选择带来了长度偏差。2025 年的几项工作分别修改了归一化方式、采样策略和裁剪的粒度。下图把它们放在同一组数据上，点选对比。</p>
 
 <figure class="anim" data-fig="grpoVar"><div class="stage"></div>
@@ -72,6 +89,21 @@
 </ol>
 <figcaption><b>图 14.1</b>DPO 在单个偏好对上的计算。初始分布是 Qwen3-VL-2B 的真实输出，迭代在浏览器里实时计算。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>把一对偏好写成 DPO 损失</summary>
+<div class="in">
+<p>对同一提示 x 分别计算偏好回答 win 和落选回答 lose 的序列对数概率。只加回答位置。</p>
+<pre tabindex="0"><code>def log_ratio(y):
+    chosen = token_logp(policy, x, y).sum()
+    base = token_logp(reference, x, y).sum().detach()
+    return chosen - base
+
+margin = log_ratio(win) - log_ratio(lose)
+loss = -logsigmoid(beta * margin)</code></pre>
+<p class="check"><b>对照看</b>策略和参考模型完全相同时，margin = 0，损失为 ln 2 ≈ 0.693。把 win 和 lose 调换，margin 应变号。</p>
+</div>
+</details>
 
 <p>真实的回答有很多 token，log π(y) 是各 token 的 log 概率之和。这时 Δ 变大有两种方式：优选的概率升高，或者劣选的概率降得更快。实践中经常看到两者<b>一起下降</b>，只是劣选降得更多，概率被挪到了第三种回答上。这是 DPO 最常被追问的现象。</p>
 

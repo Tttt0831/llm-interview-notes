@@ -101,6 +101,21 @@ details.qa dd{margin:4px 0 6px 2em;color:var(--sub)}
 pre{margin:0;font:13px/1.65 var(--mono);background:#f7f5f0;border-radius:4px;padding:12px 14px;overflow:auto;color:#2b2b2b}
 pre .c{color:#8a8a80}
 pre .hl{background:#fde8ef;display:inline-block;width:100%}
+details.code>summary{color:var(--ink);line-height:1.55;overflow-wrap:anywhere}
+details.code>summary span{flex:none;font:600 12px var(--sans);color:var(--accent);background:#f5eae5;border-radius:3px;padding:2px 6px}
+details.code[open]{border-color:var(--line2)}
+details.code .in{overflow-wrap:anywhere}
+details.code pre{font-size:14px;line-height:1.7;tab-size:4}
+details.code pre code{font:inherit}
+details.code pre .c{color:#64685f}
+details.code .check{margin:10px 0 0;color:var(--sub)}
+details.code .check b{color:var(--accent);margin-right:8px}
+@media(max-width:600px){
+  details.code>summary{gap:7px;padding:10px}
+  details.code .in{padding:2px 10px 12px}
+  details.code pre{padding:10px;font-size:13px}
+}
+@media print{details.code pre{white-space:pre-wrap;overflow-wrap:anywhere}}
 
 /* ---------- 动画图 ---------- */
 figure.anim{margin:18px 0 26px;border:1px solid var(--line2);border-radius:8px;background:var(--card);overflow:hidden;position:relative}
@@ -359,6 +374,22 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 <figcaption><b>图 11.1</b>一轮策略梯度（REINFORCE + 均值基线）。起点概率来自 Qwen3-VL-2B 对狗照片的真实输出；更新时把 11 个 logits 当作参数，梯度和概率都在浏览器里实时计算。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>把奖励变成一次策略更新</summary>
+<div class="in">
+<p>同一张图采样一批单字答案，reward 给每个答案打 0 或 1 分。重新计算所选字的对数概率以便反传。</p>
+<pre tabindex="0"><code>actions = sample(policy, image, count=8)
+r = tensor([reward(a) for a in actions])
+adv = r - r.mean()
+logp = log_softmax(policy(image), dim=-1)
+loss = -(adv.detach() * logp[actions]).mean()
+optimizer.zero_grad()
+loss.backward()
+optimizer.step()</code></pre>
+<p class="check"><b>对照看</b>若 8 个答案里有 5 个正确，答对的权重为 +0.375，答错为 −0.625。检查负号，最小化损失应该鼓励答对的字。</p>
+</div>
+</details>
+
 <div class="box"><b class="h">一句话记住</b>
 策略梯度 = 对模型<b>自己采样</b>的回答做 SFT，每条的权重是它的优势：∇J ≈ (1/G) Σ A<sub>i</sub> · ∇ log π<sub>θ</sub>(a<sub>i</sub>)。后面的 PPO、GRPO 都只是在改「A 怎么估计」和「一批数据能用几次」。</div>
 
@@ -394,6 +425,23 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 <figcaption><b>图 12.1</b>一条回答在 RLHF 里经过的四个模型。训练前的概率是真实值；训练后的策略、奖励分数和价值是示意数值，GAE 按 γ = 1、λ = 0.95 手算。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>从最后一个 token 倒推 GAE</summary>
+<div class="in">
+<p>r 已含每步的奖励和 KL 惩罚。V 来自采样时的价值模型，多留一格 V[T] 存末端估值。</p>
+<pre tabindex="0"><code>gamma, lam = 1.0, 0.95
+V[T] = 0 if terminated else bootstrap_value
+adv = zeros(T)
+carry = 0
+for t in reversed(range(T)):
+    delta = r[t] + gamma * V[t+1] - V[t]
+    carry = delta + gamma * lam * carry
+    adv[t] = carry
+value_target = stop_gradient(adv + V[:T])</code></pre>
+<p class="check"><b>对照看</b>设两步奖励为 [0, 1]、价值全为零，得到 [0.95, 1]。跨到另一条回答时，要重置累积量。</p>
+</div>
+</details>
+
 <p>同一批数据要更新好几次，第二次更新时策略已经变了，梯度就不再是无偏的策略梯度。PPO 用重要性比率 ρ = π<sub>θ</sub>/π<sub>old</sub> 修正这一点，再把 ρ 限制在 [1 − ε, 1 + ε] 内。</p>
 
 <figure class="anim" data-fig="ppoClip"><div class="stage"></div>
@@ -405,6 +453,20 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 </ol>
 <figcaption><b>图 12.2</b>PPO 的裁剪目标 J = min(ρA, clip(ρ, 1 − ε, 1 + ε)A)，ε = 0.2。虚线是不裁剪的 ρA，红线是实际目标，阴影是信任区间。可以拖动 ρ、切换 A 的符号。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>正负优势分别怎样裁剪</summary>
+<div class="in">
+<p>只看策略损失。logp 和 old_logp 是同一批已采样 token 在新旧策略下的对数概率。</p>
+<pre tabindex="0"><code>ratio = exp(logp - old_logp.detach())
+A = advantage.detach()
+direct = ratio * A
+bounded = clamp(ratio, 0.8, 1.2) * A
+objective = minimum(direct, bounded)
+loss = -objective[answer_mask].mean()</code></pre>
+<p class="check"><b>对照看</b>当比例为 1.5，A = 1 时取 1.2，A = −1 时取 −1.5。先乘优势、再取较小值，才能处理符号翻转。</p>
+</div>
+</details>
 
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
 <dt>π<sub>old</sub>、π<sub>ref</sub> 和 critic 各做什么？</dt><dd>π<sub>old</sub> 是采样时的策略快照，作重要性比率的分母，每轮采样后更新；π<sub>ref</sub> 是 RL 开始前的模型，全程冻结，只用来算 KL，防止跑远；critic 估计每个前缀的价值，用于 GAE，和策略一起训练。</dd>
@@ -428,6 +490,23 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 </ol>
 <figcaption><b>图 13.1</b>GRPO 的组内优势。起点概率来自 Qwen3-VL-2B 对两张照片的真实输出，采样用分层抽样以便复现。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>按题分组计算 GRPO 损失</summary>
+<div class="in">
+<p>reward 形状为 [题数, 组大小]，logp、old_logp 和 mask 再多一维时间。这里保留原版的逐回答平均，省略 KL 项。</p>
+<pre tabindex="0"><code>r = reward.float()
+center = r - r.mean(dim=1, keepdim=True)
+std = sqrt((center**2).mean(dim=1, keepdim=True))
+A = (center / (std + 1e-8)).detach()[..., None]
+ratio = exp(logp - old_logp.detach())
+gain = minimum(ratio * A, clamp(ratio, 0.8, 1.2) * A)
+length = mask.sum(dim=-1)
+per_answer = (gain * mask).sum(dim=-1) / length.clamp_min(1)
+loss = -per_answer[length &gt; 0].mean()</code></pre>
+<p class="check"><b>对照看</b>假设批中至少一条回答非空。5 对 3 错时，正负优势约为 +0.775 和 −1.291。整组同分时，策略项为零。</p>
+</div>
+</details>
 
 <p>原始 GRPO 的损失在「每条回答内部平均、再在组内平均」，这个看似自然的选择带来了长度偏差。2025 年的几项工作分别修改了归一化方式、采样策略和裁剪的粒度。下图把它们放在同一组数据上，点选对比。</p>
 
@@ -487,6 +566,21 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 </ol>
 <figcaption><b>图 14.1</b>DPO 在单个偏好对上的计算。初始分布是 Qwen3-VL-2B 的真实输出，迭代在浏览器里实时计算。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>把一对偏好写成 DPO 损失</summary>
+<div class="in">
+<p>对同一提示 x 分别计算偏好回答 win 和落选回答 lose 的序列对数概率。只加回答位置。</p>
+<pre tabindex="0"><code>def log_ratio(y):
+    chosen = token_logp(policy, x, y).sum()
+    base = token_logp(reference, x, y).sum().detach()
+    return chosen - base
+
+margin = log_ratio(win) - log_ratio(lose)
+loss = -logsigmoid(beta * margin)</code></pre>
+<p class="check"><b>对照看</b>策略和参考模型完全相同时，margin = 0，损失为 ln 2 ≈ 0.693。把 win 和 lose 调换，margin 应变号。</p>
+</div>
+</details>
 
 <p>真实的回答有很多 token，log π(y) 是各 token 的 log 概率之和。这时 Δ 变大有两种方式：优选的概率升高，或者劣选的概率降得更快。实践中经常看到两者<b>一起下降</b>，只是劣选降得更多，概率被挪到了第三种回答上。这是 DPO 最常被追问的现象。</p>
 

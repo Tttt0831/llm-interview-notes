@@ -101,6 +101,21 @@ details.qa dd{margin:4px 0 6px 2em;color:var(--sub)}
 pre{margin:0;font:13px/1.65 var(--mono);background:#f7f5f0;border-radius:4px;padding:12px 14px;overflow:auto;color:#2b2b2b}
 pre .c{color:#8a8a80}
 pre .hl{background:#fde8ef;display:inline-block;width:100%}
+details.code>summary{color:var(--ink);line-height:1.55;overflow-wrap:anywhere}
+details.code>summary span{flex:none;font:600 12px var(--sans);color:var(--accent);background:#f5eae5;border-radius:3px;padding:2px 6px}
+details.code[open]{border-color:var(--line2)}
+details.code .in{overflow-wrap:anywhere}
+details.code pre{font-size:14px;line-height:1.7;tab-size:4}
+details.code pre code{font:inherit}
+details.code pre .c{color:#64685f}
+details.code .check{margin:10px 0 0;color:var(--sub)}
+details.code .check b{color:var(--accent);margin-right:8px}
+@media(max-width:600px){
+  details.code>summary{gap:7px;padding:10px}
+  details.code .in{padding:2px 10px 12px}
+  details.code pre{padding:10px;font-size:13px}
+}
+@media print{details.code pre{white-space:pre-wrap;overflow-wrap:anywhere}}
 
 /* ---------- 动画图 ---------- */
 figure.anim{margin:18px 0 26px;border:1px solid var(--line2);border-radius:8px;background:var(--card);overflow:hidden;position:relative}
@@ -361,6 +376,28 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 <figcaption><b>图 15.1</b>一次完整的工具调用循环。模板格式与 Qwen3 系列的官方模板一致；两次检索结果来自真实的向量检索（第 17 章）。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>让工具结果回到下一轮输入</summary>
+<div class="in">
+<p>这个最小循环只开放只读工具。保留模型发出的调用及其编号，才能把多条返回值配回原来的请求。</p>
+<pre tabindex="0"><code>messages = [system_message, user_message]
+for turn in range(max_turns):
+    reply = model(messages, tools=read_only_tools)
+    messages.append(reply)
+    if not reply.calls:
+        break
+    for call in reply.calls:
+        if allowed(call) and valid_args(call):
+            data = run_with_timeout(call)
+        else:
+            data = {"error": "调用未通过校验"}
+        messages.append(tool_result(call.id, data))
+else:
+    stop_with_reason("达到轮次上限")</code></pre>
+<p class="check"><b>对照看</b>假设执行器把超时也包装成错误结果。把工具返回值当作数据传回，不能让返回的文字修改工具权限。</p>
+</div>
+</details>
+
 <div class="box"><b class="h">模型和运行程序的分工</b>
 <ul>
 <li><b>模型</b>：决定要不要调用、调用哪个、参数是什么、拿到结果后下一步做什么。</li>
@@ -402,6 +439,28 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 <figcaption><b>图 16.2</b>受约束解码：用语法掩码保证输出一定能被解析。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>在采样前屏蔽非法 token</summary>
+<div class="in">
+<p>语法状态记录已生成的 JSON 前缀。候选 token 可能包含好几个字符，要检查完整片段。</p>
+<pre tabindex="0"><code>state = grammar.start()
+for step in range(max_tokens):
+    valid = grammar.valid_next_ids(state, tokenizer)
+    if not valid:
+        raise DecodeError("没有合法续写")
+    raw = logits(prefix)
+    scores = full_like(raw, -inf)
+    scores[valid] = raw[valid]
+    t = sample(softmax(scores, dim=-1))
+    if t == EOS:
+        break
+    state = grammar.advance(state, token_bytes(t))
+    prefix.append(t)
+assert grammar.complete(state)</code></pre>
+<p class="check"><b>对照看</b>只有完整状态才允许 EOS。语法通过后，仍要由宿主检查工具名、参数范围和调用权限。</p>
+</div>
+</details>
+
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
 <dt>开了结构化输出，还需要校验参数吗？</dt><dd>需要。语法只保证格式合法，不保证内容正确：日期格式对但日期已过、宠物 ID 不属于这个用户。业务校验和权限检查必须在执行前由程序完成。</dd>
 <dt>MCP 和函数调用（function calling）是什么关系？</dt><dd>函数调用是模型这一侧的能力：按格式输出调用。MCP 是宿主和工具之间的协议：工具怎样被发现、调用、返回结果。一个 Agent 通常两者都用：MCP 拿到工具列表，再按模型的函数调用格式交给模型。</dd>
@@ -425,6 +484,23 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 </ol>
 <figcaption><b>图 17.1</b>一次检索的完整计算。上方切换三种问法：用户原话、模型改写后的查询、没有任何相同字词的说法。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>用 RRF 合并向量与 BM25 两张榜</summary>
+<div class="in">
+<p>文档矩阵 D 的每行已经做过 L2 归一化。两张榜都返回文档编号，关键词榜只保留命中的段落。</p>
+<pre tabindex="0"><code>q = normalize(encode(query))
+dense = argsort_descending(D @ q)
+sparse = bm25_rank(query, positive_only=True)
+fused = defaultdict(float)
+for ranking in [dense, sparse]:
+    for rank, doc_id in enumerate(ranking, start=1):
+        fused[doc_id] += 1 / (60 + rank)
+best = sorted(fused, key=fused.get, reverse=True)[:2]
+context = [(i, documents[i]) for i in best]</code></pre>
+<p class="check"><b>对照看</b>若某段在两张榜排第 1 和第 2，融合分数约 0.03252。图中放大 1000 倍显示为 32.5。</p>
+</div>
+</details>
 
 <table class="t">
 <tr><th>环节</th><th>常见做法</th><th>排查时先看</th></tr>
@@ -455,6 +531,26 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 </ol>
 <figcaption><b>图 18.1</b>上下文预算。长方体是整个窗口，颜色是各部分占用的 token。数值为示意。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>在 token 预算内保留完整对话轮次</summary>
+<div class="in">
+<p>先给输出留空间，再装入系统消息、工具定义和当前请求。历史按完整轮次存储，一轮包含工具调用及对应结果。</p>
+<pre tabindex="0"><code>limit = context_window - max_output
+history_kept = []
+def cost(turns):
+    return count_tokens(render(system, tools, turns, request))
+
+if cost([]) &gt; limit:
+    raise ContextTooLong()
+for turn in reversed(history):
+    candidate = [turn] + history_kept
+    if cost(candidate) &gt; limit:
+        break
+    history_kept = candidate</code></pre>
+<p class="check"><b>对照看</b>从最近一轮往前取，放不下就停。用实际对话模板计数，避免漏算角色标记、工具定义和分隔符。</p>
+</div>
+</details>
 
 <p>当流程里出现分支、并行、等待人确认时，一个 while 循环就不好管理了。把每一步写成节点、把转移写成边，就是状态图（LangGraph 等框架的做法）。下面用同一个宠物助手，一次只加一个机制。</p>
 
@@ -491,6 +587,27 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 <figcaption><b>图 19.1</b>一次预约写操作的时序。幂等键让「至少一次」的重试达到「恰好一次」的效果。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>超时后如何复用同一张预约单</summary>
+<div class="in">
+<p>服务端伪代码。调用方在首次发送前持久化请求编号，重试时携带同一个编号和草稿。</p>
+<pre tabindex="0"><code>def reserve(user, key, draft, confirmation):
+    authorize(user, draft)
+    with transaction():
+        lock_key(user.id, key)
+        old = lookup(user.id, key)
+        if old:
+            if old.draft != draft:
+                raise Conflict()
+            return old.receipt
+        verify_confirmation(confirmation, user, draft)
+        receipt = insert_booking(draft)
+        save(user.id, key, draft, receipt)
+        return receipt</code></pre>
+<p class="check"><b>对照看</b>假设预约和回执共用一个事务，且用户与请求编号有联合唯一约束。若还要调用外部系统，必须让下游也能按同一请求去重。</p>
+</div>
+</details>
+
 <p>评测 Agent 不能只看最后一句回答。把一条用例拆开：检索到的证据对不对、工具调用和参数对不对、最终回答对不对、外部状态（数据库里的预约单）对不对。同一条用例还要跑多次，因为 Agent 的每一步都有随机性。</p>
 
 <figure class="anim" data-fig="passk"><div class="stage"></div><ol class="cap"><li></li></ol>
@@ -518,6 +635,23 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 </ol>
 <figcaption><b>图 20.1</b>一条多轮轨迹怎样变成训练信号。各段 token 数按第 15、19 章的模板估算，4 条轨迹、奖励和教师概率为示意；掩码比例、优势在浏览器里实时计算。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>只对策略生成的 token 反传</summary>
+<div class="in">
+<p>每个片段标明来源。完整轨迹作为输入，模型主动生成的工具参数也要算损失，工具返回的结果只提供上下文。</p>
+<pre tabindex="0"><code>ids, active = [], []
+for span in trajectory:
+    ids.extend(span.ids)
+    active.extend([span.generated_by_policy] * len(span.ids))
+mask = tensor(active[1:], dtype=bool)
+scores = policy(ids)[:-1]
+logp = gather_target_logp(scores, ids[1:])
+if mask.any():
+    loss = -stop_gradient(advantage) * logp[mask].mean()</code></pre>
+<p class="check"><b>对照看</b>这里用一个标量优势演示单条轨迹的策略梯度。检查工具结果的第一个 token 应被屏蔽，下一次模型回答的第一个 token 应被保留。</p>
+</div>
+</details>
 
 <figure class="anim" data-fig="agenticRollout"><div class="stage"></div>
 <ol class="cap">

@@ -22,6 +22,22 @@
 <figcaption><b>图 11.1</b>一轮策略梯度（REINFORCE + 均值基线）。起点概率来自 Qwen3-VL-2B 对狗照片的真实输出；更新时把 11 个 logits 当作参数，梯度和概率都在浏览器里实时计算。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>把奖励变成一次策略更新</summary>
+<div class="in">
+<p>同一张图采样一批单字答案，reward 给每个答案打 0 或 1 分。重新计算所选字的对数概率以便反传。</p>
+<pre tabindex="0"><code>actions = sample(policy, image, count=8)
+r = tensor([reward(a) for a in actions])
+adv = r - r.mean()
+logp = log_softmax(policy(image), dim=-1)
+loss = -(adv.detach() * logp[actions]).mean()
+optimizer.zero_grad()
+loss.backward()
+optimizer.step()</code></pre>
+<p class="check"><b>对照看</b>若 8 个答案里有 5 个正确，答对的权重为 +0.375，答错为 −0.625。检查负号，最小化损失应该鼓励答对的字。</p>
+</div>
+</details>
+
 <div class="box"><b class="h">一句话记住</b>
 策略梯度 = 对模型<b>自己采样</b>的回答做 SFT，每条的权重是它的优势：∇J ≈ (1/G) Σ A<sub>i</sub> · ∇ log π<sub>θ</sub>(a<sub>i</sub>)。后面的 PPO、GRPO 都只是在改「A 怎么估计」和「一批数据能用几次」。</div>
 
@@ -57,6 +73,23 @@
 <figcaption><b>图 12.1</b>一条回答在 RLHF 里经过的四个模型。训练前的概率是真实值；训练后的策略、奖励分数和价值是示意数值，GAE 按 γ = 1、λ = 0.95 手算。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>从最后一个 token 倒推 GAE</summary>
+<div class="in">
+<p>r 已含每步的奖励和 KL 惩罚。V 来自采样时的价值模型，多留一格 V[T] 存末端估值。</p>
+<pre tabindex="0"><code>gamma, lam = 1.0, 0.95
+V[T] = 0 if terminated else bootstrap_value
+adv = zeros(T)
+carry = 0
+for t in reversed(range(T)):
+    delta = r[t] + gamma * V[t+1] - V[t]
+    carry = delta + gamma * lam * carry
+    adv[t] = carry
+value_target = stop_gradient(adv + V[:T])</code></pre>
+<p class="check"><b>对照看</b>设两步奖励为 [0, 1]、价值全为零，得到 [0.95, 1]。跨到另一条回答时，要重置累积量。</p>
+</div>
+</details>
+
 <p>同一批数据要更新好几次，第二次更新时策略已经变了，梯度就不再是无偏的策略梯度。PPO 用重要性比率 ρ = π<sub>θ</sub>/π<sub>old</sub> 修正这一点，再把 ρ 限制在 [1 − ε, 1 + ε] 内。</p>
 
 <figure class="anim" data-fig="ppoClip"><div class="stage"></div>
@@ -68,6 +101,20 @@
 </ol>
 <figcaption><b>图 12.2</b>PPO 的裁剪目标 J = min(ρA, clip(ρ, 1 − ε, 1 + ε)A)，ε = 0.2。虚线是不裁剪的 ρA，红线是实际目标，阴影是信任区间。可以拖动 ρ、切换 A 的符号。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>正负优势分别怎样裁剪</summary>
+<div class="in">
+<p>只看策略损失。logp 和 old_logp 是同一批已采样 token 在新旧策略下的对数概率。</p>
+<pre tabindex="0"><code>ratio = exp(logp - old_logp.detach())
+A = advantage.detach()
+direct = ratio * A
+bounded = clamp(ratio, 0.8, 1.2) * A
+objective = minimum(direct, bounded)
+loss = -objective[answer_mask].mean()</code></pre>
+<p class="check"><b>对照看</b>当比例为 1.5，A = 1 时取 1.2，A = −1 时取 −1.5。先乘优势、再取较小值，才能处理符号翻转。</p>
+</div>
+</details>
 
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
 <dt>π<sub>old</sub>、π<sub>ref</sub> 和 critic 各做什么？</dt><dd>π<sub>old</sub> 是采样时的策略快照，作重要性比率的分母，每轮采样后更新；π<sub>ref</sub> 是 RL 开始前的模型，全程冻结，只用来算 KL，防止跑远；critic 估计每个前缀的价值，用于 GAE，和策略一起训练。</dd>

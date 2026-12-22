@@ -101,6 +101,21 @@ details.qa dd{margin:4px 0 6px 2em;color:var(--sub)}
 pre{margin:0;font:13px/1.65 var(--mono);background:#f7f5f0;border-radius:4px;padding:12px 14px;overflow:auto;color:#2b2b2b}
 pre .c{color:#8a8a80}
 pre .hl{background:#fde8ef;display:inline-block;width:100%}
+details.code>summary{color:var(--ink);line-height:1.55;overflow-wrap:anywhere}
+details.code>summary span{flex:none;font:600 12px var(--sans);color:var(--accent);background:#f5eae5;border-radius:3px;padding:2px 6px}
+details.code[open]{border-color:var(--line2)}
+details.code .in{overflow-wrap:anywhere}
+details.code pre{font-size:14px;line-height:1.7;tab-size:4}
+details.code pre code{font:inherit}
+details.code pre .c{color:#64685f}
+details.code .check{margin:10px 0 0;color:var(--sub)}
+details.code .check b{color:var(--accent);margin-right:8px}
+@media(max-width:600px){
+  details.code>summary{gap:7px;padding:10px}
+  details.code .in{padding:2px 10px 12px}
+  details.code pre{padding:10px;font-size:13px}
+}
+@media print{details.code pre{white-space:pre-wrap;overflow-wrap:anywhere}}
 
 /* ---------- 动画图 ---------- */
 figure.anim{margin:18px 0 26px;border:1px solid var(--line2);border-radius:8px;background:var(--card);overflow:hidden;position:relative}
@@ -378,6 +393,19 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 <figcaption><b>图 1.1</b>Qwen3-VL-2B 对「一只小猫的叫声是“」的真实前向。q、k、v、分数、权重取自第 20 层第 13 个注意力头。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>算出「猫」分到的注意力</summary>
+<div class="in">
+<p>取第 20 层第 13 个头，Q、K 已做归一化和位置旋转。这里只算最后一行。</p>
+<pre tabindex="0"><code>q = Q[-1]                        <span class="c"># [128]</span>
+scores = K @ q / sqrt(128)       <span class="c"># [7]，每个位置一个分数</span>
+w = softmax(scores, dim=0)
+z = w @ V                        <span class="c"># [128]</span>
+cat_weight = w[2]                <span class="c"># 从 0 编号，第 3 个词是「猫」</span></code></pre>
+<p class="check"><b>对照看</b>「猫」的分数约为 159.72 / √128 ≈ 14.12，归一化后占 90.5%。最后的「喵」还要经过输出头才能得到。</p>
+</div>
+</details>
+
 <div class="box"><b class="h">记住这张表的规模</b>
 <ul>
 <li>上面只看了 1 个头、1 层、1 个查询位置。实际每层 16 个头都在做同样的计算，一共 28 层，而且每个位置都有自己的查询，不只是最后一行。</li>
@@ -408,6 +436,29 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 <figcaption><b>图 1.2</b>BPE 的训练与切分。合并过程在浏览器里实时计算；最后一步的切分与 ID 取自 Qwen3-VL-2B 的分词器。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>训练 BPE，再用合并表切新词</summary>
+<div class="in">
+<p>语料按短语分开，counts 保存每条短语的出现次数。玩具例子从单字开始。</p>
+<pre tabindex="0"><code>rules = []
+for step in range(max_merges):
+    freq = Counter()
+    for seq, count in zip(corpus, counts):
+        for pair in zip(seq, seq[1:]):
+            freq[pair] += count
+    if not freq:
+        break
+    pair = freq.most_common(1)[0][0]
+    rules.append(pair)
+    corpus = [merge_left_to_right(s, pair) for s in corpus]
+
+tokens = list("一只小猫的叫声是")
+for pair in rules:
+    tokens = merge_left_to_right(tokens, pair)</code></pre>
+<p class="check"><b>对照看</b>一次合并从左往右扫，已合并的位置跳过。切新句子只重放学到的规则，不能拿新句子重新统计频率。</p>
+</div>
+</details>
+
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
 <dt>为什么要除以 √d<sub>k</sub>？</dt><dd>q·k 是 d<sub>k</sub> 个乘积之和。若各分量方差约为 1，点积的方差约为 d<sub>k</sub>，数值会随维度变大。不缩放时 softmax 容易饱和成接近 one-hot 的分布，梯度很小、训练不稳。本例 159.7 → 14.1 就是这一步。</dd>
 <dt>只有最后一行的输出被用来预测，前面几行算了有什么用？</dt><dd>推理时前面几行的 k、v 要留给后面的 token 读（KV Cache，第 4 章）。训练时每一行都在预测各自的下一个 token，是并行得到的训练信号。</dd>
@@ -437,6 +488,27 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 <figcaption><b>图 2.1</b>「一只小猫的叫声是“」中最后一个 token 在第 20 层内部的真实中间结果。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>手写一层带 GQA 的 Transformer</summary>
+<div class="in">
+<p>h 的形状是 [T, 2048]。split_heads 把末维切开并把头放到最前面。省略批次维。</p>
+<pre tabindex="0"><code>x = rms_attn(h)
+q = split_heads(x @ Wq, 16)       <span class="c"># [16, T, 128]</span>
+k = split_heads(x @ Wk, 8)
+v = split_heads(x @ Wv, 8)
+q = rope(q_norm(q), positions)
+k = rope(k_norm(k), positions)
+k = repeat_interleave(k, 2, dim=0)
+v = repeat_interleave(v, 2, dim=0)
+scores = q @ k.transpose(-1, -2) / sqrt(128)
+w = softmax(scores + causal_mask(T), dim=-1)
+h = h + merge_heads(w @ v) @ Wo
+x = rms_mlp(h)
+out = h + (silu(x @ Wgate) * (x @ Wup)) @ Wdown</code></pre>
+<p class="check"><b>对照看</b>因果掩码在主对角线上方填 −∞，其余填 0。两次残差相加时形状都应为 [T, 2048]。推理缓存只存原来的 8 组 K、V。</p>
+</div>
+</details>
+
 <h4>答案是在第几层出现的？</h4>
 <p>把每一层结束时的向量直接接到输出层（最后的 RMSNorm 加词表矩阵），就能看到「如果模型在这一层就停下，它会说什么」，这种方法叫逻辑透镜（logit lens）。</p>
 <figure class="anim" data-fig="logitLens"><div class="stage"></div><ol class="cap"><li></li></ol>
@@ -446,6 +518,21 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 <p>注意力本身不知道谁在前、谁在后。RoPE 把 128 维分成 64 对，每对看成平面上的一个点，按「位置 × 该对的频率」转一个角度。q、k 各自按自己的位置旋转后再做点积，结果只取决于两者的<b>相对距离</b>。下面用第 13 头里真实的 q「“」和 k「猫」，把它们拉开不同距离重新计算分数。</p>
 <figure class="anim" data-fig="rope"><div class="stage"></div><ol class="cap"><li></li></ol>
 <figcaption><b>图 2.3</b>真实的 q「“」、k「猫」在不同相对距离下的注意力分数。前几对转得很快，负责分辨近处的先后；最后几对转一圈要几百万个位置，负责远距离。本模型的基频取 5×10⁶（Qwen3 纯文本模型为 10⁶），为长视频和长文档留出位置空间。</figcaption></figure>
+
+<details class="code">
+<summary><span>伪代码</span>把位置写进 64 对分量</summary>
+<div class="in">
+<p>用拆半配对的约定。一个头的前 64 维和后 64 维一一对应，位置 pos 从 0 开始。</p>
+<pre tabindex="0"><code>def rotate(x, pos, inv_freq):
+    a, b = x[:64], x[64:]
+    theta = pos * inv_freq
+    c, s = cos(theta), sin(theta)
+    return concat([a*c - b*s, a*s + b*c])
+
+score = dot(rotate(q, i, freq), rotate(k, j, freq))</code></pre>
+<p class="check"><b>对照看</b>把 i 和 j 同时加 10，点积应保持不变。这个检查可以发现只旋转了 Q 或把 K 的旋转方向写反的错误。</p>
+</div>
+</details>
 
 <h4>注意力汇（attention sink）</h4>
 <figure class="anim" data-fig="sink"><div class="stage"></div><ol class="cap"><li></li></ol>
@@ -488,6 +575,22 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 </ol>
 <figcaption><b>图 3.2</b>Qwen 对话模板下的真实 token 与逐位置损失。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>给 SFT 标签错位并屏蔽非回答区</summary>
+<div class="in">
+<p>ids、is_answer 和 valid 长度相同。is_answer 标出要监督的回答 token，valid 排除补齐位置。</p>
+<pre tabindex="0"><code>logits = model(ids, attention_mask=valid)
+pred = logits[:-1]                     <span class="c"># [T-1, 词表大小]</span>
+target = ids[1:].clone()
+keep = is_answer[1:] &amp; valid[1:] &amp; valid[:-1]
+target[~keep] = -100
+if keep.any():
+    loss = cross_entropy(pred, target, ignore_index=-100)
+    loss.backward()</code></pre>
+<p class="check"><b>对照看</b>要预测回答的第一个字，用的是它前一个位置的 logits。若模型接口会在内部错位，就传入未错位的标签，避免错两次。</p>
+</div>
+</details>
 
 <div class="box"><b class="h">从预训练到后训练</b>
 <ul>
@@ -537,6 +640,23 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 <figcaption><b>图 4.1</b>从「一只小猫的叫声是“」开始的真实贪心解码，生成「喵喵喵”，那么“」。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>用 KV 缓存逐字生成</summary>
+<div class="in">
+<p>forward 返回输入各位置的 logits 和更新后的逐层缓存。约定提示词非空，先完整读一次。</p>
+<pre tabindex="0"><code>logits, cache = forward(prompt, cache=None)
+out = []
+for step in range(max_new_tokens):
+    token = argmax(logits[-1])
+    if token == eos_id:
+        break
+    out.append(token)
+    pos = cache.length
+    logits, cache = forward([token], cache=cache, position=pos)</code></pre>
+<p class="check"><b>对照看</b>提示词有 7 个 token，第一次增量前向的位置编号是 7，算完缓存长度为 8。把同一步的输出与完整重算对照，结果应接近。</p>
+</div>
+</details>
+
 <table class="t">
 <tr><th>KV 缓存（本模型，bf16）</th><th>每个 token</th><th>32K 上下文</th></tr>
 <tr><td>GQA：16 个查询头共用 8 组 KV（实际）</td><td class="num">28 层 × 2 × 8 × 128 × 2 B = 112 KB</td><td class="num">3.5 GB</td></tr>
@@ -548,6 +668,22 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 <h4>温度与 top-p：同一组分数，不同的选法</h4>
 <figure class="anim" data-fig="sampling"><div class="stage"></div><ol class="cap"><li></li></ol>
 <figcaption><b>图 4.2</b>第 1 步的真实 logits。温度把分数整体除以 T 再做 softmax：T 小于 1 时分布更尖，大于 1 时更平。top-p 只保留累计概率达到 p 的最少候选，再重新归一化。</figcaption></figure>
+
+<details class="code">
+<summary><span>伪代码</span>温度缩放与 top-p 采样</summary>
+<div class="in">
+<p>假设 0 &lt; p ≤ 1。先排序再累计，把第一次达到阈值的那个词也留下。</p>
+<pre tabindex="0"><code>def sample_next(logits, T, p):
+    if T == 0:
+        return argmax(logits)
+    probs = softmax(logits / T, dim=-1)
+    values, ids = sort_descending(probs)
+    end = searchsorted(cumsum(values), p) + 1
+    kept = values[:end]
+    return ids[categorical(kept / kept.sum())]</code></pre>
+<p class="check"><b>对照看</b>若概率为 [0.6, 0.3, 0.1]，p = 0.8 时保留前两个，重归一化后按 2/3、1/3 抽样。</p>
+</div>
+</details>
 
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
 <dt>prefill 和 decode 的瓶颈分别是什么？</dt><dd>prefill 一次处理整段提示，矩阵乘法大，受算力限制。decode 每步只处理一个 token，却要读全部权重和 KV 缓存，受显存带宽限制。因此推理系统常把两者分开调度，甚至放到不同的机器上（PD 分离）。</dd>

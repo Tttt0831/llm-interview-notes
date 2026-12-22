@@ -27,6 +27,23 @@
 <figcaption><b>图 5.1</b>Qwen3-VL-2B 对一张 512×512 照片的真实前向。上：全局数据流，张量画成立方体（只示意形状，不按比例），网络画成模块；下：当前这一步的计算，立方体正面的颜色是真实数值。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>把相邻图块合成视觉 token</summary>
+<div class="in">
+<p>从 ViT 输出开始，先按原图坐标还原为 [32, 32, 1024] 的网格。这里单独看最后一层的 merger。</p>
+<pre tabindex="0"><code>grid = layer_norm(grid)
+x = grid.reshape(16, 2, 16, 2, 1024)
+x = x.permute(0, 2, 1, 3, 4)       <span class="c"># 把块内的两条轴放在一起</span>
+x = x.reshape(256, 4096)
+visual = linear2(gelu(linear1(x)))
+assert visual.shape == (256, 2048)
+h = embed(input_ids)
+assert image_slots.sum() == len(visual)
+h[image_slots] = visual</code></pre>
+<p class="check"><b>对照看</b>第一组应包含左上角的 2×2 块。直接按行每四个拼接，会把一条横线误当作一个方块。若上游已排好分组顺序，就跳过重排。</p>
+</div>
+</details>
+
 <div class="box"><b class="h">这一章的三个结论</b>
 <ul>
 <li><b>图像 → token 的数量</b>：每 32×32 像素（2×2 个图块）变成 1 个视觉 token。512×512 的图得到 256 个，1024×1024 的图就是 1024 个。分辨率翻倍，token 数翻四倍（第 7 章）。</li>

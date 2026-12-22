@@ -19,6 +19,27 @@
 <figcaption><b>图 2.1</b>「一只小猫的叫声是“」中最后一个 token 在第 20 层内部的真实中间结果。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>手写一层带 GQA 的 Transformer</summary>
+<div class="in">
+<p>h 的形状是 [T, 2048]。split_heads 把末维切开并把头放到最前面。省略批次维。</p>
+<pre tabindex="0"><code>x = rms_attn(h)
+q = split_heads(x @ Wq, 16)       <span class="c"># [16, T, 128]</span>
+k = split_heads(x @ Wk, 8)
+v = split_heads(x @ Wv, 8)
+q = rope(q_norm(q), positions)
+k = rope(k_norm(k), positions)
+k = repeat_interleave(k, 2, dim=0)
+v = repeat_interleave(v, 2, dim=0)
+scores = q @ k.transpose(-1, -2) / sqrt(128)
+w = softmax(scores + causal_mask(T), dim=-1)
+h = h + merge_heads(w @ v) @ Wo
+x = rms_mlp(h)
+out = h + (silu(x @ Wgate) * (x @ Wup)) @ Wdown</code></pre>
+<p class="check"><b>对照看</b>因果掩码在主对角线上方填 −∞，其余填 0。两次残差相加时形状都应为 [T, 2048]。推理缓存只存原来的 8 组 K、V。</p>
+</div>
+</details>
+
 <h4>答案是在第几层出现的？</h4>
 <p>把每一层结束时的向量直接接到输出层（最后的 RMSNorm 加词表矩阵），就能看到「如果模型在这一层就停下，它会说什么」，这种方法叫逻辑透镜（logit lens）。</p>
 <figure class="anim" data-fig="logitLens"><div class="stage"></div><ol class="cap"><li></li></ol>
@@ -28,6 +49,21 @@
 <p>注意力本身不知道谁在前、谁在后。RoPE 把 128 维分成 64 对，每对看成平面上的一个点，按「位置 × 该对的频率」转一个角度。q、k 各自按自己的位置旋转后再做点积，结果只取决于两者的<b>相对距离</b>。下面用第 13 头里真实的 q「“」和 k「猫」，把它们拉开不同距离重新计算分数。</p>
 <figure class="anim" data-fig="rope"><div class="stage"></div><ol class="cap"><li></li></ol>
 <figcaption><b>图 2.3</b>真实的 q「“」、k「猫」在不同相对距离下的注意力分数。前几对转得很快，负责分辨近处的先后；最后几对转一圈要几百万个位置，负责远距离。本模型的基频取 5×10⁶（Qwen3 纯文本模型为 10⁶），为长视频和长文档留出位置空间。</figcaption></figure>
+
+<details class="code">
+<summary><span>伪代码</span>把位置写进 64 对分量</summary>
+<div class="in">
+<p>用拆半配对的约定。一个头的前 64 维和后 64 维一一对应，位置 pos 从 0 开始。</p>
+<pre tabindex="0"><code>def rotate(x, pos, inv_freq):
+    a, b = x[:64], x[64:]
+    theta = pos * inv_freq
+    c, s = cos(theta), sin(theta)
+    return concat([a*c - b*s, a*s + b*c])
+
+score = dot(rotate(q, i, freq), rotate(k, j, freq))</code></pre>
+<p class="check"><b>对照看</b>把 i 和 j 同时加 10，点积应保持不变。这个检查可以发现只旋转了 Q 或把 K 的旋转方向写反的错误。</p>
+</div>
+</details>
 
 <h4>注意力汇（attention sink）</h4>
 <figure class="anim" data-fig="sink"><div class="stage"></div><ol class="cap"><li></li></ol>

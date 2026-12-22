@@ -15,6 +15,23 @@
 <figcaption><b>图 1.1</b>一次文生视频的完整数据流。网络尺寸取 Wan2.1-T2V-1.3B；潜变量贴图是示意，画面在浏览器中生成。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>从整块噪声生成 17 帧视频</summary>
+<div class="in">
+<p>沿用图中的单样本尺寸和 50 步欧拉更新。先忽略 CFG，文本只编码一次。</p>
+<pre tabindex="0"><code>context = text_encoder(prompt)
+z = randn(16, 5, 16, 24)           <span class="c"># 通道、时间、高、宽</span>
+grid = linspace(1, 0, 51)
+sigmas = 5 * grid / (1 + 4 * grid)
+for s, next_s in zip(sigmas, sigmas[1:]):
+    v = dit(z, s, context)
+    z = z + (next_s - s) * v
+frames = vae_decode(z)
+assert frames.shape == (3, 17, 128, 192)</code></pre>
+<p class="check"><b>对照看</b>51 个网格点产生 50 次更新。每次都处理完整潜变量。17 帧来自时间解码倍率，与迭代次数无关。</p>
+</div>
+</details>
+
 <p>图 1.1 里的积分只画了一个通道的潜变量，变化不容易看出来。下图把这 50 步展开：上排是把当前的 z<sub>σ</sub> 直接解码会看到什么，下排是网络在这一步对最终视频的猜测 x̂<sub>0</sub>。可以连续播放，也可以拖动滑块停在任意一步。</p>
 
 <figure class="anim" data-fig="denoise"><div class="stage"></div>
@@ -58,6 +75,20 @@
 <figcaption><b>图 2.1</b>视频 VAE 与切块。压缩倍率与通道数依据 Wan2.1；潜变量的颜色是每个 8×8 块的橙色程度，只作示意。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>把潜网格重排成视频 token</summary>
+<div class="in">
+<p>略去批次轴，z 的顺序是 [C, T, H, W]。每个 token 收集相邻 1×2×2 格的所有通道。</p>
+<pre tabindex="0"><code>C, T, H, W = z.shape
+assert H % 2 == 0 and W % 2 == 0
+blocks = z.reshape(C, T, H//2, 2, W//2, 2)
+blocks = blocks.permute(1, 2, 4, 0, 3, 5)
+patches = blocks.reshape(T * (H//2) * (W//2), 4*C)
+tokens = patches @ W_patch + bias</code></pre>
+<p class="check"><b>对照看</b>输入 [16, 5, 16, 24]，切块后得到 [480, 64]。480 × 64 等于原始元素数，投影前没有丢掉任何潜格。</p>
+</div>
+</details>
+
 <p>序列长度决定了计算量。下面的计算器按 Wan 的规则推算：分辨率要能被「VAE 空间倍率 × 2」整除，帧数要是 4k + 1。</p>
 
 <figure class="anim" data-fig="seqlen"><div class="stage"></div>
@@ -86,6 +117,21 @@
 </ol>
 <figcaption><b>图 3.1</b>扩散与流匹配。数值为手算示例；σ 网格按 σ′ = sσ / (1 + (s − 1)σ) 实时计算。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>从带噪样本反推干净潜变量</summary>
+<div class="in">
+<p>用直线流匹配的定义，s 是噪声比例。训练时既知道 x0，也知道抽到的噪声。</p>
+<pre tabindex="0"><code>eps = randn_like(x0)
+z = (1 - s) * x0 + s * eps
+target = eps - x0
+v = dit(z, s, context)
+loss = mean((v - target)**2)
+x0_hat = z - s * v
+eps_hat = z + (1 - s) * v</code></pre>
+<p class="check"><b>对照看</b>把 v 替换为 target，最后两行应精确还原 x0 和 eps。这里的反推只对本章这条直线加噪路径成立。</p>
+</div>
+</details>
 
 <table class="t">
 <tr><th></th><th>DDPM / DDIM</th><th>流匹配（Rectified Flow）</th></tr>
@@ -117,6 +163,24 @@
 </ol>
 <figcaption><b>图 4.1</b>DiT 的一层（Wan2.1 结构）。计算量按 Wan2.1-14B 粗估，只计矩阵乘法；球所在的 token 由浏览器中的画面算出。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>从一维序号找回三维位置</summary>
+<div class="in">
+<p>按时间、行、列展开。先定位 token，再看视频自注意力和文本交叉注意力各自从哪里读信息。省略调制和前馈。</p>
+<pre tabindex="0"><code>T, H, W = 5, 8, 12
+idx = arange(T * H * W)
+time = idx // (H * W)
+row = (idx // W) % H
+col = idx % W
+q, k, v = project_qkv(x)
+q = rope3d(q, time, row, col)
+k = rope3d(k, time, row, col)
+x = x + self_attn(q, k, v)
+x = x + cross_attn(q=x, k=text, v=text)</code></pre>
+<p class="check"><b>对照看</b>编号 96 对应 (1, 0, 0)。交叉注意力仍有 480 个查询，文本改变的是键和值的来源。</p>
+</div>
+</details>
 
 <div class="box"><b class="h">为什么是 DiT 而不是 U-Net</b>
 <ul>

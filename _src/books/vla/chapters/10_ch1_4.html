@@ -15,6 +15,23 @@
 <figcaption><b>图 1.1</b>π0 一次推理的完整数据流。形状依据 π0 论文与 openpi；动作块的内容是浏览器里生成的示例轨迹。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>一次观测生成 50 步动作</summary>
+<div class="in">
+<p>按 π0 示例省略批次维。图像与指令在这次推理中固定，先算好每层的前缀缓存。</p>
+<pre tabindex="0"><code>prefix = encode_prefix(images, instruction)
+cache = prefill(prefix)
+state = pad_to_32(normalize_state(obs))
+actions = randn(50, 32)
+for step in range(10):
+    t = 1 - step / 10
+    v = action_expert(cache, state, actions, t)
+    actions = actions - 0.1 * v
+plan = denormalize_action(actions[:, :action_dim])</code></pre>
+<p class="check"><b>对照看</b>循环 10 次，每次一起更新 50 行。最后截掉补齐的动作维度，得到 [50, action_dim] 的候选动作块。</p>
+</div>
+</details>
+
 <div class="box"><b class="h">记住这几个数</b>
 <ul>
 <li>3 路相机 × 256 = 768 个图像 token；指令最多 48 个 token（π0.5 放宽到 200，因为状态也写成了文字）。</li>
@@ -53,6 +70,23 @@
 <figcaption><b>图 2.2</b>动作块的执行方式。π0 一块 50 步，常执行其中 25 步左右再重推理。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>滚动重规划时怎样丢掉旧的后半块</summary>
+<div class="in">
+<p>用仿真环境演示。一次预测 8 步，只用前 4 步，下一轮重新读取观测。</p>
+<pre tabindex="0"><code>obs = sim.reset()
+for cycle in range(max_cycles):
+    plan = policy(obs, horizon=8)
+    for action in plan[:4]:
+        obs, done = sim.step(action)
+        if done:
+            break
+    if done:
+        break</code></pre>
+<p class="check"><b>对照看</b>若任务没有提前结束，执行 12 步会用到 3 次推理。第二轮的第一个动作来自新观测，旧块里还没执行的 4 步直接丢弃。</p>
+</div>
+</details>
+
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
 <dt>动作块长度怎么选？</dt><dd>看控制频率和任务节奏：块要覆盖一个有意义的动作片段（如一次抓取接近），常见 0.5–2 秒。太短，回到逐步预测的问题；太长，对意外的反应慢，而且远端的动作本来就难预测。执行步数通常是块长的一半左右，再结合推理延迟决定（第 7 章）。</dd>
 <dt>ACT 和 Diffusion Policy 的区别？</dt><dd>ACT（2023）用 Transformer + CVAE，一次前向输出整块，训练时用 L1 损失加 KL；Diffusion Policy（2023）对整块动作做 DDPM/DDIM 去噪，表达多峰分布的能力更强，但推理要迭代多次。二者都是 VLA 动作头的直接前身。</dd>
@@ -74,6 +108,23 @@
 </ol>
 <figcaption><b>图 3.1</b>两种动作分词方式。DCT、量化、还原误差都在浏览器里对示例轨迹实时计算；BPE 部分只作说明。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>沿时间轴压缩一段动作</summary>
+<div class="in">
+<p>A 的形状为 [50, 7]，每列是一条轨迹。假设 γ &gt; 0，BPE 已在整数系数序列上训练好。</p>
+<pre tabindex="0"><code>C = dct(A, axis=0, norm="ortho")
+quantized = round(gamma * C).astype(int)
+tokens = bpe.encode(quantized.flatten().tolist())
+
+values = bpe.decode(tokens)
+assert len(values) == 50 * 7
+C_hat = array(values).reshape(50, 7) / gamma
+A_hat = idct(C_hat, axis=0, norm="ortho")
+mse = mean((A_hat - A)**2)</code></pre>
+<p class="check"><b>对照看</b>BPE 解码应精确还原整数序列。动作还原误差来自系数取整。若把 DCT 轴改成 1，就会把不同关节混在一起。</p>
+</div>
+</details>
 
 <table class="t">
 <tr><th>路线</th><th>一块动作的输出</th><th>代价在哪里</th><th>代表</th></tr>
@@ -102,6 +153,23 @@
 </ol>
 <figcaption><b>图 4.1</b>流匹配的手算与粒子演示。二维部分的速度场是两峰高斯混合分布的精确解析解，等价于一个完美训练的网络。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>用一个数字核对速度的符号</summary>
+<div class="in">
+<p>训练时从动作走向噪声来定义速度，采样时从噪声沿递减的时间网格返回。</p>
+<pre tabindex="0"><code>A, noise, t = 2.0, -1.0, 0.5
+x_t = (1 - t) * A + t * noise
+target = noise - A
+loss = (predict(x_t, t) - target)**2
+
+x = noise
+for dt in [-0.5, -0.5]:
+    x = x + dt * target              <span class="c"># 假设预测完全准确</span>
+assert x == 2.0</code></pre>
+<p class="check"><b>对照看</b>这条直线速度为 −3，乘以负步长后每次增加 1.5。真实采样时手里没有 A，要在每一步用网络重新估计速度。</p>
+</div>
+</details>
 
 <p>流匹配策略的 loss 不会降到 0，也不能直接说明机器人好不好用。下图对照几种常见情形，看应该盯哪些曲线。</p>
 

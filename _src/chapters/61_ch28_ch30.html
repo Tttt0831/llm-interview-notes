@@ -15,6 +15,20 @@
 <figcaption><b>图 29.1</b>Megatron 式张量并行。矩阵乘法在浏览器里实时计算；激活函数用 ReLU 代替 SwiGLU 便于手算。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>两张卡只通信一次的 MLP</summary>
+<div class="in">
+<p>为了和手算图一致，用 ReLU，省略偏置。两张卡都持有相同的 X，第一层按列切，第二层按行切。</p>
+<pre tabindex="0"><code>A0, A1 = split(W1, 2, axis=1)
+B0, B1 = split(W2, 2, axis=0)
+part0 = relu(X @ A0) @ B0
+part1 = relu(X @ A1) @ B1
+Y = part0 + part1                   <span class="c"># 对应一次 all-reduce</span>
+assert allclose(Y, relu(X @ W1) @ W2)</code></pre>
+<p class="check"><b>对照看</b>第一层各自得到不同的隐藏通道。第二层两份结果的形状都与 Y 相同，因此最后用求和合并。</p>
+</div>
+</details>
+
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
 <dt>序列并行、上下文并行、Ulysses 有什么区别？</dt><dd>Megatron 的序列并行只切 TP 组里 LayerNorm、dropout 这些逐 token 的部分，配合 TP 使用。上下文并行（CP）把整条长序列切到多卡，注意力部分要看到全部 token：Ring Attention 让 K、V 块在卡之间轮转、用在线 softmax（第 22 章）合并；DeepSpeed-Ulysses 在注意力前用 all-to-all 把「按序列切」换成「按头切」，算完再换回来。</dd>
 <dt>TP 的度数为什么一般不超过 8？</dt><dd>每层都要 all-reduce 激活，通信频繁且量大，只有机内 NVLink 撑得住；一台机器通常 8 张卡。TP 太大时每张卡上的矩阵变小，算力利用率也会下降。</dd>
@@ -35,6 +49,21 @@
 </ol>
 <figcaption><b>图 30.1</b>流水线调度。前向耗时 1、反向耗时 2 个单位；每个格子按依赖关系在浏览器里实时排程，气泡与激活数为实际统计。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>从流水线排程算出气泡占比</summary>
+<div class="in">
+<p>按图中理想化设定，每个阶段一次前向用 1 个时间单位、反向用 2 个，阶段耗时相同且忽略通信。</p>
+<pre tabindex="0"><code>def bubble(stages, microbatches):
+    busy = microbatches * (1 + 2)
+    idle = (stages - 1) * (1 + 2)
+    return idle / (busy + idle)
+
+for m in [1, 8, 16]:
+    print(m, bubble(4, m))</code></pre>
+<p class="check"><b>对照看</b>4 个阶段、16 个微批次时，每卡忙 48 个时间单位，总时长 57，空闲比例 9/57 ≈ 15.8%。</p>
+</div>
+</details>
 
 <figure class="anim" data-fig="parallel4d"><div class="stage"></div>
 <ol class="cap">
@@ -69,6 +98,25 @@
 </ol>
 <figcaption><b>图 31.1</b>一轮 GRPO 的系统视角。回答长度按对数正态分布在浏览器里随机生成，各阶段耗时为示意。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>跟踪一轮同步训练的策略版本</summary>
+<div class="in">
+<p>采样时保留回答、生成掩码、旧策略对数概率和版本号。参考模型始终冻结。</p>
+<pre tabindex="0"><code>for version in range(rounds):
+    rollout_engine.load(policy.snapshot(), version)
+    batch = rollout_engine.generate(prompts, group_size=8)
+    assert all(v == version for v in batch.versions)
+    old_logp = batch.logp.detach()
+    ref_logp = reference.score(batch).detach()
+    rewards = verifier(batch)
+    A = normalize_by_prompt(rewards, batch.prompt_ids)
+    for part in minibatches(batch):
+        idx = part.indices
+        update(policy, part, old_logp[idx], ref_logp[idx], A[idx])</code></pre>
+<p class="check"><b>对照看</b>先在完整组上算优势，再拆小批次。更新策略后仍要使用采样时保存的 old_logp，否则重要性比率会失去基准。</p>
+</div>
+</details>
 
 <table class="t">
 <tr><th>框架</th><th>生成</th><th>训练</th><th>部署方式</th></tr>

@@ -13,6 +13,20 @@
 <figcaption><b>图 5.1</b>π0 的分块注意力掩码（行看列：着色表示可以注意）。计算量按「2 × 参数量 × token 数」粗估，只计矩阵乘法。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>用三个块编号构造注意力掩码</summary>
+<div class="in">
+<p>前缀编号 0，状态编号 1，动作编号 2。矩阵行是查询、列是键。这里不含补齐位置。</p>
+<pre tabindex="0"><code>blocks = [0] * prefix_len + [1] + [2] * 50
+g = tensor(blocks)
+allowed = g[:, None] &gt;= g[None, :]
+scores = Q @ K.T / sqrt(d)
+scores = scores.masked_fill(~allowed, -inf)
+out = softmax(scores, dim=-1) @ V</code></pre>
+<p class="check"><b>对照看</b>前缀行只能看前缀。最后 50 行之间应全部可见，因为整段动作一起去噪。换成逐 token 下三角掩码会破坏这种双向交互。</p>
+</div>
+</details>
+
 <p>时间 t 怎样进入动作专家，π0 和 π0.5 不同：π0 把 t 的正弦嵌入和每个带噪动作拼起来，过一个 MLP；π0.5 改为自适应 RMSNorm（用 t 生成每层归一化的缩放和偏移），和图像扩散模型 DiT 的做法一致。π0.5 还把本体状态离散化成文字 token 放进前缀。</p>
 
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
@@ -37,6 +51,25 @@
 </ol>
 <figcaption><b>图 6.1</b>VLA 演进的对比视图。参数规模与数据量取自各自论文的公开描述。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>同一条示范怎样监督两种动作接口</summary>
+<div class="in">
+<p>用相同的观测 obs 和示范动作 A 对照两条训练路径。实际训练时按所选模型保留对应分支。</p>
+<pre tabindex="0"><code>ids = fast_encode(A)
+inp = [BOS] + ids
+labels = ids + [EOS]
+scores = token_policy(obs, inp)
+loss_token = cross_entropy(scores, labels)
+
+noise = randn_like(A)
+t = sample_time()
+noisy = (1 - t) * A + t * noise
+v = flow_policy(obs, noisy, t)
+loss_flow = mean((v - (noise - A))**2)</code></pre>
+<p class="check"><b>对照看</b>前一个模型每个位置输出一组词表分数。后一个模型输出与动作块同形的速度。两条路径使用的监督目标也随之改变。</p>
+</div>
+</details>
 
 <table class="t">
 <tr><th>其他路线</th><th>结构要点</th><th>面试时怎么归类</th></tr>
@@ -68,6 +101,23 @@
 <figcaption><b>图 7.1</b>动作块的接续。曲线为一维示例；RTC 的引导效果用加权混合近似。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>用时间戳对齐新旧动作块</summary>
+<div class="in">
+<p>只计算仿真时间轴。假设旧块从第 0 步开始，新块以第 19 步的观测为起点，结果在第 25 步可用。</p>
+<pre tabindex="0"><code>hz, latency_ms = 50, 120
+delay = ceil(latency_ms * hz / 1000)
+start = 19
+ready = start + delay
+old_overlap = old_plan[ready:]
+fresh = new_plan[delay:]
+n = min(len(old_overlap), len(fresh), 8)
+w = linspace(0, 1, n)[:, None]
+blend = (1 - w) * old_overlap[:n] + w * fresh[:n]</code></pre>
+<p class="check"><b>对照看</b>新块第 6 行和旧块第 25 行对应同一时刻，均从 0 编号。线性混合只用于演示接缝，真实延迟要根据时间戳重新计算。</p>
+</div>
+</details>
+
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
 <dt>推理时间有抖动（平均 120 ms，偶尔 280 ms）怎么办？</dt><dd>按最坏情况留余量：280 ms 需要 14 步，执行步数必须大于这个数，否则队列会断供，机器人会停顿。也可以把推理放到单独的进程异步运行（SmolVLA 的异步推理），并监控队列剩余长度，低于阈值就提前触发下一次推理。</dd>
 <dt>怎么降低推理延迟？</dt><dd>前缀 K/V 缓存（第 5 章）；减少积分步数或蒸馏；降低图像 token 数（更少的相机、更低分辨率）；量化与编译；把 VLM 和动作模块放在不同频率上运行（GR00T 这类分层结构天然支持）。</dd>
@@ -88,6 +138,23 @@
 </ol>
 <figcaption><b>图 8.1</b>对流匹配策略做强化学习的三种思路。SDE 一步的 log 概率为手算示例。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>把轨迹回报转换成优势条件</summary>
+<div class="in">
+<p>用完整仿真轨迹演示优势条件的核心思路。V 是已训练并冻结的价值估计，示例用整段折扣回报构造标签。</p>
+<pre tabindex="0"><code>G = 0.0
+examples = []
+for obs, action, reward in reversed(episode):
+    G = reward + gamma * G
+    adv = G - V(obs)
+    good = adv &gt; threshold
+    examples.append((obs, good, action))
+
+loss = mean([imitation_loss(o, flag, a) for o, flag, a in examples])</code></pre>
+<p class="check"><b>对照看</b>同样拿到 0.8 回报，若状态的预期价值分别为 0.6 和 0.9，优势就是 +0.2 和 −0.1。阈值取 0 时会得到不同标签。</p>
+</div>
+</details>
 
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
 <dt>机器人上做 RL，奖励从哪来？</dt><dd>仿真里可以用任务完成判定；真机上常用成功检测（人工标注或训练一个成功分类器 / VLM 判断）、人工干预信号（被接管说明做错了），以及价值函数估计的「离完成还有多远」。稀疏的成功奖励配合价值函数，比手工设计的稠密奖励更不容易被钻空子。</dd>

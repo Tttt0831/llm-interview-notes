@@ -19,6 +19,22 @@
 <figcaption><b>图 21.1</b>四种注意力的 KV 缓存。尺寸按本模型（28 层、16 个查询头、每头 128 维）计算；MLA 的 512 + 64 取自 DeepSeek-V2/V3。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>算一条序列要留多少 KV 显存</summary>
+<div class="in">
+<p>统一用 BF16、28 层、每头 128 维、长度 32768。用 GiB 记二进制容量。</p>
+<pre tabindex="0"><code>def cache_gib(kv_heads, length=32768):
+    per_token = 28 * 2 * kv_heads * 128 * 2
+    return length * per_token / (1024**3)
+
+mha = cache_gib(16)
+gqa = cache_gib(8)
+mqa = cache_gib(1)
+mla = 32768 * 28 * (512 + 64) * 2 / (1024**3)</code></pre>
+<p class="check"><b>对照看</b>GQA 算出 3.5 GiB。第一个 2 代表 K 和 V，末尾的 2 是字节数。这里的 MLA 共用潜向量，不能再乘一遍 K、V 的 2。</p>
+</div>
+</details>
+
 <p>MLA 省缓存的代价看起来是计算：每一步都要把历史 token 的潜向量还原成 K、V。关键在于这一步可以通过矩阵结合律省掉。</p>
 
 <figure class="anim" data-fig="mlaAbsorb"><div class="stage"></div>
@@ -30,6 +46,23 @@
 </ol>
 <figcaption><b>图 21.2</b>MLA 的低秩压缩与矩阵吸收。手算用 3 维潜向量、2 维头的小例子，两条路径的结果逐位相同。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>把 MLA 的上投影移出历史序列</summary>
+<div class="in">
+<p>单头示例。C 的每行是一条历史潜向量。pos_score 是解耦位置分支给每个位置的分数，scale 包含缩放。</p>
+<pre tabindex="0"><code>K, V = C @ Wk, C @ Wv
+scores = K @ q + pos_score
+direct = softmax(scores * scale, dim=0) @ V
+
+latent_query = Wk @ q
+scores = C @ latent_query + pos_score
+weights = softmax(scores * scale, dim=0)
+absorbed = (weights @ C) @ Wv
+assert allclose(direct, absorbed)</code></pre>
+<p class="check"><b>对照看</b>两条路径用同一份位置分数。关键等式是 (C @ Wk) @ q = C @ (Wk @ q)，因此不必先还原每个历史位置的 K。</p>
+</div>
+</details>
 
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
 <dt>GQA 为什么能从 MHA 的检查点得到？</dt><dd>把同一组里几个头的 K、V 投影矩阵取平均作为共享的投影，再用原来约 5% 的训练量继续训练（uptraining），模型就能适应。这比从头训练便宜得多，LLaMA-2-70B 等都这样做。</dd>
@@ -53,6 +86,27 @@
 </ol>
 <figcaption><b>图 22.1</b>FlashAttention 的分块与在线 softmax。分数、softmax 权重和 v 都是本模型对这句话的真实计算结果；每块 2 个键只为便于手算。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>用三个累积量实现在线 softmax</summary>
+<div class="in">
+<p>只算一条查询 q。每次读取一块 K、V，mask 只保留该查询可见的键。这里假设有效分数有限。</p>
+<pre tabindex="0"><code>m, denom = -inf, 0.0
+acc = zeros(d_value)
+for K, V, mask in blocks:
+    if not mask.any():
+        continue
+    s = K[mask] @ q / sqrt(d_key)
+    new_m = max(m, s.max())
+    alpha = exp(m - new_m)
+    w = exp(s - new_m)
+    acc = alpha * acc + w @ V[mask]
+    denom = alpha * denom + w.sum()
+    m = new_m
+out = acc / denom if denom &gt; 0 else zeros(d_value)</code></pre>
+<p class="check"><b>对照看</b>最大值变大时，旧分子和旧分母都要乘 alpha。把每个块切成两半再算，输出应与原来一致，只允许浮点舍入误差。</p>
+</div>
+</details>
 
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
 <dt>FlashAttention 减少了计算量吗？</dt><dd>没有，前向的乘法次数不变，反向还因为重算 P 略有增加。它减少的是显存读写（HBM 访问），而注意力恰恰是被带宽卡住的，所以更快。它也不改变结果，不会影响模型质量。</dd>

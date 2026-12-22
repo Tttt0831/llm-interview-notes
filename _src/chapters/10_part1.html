@@ -26,6 +26,19 @@
 <figcaption><b>图 1.1</b>Qwen3-VL-2B 对「一只小猫的叫声是“」的真实前向。q、k、v、分数、权重取自第 20 层第 13 个注意力头。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>算出「猫」分到的注意力</summary>
+<div class="in">
+<p>取第 20 层第 13 个头，Q、K 已做归一化和位置旋转。这里只算最后一行。</p>
+<pre tabindex="0"><code>q = Q[-1]                        <span class="c"># [128]</span>
+scores = K @ q / sqrt(128)       <span class="c"># [7]，每个位置一个分数</span>
+w = softmax(scores, dim=0)
+z = w @ V                        <span class="c"># [128]</span>
+cat_weight = w[2]                <span class="c"># 从 0 编号，第 3 个词是「猫」</span></code></pre>
+<p class="check"><b>对照看</b>「猫」的分数约为 159.72 / √128 ≈ 14.12，归一化后占 90.5%。最后的「喵」还要经过输出头才能得到。</p>
+</div>
+</details>
+
 <div class="box"><b class="h">记住这张表的规模</b>
 <ul>
 <li>上面只看了 1 个头、1 层、1 个查询位置。实际每层 16 个头都在做同样的计算，一共 28 层，而且每个位置都有自己的查询，不只是最后一行。</li>
@@ -55,6 +68,29 @@
 </ol>
 <figcaption><b>图 1.2</b>BPE 的训练与切分。合并过程在浏览器里实时计算；最后一步的切分与 ID 取自 Qwen3-VL-2B 的分词器。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>训练 BPE，再用合并表切新词</summary>
+<div class="in">
+<p>语料按短语分开，counts 保存每条短语的出现次数。玩具例子从单字开始。</p>
+<pre tabindex="0"><code>rules = []
+for step in range(max_merges):
+    freq = Counter()
+    for seq, count in zip(corpus, counts):
+        for pair in zip(seq, seq[1:]):
+            freq[pair] += count
+    if not freq:
+        break
+    pair = freq.most_common(1)[0][0]
+    rules.append(pair)
+    corpus = [merge_left_to_right(s, pair) for s in corpus]
+
+tokens = list("一只小猫的叫声是")
+for pair in rules:
+    tokens = merge_left_to_right(tokens, pair)</code></pre>
+<p class="check"><b>对照看</b>一次合并从左往右扫，已合并的位置跳过。切新句子只重放学到的规则，不能拿新句子重新统计频率。</p>
+</div>
+</details>
 
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
 <dt>为什么要除以 √d<sub>k</sub>？</dt><dd>q·k 是 d<sub>k</sub> 个乘积之和。若各分量方差约为 1，点积的方差约为 d<sub>k</sub>，数值会随维度变大。不缩放时 softmax 容易饱和成接近 one-hot 的分布，梯度很小、训练不稳。本例 159.7 → 14.1 就是这一步。</dd>

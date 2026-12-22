@@ -12,6 +12,21 @@
 <figcaption><b>图 5.1</b>无分类器引导（CFG）。速度贴图为示意；标量与向量的数值为手算示例。</figcaption>
 </figure>
 
+<details class="code">
+<summary><span>伪代码</span>在同一份潜变量上合并两路预测</summary>
+<div class="in">
+<p>正向提示和负向提示分别编码。两路必须看到相同的 z 和 s，合并完才更新状态。</p>
+<pre tabindex="0"><code>neg = text_encoder(negative_prompt)
+pos = text_encoder(prompt)
+for s, next_s in zip(sigmas, sigmas[1:]):
+    v_neg = dit(z, s, neg)
+    v_pos = dit(z, s, pos)
+    v = v_neg + scale * (v_pos - v_neg)
+    z = z + (next_s - s) * v</code></pre>
+<p class="check"><b>对照看</b>scale = 0 时只剩负向预测，取 1 时恰好得到正向预测。大于 1 才会沿两路差值继续外推。</p>
+</div>
+</details>
+
 <figure class="anim" data-fig="i2v"><div class="stage"></div>
 <ol class="cap">
 <li data-t="首帧"><p>参考图放在第 0 帧，后面 16 帧补零，用同一个 VAE 编码成条件潜变量 y，与要生成的潜变量逐格对齐。</p></li>
@@ -45,6 +60,21 @@
 </ol>
 <figcaption><b>图 6.1</b>视频生成模型的演进对比。参数与配置取自各自的技术报告与开源配置；A14B 的步数分配按 40 步、shift = 5 / 12 实时计算。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>按噪声等级切换整套专家</summary>
+<div class="in">
+<p>沿用上图的双专家思路。boundary 和 sigmas 在同一噪声尺度上，具体阈值由模型配置决定。</p>
+<pre tabindex="0"><code>counts = {"high": 0, "low": 0}
+for s, next_s in zip(sigmas, sigmas[1:]):
+    name = "high" if s &gt;= boundary else "low"
+    counts[name] += 1
+    v = experts[name](z, s, context)
+    z = z + (next_s - s) * v
+assert sum(counts.values()) == len(sigmas) - 1</code></pre>
+<p class="check"><b>对照看</b>每一步整段视频只选一个专家。把 shift 调大后，同样的步数里有更多时间点留在高噪声区。</p>
+</div>
+</details>
 
 <table class="t">
 <tr><th>文本怎么进入 DiT</th><th>代表</th><th>文本表示是否逐层更新</th><th>成本与特点</th></tr>
@@ -88,6 +118,25 @@
 </ol>
 <figcaption><b>图 7.3</b>用球心轨迹做验收。轨迹与缺陷为浏览器中构造的示例。</figcaption>
 </figure>
+
+<details class="code">
+<summary><span>伪代码</span>区分真正的触地和贴地抖动</summary>
+<div class="in">
+<p>gap 保存每帧球底离地的像素距离。用进入和离开两个阈值计数，再单独检查相邻帧位移。</p>
+<pre tabindex="0"><code>touching = False
+hits = []
+for frame, distance in enumerate(gap):
+    if not touching and distance &lt;= 2:
+        hits.append(frame)
+        touching = True
+    elif touching and distance &gt; 6:
+        touching = False
+
+jumps = [norm(centers[i] - centers[i-1]) for i in range(1, len(gap))]
+largest_jump_frame = argmax(jumps) + 1</code></pre>
+<p class="check"><b>对照看</b>距离依次为 [8, 1, 2.5, 1, 9] 时，只记一次触地。即使次数正确，位移曲线仍可能暴露跳帧。</p>
+</div>
+</details>
 
 <p>最后看训练曲线。扩散和流匹配的 loss 与语言模型很不一样：它看上去几乎不降是正常的。</p>
 
