@@ -246,7 +246,7 @@ FIG.denoise = (st, fig) => {
       pts: [[i, PB[i], i > 40 ? '' : '球', '#c0392b', -4], [i, PS[i], i > 40 ? '' : '天空', '#2f62a8', 20]] }));
   };
   const stop = () => { clearInterval(timer); timer = null; btn.textContent = '▶ 连续走 50 步'; };
-  const btn = h('button', { class: 'play', style: { padding: '4px 12px' }, onclick: () => { if (timer) return stop(); if (I >= 50) upd(0); btn.textContent = '❚❚ 暂停'; timer = setInterval(() => { if (I >= 50) return stop(); upd(I + 1); }, 50); } }, '▶ 连续走 50 步');
+  const btn = h('button', { class: 'play', style: { padding: '4px 12px' }, onclick: () => { if (timer) return stop(); if (I >= 50) upd(0); btn.textContent = '❚❚ 暂停'; timer = setInterval(() => { if (I >= 50) return stop(); upd(I + 1); }, 25); } }, '▶ 连续走 50 步');
   sl.addEventListener('input', () => { stop(); upd(+sl.value); });
   const rowLab = (t) => h('span', { class: 'lbl', style: { width: '150px', whiteSpace: 'normal', lineHeight: '1.35' }, html: t });
   const strip = (lb, cs) => h('div', { class: 'calc', style: { gap: '3px', flexWrap: 'nowrap' } }, rowLab(lb), ...cs);

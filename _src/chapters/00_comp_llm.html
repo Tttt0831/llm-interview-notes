@@ -73,11 +73,11 @@ ranked[0]                                    <span class="c"># '女王'</span></
 <li><b>相对位置</b>：(R<sub>m</sub>q)·(R<sub>n</sub>k) = q·R<sub>n−m</sub>k，分数只依赖 n − m。</li>
 <li><b>不改长度、不加参数</b>：旋转保持向量模长，频率是固定的公式，没有可学习参数。</li>
 <li><b>远程衰减</b>：距离越远，各平面转过的角度越不一致，点积的上界越小。</li>
-<li><b>多尺度</b>：快的平面区分相邻 token，慢的平面管远距离；长上下文外推就是在缩放这些频率（第 24 章）。</li>
+<li><b>多尺度</b>：快的平面区分相邻 token，慢的平面管远距离；长上下文外推就是在缩放这些频率（第 25 章）。</li>
 <li><b>容易扩展到多维</b>：把通道分给时间、高、宽三个坐标，就是 M-RoPE（第 7 章）和视频生成里的 3D RoPE。</li>
 <li><b>对比</b>：原始 Transformer 把正弦位置向量加到输入上；BERT、GPT-2 学一张位置表，长度超过训练上限就无法处理。</li>
 </ul></div>
-<p class="note">在书中：<a href="index.html#c2">图 2.3</a>、<a href="vlm.html#c7">第 7 章 M-RoPE</a>、<a href="improve.html#c24">第 24 章长上下文</a>。</p>
+<p class="note">在书中：<a href="index.html#c2">图 2.3</a>、<a href="vlm.html#c7">第 7 章 M-RoPE</a>、<a href="improve.html#c25">第 25 章长上下文</a>。</p>
 </section>
 
 <section class="ch" id="cp-norm" data-toc="A4|归一化 RMSNorm" data-tag="必会">

@@ -115,7 +115,7 @@ for step in range(max_new_tokens):
 <tr><td>若改成 MHA（16 组 KV）</td><td class="num">224 KB</td><td class="num">7.0 GB</td></tr>
 <tr><td>若改成 MQA（1 组 KV）</td><td class="num">14 KB</td><td class="num">0.44 GB</td></tr>
 </table>
-<p>对比一下：模型权重本身约 4.3 GB。长上下文或高并发时，KV 缓存很容易超过权重，这就是 GQA、MLA（DeepSeek 把 KV 压成低秩潜向量）、KV 量化和 PagedAttention（vLLM 按页管理缓存）这些工作存在的原因。第五部分会逐一展开（第 21、26 章）。</p>
+<p>对比一下：模型权重本身约 4.3 GB。长上下文或高并发时，KV 缓存很容易超过权重，这就是 GQA、MLA（DeepSeek 把 KV 压成低秩潜向量）、KV 量化和 PagedAttention（vLLM 按页管理缓存）这些工作存在的原因。第五部分会逐一展开（第 21、27 章）。</p>
 
 <h4>温度与 top-p：同一组分数，不同的选法</h4>
 <figure class="anim" data-fig="sampling"><div class="stage"></div><ol class="cap"><li></li></ol>
@@ -139,8 +139,8 @@ for step in range(max_new_tokens):
 
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
 <dt>prefill 和 decode 的瓶颈分别是什么？</dt><dd>prefill 一次处理整段提示，矩阵乘法大，受算力限制。decode 每步只处理一个 token，却要读全部权重和 KV 缓存，受显存带宽限制。因此推理系统常把两者分开调度，甚至放到不同的机器上（PD 分离）。</dd>
-<dt>连续批处理（continuous batching）解决什么问题？</dt><dd>不同请求生成长度不一。静态批次要等最长的那条结束，连续批处理在每个 decode 步把结束的请求换成新请求，GPU 利用率高得多，vLLM、SGLang 都以此为基础。（见第 26 章。）</dd>
-<dt>投机解码（speculative decoding）为什么能加速又不改变输出分布？</dt><dd>用小模型一次猜出几个 token，大模型一次前向并行验证。被接受的部分省去了多次 decode。拒绝采样的规则保证最终分布与大模型单独采样完全一致。（第 25 章用本模型的真实分布手算一遍。）</dd>
+<dt>连续批处理（continuous batching）解决什么问题？</dt><dd>不同请求生成长度不一。静态批次要等最长的那条结束，连续批处理在每个 decode 步把结束的请求换成新请求，GPU 利用率高得多，vLLM、SGLang 都以此为基础。（见第 27 章。）</dd>
+<dt>投机解码（speculative decoding）为什么能加速又不改变输出分布？</dt><dd>用小模型一次猜出几个 token，大模型一次前向并行验证。被接受的部分省去了多次 decode。拒绝采样的规则保证最终分布与大模型单独采样完全一致。（第 26 章用本模型的真实分布手算一遍。）</dd>
 <dt>温度设为 0 是什么意思？</dt><dd>相当于贪心解码，每步取概率最大的 token，输出确定、可复现，但容易重复。代码、数学等需要稳定输出的任务常用低温度。</dd>
 </dl></div></details>
 </section>

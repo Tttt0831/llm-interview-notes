@@ -5,7 +5,7 @@ FIG.trainShift = (st, fig) => {
   const g = h('div', { class: 'grid', style: { gridTemplateColumns: cols, rowGap: '8px', columnGap: '6px' } });
   const lab = (s, t) => at(s, null, h('div', { class: 'lbl' }, t));
   g.append(lab(0, '输入（位置 t）'), ...rows.map((r, i) => cell(0, null, tokEl(r.inp))));
-  g.append(lab(0, '标签 = t+1'), ...rows.map((r, i) => h('div', { class: 'cell', 'data-s': 0, style: { transitionDelay: (i * .06) + 's' } }, tokEl(r.y, { cls: 'lab-tok' }))));
+  g.append(lab(0, '标签 = t+1'), ...rows.map((r, i) => h('div', { class: 'cell', 'data-s': 0, style: { transitionDelay: (i * .03) + 's' } }, tokEl(r.y, { cls: 'lab-tok' }))));
   g.append(lab(1, '模型预测 top-3'), ...rows.map(r => at(1, null, h('div', { class: 'note', style: { lineHeight: 1.5, fontSize: '12px' } }, r.top.map(t => h('div', null, tokText(t.t) + ' ' + pct(t.p, t.p < .1 ? 1 : 0)))))));
   const maxL = Math.max(...rows.map(r => r.loss));
   g.append(lab(2, 'P(正确答案)'), ...rows.map((r, i) => cell(2, r.y === '喵' ? '2' : null, h('span', { class: 'num' }, r.py < .001 ? r.py.toExponential(1) : pct(r.py)))));

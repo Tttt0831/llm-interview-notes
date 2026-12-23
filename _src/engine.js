@@ -146,7 +146,7 @@ class Fig {
     if (this.k >= this.n - 1) this.go(0);
     this.bPlay.textContent = '❚❚ 暂停';
     const tick = () => {
-      const d = +(this.caps[this.k].dataset.d || 3000);
+      const d = +(this.caps[this.k].dataset.d || 1500);
       this.timer = setTimeout(() => { if (this.k < this.n - 1) { this.go(this.k + 1); tick(); } else this.stop(); }, d);
     };
     tick();

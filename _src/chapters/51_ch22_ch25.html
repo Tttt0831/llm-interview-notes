@@ -47,8 +47,65 @@ bias += step_size * sign(load.mean() - load)</code></pre>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c24" data-toc="24|长上下文：RoPE 外推" data-tag="必会">
-<header><div class="chno">第 24 章 <span class="badge must">必会</span></div>
+<section class="ch" id="c24" data-toc="24|循环 Transformer" data-tag="了解">
+<header><div class="chno">第 24 章 <span class="badge know">了解</span></div>
+<h3 class="title">同一组层反复用，能换来更深的推理吗？</h3></header>
+<p class="lead">MoE 在「宽度」上做文章：参数很多，每个 token 只用一部分。循环 Transformer（looped / recurrent-depth Transformer）在「深度」上做文章：只存几层的参数，推理时把同一组层反复执行若干次。展开后它和一个更深的普通模型算得一样多，但参数少得多；更重要的是，循环次数可以在推理时临时加大，在隐空间里多想几步，而不用多生成 token。</p>
+
+<figure class="anim" data-fig="loopXf"><div class="stage"></div>
+<ol class="cap">
+<li data-t="标准堆叠"><p>普通的 Transformer：每一层有自己的参数，深度、参数量、每个 token 的计算量三者绑在一起。</p></li>
+<li data-t="循环"><p>前奏 P 把输入编码成 e，循环块 R 反复执行 r 次，尾声 C 读出结果。R 的参数在各次循环间共享。</p></li>
+<li data-t="输入注入"><p>每次循环都把 e 重新拼进来。这是 Huginn、Ouro 等现代循环模型与早期 Universal Transformer 的关键区别之一。</p></li>
+<li data-t="多跳"><p>循环一次相当于多走一跳。点选循环次数：不够时读出的是中间答案，够了以后停在不动点上。</p></li>
+<li data-t="自适应深度"><p>不同 token 难度不同。Universal Transformer 用 ACT 按位置停止，MoR 用路由器给每个 token 分配循环次数，Ouro 学一个退出门。</p></li>
+<li data-t="训练"><p>随机循环次数让模型适应各种深度；截断反传让显存不随循环次数增长。</p></li>
+</ol>
+<figcaption><b>图 24.1</b>循环 Transformer。第 4 步的多跳查表是一次真实的注意力计算（独热实体向量、手工设定的键值）；第 5 步每个 token 的循环次数和第 6 步的训练设置为示意，Huginn 的数值取自其论文。</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>伪代码</span>前奏 → 循环块 × r → 尾声，训练时截断反传</summary>
+<div class="in">
+<p>按 Huginn 的结构写。prelude、recur、coda 各是几层普通的 Transformer 层；adapter 把 [s ; e] 从 2d 降回 d。</p>
+<pre tabindex="0"><code>def forward(x, r, k=8):
+    e = prelude(embed(x))                       <span class="c"># [B, T, d]</span>
+    s = torch.randn_like(e) * sigma             <span class="c"># 初始状态：随机噪声</span>
+    with torch.no_grad():                       <span class="c"># 前 r - k 次不反传，不存激活</span>
+        for _ in range(max(r - k, 0)):
+            s = recur(adapter(torch.cat([s, e], -1)))
+    for _ in range(min(r, k)):                  <span class="c"># 只有最后 k 次参与反传</span>
+        s = recur(adapter(torch.cat([s, e], -1)))
+    return head(coda(s))
+
+r = sample_recurrence(mean=32)                  <span class="c"># 每个批次随机抽</span>
+loss = cross_entropy(forward(x, r), y)</code></pre>
+<p class="check"><b>对照看</b>Huginn 是 2 层前奏、4 层循环块、2 层尾声。训练时平均循环 32 次，展开后相当于 2 + 4 × 32 + 2 = 132 层；参数只有 3.5B。推理时把 r 调大，计算量随之上升，参数不变。</p>
+</div>
+</details>
+
+<p>循环模型的 KV 缓存有个容易忽略的代价：每次循环都相当于新的一层，都要存自己的 K、V。循环 32 次，缓存就是同样参数的普通模型的 32 倍左右。MoR 只为还在算的 token 存缓存（图中第 5 步），或让后面的循环复用第一次的 K、V；Huginn 的作者报告，推理时让各次循环共用少量缓存槽位，效果下降很小。</p>
+
+<table class="t">
+<tr><th>工作</th><th>共享方式</th><th>深度怎么定</th><th>规模与结论</th></tr>
+<tr><td>Universal Transformer（2018）</td><td>一个块循环</td><td>ACT：每个位置自己决定何时停</td><td>算法类任务上明显好于普通 Transformer，奠基工作</td></tr>
+<tr><td>ALBERT（2019）</td><td>12 层共享一套参数</td><td>固定</td><td>配合嵌入分解，参数从 BERT-base 的 108M 降到 12M，计算不变；目的只是省参数</td></tr>
+<tr><td>Relaxed Recursive Transformers（2024）</td><td>从已训练模型初始化共享块，每层加 LoRA「放松」共享</td><td>固定，可提前退出</td><td>把 Gemma 2B 改成约 1B 的循环模型，效果超过同尺寸的普通模型，接近原模型</td></tr>
+<tr><td>Huginn（2025）</td><td>前奏 + 循环块 + 尾声，输入注入</td><td>训练时随机，推理时任意指定</td><td>3.5B、800B token；作者报告加大循环次数持续提升推理题成绩，计算量可到相当于 50B 模型</td></tr>
+<tr><td>MoR（2025）</td><td>共享块</td><td>路由器按 token 分配循环次数</td><td>135M–1.7B；同等训练算力下困惑度更低、吞吐更高</td></tr>
+<tr><td>Ouro（2025）</td><td>整个层栈循环 4 次</td><td>学习退出门（带熵正则）</td><td>1.4B、2.6B，7.7T token；作者报告分别与 4B、8B 的普通模型相当</td></tr>
+</table>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>循环模型省了什么、没省什么？</dt><dd>省参数：显存里的权重、存储和分发都按不同层的数量算。没省计算：展开后每次循环都是完整的一层，FLOPs 按展开深度算；KV 缓存按展开深度增长，推理延迟也随循环次数线性增加。所以它适合「参数（显存、带宽）受限、计算有富余」的场景，比如端侧。</dd>
+<dt>循环和思维链（CoT）都是「多算几步」，区别是什么？</dt><dd>CoT 把中间步骤写成 token，每一步都要经过整个模型，能被读出来、能用 RL 训练，但生成慢、占上下文。循环在隐空间里迭代，不产生 token、不占上下文，但中间过程难以解读。Ouro 的作者认为循环的推理轨迹与最终答案更一致；也有独立分析（Lu 等，2025）发现 Huginn 在 GSM8K 上多循环的收益有限，远不如显式 CoT。两者可以叠加。</dd>
+<dt>为什么循环能帮助推理，却不能多记知识？</dt><dd>Ouro 的实验里，循环与否每个参数存的知识都约 2 bit：知识容量由参数量决定。但多跳组合（先查 A 再用 A 查 B）需要深度，循环提供了深度，所以「用知识」的能力变强。图中的多跳查表就是这个直觉：表（参数）没变，多转一圈就多走一跳。</dd>
+<dt>训练时为什么要随机循环次数？</dt><dd>固定 r 训练的模型只在这个 r 下好用，推理时多转几圈反而会跑偏。随机 r 加上输入注入、噪声初始化，让模型学到一个收敛的迭代映射，推理时才能按题目难度加圈，或者按退出门提前停止。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c25" data-toc="25|长上下文：RoPE 外推" data-tag="必会">
+<header><div class="chno">第 25 章 <span class="badge must">必会</span></div>
 <h3 class="title">训练只见过 32K，怎么读 128K？</h3></header>
 <p class="lead">RoPE 用不同频率的旋转表示位置（第 2 章）。直接拿到比训练更长的文本上，有些旋转平面会转到训练中从未见过的角度。外推方法的本质都是缩放这些频率，区别在于缩放哪些平面、缩多少。下图用本模型真实的 64 个旋转频率，假设训练长度 32K、目标 128K（s = 4）。</p>
 
@@ -60,7 +117,7 @@ bias += step_size * sign(load.mean() - load)</code></pre>
 <li data-t="NTK"><p>改大 base：快平面几乎不变，慢平面压缩到约 1/s。不微调也能外推一段。</p></li>
 <li data-t="YaRN"><p>按每个平面在训练长度内转了几圈分段处理，再加一个注意力温度。是目前主流模型的默认做法。</p></li>
 </ol>
-<figcaption><b>图 24.1</b>RoPE 外推方法的对比。频率取自本模型的 inv_freq（base ≈ 5 × 10<sup>6</sup>）；训练长度 32K 为演示用的假设，Qwen3-VL 本身原生支持 256K。</figcaption>
+<figcaption><b>图 25.1</b>RoPE 外推方法的对比。频率取自本模型的 inv_freq（base ≈ 5 × 10<sup>6</sup>）；训练长度 32K 为演示用的假设，Qwen3-VL 本身原生支持 256K。</figcaption>
 </figure>
 
 <details class="code">
@@ -84,8 +141,8 @@ turns = new_angle / (2 * pi)</code></pre>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c25" data-toc="25|投机解码与 MTP" data-tag="必会">
-<header><div class="chno">第 25 章 <span class="badge must">必会</span></div>
+<section class="ch" id="c26" data-toc="26|投机解码与 MTP" data-tag="必会">
+<header><div class="chno">第 26 章 <span class="badge must">必会</span></div>
 <h3 class="title">一次前向只出一个 token，能不能一次出好几个？</h3></header>
 <p class="lead">解码时 GPU 大部分算力闲着：每一步只算一个 token，时间花在读权重上，算 1 个位置和算 5 个位置几乎一样慢。投机解码让一个便宜的草稿先猜几个 token，再让大模型一次前向全部验证。用接受-拒绝规则，输出的分布与大模型自己逐个生成完全相同。下面的目标分布来自本模型续写「一只小猫的叫声是“」时的真实输出。</p>
 
@@ -98,7 +155,7 @@ turns = new_angle / (2 * pi)</code></pre>
 <li data-t="期望加速"><p>每次目标前向平均产出 (1 − α<sup>k+1</sup>)/(1 − α) 个 token。点按钮换接受率和草稿长度。</p></li>
 <li data-t="MTP"><p>DeepSeek-V3 训练时多预测一个 token，推理时把这个模块当作草稿，不需要另一个模型。</p></li>
 </ol>
-<figcaption><b>图 25.1</b>投机解码。目标模型的分布是本模型的真实输出（前 5 个候选加「其他」）；草稿模型的分布和随机数 u 为示意。</figcaption>
+<figcaption><b>图 26.1</b>投机解码。目标模型的分布是本模型的真实输出（前 5 个候选加「其他」）；草稿模型的分布和随机数 u 为示意。</figcaption>
 </figure>
 
 <details class="code">
@@ -128,8 +185,8 @@ turns = new_angle / (2 * pi)</code></pre>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c26" data-toc="26|推理服务：分页、批处理与量化" data-tag="必会">
-<header><div class="chno">第 26 章 <span class="badge must">必会</span></div>
+<section class="ch" id="c27" data-toc="27|推理服务：分页、批处理与量化" data-tag="必会">
+<header><div class="chno">第 27 章 <span class="badge must">必会</span></div>
 <h3 class="title">同一张卡，怎样同时服务更多的人？</h3></header>
 <p class="lead">单个请求的速度之外，服务系统关心吞吐：一张卡同时能跑多少请求。限制它的通常是 KV 缓存的显存，以及请求长短不一造成的空等。PagedAttention 解决显存碎片，连续批处理解决空等，量化让权重和缓存都变小。</p>
 
@@ -140,7 +197,7 @@ turns = new_angle / (2 * pi)</code></pre>
 <li data-t="前缀共享"><p>同一提示词的多个回答共用提示词的物理块，写到不同处才复制。GRPO 采样、多轮对话都受益。</p></li>
 <li data-t="连续批处理"><p>每个解码步都可以让结束的请求离开、新请求加入，不再等一批里最长的那个。</p></li>
 </ol>
-<figcaption><b>图 26.1</b>PagedAttention 与连续批处理。请求长度与块的物理位置为示例。</figcaption>
+<figcaption><b>图 27.1</b>PagedAttention 与连续批处理。请求长度与块的物理位置为示例。</figcaption>
 </figure>
 
 <details class="code">
@@ -168,7 +225,7 @@ for physical in table:
 <li data-t="INT4 按组"><p>每 32 个数一个 scale，离群值只影响自己那一组，误差大幅下降。</p></li>
 <li data-t="汇总"><p>权重从 4.3 GB 降到约 1.2 GB；KV 缓存用 FP8 减半。几种主流方法各自怎样处理离群值。</p></li>
 </ol>
-<figcaption><b>图 26.2</b>量化的误差。被量化的是「猫」在第 20 层的真实 k 向量（128 维）；误差条与正文的数值都在浏览器中实时计算。</figcaption>
+<figcaption><b>图 27.2</b>量化的误差。被量化的是「猫」在第 20 层的真实 k 向量（128 维）；误差条与正文的数值都在浏览器中实时计算。</figcaption>
 </figure>
 
 <details class="code">
@@ -190,7 +247,7 @@ error = abs(restored - x).max()</code></pre>
 <tr><td>FlashAttention</td><td>注意力的显存读写</td><td>几乎所有训练与推理框架（第 22 章）</td></tr>
 <tr><td>PagedAttention、前缀缓存</td><td>KV 显存碎片、重复计算</td><td>vLLM、SGLang</td></tr>
 <tr><td>连续批处理</td><td>请求之间的空等</td><td>vLLM、SGLang、TensorRT-LLM</td></tr>
-<tr><td>投机解码、MTP</td><td>解码步数</td><td>EAGLE、Medusa、DeepSeek-V3（第 25 章）</td></tr>
+<tr><td>投机解码、MTP</td><td>解码步数</td><td>EAGLE、Medusa、DeepSeek-V3（第 26 章）</td></tr>
 <tr><td>量化</td><td>权重与缓存的字节数</td><td>GPTQ、AWQ、SmoothQuant、FP8</td></tr>
 <tr><td>预填充与解码分离</td><td>两种阶段互相干扰</td><td>把计算密集的预填充和访存密集的解码放到不同的卡上</td></tr>
 </table>

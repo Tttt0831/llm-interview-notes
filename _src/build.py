@@ -18,6 +18,7 @@ MAIN = [  # key, 输出文件, 顶栏名, 页标题, 章节前缀, 数据文件,
     dict(key='improve', out='improve.html', nav='改进算法', name='Ⅴ 关键改进算法', prefix='5', data=['llm'], img=[]),
     dict(key='infra', out='infra.html', nav='Infra', name='Ⅵ 训练与推理系统', prefix='6', data=[], img=[]),
     dict(key='comp', out='components.html', nav='组件图鉴', name='附录 组件图鉴', prefix='0', data=['llm', 'words'], img=['cat512']),
+    dict(key='lab', out='lab.html', nav='试验台', name='试验台：动手搭一个模型', prefix='7', data=[], img=['cat512', 'dog512']),
 ]
 BOOKS = {
     'vla': dict(out='vla.html', title='VLA 讲义 · 视觉-语言-动作模型', brand='<b>VLA</b> 讲义',

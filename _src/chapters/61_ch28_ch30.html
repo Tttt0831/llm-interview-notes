@@ -1,5 +1,5 @@
-<section class="ch" id="c29" data-toc="29|张量并行与序列并行" data-tag="必会">
-<header><div class="chno">第 29 章 <span class="badge must">必会</span></div>
+<section class="ch" id="c30" data-toc="30|张量、序列与上下文并行" data-tag="必会">
+<header><div class="chno">第 30 章 <span class="badge must">必会</span></div>
 <h3 class="title">一层的矩阵太大，能不能切开让几张卡一起算？</h3></header>
 <p class="lead">张量并行把同一层的矩阵切到几张卡上，每张卡算一部分，再用通信把结果合起来。关键是切法：切得好，一整个 MLP 只需要一次通信。下面用 2 张卡和 2 × 2 的小矩阵手算，验证切开算和不切算的结果完全相同。</p>
 
@@ -12,7 +12,7 @@
 <li data-t="注意力"><p>注意力按头切：每张卡一半的头，输出投影按行切，同样一次 all-reduce。</p></li>
 <li data-t="通信与序列并行"><p>每层前向反向共 4 次 all-reduce，量与激活成正比，所以 TP 放在机内。序列并行再把 LayerNorm 等部分沿序列切开。</p></li>
 </ol>
-<figcaption><b>图 29.1</b>Megatron 式张量并行。矩阵乘法在浏览器里实时计算；激活函数用 ReLU 代替 SwiGLU 便于手算。</figcaption>
+<figcaption><b>图 30.1</b>Megatron 式张量并行。矩阵乘法在浏览器里实时计算；激活函数用 ReLU 代替 SwiGLU 便于手算。</figcaption>
 </figure>
 
 <details class="code">
@@ -29,14 +29,28 @@ assert allclose(Y, relu(X @ W1) @ W2)</code></pre>
 </div>
 </details>
 
+
+<p>张量并行和序列并行切的是一层之内的计算，并行度被机内卡数和头数限制住。序列到 128K 甚至更长时，还需要沿序列再切一刀：上下文并行（context parallelism, CP）。</p>
+
+<figure class="anim" data-fig="ctxPar"><div class="stage"></div>
+<ol class="cap">
+<li data-t="为什么切序列"><p>激活随序列长度线性增长，注意力计算随长度平方增长。</p></li>
+<li data-t="Ring Attention"><p>每张卡持有一段 Q、K、V；K、V 沿环传递 4 步，每步算一部分块。点选 Ring 的步数。</p></li>
+<li data-t="因果不均衡"><p>按顺序切时，后面几段要看的前文多，最后一张卡的计算量是第一张的 7 倍。</p></li>
+<li data-t="zigzag"><p>把序列切成 2N 段，第 i 张卡拿第 i 段和倒数第 i 段，每张卡的计算量一样。</p></li>
+<li data-t="Ulysses"><p>另一种思路：用 all-to-all 把「按序列切」换成「按头切」，注意力在本卡内对完整序列计算。</p></li>
+</ol>
+<figcaption><b>图 30.2</b>上下文并行。4 张卡、序列切成 8 段；每格是一块 Q × K<sup>T</sup>，块数为真实统计（对角块记 0.5）。</figcaption>
+</figure>
+
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
 <dt>序列并行、上下文并行、Ulysses 有什么区别？</dt><dd>Megatron 的序列并行只切 TP 组里 LayerNorm、dropout 这些逐 token 的部分，配合 TP 使用。上下文并行（CP）把整条长序列切到多卡，注意力部分要看到全部 token：Ring Attention 让 K、V 块在卡之间轮转、用在线 softmax（第 22 章）合并；DeepSpeed-Ulysses 在注意力前用 all-to-all 把「按序列切」换成「按头切」，算完再换回来。</dd>
 <dt>TP 的度数为什么一般不超过 8？</dt><dd>每层都要 all-reduce 激活，通信频繁且量大，只有机内 NVLink 撑得住；一台机器通常 8 张卡。TP 太大时每张卡上的矩阵变小，算力利用率也会下降。</dd>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c30" data-toc="30|流水线并行与多维组合" data-tag="必会">
-<header><div class="chno">第 30 章 <span class="badge must">必会</span></div>
+<section class="ch" id="c31" data-toc="31|流水线并行与多维组合" data-tag="必会">
+<header><div class="chno">第 31 章 <span class="badge must">必会</span></div>
 <h3 class="title">几百层、几千张卡，各种并行怎样组合起来？</h3></header>
 <p class="lead">流水线并行按层切：每张卡负责连续的几层，卡之间只传边界上的激活，通信量小，可以跨机器。难点是前后依赖造成的空闲（气泡）。下图按依赖关系实时排出调度，可以切换调度方式和微批次数。</p>
 
@@ -47,7 +61,7 @@ assert allclose(Y, relu(X @ W1) @ W2)</code></pre>
 <li data-t="1F1B"><p>预热后一前一后交替，气泡不变，每张卡同时存的激活最多 4 个。</p></li>
 <li data-t="气泡公式"><p>气泡比例 (p − 1)/(m + p − 1)：微批次越多越小。交错调度、DualPipe 进一步压缩。</p></li>
 </ol>
-<figcaption><b>图 30.1</b>流水线调度。前向耗时 1、反向耗时 2 个单位；每个格子按依赖关系在浏览器里实时排程，气泡与激活数为实际统计。</figcaption>
+<figcaption><b>图 31.1</b>流水线调度。前向耗时 1、反向耗时 2 个单位；每个格子按依赖关系在浏览器里实时排程，气泡与激活数为实际统计。</figcaption>
 </figure>
 
 <details class="code">
@@ -74,7 +88,7 @@ for m in [1, 8, 16]:
 <li data-t="专家并行"><p>MoE 再加 EP：专家分在不同的卡上，token 通过两次 all-to-all 发过去再发回来。</p></li>
 <li data-t="实例"><p>Llama 3 405B 与 DeepSeek-V3 的实际配置，以及选择各维度的一般顺序。</p></li>
 </ol>
-<figcaption><b>图 30.2</b>多维并行的布局。带宽按 H100 NVLink 与 400 Gb/s 网卡；两个实例取自各自的技术报告。</figcaption>
+<figcaption><b>图 31.2</b>多维并行的布局。带宽按 H100 NVLink 与 400 Gb/s 网卡；两个实例取自各自的技术报告。</figcaption>
 </figure>
 
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
@@ -83,8 +97,115 @@ for m in [1, 8, 16]:
 </dl></div></details>
 </section>
 
-<section class="ch" id="c31" data-toc="31|RL 训练系统" data-tag="必会">
-<header><div class="chno">第 31 章 <span class="badge must">必会</span></div>
+<section class="ch" id="c32" data-toc="32|训练框架与常用方法" data-tag="必会">
+<header><div class="chno">第 32 章 <span class="badge must">必会</span></div>
+<h3 class="title">DeepSpeed、FSDP、Megatron 该用哪个？常用的开关各管什么？</h3></header>
+<p class="lead">前面几章的切法，落到代码里都是框架的几个开关。这一章先按「能放下的最简单方案」选配置，再把主流框架和常用方法对照成表，最后给出三份能直接改用的配置。</p>
+
+<figure class="anim" data-fig="planner"><div class="stage"></div>
+<ol class="cap"><li data-t=""><p>切换模型、卡数、序列长度和激活处理方式，看每种方案每卡要多少显存。★ 是能放下的方案里最简单、最快的那个。</p></li></ol>
+<figcaption><b>图 32.1</b>选配置。模型状态按混合精度 + Adam 的 16 字节 / 参数，激活按 Megatron 的估算公式（微批 1 条，FlashAttention），ZeRO-3 另加临时收集两层参数的显存；只作量级参考，实际以框架的显存统计为准。</figcaption>
+</figure>
+
+<table class="t">
+<tr><th>框架</th><th>是什么</th><th>主要能力</th><th>适合</th></tr>
+<tr><td>PyTorch DDP / FSDP2</td><td>PyTorch 原生</td><td>数据并行、全分片与 HSDP；与 DTensor 组合做张量、上下文、流水线并行</td><td>中小模型、研究代码、Hugging Face 生态</td></tr>
+<tr><td>DeepSpeed</td><td>微软，配置文件驱动</td><td>ZeRO-1/2/3、CPU / NVMe 卸载、ZeRO++、Ulysses 序列并行</td><td>不改模型代码就把大模型训起来，显存紧张时</td></tr>
+<tr><td>Megatron-LM / Megatron-Core</td><td>NVIDIA</td><td>张量并行 + 序列并行、交错流水线、上下文并行、专家并行、分布式优化器、FP8</td><td>百亿参数以上的预训练，追求 MFU</td></tr>
+<tr><td>torchtitan</td><td>PyTorch 官方的大规模训练参考实现</td><td>FSDP2 + TP + PP + CP 组合、float8、torch.compile</td><td>想用原生 PyTorch 做大规模预训练</td></tr>
+<tr><td>veRL / OpenRLHF / TRL</td><td>RL 后训练框架</td><td>训练端用 FSDP、DeepSpeed 或 Megatron，生成端用 vLLM / SGLang</td><td>PPO、GRPO 等（第 33 章）</td></tr>
+<tr><td>Accelerate / HF Trainer</td><td>封装层</td><td>同一份代码切换 DDP、FSDP、DeepSpeed</td><td>快速微调</td></tr>
+</table>
+
+<p>下表是最常用的方法，以及在三个框架里各自怎么打开。它们大多与并行方式无关，可以叠加使用。</p>
+<table class="t">
+<tr><th>方法</th><th>省什么 / 换什么</th><th>DeepSpeed</th><th>PyTorch</th><th>Megatron</th></tr>
+<tr><td>BF16 混合精度</td><td>计算与显存减半；FP32 主权重保证更新不丢（图 28.2）</td><td><code>"bf16": {"enabled": true}</code></td><td><code>autocast</code> / <code>MixedPrecisionPolicy</code></td><td><code>--bf16</code></td></tr>
+<tr><td>梯度累积</td><td>用时间换批大小</td><td><code>gradient_accumulation_steps</code></td><td>手写循环 + <code>no_sync()</code></td><td>由 <code>--global-batch-size</code> 与 <code>--micro-batch-size</code> 推出</td></tr>
+<tr><td>激活重计算</td><td>激活显存大降，多约 1/3 计算（图 28.1）</td><td><code>activation_checkpointing</code>，或模型的 <code>gradient_checkpointing_enable()</code></td><td><code>torch.utils.checkpoint</code></td><td><code>--recompute-granularity selective|full</code></td></tr>
+<tr><td>梯度裁剪</td><td>防止个别大梯度把训练带崩</td><td><code>gradient_clipping</code></td><td><code>clip_grad_norm_</code></td><td><code>--clip-grad</code></td></tr>
+<tr><td>分片（ZeRO）</td><td>模型状态 ÷ 卡数（图 29.2）</td><td><code>zero_optimization.stage</code></td><td><code>fully_shard</code></td><td><code>--use-distributed-optimizer</code>（切优化器状态）</td></tr>
+<tr><td>通信重叠</td><td>把通信藏到计算后面（图 29.3）</td><td><code>overlap_comm</code></td><td>FSDP2 默认在独立的流上预取</td><td><code>--overlap-grad-reduce</code> <code>--overlap-param-gather</code></td></tr>
+<tr><td>CPU 卸载</td><td>显存换内存和 PCIe 带宽，明显变慢</td><td><code>offload_optimizer</code> / <code>offload_param</code></td><td><code>CPUOffloadPolicy</code></td><td>—</td></tr>
+<tr><td>张量 + 序列并行</td><td>单层太大、激活太多（第 30 章）</td><td>配合 Megatron-DeepSpeed</td><td>DTensor <code>parallelize_module</code></td><td><code>--tensor-model-parallel-size</code> <code>--sequence-parallel</code></td></tr>
+<tr><td>流水线并行</td><td>层数多、跨机（第 31 章）</td><td><code>PipelineModule</code></td><td><code>torch.distributed.pipelining</code></td><td><code>--pipeline-model-parallel-size</code></td></tr>
+<tr><td>上下文并行</td><td>超长序列（图 30.2）</td><td>Ulysses（<code>DistributedAttention</code>）</td><td><code>context_parallel</code>（Ring）</td><td><code>--context-parallel-size</code></td></tr>
+<tr><td>FlashAttention 与融合算子</td><td>省激活、减少访存（第 22 章）</td><td colspan="2">模型侧：<code>attn_implementation="flash_attention_2"</code>、Liger Kernel、融合 AdamW</td><td><code>--use-flash-attn</code></td></tr>
+<tr><td>序列打包</td><td>去掉填充，算力不浪费在 pad 上</td><td colspan="2">数据侧拼接；注意力按文档分块（varlen FlashAttention 的 <code>cu_seqlens</code>），位置编号逐文档重置</td><td><code>--reset-attention-mask</code> <code>--reset-position-ids</code></td></tr>
+<tr><td>分布式检查点</td><td>每卡只写自己的分片，可异步写盘</td><td><code>save_checkpoint</code></td><td><code>torch.distributed.checkpoint</code></td><td><code>--ckpt-format torch_dist</code> <code>--async-save</code></td></tr>
+</table>
+
+<details class="code">
+<summary><span>配置</span>DeepSpeed ZeRO-3 + 优化器卸载</summary>
+<div class="in">
+<p>8B 模型、单机 8 卡、显存偏紧时的写法。去掉 <code>offload_optimizer</code> 就是纯 ZeRO-3；把 stage 改成 2 并删去 stage3 开头的几项就是 ZeRO-2。</p>
+<pre class="json" tabindex="0"><code>{
+  "train_micro_batch_size_per_gpu": 2,
+  "gradient_accumulation_steps": 8,
+  "bf16": {"enabled": true},
+  "gradient_clipping": 1.0,
+  "zero_optimization": {
+    "stage": 3,
+    "overlap_comm": true,
+    "contiguous_gradients": true,
+    "reduce_bucket_size": 5e8,
+    "stage3_prefetch_bucket_size": 5e8,
+    "stage3_param_persistence_threshold": 1e6,
+    "offload_optimizer": {"device": "cpu", "pin_memory": true},
+    "stage3_gather_16bit_weights_on_model_save": true
+  }
+}</code></pre>
+<p class="check"><b>对照看</b>全局批 = 2 × 8 × 8 卡 = 128 条。<code>stage3_param_persistence_threshold</code> 以下的小参数（如归一化的 γ）不切分，省掉大量小通信；最后一项让保存时把分片拼成完整的 16 位权重。</p>
+</div>
+</details>
+
+<details class="code">
+<summary><span>配置</span>Megatron：64 卡，TP 8 × PP 4 × DP 2</summary>
+<div class="in">
+<p>与图 31.2 的布局一致：张量并行放机内，流水线跨机，数据并行在最外层。</p>
+<pre tabindex="0"><code>torchrun --nnodes 8 --nproc_per_node 8 pretrain_gpt.py \
+    --tensor-model-parallel-size 8 --sequence-parallel \
+    --pipeline-model-parallel-size 4 --num-layers-per-virtual-pipeline-stage 2 \
+    --use-distributed-optimizer --overlap-grad-reduce --overlap-param-gather \
+    --micro-batch-size 1 --global-batch-size 1024 \
+    --bf16 --use-flash-attn --recompute-granularity selective \
+    --clip-grad 1.0 --ckpt-format torch_dist --async-save</code></pre>
+<p class="check"><b>对照看</b>数据并行度 = 64 / (8 × 4) = 2，每个数据并行组每步要跑 1024 / 2 = 512 个微批，远多于流水线级数 4，气泡很小。<code>--num-layers-per-virtual-pipeline-stage</code> 打开交错调度，进一步压缩气泡（第 31 章）。</p>
+</div>
+</details>
+
+<details class="code">
+<summary><span>配置</span>veRL：GRPO，训练用 FSDP，生成用 vLLM</summary>
+<div class="in">
+<p>单机 8 卡共置（第 33 章）：同一批卡轮流生成和训练。</p>
+<pre tabindex="0"><code>python3 -m verl.trainer.main_ppo \
+    algorithm.adv_estimator=grpo \
+    data.train_batch_size=1024 \
+    actor_rollout_ref.model.path=Qwen/Qwen3-8B \
+    actor_rollout_ref.model.enable_gradient_checkpointing=True \
+    actor_rollout_ref.actor.strategy=fsdp \
+    actor_rollout_ref.actor.ppo_mini_batch_size=256 \
+    actor_rollout_ref.actor.use_kl_loss=True \
+    actor_rollout_ref.actor.kl_loss_coef=0.001 \
+    actor_rollout_ref.rollout.name=vllm \
+    actor_rollout_ref.rollout.n=8 \
+    actor_rollout_ref.rollout.tensor_model_parallel_size=2 \
+    actor_rollout_ref.rollout.gpu_memory_utilization=0.6 \
+    trainer.n_gpus_per_node=8 trainer.nnodes=1</code></pre>
+<p class="check"><b>对照看</b>每步 1024 道题 × 每题 8 条 = 8192 条回答，按 256 道题一个小批次更新 4 次。<code>gpu_memory_utilization</code> 是生成阶段 vLLM 可占的显存比例，训练阶段要把它腾出来，所以共置时不能设得太高。</p>
+</div>
+</details>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>DeepSpeed ZeRO-3 和 FSDP 有什么区别？</dt><dd>思想相同，都是参数、梯度、优化器状态全分片，用到时临时收集。FSDP 是 PyTorch 原生的，按模块划分通信单元，FSDP2 基于 DTensor 对每个参数按第 0 维切分，和 PyTorch 的其他并行方式组合更自然。DeepSpeed 由配置文件驱动，对模型代码侵入少，卸载（CPU / NVMe）和 ZeRO++ 等功能更全。</dd>
+<dt>训练吞吐上不去，怎么排查？</dt><dd>先算 MFU 看差多少，再用 torch.profiler 或 Nsight Systems 看时间线：计算流上的空隙通常是通信没藏住（开重叠、调桶大小、换 HSDP）、数据加载跟不上、或者 CPU 端调度开销大（小算子多，用 torch.compile 或融合算子）。微批太小时矩阵乘效率低；填充多时用序列打包；重计算开得过多也会白白多算。</dd>
+<dt>序列打包要注意什么？</dt><dd>把多条短样本拼成一条长序列能去掉填充，但必须让注意力只在同一文档内部做（varlen FlashAttention 传入每条文档的边界，或块对角掩码），位置编号也要按文档重新从 0 开始；否则样本之间互相「看见」，相当于污染了训练数据。损失按全局有效 token 数归一化。</dd>
+<dt>检查点为什么要分片、异步保存？</dt><dd>几百 B 的模型连同优化器状态有数 TB，集中到一张卡再写盘既放不下也太慢。分片检查点让每张卡只写自己的那份，异步保存先把数据拷到内存就继续训练、后台写盘。分片格式通常还能在加载时换一种并行布局（比如训练用 TP 8，评测用 TP 2）。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c33" data-toc="33|RL 训练系统" data-tag="必会">
+<header><div class="chno">第 33 章 <span class="badge must">必会</span></div>
 <h3 class="title">强化学习训练为什么比预训练难做得快？</h3></header>
 <p class="lead">预训练只有一种计算：前向加反向。RL 每一轮先要让模型自己生成回答（推理），再打分、算概率、训练，最后把新权重送回去生成下一批。两种计算的最优系统完全不同，还要在同一批卡上来回切换。下面沿着第 13 章的一轮 GRPO 看时间花在哪里。</p>
 
@@ -96,7 +217,7 @@ for m in [1, 8, 16]:
 <li data-t="权重同步"><p>每轮都要把新权重从训练布局转成推理布局发过去，模型越大越不能忽略。</p></li>
 <li data-t="异步"><p>数据来自稍旧的策略时，重要性比率和裁剪负责修正；要限制最大落后步数。</p></li>
 </ol>
-<figcaption><b>图 31.1</b>一轮 GRPO 的系统视角。回答长度按对数正态分布在浏览器里随机生成，各阶段耗时为示意。</figcaption>
+<figcaption><b>图 33.1</b>一轮 GRPO 的系统视角。回答长度按对数正态分布在浏览器里随机生成，各阶段耗时为示意。</figcaption>
 </figure>
 
 <details class="code">

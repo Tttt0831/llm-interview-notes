@@ -1,11 +1,11 @@
 <div class="partHead" id="p6" data-name="Ⅵ　训练与推理系统">
   <div class="pn">第六部分</div>
   <h2>训练与推理系统（Infra）：模型怎样在很多张卡上训起来、跑起来</h2>
-  <p>前面每一章都假设「一张卡算得下」。真实的模型一张卡连参数加优化器都放不下，训练要用几十到上万张卡。这一部分先算清楚显存都花在哪，再看四种切法：数据并行（含 ZeRO）、张量并行、流水线并行、专家并行，以及它们怎样摆到机器上；最后看强化学习训练特有的系统问题。所有数字仍按本书模型和同系列模型的公开配置计算。推理侧的系统（分页缓存、连续批处理、量化、投机解码）见第 25、26 章。</p>
+  <p>前面每一章都假设「一张卡算得下」。真实的模型一张卡连参数加优化器都放不下，训练要用几十到上万张卡。这一部分先算清楚显存都花在哪，再看四种切法：数据并行（含 ZeRO）、张量并行、流水线并行、专家并行，以及它们怎样摆到机器上；然后把这些切法和混合精度、梯度累积、重计算、通信重叠等常用方法对应到 DeepSpeed、FSDP、Megatron 的具体开关；最后看强化学习训练特有的系统问题。所有数字仍按本书模型和同系列模型的公开配置计算。推理侧的系统（分页缓存、连续批处理、量化、投机解码）见第 26、27 章。</p>
 </div>
 
-<section class="ch" id="c27" data-toc="27|显存账本与混合精度" data-tag="必会">
-<header><div class="chno">第 27 章 <span class="badge start">起点</span><span class="badge must">必会</span></div>
+<section class="ch" id="c28" data-toc="28|显存账本与混合精度" data-tag="必会">
+<header><div class="chno">第 28 章 <span class="badge start">起点</span><span class="badge must">必会</span></div>
 <h3 class="title">一个 2B 的模型，训练时为什么要 30 GB 以上的显存？</h3></header>
 <p class="lead">推理只需要放下权重；训练还要放下梯度、优化器状态和前向时留下的激活。混合精度下每个参数固定占 16 字节，激活则随序列长度增长。下图一项项加上去，可以切换模型大小、序列长度和激活的处理方式。</p>
 
@@ -17,7 +17,7 @@
 <li data-t="激活"><p>前向的中间结果要留到反向用，随序列长度增长；注意力分数一项随长度平方增长，FlashAttention 不存它。</p></li>
 <li data-t="重计算"><p>只存每层的输入，反向时重算这一层：激活大幅减少，计算多约三分之一。</p></li>
 </ol>
-<figcaption><b>图 27.1</b>训练显存的组成。每参数 16 字节按混合精度 + Adam 计算；激活按 Megatron 论文的估算公式（标准 GPT 结构、批大小 1），对 SwiGLU、GQA 只作量级参考。</figcaption>
+<figcaption><b>图 28.1</b>训练显存的组成。每参数 16 字节按混合精度 + Adam 计算；激活按 Megatron 论文的估算公式（标准 GPT 结构、批大小 1），对 SwiGLU、GQA 只作量级参考。</figcaption>
 </figure>
 
 <details class="code">
@@ -35,6 +35,41 @@ print(persistent / 1e9)              <span class="c"># 27.52</span></code></pre>
 </div>
 </details>
 
+
+<p>显存账本之外，一次参数更新还牵涉好几个容易出错的环节：前向反向用什么精度、更新为什么要在 FP32 上做、显存不够时怎样用梯度累积凑出大批次、梯度裁剪在多卡上怎样算。下图把一个训练步从头走一遍，表格和舍入都是在浏览器里按各浮点格式真实计算的。</p>
+
+<figure class="anim" data-fig="trainStep"><div class="stage"></div>
+<ol class="cap">
+<li data-t="一步的流程"><p>取微批 → 前向 → 反向，重复 k 次把梯度累加起来；然后同步梯度、裁剪、在 FP32 主权重上做优化器步，再转回 BF16 供下一步前向使用。</p></li>
+<li data-t="浮点格式"><p>BF16 的指数位和 FP32 一样多，范围相同、精度低；FP16 精度略高但范围小；FP8 两种格式分别用于前向和反向。橙色数字表示存进去后已经不是原值。</p></li>
+<li data-t="FP32 主权重"><p>同一个权重用三种方式更新 300 步：小于半格的更新在 BF16 里被直接舍掉。</p></li>
+<li data-t="损失缩放"><p>FP16 范围太小，小梯度会下溢成 0；先放大损失再除回来，是 FP16 混合精度的必需步骤。</p></li>
+<li data-t="梯度累积"><p>显存只够放小批次时，连续跑几个微批再更新一次；前几个微批不做梯度同步。</p></li>
+<li data-t="全局范数裁剪"><p>梯度分布在多张卡上时，范数必须先汇总再裁剪。</p></li>
+</ol>
+<figcaption><b>图 28.2</b>一个训练步的组成。各格式的数值、舍入和裁剪系数在浏览器里真实计算；BF16、FP16、FP8 按 IEEE 式舍入到最近值模拟。</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>伪代码</span>混合精度 + 梯度累积 + 全局裁剪的训练循环（PyTorch DDP）</summary>
+<div class="in">
+<p>autocast 下参数本身保持 FP32（就是主权重），矩阵乘时临时转成 BF16；no_sync 必须把 backward 包进去，否则梯度照样每个微批同步一次。</p>
+<pre tabindex="0"><code>for batch in loader:
+    micro = batch.chunk(k)                          <span class="c"># 梯度累积：k 个微批</span>
+    for i, mb in enumerate(micro):
+        ctx = model.no_sync() if i &lt; k - 1 else nullcontext()
+        with ctx:
+            with torch.autocast("cuda", dtype=torch.bfloat16):
+                loss = model(mb).loss / k            <span class="c"># 除以 k 才是平均</span>
+            loss.backward()                          <span class="c"># 最后一个微批才 all-reduce</span>
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    optimizer.step()                                 <span class="c"># FP32 参数 + Adam 的 m、v</span>
+    optimizer.zero_grad(set_to_none=True)
+    scheduler.step()</code></pre>
+<p class="check"><b>对照看</b>用 FP16 时再加 <code>scaler = torch.amp.GradScaler()</code>：<code>scaler.scale(loss).backward()</code>，裁剪前 <code>scaler.unscale_(optimizer)</code>，最后 <code>scaler.step(optimizer); scaler.update()</code>。裁剪必须在 unscale 之后，否则阈值作用在放大后的梯度上。</p>
+</div>
+</details>
+
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
 <dt>为什么用 BF16 而不是 FP16？</dt><dd>BF16 的指数位和 FP32 一样多（8 位），表示范围相同，梯度不容易上溢或下溢，不需要 FP16 那样的损失缩放（loss scaling）；代价是尾数只有 7 位，精度较低，所以更新仍在 FP32 主权重上做。</dd>
 <dt>FP8 训练省在哪里？</dt><dd>矩阵乘法的输入用 FP8，算力翻倍、激活和通信减半。难点是范围太小，需要细粒度的缩放：DeepSeek-V3 对激活按 1 × 128、对权重按 128 × 128 的块各取一个 scale，并在更高精度里累加。主权重和优化器状态仍是 FP32 或 BF16。</dd>
@@ -42,8 +77,8 @@ print(persistent / 1e9)              <span class="c"># 27.52</span></code></pre>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c28" data-toc="28|数据并行与 ZeRO" data-tag="必会">
-<header><div class="chno">第 28 章 <span class="badge must">必会</span></div>
+<section class="ch" id="c29" data-toc="29|数据并行与 ZeRO" data-tag="必会">
+<header><div class="chno">第 29 章 <span class="badge must">必会</span></div>
 <h3 class="title">8 张卡一起训练，梯度怎样合起来？每张卡非得存一整份模型吗？</h3></header>
 <p class="lead">数据并行最简单：每张卡一份完整的模型，吃不同的数据，反向后把梯度求平均。求平均这一步叫 all-reduce，下面先用 4 张卡、4 个数把环形 all-reduce 一步步算出来。</p>
 
@@ -55,7 +90,7 @@ print(persistent / 1e9)              <span class="c"># 27.52</span></code></pre>
 <li data-t="代价"><p>每张卡只发送约 2 倍梯度大小的数据，与卡数几乎无关。</p></li>
 <li data-t="与反向重叠"><p>梯度按桶分批 all-reduce，后面层的通信和前面层的计算同时进行。</p></li>
 </ol>
-<figcaption><b>图 28.1</b>环形 all-reduce。4 个数代表切成 4 块的整份梯度；每一步在浏览器里实时模拟。带宽按 H100 的 NVLink 与 400 Gb/s 网卡估算。</figcaption>
+<figcaption><b>图 29.1</b>环形 all-reduce。4 个数代表切成 4 块的整份梯度；每一步在浏览器里实时模拟。带宽按 H100 的 NVLink 与 400 Gb/s 网卡估算。</figcaption>
 </figure>
 
 <details class="code">
@@ -80,7 +115,7 @@ global_grad = concat(shards, dim=0)</code></pre>
 <li data-t="ZeRO-2"><p>再切梯度：用 reduce-scatter 代替 all-reduce，每张卡只收自己负责的那份梯度。通信量不变。</p></li>
 <li data-t="ZeRO-3 / FSDP"><p>参数也切：用到某一层时临时 all-gather，算完就释放。通信量增加一半，显存随卡数线性下降。</p></li>
 </ol>
-<figcaption><b>图 28.2</b>DDP 与 ZeRO 三个阶段的显存与通信。每卡显存只计参数、梯度、优化器状态，按 16 字节 / 参数计算。</figcaption>
+<figcaption><b>图 29.2</b>DDP 与 ZeRO 三个阶段的显存与通信。每卡显存只计参数、梯度、优化器状态，按 16 字节 / 参数计算。</figcaption>
 </figure>
 
 <details class="code">
@@ -96,8 +131,35 @@ global_grad = concat(shards, dim=0)</code></pre>
 </div>
 </details>
 
+
+<p>ZeRO-3 / FSDP 的通信是逐层发生的：前向算到第 i 层时先 all-gather 这一层的完整参数，算完就释放；反向时再收集一次，算完梯度立刻 reduce-scatter 回各自的分片。框架让这些通信尽量藏在计算后面，并提供几种布局来适配机器拓扑。下图按 H100 的峰值算力与链路带宽，逐层排出一步的时间线。</p>
+
+<figure class="anim" data-fig="fsdpOverlap"><div class="stage"></div>
+<ol class="cap"><li data-t=""><p>切换模型、布局和每卡 token 数。上下两条时间线同一比例：上面先收集再计算，下面边算这一层边收集下一层。红线是一步结束的时刻。</p></li></ol>
+<figcaption><b>图 29.3</b>FSDP / ZeRO-3 一步的时间线。计算按 H100 BF16 峰值 989 TFLOPS 的 50% 估算，每层计算量按 2 × 参数量 × token 数（反向加倍），不计注意力的平方项；机内按 NVLink 450 GB/s、机间按每卡 400 Gb/s 网卡估算；HSDP 为机内分片、机间复制。</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>伪代码</span>FSDP2：逐层分片、混合精度、HSDP</summary>
+<div class="in">
+<p>PyTorch 2.6 以后的写法。每个 Transformer 层单独 <code>fully_shard</code>，用到时收集、算完释放；传二维的设备网格就是 HSDP。</p>
+<pre tabindex="0"><code>from torch.distributed.device_mesh import init_device_mesh
+from torch.distributed.fsdp import fully_shard, MixedPrecisionPolicy
+
+mesh = init_device_mesh("cuda", (8, 8), mesh_dim_names=("replicate", "shard"))
+mp = MixedPrecisionPolicy(param_dtype=torch.bfloat16, reduce_dtype=torch.float32)
+for layer in model.layers:
+    fully_shard(layer, mesh=mesh, mp_policy=mp)      <span class="c"># 一层一个通信单元</span>
+fully_shard(model, mesh=mesh, mp_policy=mp)          <span class="c"># 嵌入、输出头等剩余参数</span>
+optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4)</code></pre>
+<p class="check"><b>对照看</b>只传一维网格 <code>init_device_mesh("cuda", (64,))</code> 就是 64 卡全分片。<code>reshard_after_forward=False</code> 让参数在前向后不释放，反向少一次 all-gather，显存介于 ZeRO-2 和 ZeRO-3 之间。DeepSpeed 里对应的开关是 <code>overlap_comm</code>、<code>stage3_prefetch_bucket_size</code>，以及 ZeRO++ 的 <code>zero_hpz_partition_size</code>（机内二级分片）。</p>
+</div>
+</details>
+
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
 <dt>ZeRO-3 和张量并行都把参数切到多卡，区别是什么？</dt><dd>ZeRO-3 切的是「存储」：计算前把整层参数收集回来，每张卡仍然算完整的一层，只是数据不同。张量并行切的是「计算」：每张卡只算一层的一部分，结果要合并。ZeRO-3 的通信量与参数量成正比，张量并行与激活量成正比；前者适合跨机器的数据并行维度，后者需要机内高速互联。</dd>
+<dt>FSDP 的「单元」切多大合适？</dt><dd>一般一个 Transformer 层一个单元。单元太大（比如整个模型一个），收集时要临时放下全部参数，ZeRO-3 就失去意义；太小则每次通信的数据量小、次数多，带宽用不满、启动开销占比高。DeepSpeed 用桶大小（<code>reduce_bucket_size</code>、<code>stage3_prefetch_bucket_size</code>）控制同一件事。</dd>
+<dt>ZeRO++ 改进了什么？</dt><dd>针对跨机通信：hpZ 在每台机器内再存一份完整的参数分片，反向时的 all-gather 只走机内（思路同 HSDP）；qwZ 把前向 all-gather 的权重量化成 int8；qgZ 把梯度 reduce-scatter 量化成 int4。三者合起来跨机通信量降到约四分之一。</dd>
 <dt>全局批大小怎么算？</dt><dd>全局批 = 每卡微批大小 × 梯度累积步数 × 数据并行度。加卡时保持全局批不变就要减少累积步数；全局批变了，学习率通常也要跟着调。</dd>
 </dl></div></details>
 </section>

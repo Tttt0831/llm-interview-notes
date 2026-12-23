@@ -1,0 +1,58 @@
+<div class="partHead" id="p7" data-name="试验台">
+  <div class="pn">试验台</div>
+  <h2>动手搭一个模型：少装一个组件会怎样</h2>
+  <p>把组件拖进结构图，搭出一个语言模型或视觉语言模型，在浏览器里真的训练它：看训练曲线，看训练前后的矩阵和输出。再拿掉一个组件重新训练，对照完整模型，看曲线和输出哪里出了问题、为什么。</p>
+</div>
+
+<section class="ch" id="lab" data-toc="T1|搭模型、训练、对照">
+<header><div class="chno">试验台 1</div>
+<h3 class="title">搭模型、训练、对照</h3></header>
+<p class="lead">模型只有 8 维宽、2 层、2 个头，训练几百步，几秒钟就能跑完；但每一步都是真实的前向、反向传播和 Adam 更新，图里的矩阵直接取自模型参数和前向结果。</p>
+<p>两个任务：<b>语言模型</b>学 12 首五言绝句（静夜思、春晓、登鹳雀楼、相思、鹿柴、江雪、寻隐者不遇、悯农、竹里馆、宿建德江、夜宿山寺、鸟鸣涧），每次从某首诗的随机位置截 12 个字，用前 11 个字逐个预测下一个字；<b>VLM</b> 看一张猫或狗的照片（每次随机裁剪、翻转、调亮度），在「图里的动物叫声是」之后答「喵」或「汪」。</p>
+<figure class="anim" data-fig="lab"><div class="stage"></div>
+<ol class="cap"><li data-t=""></li></ol>
+<figcaption><b>图 T1.1</b>试验台。左边是组件，中间是结构图，右边是训练曲线；下面是训练前后的对照，以及缺了组件时的诊断。曲线、矩阵、输出都是浏览器里现场训练的结果，同样的设置每次结果相同。</figcaption>
+</figure>
+<div class="box"><b class="h">建议的玩法</b><ol>
+<li>点「全部装上」，再点「开始训练」，先看完整模型：训练、评测 loss 一起下降，续写出原诗。</li>
+<li>拿掉「因果掩码」重新训练：训练 loss 降到接近 0，评测 loss 却越来越高，续写变成乱码。</li>
+<li>拿掉「自注意力」：两条曲线一起停在约 0.66 的平台。</li>
+<li>装回去，拿掉「残差连接」，把学习率调到 0.15：完全卡住；换成拿掉「归一化」：中途出现尖峰。</li>
+<li>切到 VLM，拿掉「图文拼接」：准确率停在 50%，答案 loss 停在 ln 2；而整体 loss 看起来很正常。</li>
+<li>VLM 装回去，拿掉「归一化」，学习率 0.15：数值失控，视觉 token 涨到上千，「喵」「汪」的概率都掉到接近 0。</li>
+</ol></div>
+</section>
+
+<section class="ch" id="lab-tab" data-toc="T2|漏加部件对照表">
+<header><div class="chno">试验台 2</div>
+<h3 class="title">漏加部件：现象与原因</h3></header>
+<p class="lead">下表是在默认设置下（学习率 0.03，语言模型 600 步，VLM 300 步）实际跑出的结果；标注了其他学习率的，是换学习率后的结果。</p>
+<table class="t">
+<thead><tr><th>任务</th><th>漏加</th><th>训练曲线</th><th>输出</th><th>原因</th></tr></thead>
+<tbody>
+<tr><td>语言模型</td><td>无（完整）</td><td>训练、评测 loss 一起降到约 0.06</td><td>8 个开头中 7 个续写出原诗</td><td>—</td></tr>
+<tr><td>语言模型</td><td>自注意力</td><td>两条曲线停在约 0.66</td><td>在几个常见搭配之间打转</td><td>每个位置只看得到自己，退化成二元模型；同一个字后面能接多个字，这部分不确定性消不掉</td></tr>
+<tr><td>语言模型</td><td>因果掩码</td><td>训练 loss → 0，评测 loss 升到约 2.8</td><td>乱码</td><td>训练时能看到下一个字，学会的是「抄」；推理时没得抄</td></tr>
+<tr><td>语言模型</td><td>残差连接</td><td>0.03：前期慢，终值约 0.22；0.15：停在约 3.6</td><td>0.03：部分正确；0.15：只输出逗号</td><td>梯度必须穿过每层变换才能回传，学习率大时一开始就被打乱</td></tr>
+<tr><td>语言模型</td><td>归一化</td><td>0.03：与完整模型几乎相同；0.15：第 200 步左右评测 loss 尖峰到约 2.3（完整模型约 0.24），之后回落</td><td>最终基本正常</td><td>各层数值尺度不受控，大学习率下一步更新就可能把激活推得过大</td></tr>
+<tr><td>语言模型</td><td>位置编码</td><td>与完整模型几乎相同</td><td>正常</td><td>因果掩码下每个位置可见的字数不同，模型能自己推断位置（NoPE）；长上下文、长度外推时仍需要位置编码</td></tr>
+<tr><td>语言模型</td><td>前馈层</td><td>与完整模型几乎相同</td><td>正常</td><td>任务太小，嵌入加注意力的容量已够；真实模型中前馈层存放大部分知识</td></tr>
+<tr><td>语言模型</td><td>词嵌入 / 输出头</td><td colspan="2">无法训练</td><td>没有向量可算 / 输出变不成词表上的概率</td></tr>
+<tr><td>VLM</td><td>无（完整）</td><td>约 100 步后准确率 100%</td><td>猫答「喵」、狗答「汪」</td><td>—</td></tr>
+<tr><td>VLM</td><td>图文拼接</td><td>答案 loss 停在 ln 2 ≈ 0.69，准确率 50%；整体 loss 却低到约 0.08</td><td>对猫和狗给出同一个答案</td><td>图像没进语言模型；其余字都是固定文本，整体 loss 掩盖了问题</td></tr>
+<tr><td>VLM</td><td>连接器</td><td colspan="2">无法训练</td><td>视觉 token 12 维，语言模型 8 维，形状对不上</td></tr>
+<tr><td>VLM</td><td>自注意力</td><td>答案 loss 停在 ln 2，准确率 50%</td><td>对猫和狗给出同一个答案</td><td>视觉 token 进了模型，但没有通路流到回答的位置</td></tr>
+<tr><td>VLM</td><td>残差连接</td><td>答案 loss 停在约 1.4，准确率 50%～75%</td><td>时对时错，概率还分散到别的字上</td><td>每层输出取代输入，经过注意力后各位置被平均，连哪个位置该回答都难以分清</td></tr>
+<tr><td>VLM</td><td>归一化</td><td>0.03：与完整模型几乎相同；0.15：答案 loss 冲到 20 以上，准确率在 0～50% 乱跳（完整模型仍到 100%）</td><td>「喵」「汪」的概率都接近 0，概率给了别的字</td><td>数值尺度失控，大学习率把激活推爆</td></tr>
+<tr><td>VLM</td><td>视觉编码器</td><td>与完整模型几乎相同</td><td>正常</td><td>两张照片颜色差别大，图块各自线性投影就能分开；需要图块间关系的任务才离不开它</td></tr>
+<tr><td>VLM</td><td>因果掩码</td><td>评测 loss 明显高于训练 loss</td><td>准确率仍可很高</td><td>训练时能看到答案字；图像本身也足以给出答案</td></tr>
+</tbody></table>
+<p class="note">「几乎相同」的几行不是试验台的缺陷，而是如实的结果：一个组件有没有用，取决于任务需不需要它。面试中被问到「去掉某个组件会怎样」，好的回答同样要分情况：在什么任务、什么规模、什么学习率下会出问题。</p>
+<div class="box"><b class="h">实现细节</b><ul>
+<li><b>模型</b>：宽 8 维、2 层、每层 2 个注意力头、前馈层 8 → 32 → 8（SiLU）、RMSNorm、可学习的绝对位置编码。VLM 另有切块嵌入（8×8×3 像素 → 12 维）、1 层双向注意力的视觉编码器、两层 MLP 连接器（12 → 16 → 8），16 个视觉 token 拼在文字前面。</li>
+<li><b>训练</b>：交叉熵，Adam，梯度逐元素裁剪到 ±5，学习率余弦衰减到初值的 10%。语言模型每步 32 条、VLM 每步 16 张图。评测一律挡住未来（与推理时条件一致），所以「缺因果掩码」时训练与评测才会分开。</li>
+<li><b>自动求导</b>：页面里一个约 150 行的二维张量反向传播实现，矩阵乘、注意力、RMSNorm、SiLU、交叉熵都手写了反向。</li>
+<li><b>数据</b>：12 首唐诗为公有领域；猫的照片「Tabby cat with blue eyes」（CC0）、狗的照片「Sunny the German Shepherd puppy (2009)」（公有领域），均来自 Wikimedia Commons，缩到 48×48 后随机裁剪成 32×32。</li>
+</ul></div>
+<p class="note">相关组件：<a href="components.html#cp-embed">词嵌入</a>、<a href="components.html#cp-rope">位置编码</a>、<a href="components.html#cp-norm">归一化</a>、<a href="components.html#cp-attn">自注意力</a>、<a href="components.html#cp-mlp">前馈层</a>、<a href="components.html#cp-resid">残差</a>、<a href="components.html#cp-head">输出头</a>、<a href="components.html#cp-patch">切块嵌入</a>、<a href="components.html#cp-merger">连接器</a>、<a href="components.html#cp-splice">图文拼接</a>；训练曲线的更多异常见 <a href="index.html#c3">图 3.3</a>。</p>
+</section>
