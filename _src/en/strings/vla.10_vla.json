@@ -1,0 +1,178 @@
+{
+ "197b1cfd": {
+  "zh": "蓝杯",
+  "en": "cup"
+ },
+ "9d635e67": {
+  "zh": "杯垫",
+  "en": "coaster"
+ },
+ "0c8f9ab2": {
+  "zh": "3 路相机",
+  "en": "3 cameras"
+ },
+ "22e00324": {
+  "zh": "各 224×224",
+  "en": "224×224 each"
+ },
+ "a43c5e2f": {
+  "zh": "400M · 14 像素切块",
+  "en": "400M · 14-px patches"
+ },
+ "171e0896": {
+  "zh": "图像 token",
+  "en": "Image tokens"
+ },
+ "7b06687a": {
+  "zh": "+ 指令",
+  "en": "+ instruction"
+ },
+ "feca3671": {
+  "zh": "把蓝杯放到杯垫上",
+  "en": "put the blue cup on the coaster"
+ },
+ "301275b8": {
+  "zh": "≤ 48 个 token",
+  "en": "≤ 48 tokens"
+ },
+ "233864ce": {
+  "zh": "Gemma 2B · 18 层",
+  "en": "Gemma 2B · 18 layers"
+ },
+ "d225059b": {
+  "zh": "前缀 K/V 缓存",
+  "en": "Prefix K/V cache"
+ },
+ "f6c1b716": {
+  "zh": "18 层",
+  "en": "18 layers"
+ },
+ "0bba77ce": {
+  "zh": "只算一次",
+  "en": "computed once"
+ },
+ "eba011ed": {
+  "zh": "噪声 x<sub>1</sub> ~ N(0, I)",
+  "en": "Noise x<sub>1</sub> ~ N(0, I)"
+ },
+ "0bef8108": {
+  "zh": "+ 时间 t",
+  "en": "+ time t"
+ },
+ "ed876225": {
+  "zh": "MLP 混入每一行",
+  "en": "MLP into each row"
+ },
+ "f51d9c4b": {
+  "zh": "动作专家",
+  "en": "Action expert"
+ },
+ "14673245": {
+  "zh": "300M · 宽 1024",
+  "en": "300M · width 1024"
+ },
+ "70b5ec2e": {
+  "zh": "速度 v",
+  "en": "Velocity v"
+ },
+ "ebc170ef": {
+  "zh": "× 10 步",
+  "en": "× 10 steps"
+ },
+ "2d69c6a4": {
+  "zh": "动作块 x<sub>0</sub>",
+  "en": "Action chunk x<sub>0</sub>"
+ },
+ "80df86ba": {
+  "zh": "前 7 维有效 · 其余补零",
+  "en": "7 dims used · rest 0"
+ },
+ "c3abd22d": {
+  "zh": "反归一化",
+  "en": "Denormalize"
+ },
+ "b1b15583": {
+  "zh": "执行前 25 步",
+  "en": "run first 25 steps"
+ },
+ "0cb8dc26": {
+  "zh": "机械臂",
+  "en": "Robot arm"
+ },
+ "9fd96698": {
+  "zh": "o<sub>t</sub> = ( 3 张图像, 指令, 本体状态 q<sub>t</sub> )",
+  "en": "o<sub>t</sub> = ( 3 images, instruction, proprioceptive state q<sub>t</sub> )"
+ },
+ "a7e0ce76": {
+  "zh": "本体状态是关节角和夹爪开合等读数，各机器人维度不同，统一补零到 32 维。动作也一样：这里前 2 维是末端在桌面上的位移，第 7 维是夹爪，其余为 0。",
+  "en": "The proprioceptive state is readings such as joint angles and gripper opening; its dimension differs across robots, so it is zero-padded to 32. Actions likewise: here the first 2 dims are the end-effector displacement on the table, dim 7 is the gripper, and the rest are 0."
+ },
+ "5755bf45": {
+  "zh": "前缀 = 768 个图像 token + 最多 48 个文字 token，送进 PaliGemma（就是一个 VLM，结构与主线第二部分相同）。前缀只读前缀，不读后面的动作，所以每层的 K、V 可以算一次后缓存。",
+  "en": "Prefix = 768 image tokens + at most 48 text tokens, fed into PaliGemma (just a VLM, with the same structure as Part II of the main handbook). The prefix reads only the prefix, never the actions after it, so each layer's K and V can be computed once and cached."
+ },
+ "f5d3b482": {
+  "zh": "动作块从纯噪声开始：50 行（未来 50 个控制步）× 32 维。流匹配的时间 t 从 1（噪声）走到 0（动作），每一行都混入同一个 t 的嵌入。这里沿用 openpi 代码的约定。",
+  "en": "The action chunk starts from pure noise: 50 rows (the next 50 control steps) × 32 dims. The flow-matching time t goes from 1 (noise) to 0 (action), and every row mixes in the embedding of the same t. This follows the convention of the openpi code."
+ },
+ "0d31ecbf": {
+  "zh": "t = ${fmt(t, 1)}（第 ${10 - k} 步之后）",
+  "en": "t = ${fmt(t, 1)} (after step ${10 - k})"
+ },
+ "9b3ff1fb": {
+  "zh": "拖动看积分过程中的动作块",
+  "en": "Drag to see the action chunk during integration"
+ },
+ "206fe62a": {
+  "zh": "每一步：动作专家读前缀缓存和当前的 x，输出同形状的速度 v，再沿 −v 走 0.1。10 步后噪声变成平滑的动作块。这里假设网络已经学好，所以 v 正好等于 ε − A，中间状态是噪声和动作的线性混合。",
+  "en": "Each step: the action expert reads the prefix cache and the current x, outputs a velocity v of the same shape, then steps 0.1 along −v. After 10 steps the noise becomes a smooth action chunk. The network is assumed fully trained here, so v equals ε − A exactly and the intermediate states are linear blends of noise and action."
+ },
+ "a5cc58f1": {
+  "zh": "训练时用分位数归一化：x̂ = 2(x − q<sub>1%</sub>)/(q<sub>99%</sub> − q<sub>1%</sub>) − 1　→　部署时反过来：x = (x̂ + 1)(q<sub>99%</sub> − q<sub>1%</sub>)/2 + q<sub>1%</sub>",
+  "en": "Training normalizes by quantiles: x̂ = 2(x − q<sub>1%</sub>)/(q<sub>99%</sub> − q<sub>1%</sub>) − 1　→　deployment reverses it: x = (x̂ + 1)(q<sub>99%</sub> − q<sub>1%</sub>)/2 + q<sub>1%</sub>"
+ },
+ "b62c48b3": {
+  "zh": "只执行前一段（这里 25 步）就重新观测、重新推理：动作块让动作连贯，执行一部分再重规划保证反馈及时（第 2 章）。",
+  "en": "Execute only the first part (here 25 steps), then observe and infer again: the chunk keeps motion coherent, and replanning after part of it keeps feedback timely (Chapter 2)."
+ },
+ "917c5145": {
+  "zh": "10 条示范：一半从上面绕，一半从下面绕",
+  "en": "10 demos: half go over the top, half under the bottom"
+ },
+ "b6a6dcf8": {
+  "zh": "均方误差回归：学到条件均值",
+  "en": "MSE regression learns the conditional mean"
+ },
+ "60f0aa7d": {
+  "zh": "生成式策略：每次采样落在一种走法上",
+  "en": "A generative policy lands on one path per sample"
+ },
+ "5c7192ae": {
+  "zh": "MSE 的最优解是 E[a | o]：中点处上下两类的平均 y = ${fmt(mean[T >> 1][1], 1)} cm，正好穿过障碍（y 从 13 到 27）",
+  "en": "The MSE optimum is E[a | o]: at the midpoint, the average of the two groups is y = ${fmt(mean[T >> 1][1], 1)} cm, right through the obstacle (y from 13 to 27)"
+ },
+ "7ce18240": {
+  "zh": "扩散或流匹配学的是整个分布 p(a | o)，采样时先抽噪声，再一步步去噪，结果落在某一个峰上。动作块把一整段一起生成，同一块里不会出现前半段从上面绕、后半段从下面绕。",
+  "en": "Diffusion or flow matching learns the whole distribution p(a | o): sampling draws noise first and denoises step by step, landing on one mode. An action chunk is generated as a whole, so one chunk never goes over the top in its first half and under the bottom in its second."
+ },
+ "6cba322c": {
+  "zh": "第 1 次推理",
+  "en": "Inference 1"
+ },
+ "0bd283ed": {
+  "zh": "第 2 次推理",
+  "en": "Inference 2"
+ },
+ "14c9fc2f": {
+  "zh": "第 3 次推理",
+  "en": "Inference 3"
+ },
+ "3e39630c": {
+  "zh": "控制步（实心 = 实际执行，空心 = 预测了但被新一块替换）",
+  "en": "Control steps (filled = executed, hollow = predicted but replaced by the next chunk)"
+ },
+ "c83555e8": {
+  "zh": "ACT 时间集成：同一时刻有 4 块都预测了它，按 w<sub>i</sub> = exp(−${m}·i) 加权，i = 0 是最早的那块",
+  "en": "ACT temporal ensembling: 4 chunks predict the same moment, weighted by w<sub>i</sub> = exp(−${m}·i), where i = 0 is the oldest chunk"
+ }
+}

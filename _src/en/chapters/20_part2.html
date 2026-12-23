@@ -1,0 +1,69 @@
+<div class="partHead" id="p2" data-name="Ⅱ　Vision-Language Models">
+  <div class="pn">PART II</div>
+  <h2>Vision-language models: replacing the word “kitten” with a photo</h2>
+  <p>In Part I, 「猫」 (cat) was a vector in row 100472 of the vocabulary. This part replaces it with a real photo of a cat: the photo must first become a sequence of 2048-dim vectors before it can enter the same language model. Every colored block and heatmap below comes from Qwen3-VL-2B's real forward pass on this photo.</p>
+</div>
+
+<section class="ch" id="c5" data-toc="5|A minimal VLM: a photo enters the LM" data-tag="起点">
+<header><div class="chno">Chapter 5 <span class="badge start">Start</span><span class="badge must">Core</span></div>
+<h3 class="title">How does a photo become vectors a language model can read? With no vocabulary IDs, how does the model recognize them?</h3></header>
+<p class="lead">Asked 「图中动物的叫声是什么？用一个字回答。」 (“What sound does the animal in the picture make? Answer with one character.”), the model answers 「喵」 (meow) with 99.8%. We follow the 16×16 pixels of the cat's left eye as they become a pixel vector, ViT features and a visual token, and are finally read by the language model. The global pipeline at the top stays visible: each cuboid is a tensor with a thumbnail of the real data on its front face, and the pink band marks this patch's row at every stage.</p>
+
+<figure class="anim" data-fig="vlmFlow">
+<div class="stage"></div>
+<ol class="cap">
+<li data-t="Patchify"><p>The photo is resized to 512×512 and cut into 32×32 patches of 16×16. The pink box is the patch we follow throughout: the cat's left eye.</p></li>
+<li data-t="Flatten"><p>A patch has 16×16 pixels and 3 channels; duplicated into 2 frames, it flattens into 1536 numbers. Nothing is learned yet: the colors on this cuboid's face are the pixels themselves. The eye patch is dark overall, but the blue channel is clearly higher than red (mean 69 vs 24, max 255); the blue eye hides in these 1536 numbers. The 1024 patches stack into a [1024, 1536] matrix.</p></li>
+<li data-t="Patch embed"><p>Each 1536-dim pixel vector is multiplied by the same [1536, 1024] matrix, and a position embedding is added, giving a 1024-dim feature. Now the image is a “one row per token” matrix, just like the token vectors in Chapter 1.</p></li>
+<li data-t="ViT"><p>The 1024 rows pass together through 24 Transformer layers, almost the same as the language-model layers of Chapter 2 but without a causal mask: every patch sees every other patch. Look at the PCA coloring: by layer 11 the features are grouped by part (eyes, nose, ears and background each form a region); by layer 23 most patches become similar again, because each has mixed in information from the whole image.</p></li>
+<li data-t="merger"><p>This is the MLP projector, drawn separately. Each group of 2×2 neighboring patches is normalized and concatenated into 4096 dims, then two fully connected layers reduce it to 2048, exactly the language model's width. Compute it once in full, then repeat for all 256 groups: 1024 patches become 256 visual tokens.</p></li>
+<li data-t="Placeholders"><p>The text is tokenized and looked up as usual. The image first holds its place in the text with 256 &lt;|image_pad|&gt; tokens, which look up 256 identical rows.</p></li>
+<li data-t="Replace"><p>The 256 placeholder rows are replaced, row by row in order, with the 256 visual tokens. The language model only ever receives vectors; IDs are used only to find the positions to replace. This is why visual tokens “need no vocabulary ID”.</p></li>
+<li data-t="Position"><p>M-RoPE gives every token three position coordinates (t, h, w). For a visual token, h and w are its row and column in the 16×16 grid, so the language model knows which visual tokens are vertical neighbors and which are horizontal neighbors.</p></li>
+<li data-t="Read the image"><p>The 278 rows pass through 28 layers together. The heatmap is the attention the last position gives to the 256 visual tokens (average of 16 heads; drag to pick a layer). Two things defy intuition: the total attention on the whole image is only about 1%–20% per layer, most of the rest parks on the attention sink; and what lands on the image concentrates on a few patches, not necessarily the eyes or mouth one would “expect”. Attention maps are not the model's evidence; Chapter 9 uses gradients for attribution instead.</p></li>
+<li data-t="Answer"><p>The last row times the vocabulary matrix: 「喵」 99.8%. From here on it is exactly Chapter 1. Switch to the dog photo and the same question gets 「汪」 (woof).</p></li>
+</ol>
+<figcaption><b>Figure 5.1</b> Real forward pass of Qwen3-VL-2B on a 512×512 photo. Top: global data flow, tensors as cuboids (shape only, not to scale), networks as blocks. Bottom: the computation of the current step; cuboid face colors are real values.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Merging neighboring patches into visual tokens</summary>
+<div class="in">
+<p>Start from the ViT output, restored to a [32, 32, 1024] grid in image coordinates. This shows the final merger only.</p>
+<pre tabindex="0"><code>grid = layer_norm(grid)
+x = grid.reshape(16, 2, 16, 2, 1024)
+x = x.permute(0, 2, 1, 3, 4)       <span class="c"># bring the two in-block axes together</span>
+x = x.reshape(256, 4096)
+visual = linear2(gelu(linear1(x)))
+assert visual.shape == (256, 2048)
+h = embed(input_ids)
+assert image_slots.sum() == len(visual)
+h[image_slots] = visual</code></pre>
+<p class="check"><b>Check</b>The first group should contain the top-left 2×2 block. Concatenating every four patches in row order would treat a horizontal strip as a square. If the upstream code already ordered the groups, skip the reshuffle.</p>
+</div>
+</details>
+
+<div class="box"><b class="h">Three takeaways from this chapter</b>
+<ul>
+<li><b>Image → number of tokens</b>: every 32×32 pixels (2×2 patches) become 1 visual token. A 512×512 image gives 256; a 1024×1024 image gives 1024. Doubling the resolution quadruples the token count (Chapter 7).</li>
+<li><b>Visual tokens without IDs</b>: the language model's input is a sequence of vectors to begin with. Lookup is how text enters that sequence and the merger output is how images enter; the two meet before layer 0.</li>
+<li><b>Why it can read them</b>: matching dimensions is only a prerequisite. Alignment training teaches the merger to map visual features into directions the language model understands (Chapter 9), which is why the model can read “cat” out of these vectors.</li>
+</ul></div>
+
+<table class="t">
+<tr><th>Module</th><th>Input → output</th><th>Parameters (this model)</th></tr>
+<tr><td>Patch embedding (Conv3d) + position table</td><td class="num">[1024, 1536] → [1024, 1024]</td><td class="num">1.6 M + 2.4 M</td></tr>
+<tr><td>ViT, 24 layers (initialized from SigLIP2-Large)</td><td class="num">[1024, 1024] → [1024, 1024]</td><td class="num">≈ 300 M</td></tr>
+<tr><td>merger (2×2 merge + 2-layer MLP)</td><td class="num">[1024, 1024] → [256, 2048]</td><td class="num">25 M</td></tr>
+<tr><td>DeepStack merger × 3</td><td class="num">layers 5/11/17 → [256, 2048] each</td><td class="num">3 × 25 M</td></tr>
+<tr><td>Language model (Part I)</td><td class="num">[278, 2048] → next token</td><td class="num">1.7 B</td></tr>
+</table>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>The LLM has no embedding for visual tokens. How does it tell image from text?</dt><dd>It does not need to explicitly. Visual tokens are written into the input sequence directly as vectors, the boundary is marked by &lt;|vision_start|&gt; and &lt;|vision_end|&gt;, and the spatial structure comes from M-RoPE's (h, w) coordinates. During alignment and multimodal training the model learns to interpret the distribution of the merger's output vectors.</dd>
+<dt>Why does the merger do a 2×2 merge before the MLP instead of one MLP per patch?</dt><dd>To cut the token count. 1024 tokens into the language model is too expensive; the 2×2 merge reduces it to 1/4 while packing spatially adjacent information into one vector, losing almost no detail. LLaVA does not merge (one token per patch); InternVL does the same thing with pixel shuffle.</dd>
+<dt>Why is the image duplicated into 2 frames?</dt><dd>The patch layer's convolution kernel spans 2 in time, so images and videos can share one patch layer. Video merges every 2 frames into one temporal block; an image is copied once to make 2 frames.</dd>
+<dt>Is there a causal mask in the ViT?</dt><dd>No. An image has no order, so every patch sees every other patch (bidirectional attention). Causal masks are used only in the language model, where visual tokens obey the causal mask too.</dd>
+<dt>Is the ViT's position encoding the same as the language model's?</dt><dd>No. Inside the ViT there is both a learned absolute position table (interpolated to the grid) and 2D RoPE; once inside the language model, visual tokens use M-RoPE's (t, h, w) coordinates. The two systems are independent.</dd>
+</dl></div></details>
+</section>

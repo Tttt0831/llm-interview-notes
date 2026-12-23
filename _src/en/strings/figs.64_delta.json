@@ -1,0 +1,126 @@
+{
+ "ebc64ef2": {
+  "zh": "当前 token x<sub>t</sub>",
+  "en": "Current token x<sub>t</sub>"
+ },
+ "04ea2007": {
+  "zh": "W<sub>q</sub>、W<sub>k</sub>、W<sub>v</sub>",
+  "en": "W<sub>q</sub>, W<sub>k</sub>, W<sub>v</sub>"
+ },
+ "64ac0a36": {
+  "zh": "短卷积 · q、k 做 L2 归一化",
+  "en": "short conv · L2-norm q, k"
+ },
+ "f4fde806": {
+  "zh": "k<sub>t</sub>、v<sub>t</sub>",
+  "en": "k<sub>t</sub>, v<sub>t</sub>"
+ },
+ "554f67ad": {
+  "zh": "α<sub>t</sub>、β<sub>t</sub>",
+  "en": "α<sub>t</sub>, β<sub>t</sub>"
+ },
+ "335553dc": {
+  "zh": "门控，由 x<sub>t</sub> 算出",
+  "en": "gates, computed from x<sub>t</sub>"
+ },
+ "9e93bdcc": {
+  "zh": "写入",
+  "en": "Write"
+ },
+ "c56d1aa8": {
+  "zh": "状态 S",
+  "en": "State S"
+ },
+ "acc7c3a0": {
+  "zh": "大小固定，不随长度增长",
+  "en": "fixed size, length-independent"
+ },
+ "f5c38b6a": {
+  "zh": "读出",
+  "en": "Read"
+ },
+ "f163cfa1": {
+  "zh": "上下文长度",
+  "en": "Context length"
+ },
+ "e8f62c33": {
+  "zh": "一条序列的缓存",
+  "en": "Cache for one sequence"
+ },
+ "0c1a5139": {
+  "zh": "全注意力 112 KB/token",
+  "en": "Full attention 112 KB/token"
+ },
+ "f7eda6dd": {
+  "zh": "softmax 注意力：o<sub>t</sub> = Σ<sub>i≤t</sub> softmax<sub>i</sub>(q<sub>t</sub>·k<sub>i</sub>) v<sub>i</sub>",
+  "en": "Softmax attention: o<sub>t</sub> = Σ<sub>i≤t</sub> softmax<sub>i</sub>(q<sub>t</sub>·k<sub>i</sub>) v<sub>i</sub>"
+ },
+ "c84e7337": {
+  "zh": "每生成一个 token，都要和之前所有的 k、v 重新算一遍 softmax，所以必须把它们全部留着：KV 缓存随长度线性增长，每步的计算也随长度增长。视觉 token 很多（尤其是视频）时，这是最大的负担。Qwen3.5 每 4 层只留 1 层这样的注意力，所以每 token 的缓存从 112 KB 降到 12 KB；其余 3 层换成下面的 Gated DeltaNet。",
+  "en": "Every new token recomputes softmax against all previous k, v, so all of them must be kept: the KV cache grows linearly with length, and so does per-step compute. With many visual tokens (especially video) this is the biggest burden. Qwen3.5 keeps such attention in only 1 of every 4 layers, cutting the cache from 112 KB to 12 KB per token; the other 3 layers become the Gated DeltaNet below."
+ },
+ "92a7c7f0": {
+  "zh": "去掉 softmax：o<sub>t</sub> = Σ (q<sub>t</sub>·k<sub>i</sub>) v<sub>i</sub> = (Σ v<sub>i</sub> k<sub>i</sub><sup>T</sup>) q<sub>t</sub> = S<sub>t</sub> q<sub>t</sub>",
+  "en": "Drop softmax: o<sub>t</sub> = Σ (q<sub>t</sub>·k<sub>i</sub>) v<sub>i</sub> = (Σ v<sub>i</sub> k<sub>i</sub><sup>T</sup>) q<sub>t</sub> = S<sub>t</sub> q<sub>t</sub>"
+ },
+ "bb89bd5f": {
+  "zh": "这又是一次结合律：先把所有 v k<sup>T</sup> 加成一个 d<sub>v</sub> × d<sub>k</sub> 的矩阵 S，读的时候乘 q 就行。S 可以逐个 token 累加（S<sub>t</sub> = S<sub>t−1</sub> + v<sub>t</sub>k<sub>t</sub><sup>T</sup>），大小固定：这就是「状态」。把 S 看成一张键值表：写入是把 v 存到 k 这个「地址」，读出是用 q 去查。",
+  "en": "Associativity again: first sum all v k<sup>T</sup> into one d<sub>v</sub> × d<sub>k</sub> matrix S, then reading is just multiplying by q. S accumulates token by token (S<sub>t</sub> = S<sub>t−1</sub> + v<sub>t</sub>k<sub>t</sub><sup>T</sup>) and has a fixed size: this is the “state”. Think of S as a key-value table: writing stores v at “address” k, reading looks up with q."
+ },
+ "4aa21360": {
+  "zh": "用 k<sub>1</sub> 去读：S k<sub>1</sub> = v<sub>1</sub> + (k<sub>2</sub>·k<sub>1</sub>) v<sub>2</sub> = ${f2(rLin)}，不是 v<sub>1</sub> = ${f2(v1)}",
+  "en": "Read with k<sub>1</sub>: S k<sub>1</sub> = v<sub>1</sub> + (k<sub>2</sub>·k<sub>1</sub>) v<sub>2</sub> = ${f2(rLin)}, not v<sub>1</sub> = ${f2(v1)}"
+ },
+ "1290cc16": {
+  "zh": "只加不减：k<sub>2</sub> 和 k<sub>1</sub> 有 0.8 的重叠，写 v<sub>2</sub> 时也污染了 k<sub>1</sub> 的地址。d<sub>k</sub> 维的空间最多只能放 d<sub>k</sub> 个互相正交的键，上下文一长，记忆必然混在一起。",
+  "en": "Only adding, never subtracting: k<sub>2</sub> overlaps k<sub>1</sub> by 0.8, so writing v<sub>2</sub> also contaminates k<sub>1</sub>'s address. A d<sub>k</sub>-dim space holds at most d<sub>k</sub> mutually orthogonal keys; with a long context, memories inevitably mix."
+ },
+ "04d95846": {
+  "zh": "真实 k、v：写入 7 个 token 后，用各自的 k 读回，与原 v 的余弦（键之间平均余弦 ${fmt(meanK, 2)}）",
+  "en": "Real k, v: after writing 7 tokens, read each back with its own k; cosine with the original v (mean cosine between keys ${fmt(meanK, 2)})"
+ },
+ "fdd436fa": {
+  "zh": "借用第 20 层第 13 号头的真实 k、v（128 维）做实验：这些键彼此很像，简单累加之后，用谁的 k 去读，读出来的都差不多是同一个混合，和原来的 v 对不上。",
+  "en": "Experiment with the real k, v (128 dims) of head 13, layer 20: these keys are very similar, so after plain accumulation, whichever k you read with, you get roughly the same mixture, which does not match the original v."
+ },
+ "3f3d5cdb": {
+  "zh": "写 v<sub>2</sub> 前先读：S k<sub>2</sub> = ${f2(old)}，误差 v<sub>2</sub> − S k<sub>2</sub> = ${f2(err)}",
+  "en": "Read before writing v<sub>2</sub>: S k<sub>2</sub> = ${f2(old)}, error v<sub>2</sub> − S k<sub>2</sub> = ${f2(err)}"
+ },
+ "972f4f0d": {
+  "zh": "S ← S + β (v<sub>2</sub> − S k<sub>2</sub>) k<sub>2</sub><sup>T</sup>（β = 1）：再读 k<sub>2</sub> 得 ${f2(rd2)} = v<sub>2</sub>",
+  "en": "S ← S + β (v<sub>2</sub> − S k<sub>2</sub>) k<sub>2</sub><sup>T</sup> (β = 1): reading k<sub>2</sub> again gives ${f2(rd2)} = v<sub>2</sub>"
+ },
+ "811d1e93": {
+  "zh": "delta 规则：不是直接加 v，而是只写入「想存的值」与「这个地址现在读出来的值」之差。写完再读这个键，正好得到 v<sub>2</sub>。代价是旧记忆被部分覆盖：读 k<sub>1</sub> 变成 ${f2(rd1)}。这一步其实是对 ‖S k − v‖² 做了一步梯度下降，β 就是学习率。",
+  "en": "Delta rule: instead of adding v directly, write only the difference between “the value to store” and “what this address currently reads”. Reading this key afterwards gives exactly v<sub>2</sub>. The cost is that old memories are partly overwritten: reading k<sub>1</sub> now gives ${f2(rd1)}. This step is in fact one gradient-descent step on ‖S k − v‖², with β as the learning rate."
+ },
+ "d14c77a8": {
+  "zh": "同样 7 个 token，改用 delta 规则（β = 1）",
+  "en": "The same 7 tokens with the delta rule (β = 1)"
+ },
+ "a919fbf6": {
+  "zh": "最后写入的「“」读回余弦 ${fmt(cD[n - 1], 2)}；越早写入的越被后来的覆盖。记忆总量没变（仍是 128 × 128），但它会主动修正，而不是一味堆叠。",
+  "en": "The last written token 「“」 reads back with cosine ${fmt(cD[n - 1], 2)}; the earlier a token was written, the more later writes overwrite it. Total memory is unchanged (still 128 × 128), but it corrects itself instead of piling up."
+ },
+ "ae092c77": {
+  "zh": "S<sub>t</sub> = α<sub>t</sub> S<sub>t−1</sub> (I − β<sub>t</sub> k<sub>t</sub>k<sub>t</sub><sup>T</sup>) + β<sub>t</sub> v<sub>t</sub>k<sub>t</sub><sup>T</sup>　　α<sub>t</sub> ∈ (0, 1)，由当前 token 算出",
+  "en": "S<sub>t</sub> = α<sub>t</sub> S<sub>t−1</sub> (I − β<sub>t</sub> k<sub>t</sub>k<sub>t</sub><sup>T</sup>) + β<sub>t</sub> v<sub>t</sub>k<sub>t</sub><sup>T</sup>　　α<sub>t</sub> ∈ (0, 1), computed from the current token"
+ },
+ "a884134e": {
+  "zh": "手算 α = 0.5：读 k<sub>2</sub> 仍得 ${f2(rg2)}；读 k<sub>1</sub> 从 ${f2(rd1)} 变成 ${f2(rg1)}，旧内容按 α 衰减",
+  "en": "By hand with α = 0.5: reading k<sub>2</sub> still gives ${f2(rg2)}; reading k<sub>1</sub> goes from ${f2(rd1)} to ${f2(rg1)}, old content decays by α"
+ },
+ "457b754c": {
+  "zh": "门控（来自 Mamba2）给整个状态乘一个衰减系数 α<sub>t</sub>：话题切换时 α 小，快速清空旧记忆；需要长期保留时 α 接近 1。delta 规则负责精确地改写某个地址，门控负责整体遗忘，两者互补，这就是 Gated DeltaNet。训练时用分块并行的算法（chunkwise），和注意力一样能整段并行；推理时逐 token 递推，每步计算和显存都是常数。输出前还有一个门控和 RMSNorm。",
+  "en": "The gate (from Mamba2) multiplies the whole state by a decay α<sub>t</sub>: on a topic switch α is small and old memory is cleared fast; when long-term retention is needed α is near 1. The delta rule rewrites a specific address precisely while the gate forgets wholesale; the two complement each other, and together they are Gated DeltaNet. Training uses a chunkwise parallel algorithm, so whole sequences parallelize like attention; inference recurs token by token with constant compute and memory per step. There is also an output gate and an RMSNorm."
+ },
+ "4921f14c": {
+  "zh": "Qwen3.5-2B 的 24 层（Δ = Gated DeltaNet，F = 全注意力）",
+  "en": "The 24 layers of Qwen3.5-2B (Δ = Gated DeltaNet, F = full attention)"
+ },
+ "da07f0a2": {
+  "zh": "为什么不全换成 DeltaNet？固定大小的状态总有装不下的时候，「原文照抄某个很早的数字」这类精确检索仍要靠全注意力。所以每 4 层留 1 层全注意力兜底，其余 3 层用常数大小的状态，长上下文时显存和速度都接近线性注意力。Qwen3-Next 最先采用这种 3:1 混合，Qwen3.5 沿用。",
+  "en": "Why not replace everything with DeltaNet? A fixed-size state always runs out of room eventually, and exact retrieval such as “copy a number from far back verbatim” still needs full attention. So 1 in every 4 layers keeps full attention as a backstop, while the other 3 use a constant-size state; with long contexts, memory and speed approach those of linear attention. Qwen3-Next introduced this 3:1 hybrid and Qwen3.5 keeps it."
+ }
+}

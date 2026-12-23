@@ -1,0 +1,334 @@
+{
+ "f254ce04": {
+  "zh": "波长（token）",
+  "en": "wavelength (tokens)"
+ },
+ "e28d9ea6": {
+  "zh": "训练长度 32K",
+  "en": "train length 32K"
+ },
+ "55c59f04": {
+  "zh": "目标 128K",
+  "en": "target 128K"
+ },
+ "eff07f99": {
+  "zh": "频率缩放系数",
+  "en": "frequency scale"
+ },
+ "f528d73b": {
+  "zh": "θ<sub>i</sub> = base<sup>−2i/128</sup>，base ≈ 5 × 10<sup>6</sup>　　波长 λ<sub>i</sub> = 2π / θ<sub>i</sub>：${fmt(lam[0], 2)} 到 ${(lam[P - 1]).toExponential(1).replace('e+', ' × 10^')} 个 token",
+  "en": "θ<sub>i</sub> = base<sup>−2i/128</sup>, base ≈ 5 × 10<sup>6</sup>　　wavelength λ<sub>i</sub> = 2π / θ<sub>i</sub>: ${fmt(lam[0], 2)} to ${(lam[P - 1]).toExponential(1).replace('e+', ' × 10^')} tokens"
+ },
+ "fa3b2d6d": {
+  "zh": "这是本模型真实的 64 个旋转频率（第 2 章）。前面的平面转得快，管相邻几个 token 的细节；后面的转得极慢，管远距离。假设训练长度是 32K：从第 ${first} 个平面起，共 ${nLong} 个平面的波长超过 32K，训练中连一整圈都没转完。",
+  "en": "These are this model's real 64 rotation frequencies (Chapter 2). Early planes rotate fast and handle detail between neighboring tokens; later ones rotate extremely slowly and handle long range. Assume a training length of 32K: from plane ${first} on, ${nLong} planes have wavelengths over 32K and never complete a full turn in training."
+ },
+ "da21cc96": {
+  "zh": "≥1 圈",
+  "en": "≥1"
+ },
+ "42cd5a77": {
+  "zh": " 圈",
+  "en": ""
+ },
+ "cbfb537d": {
+  "zh": "旋转平面 i",
+  "en": "rotation plane i"
+ },
+ "706c19cd": {
+  "zh": "最大转角（蓝 = 训练见过，橙 = 推到 128K）",
+  "en": "Max turns (blue: training, orange: 128K)"
+ },
+ "35833292": {
+  "zh": "位置 m 的第 i 个平面转过 m·θ<sub>i</sub>；训练时 m < 32K",
+  "en": "Plane i at position m rotates by m·θ<sub>i</sub>; in training m < 32K"
+ },
+ "aa16204c": {
+  "zh": "直接拿到 128K 上用：后面那些慢平面会转到训练中从没出现过的角度（橙线高于蓝线的部分），注意力分数随之失常，困惑度爆炸。前面的快平面早就转过很多圈了，任何角度都见过，没有问题。所以问题只出在低频平面。",
+  "en": "Used directly at 128K, the slow planes reach angles never seen in training (where orange exceeds blue); attention scores go wrong and perplexity explodes. The fast planes have turned many times already and have seen every angle, so they are fine. The problem lies only in the low-frequency planes."
+ },
+ "9241a29e": {
+  "zh": "位置插值 PI：m → m / s，s = 4　⇔　所有 θ<sub>i</sub> 乘 1/4",
+  "en": "Position interpolation PI: m → m / s, s = 4　⇔　every θ<sub>i</sub> times 1/4"
+ },
+ "1837ce64": {
+  "zh": "128K 被压回 32K 的角度范围，慢平面不再越界。代价是快平面也被压了：相邻两个 token 在第 0 个平面上的角度差从 1 弧度变成 0.25，模型分辨近处位置的能力下降，需要较多的长文本微调才能恢复。",
+  "en": "128K is squeezed back into the angle range of 32K, so slow planes no longer go out of range. The cost is that fast planes are squeezed too: the angle difference between neighboring tokens on plane 0 shrinks from 1 radian to 0.25, so the model resolves nearby positions less well and needs substantial long-text fine-tuning to recover."
+ },
+ "7d362656": {
+  "zh": "NTK-aware：base′ = base · s<sup>d/(d−2)</sup>　⇔　第 i 个平面乘 s<sup>−2i/(d−2)</sup>：第 0 个 ×1，第 63 个 ×${fmt(fNTK[P - 1], 3)}",
+  "en": "NTK-aware: base′ = base · s<sup>d/(d−2)</sup>　⇔　plane i times s<sup>−2i/(d−2)</sup>: plane 0 ×1, plane 63 ×${fmt(fNTK[P - 1], 3)}"
+ },
+ "fceafe55": {
+  "zh": "只改 base：快平面几乎不变（保留近处分辨率），慢平面被压到约 1/4。不微调也能外推一段，所以最早在社区里流行。但中间的平面被「半压缩」，有的仍会转出训练范围。",
+  "en": "Change only the base: fast planes barely change (keeping local resolution), slow planes shrink to about 1/4. It extrapolates somewhat without fine-tuning, which is why it first caught on in the community. But the middle planes are only “half compressed”, and some still rotate out of the training range."
+ },
+ "d8990b39": {
+  "zh": "YaRN：按 r<sub>i</sub> = 32K / λ<sub>i</sub> 分三段：r > ${be} 不变，r < ${al} 压 1/4，中间线性过渡",
+  "en": "YaRN: three bands by r<sub>i</sub> = 32K / λ<sub>i</sub>: r > ${be} unchanged, r < ${al} scaled by 1/4, linear in between"
+ },
+ "e2506d98": {
+  "zh": "再把注意力 logits 乘 (0.1 ln s + 1)² = ${fmt(temp * temp, 3)}（等价于 q、k 各乘 ${fmt(temp, 3)}）",
+  "en": "Then multiply attention logits by (0.1 ln s + 1)² = ${fmt(temp * temp, 3)} (equivalent to scaling q and k each by ${fmt(temp, 3)})"
+ },
+ "58985f4e": {
+  "zh": "在训练长度内转过很多圈的平面完全不动，没转满一圈的平面按 PI 压缩，中间平滑过渡。上下文变长后注意力分布会变平，乘一个温度系数把它重新拉尖。Qwen3 原生 32K，开启 YaRN（factor = 4）到 128K；DeepSeek-V3 用 YaRN 两段扩到 128K。",
+  "en": "Planes that turn many times within the training length stay untouched, planes that never complete a turn are compressed as in PI, and those in between transition smoothly. With longer context the attention distribution flattens, so a temperature factor sharpens it again. Qwen3 is natively 32K and reaches 128K with YaRN (factor = 4); DeepSeek-V3 extends to 128K with YaRN in two stages."
+ },
+ "1a26edf9": {
+  "zh": "其他",
+  "en": "other"
+ },
+ "b60663e4": {
+  "zh": "位置 ${j + 1}",
+  "en": "Position ${j + 1}"
+ },
+ "74c57a55": {
+  "zh": "草稿：${t[g]}",
+  "en": "draft: ${t[g]}"
+ },
+ "27d6a025": {
+  "zh": "q 草稿",
+  "en": "q draft"
+ },
+ "d93ad6a3": {
+  "zh": "p 目标（真实）",
+  "en": "p target (real)"
+ },
+ "39d71aef": {
+  "zh": "这一位的 p 以被拒的草稿为前文，用不上",
+  "en": "p here is conditioned on the rejected draft; unused"
+ },
+ "f0782f99": {
+  "zh": "✓ 接受",
+  "en": "✓ accept"
+ },
+ "21f66589": {
+  "zh": "✗ 拒绝 → 重采样「${t[pickR]}」",
+  "en": "✗ reject → resample 「${t[pickR]}」"
+ },
+ "8ae900a8": {
+  "zh": "前面已拒绝，丢弃",
+  "en": "earlier rejection; discarded"
+ },
+ "b135f01c": {
+  "zh": "一只小猫的叫声是“",
+  "en": "一只小猫的叫声是“"
+ },
+ "27357498": {
+  "zh": "草稿模型",
+  "en": "Draft model"
+ },
+ "99f50f19": {
+  "zh": "小 · 自回归猜 4 个",
+  "en": "small · guesses 4 autoregressively"
+ },
+ "189c683b": {
+  "zh": "目标模型 2B",
+  "en": "Target model 2B"
+ },
+ "f3ffafff": {
+  "zh": "1 次前向验证 4 个位置",
+  "en": "1 forward pass verifies 4 positions"
+ },
+ "c294904a": {
+  "zh": "输出：喵 喵 喵",
+  "en": "Output: 喵 喵 喵"
+ },
+ "6517840d": {
+  "zh": "普通解码：每个 token 一次完整前向，每次都要把约 4.3 GB 权重从显存读一遍",
+  "en": "Plain decoding: one full forward pass per token, each reading about 4.3 GB of weights from memory"
+ },
+ "8eeaaf68": {
+  "zh": "解码时每步只算 1 个 token，GPU 的算力大部分闲着，瓶颈在读权重和 KV 缓存。一次前向算 1 个位置和算 5 个位置，耗时几乎一样。投机解码利用的就是这一点。",
+  "en": "Each decoding step computes only 1 token, so most of the GPU's compute sits idle; the bottleneck is reading weights and the KV cache. A forward pass over 1 position takes almost as long as over 5. Speculative decoding exploits exactly this."
+ },
+ "9b894b09": {
+  "zh": "一个小得多的草稿模型（同词表，比如 0.5B）先自回归地猜 4 个 token，记下每一步的分布 q。草稿很便宜，猜错也没关系。草稿的分布是示意。",
+  "en": "A much smaller draft model (same vocabulary, e.g., 0.5B) first guesses 4 tokens autoregressively, recording its distribution q at each step. Drafting is cheap, and wrong guesses do no harm. The draft distributions are illustrative."
+ },
+ "19639534": {
+  "zh": "目标模型把「前文 + 4 个草稿 token」一次送进去，因果掩码保证第 j 个位置只看到前面的草稿，于是一次前向就得到 4 个位置各自的真实分布 p。这里的 p 是本模型续写这句话时真实的逐步输出。",
+  "en": "The target model takes “context + 4 draft tokens” in one pass; the causal mask ensures position j sees only the drafts before it, so one forward pass gives the true distribution p at all 4 positions. These p are this model's real step-by-step outputs when continuing the sentence."
+ },
+ "816aae19": {
+  "zh": "位置 3 的剩余分布 max(0, p − q) 归一化：${Pd[2].t.map((t, i) => resN[i] > 0 ? `${t} ${fmt(resN[i], 3)}` : null).filter(Boolean).join('，')}；u′ = ${u2} → 「${Pd[2].t[pickR]}」",
+  "en": "Residual at position 3, max(0, p − q) normalized: ${Pd[2].t.map((t, i) => resN[i] > 0 ? `${t} ${fmt(resN[i], 3)}` : null).filter(Boolean).join(', ')}; u′ = ${u2} → 「${Pd[2].t[pickR]}」"
+ },
+ "62f8e308": {
+  "zh": "从左到右逐个检查：以 min(1, p/q) 的概率接受草稿；第一次拒绝时，从 max(0, p − q) 归一化后的分布里重采样一个 token，后面的草稿全部丢弃。可以证明，这样输出的每个 token 恰好服从目标分布 p（接受部分贡献 min(p, q)，重采样部分补上 p − min(p, q)），所以加速不改变结果分布。本例 1 次目标前向得到 3 个 token；若 4 个全被接受，还能从第 5 个位置的 p 免费多采 1 个。",
+  "en": "Check left to right: accept each draft with probability min(1, p/q); at the first rejection, resample one token from max(0, p − q) normalized, and discard all later drafts. One can prove each output token then follows the target distribution p exactly (acceptance contributes min(p, q), resampling makes up p − min(p, q)), so the speedup does not change the output distribution. Here 1 target forward pass yields 3 tokens; if all 4 were accepted, one more could be sampled for free from p at position 5."
+ },
+ "c330b9a4": {
+  "zh": "接受率 α",
+  "en": "acceptance rate α"
+ },
+ "cecb7e98": {
+  "zh": "每次目标前向产出的 token",
+  "en": "tokens per target forward"
+ },
+ "b3324485": {
+  "zh": "E[每次产出] = (1 − α<sup>k+1</sup>) / (1 − α) = ${fmt(Ek(K), 2)}",
+  "en": "E[tokens per pass] = (1 − α<sup>k+1</sup>) / (1 − α) = ${fmt(Ek(K), 2)}"
+ },
+ "7e5071fe": {
+  "zh": "草稿每次成本是目标的 ${pct(c, 0)}：加速 ≈ ${fmt(Ek(K), 2)} / (1 + ${K} × ${c}) = ${fmt(Ek(K) / (1 + K * c), 2)} 倍",
+  "en": "Draft cost per step is ${pct(c, 0)} of the target: speedup ≈ ${fmt(Ek(K), 2)} / (1 + ${K} × ${c}) = ${fmt(Ek(K) / (1 + K * c), 2)}×"
+ },
+ "b306f882": {
+  "zh": "α 是草稿被接受的平均概率，取决于草稿和目标有多像。k 越大，一次可能产出越多，但后面的草稿越容易被丢弃，草稿本身的成本也越高。实际 α 常在 0.6–0.9。",
+  "en": "α is the average probability a draft is accepted, set by how similar draft and target are. Larger k can yield more per pass, but later drafts are more likely to be discarded and drafting itself costs more. In practice α is often 0.6–0.9."
+ },
+ "3c927836": {
+  "zh": "主模型",
+  "en": "Main model"
+ },
+ "e3e5cd59": {
+  "zh": "最后一层隐状态 h<sub>t</sub>",
+  "en": "last-layer hidden state h<sub>t</sub>"
+ },
+ "7a0271c8": {
+  "zh": "头 → token t+1",
+  "en": "head → token t+1"
+ },
+ "322eca4c": {
+  "zh": "MTP 模块",
+  "en": "MTP module"
+ },
+ "fafb8ad2": {
+  "zh": "h<sub>t</sub> + emb(t+1) → 1 个块",
+  "en": "h<sub>t</sub> + emb(t+1) → 1 block"
+ },
+ "c7460173": {
+  "zh": "不用单独的草稿模型：DeepSeek-V3 训练时多接一个 MTP 模块，用主模型的隐状态加上「下一个 token」的嵌入，再预测「下下个 token」，作为额外的训练信号；推理时它就是现成的草稿，报告的接受率 85%–90%，生成速度约 1.8 倍。EAGLE 也在隐状态（特征）层面做草稿，Medusa 则在最后一层上并联多个预测头。",
+  "en": "No separate draft model: DeepSeek-V3 attaches an MTP module during training that takes the main model's hidden state plus the embedding of the “next token” and predicts the “token after next” as an extra training signal; at inference it is a ready-made draft, with a reported acceptance rate of 85%–90% and about 1.8× generation speed. EAGLE also drafts at the hidden-state (feature) level, while Medusa attaches several parallel prediction heads to the last layer."
+ },
+ "a97a1cc1": {
+  "zh": "KV 显存：48 块 × 16 个 token",
+  "en": "KV memory: 48 blocks × 16 tokens"
+ },
+ "d4a407b3": {
+  "zh": "每个请求按最大长度 256 预留连续的 16 块：A 用 ${Math.ceil(70 / B)} 块、B 用 ${Math.ceil(25 / B)} 块、C 用 ${Math.ceil(110 / B)} 块，浪费 ${w} 块（${pct(w / 48, 0)}）",
+  "en": "Each request reserves 16 contiguous blocks for the max length 256: A uses ${Math.ceil(70 / B)} blocks, B ${Math.ceil(25 / B)}, C ${Math.ceil(110 / B)}; ${w} blocks wasted (${pct(w / 48, 0)})"
+ },
+ "1836571d": {
+  "zh": "生成之前不知道会多长，只能按上限预留连续空间。浅色斜纹是被预留却没用上的部分。显存满了，第 4 个请求就进不来，并发数被浪费掉的显存限制住了。",
+  "en": "Before generating, the length is unknown, so contiguous space is reserved for the maximum. Light hatching is reserved but unused. Once memory is full, a 4th request cannot get in: concurrency is capped by wasted memory."
+ },
+ "ee79ab5b": {
+  "zh": "物理块 ${b}",
+  "en": "physical block ${b}"
+ },
+ "4844102b": {
+  "zh": "按块分配，散落在任意位置",
+  "en": "Allocated per block, scattered anywhere"
+ },
+ "a8ce1805": {
+  "zh": "${r.n}（${r.len} 个 token）块表：[${tables[r.n].join(', ')}]，最后一块空 ${Math.ceil(r.len / B) * B - r.len} 格",
+  "en": "${r.n} (${r.len} tokens) block table: [${tables[r.n].join(', ')}]; last block has ${Math.ceil(r.len / B) * B - r.len} empty slots"
+ },
+ "cead65ca": {
+  "zh": "像操作系统的虚拟内存：每个请求有一张块表，把逻辑上第几块映射到物理块。用到哪分到哪，浪费只剩每个请求最后半块，空出 ${NB - p} 块可以接更多请求。注意力核按块表去取 K、V，这就是 vLLM 的 PagedAttention（默认每块 16 个 token）。",
+  "en": "Like virtual memory in an operating system: each request has a block table mapping its logical block numbers to physical blocks. Blocks are allocated as needed, the only waste is half a block at the end of each request, and ${NB - p} freed blocks can take more requests. The attention kernel fetches K and V through the block table: this is vLLM's PagedAttention (16 tokens per block by default)."
+ },
+ "ebcbec51": {
+  "zh": "共享的提示词块（引用计数 8）",
+  "en": "shared prompt block (ref count 8)"
+ },
+ "a72f727d": {
+  "zh": "GRPO 一组 8 个回答（第 13 章）",
+  "en": "A GRPO group of 8 answers (Chapter 13)"
+ },
+ "ee5eac3e": {
+  "zh": "不共享：8 × (3 + 2) = 40 块　　共享提示词：3 + 8 × 2 = ${pr + G * gen} 块",
+  "en": "Unshared: 8 × (3 + 2) = 40 blocks　　Shared prompt: 3 + 8 × 2 = ${pr + G * gen} blocks"
+ },
+ "6f76d2cb": {
+  "zh": "同一个提示词采样 8 次，提示词部分的 K、V 完全相同。块表里让 8 个回答指向同一组物理块（引用计数 8），写到第一个不同的 token 时才复制（写时复制）。多轮对话、Agent 的长系统提示也一样：SGLang 的 RadixAttention 用前缀树在请求之间复用已经算过的前缀。",
+  "en": "Sampling the same prompt 8 times, the prompt's K and V are identical. The block tables point all 8 answers to the same physical blocks (ref count 8) and copy only when writing the first differing token (copy-on-write). Multi-turn chat and long agent system prompts benefit the same way: SGLang's RadixAttention uses a prefix tree to reuse already-computed prefixes across requests."
+ },
+ "2a2dce0a": {
+  "zh": "静态批处理：${Tst} 步，利用率 ${pct(work / (Tst * S), 0)}",
+  "en": "Static batching: ${Tst} steps, utilization ${pct(work / (Tst * S), 0)}"
+ },
+ "ce5411d8": {
+  "zh": "连续批处理：${Tc} 步，利用率 ${pct(work / (Tc * S), 0)}",
+  "en": "Continuous batching: ${Tc} steps, utilization ${pct(work / (Tc * S), 0)}"
+ },
+ "499809d9": {
+  "zh": "8 个请求、4 个槽位，每格是一个解码步。静态批处理要等一批里最长的请求结束才换下一批，斜纹是空等。连续批处理（Orca 提出的按迭代调度）在每个解码步检查，谁结束了马上换新请求进来。它依赖分页的 KV 缓存：请求随时进出，显存也要随时分配和回收。",
+  "en": "8 requests, 4 slots; each cell is one decoding step. Static batching waits for the longest request in a batch before switching batches; hatching is idle waiting. Continuous batching (iteration-level scheduling, proposed by Orca) checks at every decoding step and swaps in a new request as soon as one finishes. It relies on a paged KV cache: requests come and go at any time, so memory must be allocated and freed at any time too."
+ },
+ "6d8ad280": {
+  "zh": "「猫」的 k（第 20 层，真实）",
+  "en": "k of 「猫」 (layer 20, real)"
+ },
+ "053e8272": {
+  "zh": "最大 |x| ${fmt(sx, 2)}<br>中位数 |x| ${fmt(med, 2)}",
+  "en": "max |x| ${fmt(sx, 2)}<br>median |x| ${fmt(med, 2)}"
+ },
+ "0c6534ad": {
+  "zh": "INT8 的误差（色阶 ±1）",
+  "en": "INT8 error (scale ±1)"
+ },
+ "94f7f6a2": {
+  "zh": "平均 |误差| ${fmt(E8.mae, 4)}",
+  "en": "mean |error| ${fmt(E8.mae, 4)}"
+ },
+ "eeec1fb5": {
+  "zh": "INT4 · 整个向量一个 scale 的误差",
+  "en": "INT4 · one scale per vector: error"
+ },
+ "438aca0c": {
+  "zh": "平均 |误差| ${fmt(E4t.mae, 3)}",
+  "en": "mean |error| ${fmt(E4t.mae, 3)}"
+ },
+ "3961869a": {
+  "zh": "INT4 · 每 32 个一组的误差",
+  "en": "INT4 · groups of 32: error"
+ },
+ "a14d945d": {
+  "zh": "平均 |误差| ${fmt(E4g.mae, 3)}",
+  "en": "mean |error| ${fmt(E4g.mae, 3)}"
+ },
+ "a8f48fbd": {
+  "zh": "　",
+  "en": "　"
+ },
+ "0e1f3f95": {
+  "zh": "对称 INT8：scale = max|x| / 127 = ${fmt(Q8.sc[0], 4)}　q = round(x / scale) ∈ [−128, 127]　x̂ = q · scale",
+  "en": "Symmetric INT8: scale = max|x| / 127 = ${fmt(Q8.sc[0], 4)}　q = round(x / scale) ∈ [−128, 127]　x̂ = q · scale"
+ },
+ "a8db09c2": {
+  "zh": "前 6 维：${show8}",
+  "en": "First 6 dims: ${show8}"
+ },
+ "6af5298f": {
+  "zh": "KV 缓存和权重都可以这样存：每个数从 16 位降到 8 位，再附一个 scale。INT8 的误差很小，几乎无损。",
+  "en": "Both the KV cache and the weights can be stored this way: each number goes from 16 bits to 8, plus one scale. INT8 error is tiny, nearly lossless."
+ },
+ "d2e9ba97": {
+  "zh": "INT4 只有 −8 … 7 共 16 个格：scale = ${fmt(sx, 2)} / 7 = ${fmt(Q4t.sc[0], 3)}，比中位数 ${fmt(med, 2)} 还大",
+  "en": "INT4 has only 16 levels, −8 … 7: scale = ${fmt(sx, 2)} / 7 = ${fmt(Q4t.sc[0], 3)}, larger than the median ${fmt(med, 2)}"
+ },
+ "7fcfdd62": {
+  "zh": "这个向量里有少数几个很大的值（离群值），一个 scale 要照顾最大的那个，于是大部分小数值都被量化成 0 或 ±1，平均误差是 INT8 的 ${Math.round(E4t.mae / E8.mae)} 倍。大模型的激活和 K 普遍有这种离群通道。",
+  "en": "This vector has a few very large values (outliers); one scale must accommodate the largest, so most small values quantize to 0 or ±1, and the mean error is ${Math.round(E4t.mae / E8.mae)}× that of INT8. Activations and K in large models commonly have such outlier channels."
+ },
+ "d6aff32d": {
+  "zh": "每 32 个数一个 scale：[${Q4g.sc.map(s => fmt(s, 3)).join(', ')}]　平均误差降到 ${fmt(E4g.mae, 3)}（每个数多摊 16 / 32 = 0.5 位）",
+  "en": "One scale per 32 numbers: [${Q4g.sc.map(s => fmt(s, 3)).join(', ')}]　mean error drops to ${fmt(E4g.mae, 3)} (an extra 16 / 32 = 0.5 bits per number)"
+ },
+ "96714173": {
+  "zh": "分组（group-wise）让离群值只影响自己那一组。权重的 INT4 量化几乎都按组做（常见每组 64 或 128 个）。GPTQ 在此基础上逐列量化，并用二阶信息把误差补偿到还没量化的列上；AWQ 先找出对激活影响大的通道，放大后再量化；SmoothQuant 把激活的离群值按通道「挪」到权重上，让 W8A8 可行。",
+  "en": "Group-wise quantization confines an outlier to its own group. INT4 weight quantization is almost always group-wise (commonly 64 or 128 per group). GPTQ builds on this by quantizing column by column and using second-order information to push the error onto columns not yet quantized; AWQ finds channels with large activation impact and scales them up before quantizing; SmoothQuant “moves” activation outliers per channel onto the weights, making W8A8 feasible."
+ },
+ "4bcd2658": {
+  "zh": "INT4（按组）",
+  "en": "INT4 (grouped)"
+ },
+ "29f5decf": {
+  "zh": "本模型权重约 4.3 GB（BF16），INT4 约 1.2 GB，单张消费级显卡甚至手机都能放下。解码时读权重是瓶颈，权重变小就直接变快。KV 缓存用 FP8 存，每 token 从 112 KB 降到 56 KB。训练端，DeepSeek-V3 用 FP8 做大部分矩阵乘法（细粒度的分块 scale），是第一个公开的超大规模 FP8 训练。",
+  "en": "This model's weights are about 4.3 GB in BF16 and about 1.2 GB in INT4, small enough for a single consumer GPU or even a phone. Reading weights is the decoding bottleneck, so smaller weights are directly faster. Storing the KV cache in FP8 cuts it from 112 KB to 56 KB per token. On the training side, DeepSeek-V3 runs most matrix multiplications in FP8 (with fine-grained block scales), the first public FP8 training at very large scale."
+ }
+}

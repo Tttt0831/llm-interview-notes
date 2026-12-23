@@ -1,0 +1,386 @@
+{
+ "2f0bb123": {
+  "zh": "提示词",
+  "en": "Prompt"
+ },
+ "2eac5f9e": {
+  "zh": "橙球向右落地，弹起一次",
+  "en": "An orange ball lands right and bounces once"
+ },
+ "9e8f42bf": {
+  "zh": "umT5 编码器",
+  "en": "umT5 encoder"
+ },
+ "4894203c": {
+  "zh": "24 层 · 冻结",
+  "en": "24 layers · frozen"
+ },
+ "71f88b34": {
+  "zh": "文本特征",
+  "en": "Text features"
+ },
+ "ae7ef94e": {
+  "zh": "有效约 10 行，其余补零",
+  "en": "≈ 10 real rows, rest zero"
+ },
+ "de494437": {
+  "zh": "噪声等级",
+  "en": "Noise level"
+ },
+ "57d20b16": {
+  "zh": "时间 MLP",
+  "en": "Time MLP"
+ },
+ "8fa2cdfc": {
+  "zh": "正弦编码 → 6 组",
+  "en": "sinusoidal → 6 groups"
+ },
+ "7bdd6903": {
+  "zh": "调制参数",
+  "en": "Modulation"
+ },
+ "2c2bcd1f": {
+  "zh": "缩放 · 平移 · 门控 × 2",
+  "en": "scale · shift · gate × 2"
+ },
+ "af58bf5a": {
+  "zh": "潜变量 z<sub>0</sub>",
+  "en": "Latent z<sub>0</sub>"
+ },
+ "53b99cb6": {
+  "zh": "图中只画 1 个通道",
+  "en": "only 1 channel drawn"
+ },
+ "2a07e003": {
+  "zh": "噪声 z<sub>1</sub> ~ N(0, I)",
+  "en": "Noise z<sub>1</sub> ~ N(0, I)"
+ },
+ "4be8688f": {
+  "zh": "视频 token",
+  "en": "Video tokens"
+ },
+ "f711478b": {
+  "zh": "30 层 · 读文本",
+  "en": "30 layers · reads text"
+ },
+ "e57fff6b": {
+  "zh": "还原成潜变量形状",
+  "en": "back to latent shape"
+ },
+ "087a55e2": {
+  "zh": "× 50 步",
+  "en": "× 50 steps"
+ },
+ "c8b67f40": {
+  "zh": "VAE 解码器",
+  "en": "VAE decoder"
+ },
+ "c8bd43d9": {
+  "zh": "时间 ×4 · 空间 ×8",
+  "en": "time ×4 · space ×8"
+ },
+ "fa4e33b6": {
+  "zh": "视频",
+  "en": "Video"
+ },
+ "4c91c363": {
+  "zh": "橙|球|向|右|落|地|，|弹|起|一次|</s>",
+  "en": "An|orange|ball|lands|to|the|right|,|bounces|once|</s>"
+ },
+ "45ba5386": {
+  "zh": "（切分只是示意）",
+  "en": "(segmentation is illustrative)"
+ },
+ "6b4dabc4": {
+  "zh": "umT5 是多语言 T5 的编码器（24 层，宽 4096）。每个 token 得到一个 4096 维向量，超出实际长度的位置补零到 512 行。它只算一次，后面 50 步去噪都读同一份文本特征；进入 DiT 前再由一个小 MLP 投影到 1536 维。",
+  "en": "umT5 is the encoder of multilingual T5 (24 layers, width 4096). Each token gets a 4096-dim vector, and positions beyond the actual length are zero-padded to 512 rows. It runs only once, and all 50 denoising steps read the same text features; before entering the DiT a small MLP projects them to 1536 dims."
+ },
+ "5625fe31": {
+  "zh": "T′ = 1 + (17 − 1) / 4 = 5　　H′ = 128 / 8 = 16　　W′ = 192 / 8 = 24　　→　z<sub>1</sub> 形状 [16, 5, 16, 24]，共 30,720 个数",
+  "en": "T′ = 1 + (17 − 1) / 4 = 5　　H′ = 128 / 8 = 16　　W′ = 192 / 8 = 24　　→　z<sub>1</sub> has shape [16, 5, 16, 24], 30,720 numbers in all"
+ },
+ "3c6147f6": {
+  "zh": "推理时没有真实视频，只知道要生成的尺寸。按 VAE 的压缩规则算出潜变量形状，直接在这个形状上抽高斯噪声；随机种子决定这一块噪声，因而决定最终的视频。下一章解释 4 和 8 这两个倍数的来历。",
+  "en": "Inference has no real video, only the size to generate. Compute the latent shape from the VAE's compression rules and draw Gaussian noise directly in that shape; the random seed determines this block of noise and hence the final video. The next chapter explains where the factors 4 and 8 come from."
+ },
+ "e0cf614b": {
+  "zh": "每个 token = 1 × 2 × 2 个潜格 × 16 通道 = 64 个数　→　线性投影到 1536 维　　N = 5 × (16/2) × (24/2) = 480",
+  "en": "Each token = 1 × 2 × 2 latent cells × 16 channels = 64 numbers　→　linear projection to 1536 dims　　N = 5 × (16/2) × (24/2) = 480"
+ },
+ "5046a458": {
+  "zh": "实现上是一个核与步长都为 (1, 2, 2) 的 3D 卷积，一次完成取块和投影。480 个 token 就是 Transformer 的序列：之后的计算量主要由它决定。",
+  "en": "In practice this is a 3D convolution with kernel and stride both (1, 2, 2), which extracts the blocks and projects them in one go. The 480 tokens are the Transformer's sequence, and they dominate all later compute."
+ },
+ "885c32fc": {
+  "zh": "每层：自注意力（480 个视频 token 互相看）→ 交叉注意力（读 512 行文本）→ 前馈；σ 决定每层的缩放、平移和门控",
+  "en": "Each layer: self-attention (480 video tokens look at each other) → cross-attention (reads 512 text rows) → feed-forward; σ sets each layer's scale, shift and gate"
+ },
+ "891f66b3": {
+  "zh": "这里的尺寸取 Wan2.1-T2V-1.3B：宽 1536、30 层、12 个头（每头 128 维）。最后一层后由输出头把每个 token 投回 64 个数，再拼回 [16, 5, 16, 24]。DiT 的输出不是视频，而是「当前这块潜变量该往哪个方向改」，即速度 v。",
+  "en": "Sizes here follow Wan2.1-T2V-1.3B: width 1536, 30 layers, 12 heads (128 dims each). After the last layer the output head projects each token back to 64 numbers, which are reassembled into [16, 5, 16, 24]. The DiT outputs not a video but “which direction the current latent should change”, i.e. the velocity v."
+ },
+ "46fb30ff": {
+  "zh": "第 ${i} 步后　σ = ${fmt(s, 3)}",
+  "en": "After step ${i}　σ = ${fmt(s, 3)}"
+ },
+ "e9bfbe1d": {
+  "zh": "拖动看去噪过程",
+  "en": "Drag to see denoising"
+ },
+ "45d38b16": {
+  "zh": "σ 从 1（纯噪声）降到 0（干净），步长为负。网格用 shift = 5 拉向高噪声一端（第 3 章）：前 25 步 σ 只从 1 降到 0.83。这里假设网络已学好，v 恰为 ε − z<sub>0</sub>，所以中间状态是噪声和潜变量的线性混合。",
+  "en": "σ goes from 1 (pure noise) to 0 (clean), with negative steps. The grid is pulled toward the high-noise end with shift = 5 (Chapter 3): in the first 25 steps σ only drops from 1 to 0.83. The network is assumed fully trained here, so v is exactly ε − z<sub>0</sub> and the intermediate states are linear blends of noise and latent."
+ },
+ "8db935aa": {
+  "zh": "8 落地",
+  "en": "8 lands"
+ },
+ "69e839aa": {
+  "zh": "5 个潜时间格 → 1 + 4 × (5 − 1) = 17 帧；8 fps 播放：第 8 帧在 1.0 s 触地，最后一帧在 2.0 s",
+  "en": "5 latent time cells → 1 + 4 × (5 − 1) = 17 frames; played at 8 fps: frame 8 touches down at 1.0 s, the last frame is at 2.0 s"
+ },
+ "68a90c2f": {
+  "zh": "视频 x",
+  "en": "Video x"
+ },
+ "816c022c": {
+  "zh": "编码器",
+  "en": "Encoder"
+ },
+ "6c5115e3": {
+  "zh": "因果 3D 卷积",
+  "en": "causal 3D conv"
+ },
+ "be3bdb7e": {
+  "zh": "统计量",
+  "en": "Statistics"
+ },
+ "fbf4452a": {
+  "zh": "32 通道 = μ 16 + log σ<sup>2</sup> 16",
+  "en": "32 channels = μ 16 + log σ<sup>2</sup> 16"
+ },
+ "4485cc43": {
+  "zh": "取 μ · 标准化",
+  "en": "take μ · standardize"
+ },
+ "231c5a73": {
+  "zh": "潜变量 z",
+  "en": "Latent z"
+ },
+ "2b301e89": {
+  "zh": "切块",
+  "en": "Patchify"
+ },
+ "42027c46": {
+  "zh": "DiT 输出",
+  "en": "DiT output"
+ },
+ "7d3c8f32": {
+  "zh": "输出头",
+  "en": "Output head"
+ },
+ "ada519f4": {
+  "zh": "每行 64 个数",
+  "en": "64 numbers per row"
+ },
+ "457d449c": {
+  "zh": "还原",
+  "en": "Unpatchify"
+ },
+ "064fdec1": {
+  "zh": "reshape + 交换轴",
+  "en": "reshape + permute"
+ },
+ "70b5ec2e": {
+  "zh": "速度 v",
+  "en": "Velocity v"
+ },
+ "8403b613": {
+  "zh": "[B, C, T, H, W] = [1, 3, 17, 128, 192]　→　3 × 17 × 128 × 192 = 1,253,376 个数；像素 x / 127.5 − 1 ∈ [−1, 1]",
+  "en": "[B, C, T, H, W] = [1, 3, 17, 128, 192]　→　3 × 17 × 128 × 192 = 1,253,376 numbers; pixels x / 127.5 − 1 ∈ [−1, 1]"
+ },
+ "47bff242": {
+  "zh": "解码器读出的帧通常是 [T, H, W, C]，要先交换轴再送进网络；直接 reshape 会把颜色和时间混在一起。归一化区间也要和训练时一致。",
+  "en": "Frames from a decoder usually come as [T, H, W, C] and must be permuted before entering the network; a plain reshape mixes color and time. The normalization range must also match training."
+ },
+ "9ac7f533": {
+  "zh": "T = ${T} 帧　→　T′ = 1 + (${T} − 1) / 4 = ${1 + (T - 1) / 4}",
+  "en": "T = ${T} frames　→　T′ = 1 + (${T} − 1) / 4 = ${1 + (T - 1) / 4}"
+ },
+ "70b707a6": {
+  "zh": "17 帧",
+  "en": "17 frames"
+ },
+ "7fb69fb5": {
+  "zh": "33 帧",
+  "en": "33 frames"
+ },
+ "4bbaf9bf": {
+  "zh": "81 帧",
+  "en": "81 frames"
+ },
+ "9dcca204": {
+  "zh": "121 帧",
+  "en": "121 frames"
+ },
+ "2800f689": {
+  "zh": "时间卷积是因果的：只在左侧补零，位置 t 只读 t 及更早的帧。所以第 0 帧单独编码成第一格（它也能当作一张图片来编码），之后每 4 帧压成一格，帧数要满足 4k + 1。长视频分块编码时，每块把上一块末尾的特征缓存下来接着用，边界不会断开。",
+  "en": "The temporal convolution is causal: it pads only on the left, so position t reads only frame t and earlier. Frame 0 is therefore encoded alone into the first cell (it can also be encoded as an image), then every 4 frames compress into one cell, so frame counts must be 4k + 1. When a long video is encoded in chunks, each chunk caches the features at the end of the previous chunk and continues from them, so boundaries do not break."
+ },
+ "765f7eef": {
+  "zh": "空间 128 / 8 = 16，192 / 8 = 24；时间 17 → 5；编码器最后一层输出 32 个通道",
+  "en": "Space 128 / 8 = 16, 192 / 8 = 24; time 17 → 5; the encoder's last layer outputs 32 channels"
+ },
+ "64bfa2c4": {
+  "zh": "元素数：1,253,376 → 16 × 5 × 16 × 24 = 30,720，少 40.8 倍　＝ 256 × (3 / 16) × (4.25 / 5)",
+  "en": "Elements: 1,253,376 → 16 × 5 × 16 × 24 = 30,720, 40.8× fewer　＝ 256 × (3 / 16) × (4.25 / 5)"
+ },
+ "11131379": {
+  "zh": "理想的 4 × 8 × 8 = 256 倍要打两个折扣：通道从 3 变成 16，首帧单独占一格（17 帧变成 5 格而不是 4.25 格）。这里画的潜变量是示意：用每个 8×8 块的橙色程度代替真实通道。",
+  "en": "The ideal 4 × 8 × 8 = 256× is discounted twice: channels go from 3 to 16, and the first frame takes its own cell (17 frames become 5 cells, not 4.25). The latent drawn here is illustrative: the orangeness of each 8×8 block stands in for the real channels."
+ },
+ "4ea180d8": {
+  "zh": "32 通道 = μ（前 16）+ log σ<sup>2</sup>（后 16）　　z = (μ − m<sub>c</sub>) / s<sub>c</sub>　　例：μ = 5，m<sub>c</sub> = 1，s<sub>c</sub> = 2 → z = 2",
+  "en": "32 channels = μ (first 16) + log σ<sup>2</sup> (last 16)　　z = (μ − m<sub>c</sub>) / s<sub>c</sub>　　e.g. μ = 5, m<sub>c</sub> = 1, s<sub>c</sub> = 2 → z = 2"
+ },
+ "70fa2587": {
+  "zh": "训练 VAE 时从 N(μ, σ²) 里采样，推理时直接取均值 μ。每个通道再用一组固定的均值 m<sub>c</sub> 和标准差 s<sub>c</sub> 标准化，让潜变量的尺度接近标准高斯，和噪声的尺度相当；解码前先乘回来。",
+  "en": "Training the VAE samples from N(μ, σ²); inference takes the mean μ directly. Each channel is then standardized with a fixed mean m<sub>c</sub> and std s<sub>c</sub>, so the latent's scale is close to a standard Gaussian, comparable to the noise; it is multiplied back before decoding."
+ },
+ "f2b36b5d": {
+  "zh": "t′ = ${k} 这一格的 16 × 24 网格（粗线 = 2×2 块）",
+  "en": "The 16 × 24 grid of cell t′ = ${k} (thick lines = 2×2 blocks)"
+ },
+ "d2d0f107": {
+  "zh": "黑框（第一块）= 潜格 0, 1, 24, 25；红框（球）= 潜格 ${cells.join(', ')}",
+  "en": "Black box (first block) = cells 0, 1, 24, 25; red box (ball) = cells ${cells.join(', ')}"
+ },
+ "d4343965": {
+  "zh": "红框的块坐标 (t′, r, c) = (${k}, ${r}, ${q})　→　token 序号 (${k} × 8 + ${r}) × 12 + ${q} = ${tok}",
+  "en": "Red box block coordinates (t′, r, c) = (${k}, ${r}, ${q})　→　token index (${k} × 8 + ${r}) × 12 + ${q} = ${tok}"
+ },
+ "e584ceb8": {
+  "zh": "每块 4 格 × 16 通道 = 64 个数；5 × 8 × 12 = 480 个 token；480 × 64 = 30,720",
+  "en": "Each block: 4 cells × 16 channels = 64 numbers; 5 × 8 × 12 = 480 tokens; 480 × 64 = 30,720"
+ },
+ "8fc631db": {
+  "zh": "同一块的 4 个格在展平后的内存里并不相邻（相差 1 和 24），不能把连续 4 个数直接 reshape 成一块，要按 (t, h, w) 恢复邻接关系再拼通道。",
+  "en": "The 4 cells of one block are not adjacent in flattened memory (they differ by 1 and 24), so 4 consecutive numbers cannot simply be reshaped into a block; restore adjacency by (t, h, w) first, then concatenate channels."
+ },
+ "6f5d4330": {
+  "zh": "[480, 64] → reshape [5, 8, 12, 1, 2, 2, 16] → 交换轴 → [16, 5, 16, 24]　　块 (r, c) 内偏移 (u, v) → 潜格 (2r + u, 2c + v)",
+  "en": "[480, 64] → reshape [5, 8, 12, 1, 2, 2, 16] → permute → [16, 5, 16, 24]　　offset (u, v) in block (r, c) → cell (2r + u, 2c + v)"
+ },
+ "3acad00c": {
+  "zh": "还原只是重排，没有可学习参数；可学习的是输出头。注意它还原的是速度 v，不是像素：VAE 解码只在 50 步全部走完后做一次。",
+  "en": "Unpatchify is just a rearrangement with no learnable parameters; the output head is what learns. Note that it restores the velocity v, not pixels: VAE decoding happens only once, after all 50 steps."
+ },
+ "7dca88ac": {
+  "zh": "192×128（本书例子）",
+  "en": "192×128 (this book)"
+ },
+ "3e429d66": {
+  "zh": "Wan2.1 VAE · 4×8×8 · 16 通道",
+  "en": "Wan2.1 VAE · 4×8×8 · 16 ch"
+ },
+ "72d7015e": {
+  "zh": "Wan2.2 VAE · 4×16×16 · 48 通道",
+  "en": "Wan2.2 VAE · 4×16×16 · 48 ch"
+ },
+ "cd62812a": {
+  "zh": "潜变量",
+  "en": "Latent"
+ },
+ "e40b2406": {
+  "zh": "${v.c} 通道",
+  "en": "${v.c} channels"
+ },
+ "78691e7e": {
+  "zh": "T′ = 1 + (${T} − 1) / ${v.t} = ${Tp}　　H′ = ${H} / ${v.s} = ${Hp}　　W′ = ${W} / ${v.s} = ${Wp}",
+  "en": "T′ = 1 + (${T} − 1) / ${v.t} = ${Tp}　　H′ = ${H} / ${v.s} = ${Hp}　　W′ = ${W} / ${v.s} = ${Wp}"
+ },
+ "829d598d": {
+  "zh": "token 数 N = ${Tp} × ${Hp / 2} × ${Wp / 2} = <b>${nfmt(N)}</b>　　每个头每层的注意力配对 N² = ${(N * N).toExponential(2).replace('e+', ' × 10^')}",
+  "en": "Tokens N = ${Tp} × ${Hp / 2} × ${Wp / 2} = <b>${nfmt(N)}</b>　　attention pairs per head per layer N² = ${(N * N).toExponential(2).replace('e+', ' × 10^')}"
+ },
+ "cd994c9c": {
+  "zh": "<span style=\"color:#c0392b\">${Hp} 或 ${Wp} 不能被 2 整除：1×2×2 切块放不下。Wan2.2-5B 因此把 720p 定为 1280×704。</span>",
+  "en": "<span style=\"color:#c0392b\">${Hp} or ${Wp} is not divisible by 2, so 1×2×2 patches do not fit. That is why Wan2.2-5B defines 720p as 1280×704.</span>"
+ },
+ "b6b0d0a3": {
+  "zh": "N 的相对大小",
+  "en": "Relative size of N"
+ },
+ "453da66a": {
+  "zh": "${fmt(N / base, 2)} × 「480p · 81 帧 · Wan2.1」",
+  "en": "${fmt(N / base, 2)} × “480p · 81 frames · Wan2.1”"
+ },
+ "710d8107": {
+  "zh": "注意力的计算量随 N² 增长：帧数翻倍，注意力约变成 4 倍。更强的 VAE 压缩（Wan2.2 的 16×16）把空间 token 减到四分之一，注意力减到约十六分之一，代价是每个潜格要装下更多信息（48 个通道）。",
+  "en": "Attention compute grows with N²: doubling the frames makes attention about 4×. Stronger VAE compression (Wan2.2's 16×16) cuts spatial tokens to a quarter and attention to about a sixteenth, at the cost of each latent cell holding more information (48 channels)."
+ },
+ "cde9b52b": {
+  "zh": "分辨率",
+  "en": "Resolution"
+ },
+ "ad1f89c4": {
+  "zh": "帧数",
+  "en": "Frames"
+ },
+ "a282c22c": {
+  "zh": " 帧",
+  "en": " frames"
+ },
+ "eb9cd557": {
+  "zh": "第 ${i} / 50 步　σ = ${fmt(s, 3)}　本步 Δσ = ${i ? fmt(ds, 3) : '—'}",
+  "en": "Step ${i} / 50　σ = ${fmt(s, 3)}　this step Δσ = ${i ? fmt(ds, 3) : '—'}"
+ },
+ "0f15675e": {
+  "zh": "z<sub>σ</sub>（1 个通道）",
+  "en": "z<sub>σ</sub> (1 channel)"
+ },
+ "df5cf07f": {
+  "zh": "σ 随步数（shift = 5）",
+  "en": "σ by step (shift = 5)"
+ },
+ "8d8afec7": {
+  "zh": "两个分量的取值",
+  "en": "Values of two components"
+ },
+ "5274e916": {
+  "zh": "步",
+  "en": "step"
+ },
+ "f2af96b8": {
+  "zh": "球",
+  "en": "ball"
+ },
+ "b125e5a8": {
+  "zh": "天空",
+  "en": "sky"
+ },
+ "1a789b8f": {
+  "zh": "❚❚ 暂停",
+  "en": "❚❚ Pause"
+ },
+ "9be4f18c": {
+  "zh": "▶ 连续走 50 步",
+  "en": "▶ Run all 50 steps"
+ },
+ "0ebb2e8e": {
+  "zh": "帧 ${f}",
+  "en": "fr ${f}"
+ },
+ "630ba0f8": {
+  "zh": "把此刻的 z<sub>σ</sub><br>直接解码",
+  "en": "Decode the current z<sub>σ</sub><br>directly"
+ },
+ "d98fd5c0": {
+  "zh": "网络此刻的猜测<br>x̂<sub>0</sub> = z<sub>σ</sub> − σ·v̂",
+  "en": "The network's current guess<br>x̂<sub>0</sub> = z<sub>σ</sub> − σ·v̂"
+ },
+ "9e1a7d35": {
+  "zh": "每一步都同时改整段 17 帧。上排：噪声住在潜空间，同一潜时间格（同色帧号）的 4 帧共用一块噪声，随 σ 线性褪去。下排：高噪声时网络只能猜出所有符合提示的视频的平均，于是先有天空和地面，再有一团模糊的球，最后才有清楚的边缘。右图：每个分量沿直线从噪声值走到终点，但 shift 让前面的步子很小，所以按步数看是一条弯线。",
+  "en": "Every step changes all 17 frames at once. Top row: the noise lives in latent space, so the 4 frames of one latent time cell (same-colored frame numbers) share a block of noise, which fades linearly with σ. Bottom row: at high noise the network can only guess the average of all videos matching the prompt, so sky and ground appear first, then a blurry ball, and clear edges only at the end. Right: each component moves along a straight line from its noise value to its endpoint, but shift makes the early steps tiny, so plotted against step number the path is curved."
+ }
+}

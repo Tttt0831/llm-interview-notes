@@ -375,3 +375,33 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 .rlt{display:grid;grid-template-columns:12px 1fr 46px 20px 66px;gap:3px 6px;font-size:12.5px;align-items:center}
 .rlt .hd{font:600 11px var(--sans);color:var(--dim)}
 .gpb{display:inline-flex;align-items:center;justify-content:center;height:20px;border-radius:3px;color:#fff;font:600 11px var(--sans)}
+
+/* ---------- 版本号、语言切换、更新看板 ---------- */
+.top .ver{margin-left:-8px;padding:1px 7px;border:1px solid var(--line2);border-radius:10px;font:600 11.5px var(--mono);color:var(--accent);text-decoration:none;background:var(--card);flex:none}
+.top .ver:hover{border-color:var(--accent)}
+.top .books a.lang{font-weight:600;color:var(--accent)}
+.board{max-width:880px;margin:6px 0 34px;border:1px solid var(--line2);border-radius:8px;background:var(--card);padding:14px 20px 12px}
+.board-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.board-t{font:700 17px var(--serif)}
+.board-v{font:700 15px var(--mono);color:var(--accent)}
+.board-d{font-size:13px;color:var(--dim)}
+.board-head a{margin-left:auto;font-size:13px;text-decoration:none}
+.board-list{list-style:none;margin:0;padding:0}
+.board-list>li{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.board-list>li:last-child{border-bottom:0}
+.board .bv b{display:block;font:700 13.5px var(--mono);color:var(--sub)}
+.board .bv span{font-size:12px;color:var(--dim)}
+.board li.cur .bv b{color:var(--accent)}
+.board-list ul{margin:0;padding-left:18px;font-size:14px;line-height:1.7;color:var(--sub)}
+.board li.cur ul{color:var(--ink)}
+.board-more{border-top:1px dashed var(--line);padding-top:6px}
+.board-more summary{cursor:pointer;font-size:13px;color:var(--dim);list-style:none}
+.board-more summary::before{content:"+ "}
+.board-more[open] summary::before{content:"− "}
+@media(max-width:600px){.board-list>li{grid-template-columns:1fr;gap:2px}}
+
+/* ---------- 英文版 ---------- */
+html[lang=en]{--serif:Georgia,"Times New Roman","Noto Serif SC",serif;--sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,"Noto Sans SC","Microsoft YaHei",sans-serif}
+html[lang=en] body{font-size:15.5px;line-height:1.7}
+html[lang=en] details.qa dt::before{content:"Q\00a0\00a0"}
+html[lang=en] .partHead .pn,html[lang=en] .toc .part,html[lang=en] .cover .eyebrow{letter-spacing:.08em}

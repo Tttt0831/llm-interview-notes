@@ -1,0 +1,167 @@
+<section class="ch" id="c5" data-toc="5|CFG and image-to-video" data-tag="必会">
+<header><div class="chno">Chapter 5 <span class="badge must">Core</span></div>
+<h3 class="title">Given a starting image, how do you make the ball look like the original and still move?</h3></header>
+<p class="lead">Conditions enter the model along three paths: text is read through cross-attention; guidance strength is controlled by extrapolating between two predictions (CFG); the starting image takes two routes at once: local appearance aligned by spatiotemporal position and concatenated into the input along channels, and global semantics passed through an image encoder and read by cross-attention. CFG first.</p>
+
+<figure class="anim" data-fig="cfg"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Two branches"><p>With the same z<sub>σ</sub> and the same σ, compute the velocity once with the positive prompt and once with the negative prompt. The difference is the change “this prompt” brings.</p></li>
+<li data-t="Extrapolate"><p>v = v<sub>u</sub> + w(v<sub>c</sub> − v<sub>u</sub>). w = 1 is the conditional branch itself; w > 1 extrapolates along the difference. Drag the slider.</p></li>
+<li data-t="Cost"><p>Two forward passes per step, so 50 steps make 100. Packing them into one batch saves scheduling, not compute.</p></li>
+</ol>
+<figcaption><b>Figure 5.1</b>Classifier-free guidance (CFG). The velocity textures are illustrative; the scalar and vector values are hand-computed examples.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Combining two predictions on the same latent</summary>
+<div class="in">
+<p>The positive and negative prompts are encoded separately. Both branches must see the same z and s, and the state is updated only after combining.</p>
+<pre tabindex="0"><code>neg = text_encoder(negative_prompt)
+pos = text_encoder(prompt)
+for s, next_s in zip(sigmas, sigmas[1:]):
+    v_neg = dit(z, s, neg)
+    v_pos = dit(z, s, pos)
+    v = v_neg + scale * (v_pos - v_neg)
+    z = z + (next_s - s) * v</code></pre>
+<p class="check"><b>Check</b>With scale = 0 only the negative prediction remains; with 1 you get exactly the positive prediction. Only values above 1 keep extrapolating along the difference between the two.</p>
+</div>
+</details>
+
+<figure class="anim" data-fig="i2v"><div class="stage"></div>
+<ol class="cap">
+<li data-t="First frame"><p>The reference image goes in frame 0 and the remaining 16 frames are zero-filled; the same VAE encodes them into a condition latent y, aligned cell by cell with the latent to be generated.</p></li>
+<li data-t="Mask"><p>Tells the model which positions are known: 17 per-frame flags are packed into 4 channels, and only cell 0 is 1.</p></li>
+<li data-t="Concatenate"><p>Noise 16 + mask 4 + y 16 = 36 channels concatenated along the channel axis; the patch layer's input channels become 36, while the output is still a 16-channel velocity.</p></li>
+<li data-t="CLIP"><p>The reference image also passes through the CLIP image encoder to get 257 tokens, which are projected and placed before the text, read separately by cross-attention.</p></li>
+</ol>
+<figcaption><b>Figure 5.2</b>Condition inputs for image-to-video (Wan2.1 I2V). Channel counts and mask packing follow the open-source implementation; the condition latent and mask textures are illustrative.</figcaption>
+</figure>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Stronger guidance follows the prompt more closely; why does the ball stop moving?</dt><dd>Extrapolating too far leaves the range of predictions seen in training. A negative prompt containing “static”, and appearance descriptions in the positive prompt, also pull against the motion description. Fix the seed, change only w, and record both first-frame similarity and the ball's actual displacement; if single frames look better while motion degrades, report both numbers together.</dd>
+<dt>Can the channel order of the condition image and the noise be swapped?</dt><dd>No. The first layer's weights are trained for the role of each input channel; swapping the order raises no error, but the model will treat the mask as image features. Mixing 36-channel image-to-video weights with 16-channel text-to-video inputs fails outright with a shape mismatch.</dd>
+<dt>Why use both y and CLIP features?</dt><dd>y is a cell-aligned local constraint (where the ball is, its edges and color); CLIP is global semantics (“an orange ball”), especially useful in cells after the first frame where there is no aligned y to read. Remove one path at a time with a fixed seed and see how much first-frame consistency and later appearance each drop.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c6" data-toc="6|Architecture evolution: CogVideoX, Hunyuan, Wan" data-tag="必会">
+<header><div class="chno">Chapter 6 <span class="badge must">Core</span></div>
+<h3 class="title">Is the text only read at each layer, or also updated? What does each of Wan2.2's two routes save?</h3></header>
+<p class="lead">The skeletons of mainstream open video models are nearly identical: text encoder, 3D causal VAE, DiT, flow matching or diffusion. The differences concentrate in three places: how text enters the DiT (cross-attention, joint attention, dual-stream to single-stream), how hard the VAE compresses, and how the DiT saves compute. Click the buttons below to switch; red boxes mark the modules changed in that generation.</p>
+
+<figure class="anim" data-fig="vgEvo"><div class="stage"></div>
+<ol class="cap">
+<li data-t="CogVideoX · 2024.08"><p>Text and video are concatenated into one sequence for full 3D attention, with a separate adaptive LayerNorm for each token type (expert AdaLN). For this first generation, only the backbone discussed below is boxed.</p></li>
+<li data-t="HunyuanVideo · 2024.12"><p>13B. The first 20 blocks are dual-stream (the two modalities are projected separately and read each other inside attention), the last 40 single-stream (concatenated, shared weights); the text encoder becomes a multimodal LLM.</p></li>
+<li data-t="Wan2.1 · 2025.02"><p>Text is only read, through cross-attention; umT5 multilingual encoding; Wan-VAE has a feature cache and can encode videos of any length. The main base model of the open-source ecosystem.</p></li>
+<li data-t="Wan2.2 A14B · 2025.07"><p>Switches between two 14B experts by denoising time: the high-noise stage sets layout and motion, the low-noise stage fills in detail. 27B parameters in total, with unchanged compute per step.</p></li>
+<li data-t="Wan2.2 TI2V-5B · 2025.07"><p>The other route: the VAE compresses to 4×16×16 with 48 channels, cutting tokens to a quarter, so a 5B dense model produces 720p at 24 fps.</p></li>
+<li data-t="HunyuanVideo 1.5 · 2025.11"><p>8.3B; VAE spatial 16×; SSTA block-sparse attention; the DiT generates only up to 720p and hands off to a separate video super-resolution network for 1080p.</p></li>
+</ol>
+<figcaption><b>Figure 6.1</b>Comparison of video generation models over time. Parameters and configurations are taken from each technical report and open-source config; A14B's step split is computed live for 40 steps with shift = 5 / 12.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Switching whole experts by noise level</summary>
+<div class="in">
+<p>Follows the two-expert idea in the figure. boundary and sigmas are on the same noise scale, and the actual threshold comes from the model config.</p>
+<pre tabindex="0"><code>counts = {"high": 0, "low": 0}
+for s, next_s in zip(sigmas, sigmas[1:]):
+    name = "high" if s &gt;= boundary else "low"
+    counts[name] += 1
+    v = experts[name](z, s, context)
+    z = z + (next_s - s) * v
+assert sum(counts.values()) == len(sigmas) - 1</code></pre>
+<p class="check"><b>Check</b>At each step the whole video uses only one expert. With a larger shift, more time points of the same step budget stay in the high-noise region.</p>
+</div>
+</details>
+
+<table class="t">
+<tr><th>How text enters the DiT</th><th>Examples</th><th>Text updated per layer?</th><th>Cost and traits</th></tr>
+<tr><td>Cross-attention</td><td>Wan, PixArt</td><td>No, used only as K, V</td><td>Text K, V can be cached; the video sequence does not grow</td></tr>
+<tr><td>Joint attention (MM-DiT)</td><td>SD3, CogVideoX</td><td>Yes</td><td>Longer sequence; fuller two-way interaction</td></tr>
+<tr><td>Dual-stream → single-stream</td><td>HunyuanVideo, FLUX</td><td>Yes</td><td>Digest separately first, then fuse deeply</td></tr>
+</table>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Tell Wan2.2's two routes apart in two sentences.</dt><dd>A14B keeps the 2.1 VAE and switches between two 14B experts by denoising time, changing how the denoising network divides the work, with unchanged compute per step. TI2V-5B is a single dense model that uses a more aggressive VAE to cut tokens to a quarter, changing the representation before it enters the network.</dd>
+<dt>Is Wan2.2's MoE the same as an LLM's MoE?</dt><dd>No. An LLM's MoE routes each token to different feed-forward experts in certain layers, so different tokens in one batch take different experts; Wan2.2 switches the entire DiT by denoising time, so all tokens in one step take the same expert. There is no load-balancing problem, but both full weight sets must sit in memory or be swapped in and out.</dd>
+<dt>How do you quickly understand a video model you have never seen?</dt><dd>Draw one line each for video, text and the time condition, and note: whether they are projected separately, along which axis they are concatenated (channel or sequence), who provides the queries, and which streams are updated after each block. Then look up the VAE factors and patch size and compute the sequence length. LTX-Video (high compression, real time) and Mochi (asymmetric dual-stream) can both be read this way.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c7" data-toc="7|Acceleration, autoregression and evaluation" data-tag="必会">
+<header><div class="chno">Chapter 7 <span class="badge must">Core</span></div>
+<h3 class="title">How do you go from tens of minutes to tens of seconds? The ball is sharp, so why does it skip frames when it lands?</h3></header>
+<p class="lead">Inference cost = steps × forward passes per step × compute per forward pass. Each acceleration method cuts one of these factors, and they can be stacked. After that comes a different way to generate (autoregressive chunks), and finally how to turn “looks wrong” into a check you can rerun.</p>
+
+<figure class="anim" data-fig="speed"><div class="stage"></div>
+<ol class="cap"><li data-t=""></li></ol>
+<figcaption><b>Figure 7.1</b>Inference-cost calculator. Only the DiT's matrix multiplications are counted, for Wan2.1-14B; the cache-skip ratio and sparsity ratio are adjustable illustrative values and do not represent measured speedups of any method.</figcaption>
+</figure>
+
+<figure class="anim" data-fig="causal"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Bidirectional"><p>Whole-clip denoising: every latent time cell can see all cells. Good quality, but playback must wait until the whole clip is generated.</p></li>
+<li data-t="Block-causal"><p>Cell i sees only cells 0…i, and finished cells are stored in a KV cache. Playback can start during generation, and length is unbounded.</p></li>
+<li data-t="Teacher Forcing"><p>Training always conditions on the real preceding context. At inference the context is self-generated, so errors accumulate chunk by chunk (exposure bias).</p></li>
+<li data-t="Self Forcing"><p>Training already rolls out with self-generated context and computes a distribution-matching loss over the whole clip, so training and inference match.</p></li>
+</ol>
+<figcaption><b>Figure 7.2</b>Whole-clip versus autoregressive chunked generation. The drift in the “self-generated context” is illustrative.</figcaption>
+</figure>
+
+<figure class="anim" data-fig="evalBall"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Trajectory"><p>Detect the ball center frame by frame to get a height-above-ground curve. The “generated” video jitters along the ground for a few frames after contact, then suddenly jumps up.</p></li>
+<li data-t="Detection"><p>Contacts are counted by rising edges with hysteresis, so jitter is not counted as multiple contacts; frame skips are detected as abnormal peaks in frame-to-frame displacement.</p></li>
+<li data-t="Localize"><p>Run the same detector on sampling, VAE reconstruction, generation and export to find where the problem first appears.</p></li>
+</ol>
+<figcaption><b>Figure 7.3</b>Evaluation with the ball-center trajectory. Trajectories and defects are examples constructed in the browser.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Telling a real contact from jitter along the ground</summary>
+<div class="in">
+<p>gap holds the pixel distance between the ball's bottom and the ground in each frame. Count with separate enter and exit thresholds, then check frame-to-frame displacement on its own.</p>
+<pre tabindex="0"><code>touching = False
+hits = []
+for frame, distance in enumerate(gap):
+    if not touching and distance &lt;= 2:
+        hits.append(frame)
+        touching = True
+    elif touching and distance &gt; 6:
+        touching = False
+
+jumps = [norm(centers[i] - centers[i-1]) for i in range(1, len(gap))]
+largest_jump_frame = argmax(jumps) + 1</code></pre>
+<p class="check"><b>Check</b>With distances [8, 1, 2.5, 1, 9], only one contact is recorded. Even with the right count, the displacement curve can still reveal a frame skip.</p>
+</div>
+</details>
+
+<p>Finally, the training curves. Diffusion and flow-matching losses are very different from a language model's: it is normal for the loss to look almost flat.</p>
+
+<figure class="anim" data-fig="vgDiag"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Normal"><p>Total loss jitters and barely falls; the high-σ range falls slowly; FVD falls steadily; dynamics stay stable.</p></li>
+<li data-t="Increasingly static"><p>Loss and FVD look normal, but the generated videos move less and less.</p></li>
+<li data-t="NaN after resolution change"><p>When the sequence gets longer in the next stage, the loss spikes and becomes NaN.</p></li>
+<li data-t="Memorizing training videos"><p>Small-data fine-tuning: training loss gets too low, and validation FVD falls then rises.</p></li>
+</ol>
+<figcaption><b>Figure 7.4</b>Video generation training curves: normal and common anomalies. The curves are synthesized from typical shapes, for illustration only; the gray dashed line is the normal curve.</figcaption>
+</figure>
+
+<table class="t">
+<tr><th>Method</th><th>What it cuts</th><th>Examples</th><th>Needs training?</th></tr>
+<tr><td>Step distillation</td><td>Steps 50 → 4–8</td><td>Consistency models, DMD / DMD2</td><td>Yes, a student model</td></tr>
+<tr><td>CFG distillation</td><td>2 passes per step → 1</td><td>Guidance distillation</td><td>Yes</td></tr>
+<tr><td>Feature caching</td><td>Skips forward passes at some steps</td><td>TeaCache etc.</td><td>No, but thresholds need tuning</td></tr>
+<tr><td>Sparse attention</td><td>Attention in each forward pass</td><td>Sliding-tile attention, SSTA</td><td>Usually needs fine-tuning</td></tr>
+<tr><td>Sequence parallelism</td><td>No compute saved, only wall-clock time</td><td>Ulysses, Ring Attention</td><td>No</td></tr>
+</table>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Cutting steps from 50 to 8, why isn't end-to-end necessarily 6× faster or more?</dt><dd>VAE decoding, text encoding and data movement are fixed costs. Suppose they total 2 seconds and each forward pass takes 0.1 seconds: the baseline is 2 + 100 × 0.1 = 12 seconds, and 8 steps with CFG distillation give 2 + 8 × 0.1 = 2.8 seconds, only about 4.3× faster. The fewer the steps, the larger the fixed-cost share, and the VAE is what to optimize next.</dd>
+<dt>How do you confirm a fine-tuned model learned motion rather than memorizing backgrounds?</dt><dd>Split training and validation sets by source video and scene, so adjacent clips of one long video never straddle the split. Fix the ball's appearance and test three instructions, “to the left”, “to the right” and “no bounce”, separately; only success after changing the background and start position shows that motion was learned. For LoRA, freeze the original weights and train only the low-rank update ΔW = (α/r)BA.</dd>
+<dt>Is autoregressive video generation the same as an LLM?</dt><dd>Structurally similar (block-causal mask + KV cache), but each chunk is still denoised over several steps instead of sampling one discrete token at a time. So real-time operation needs both step distillation (a few steps per chunk) and training against exposure bias (Self Forcing).</dd>
+</dl></div></details>
+</section>

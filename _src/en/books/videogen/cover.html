@@ -1,0 +1,12 @@
+<div class="cover">
+  <div class="eyebrow">INTERVIEW PREP &amp; STUDY · WINTER 2026 · STANDALONE VOLUME</div>
+  <h1>An orange ball lands to the right and bounces once: video generation from a sentence to 17 frames</h1>
+  <p>The main handbook explains how a Transformer generates text one token at a time. Video generation works differently: it first compresses the whole video into a small latent block, starts from a whole block of noise, has a DiT repeatedly predict “which direction to change it”, and finally decodes it into frames in one go. The whole book uses one example, “an orange ball lands to the right and bounces once” (17 frames, 128×192, 8 fps), and follows the open-source Wan2.1 / Wan2.2, with shapes matching the official implementation, compared against CogVideoX and HunyuanVideo.</p>
+  <p>No video model was run locally. Frames, trajectories and noise are generated in the browser; shape derivations, flow-matching integration, time shift, compute estimates and contact detection are real computations. Latent colors are illustrative (the orangeness of each 8×8 block stands in for the real channels), as noted in the captions.</p>
+  <div class="roadmap">
+    <div><b>1–2　Compression and sequences</b>What one text-to-video run computes; the video VAE, patchify, and how to count sequence length</div>
+    <div><b>3–5　Generation and conditioning</b>Diffusion and flow matching, time shift; one DiT layer; CFG and image-to-video</div>
+    <div><b>6　Evolution</b>CogVideoX → HunyuanVideo → Wan2.1 → Wan2.2's two routes → HunyuanVideo 1.5, compared side by side</div>
+    <div><b>7　Acceleration and evaluation</b>Steps, guidance, caching, sparse attention; autoregressive generation; how to check “how many bounces”</div>
+  </div>
+</div>

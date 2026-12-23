@@ -1,0 +1,163 @@
+<section class="ch" id="c5" data-toc="5|π0's action expert and attention mask" data-tag="必会">
+<header><div class="chno">Chapter 5 <span class="badge must">Core</span></div>
+<h3 class="title">Why isn't the same image re-encoded at every integration step?</h3></header>
+<p class="lead">π0 has two sets of weights: PaliGemma handles the images and instruction, and the action expert handles state and actions. They share one attention per layer, and who can see whom is decided by a block-wise attention mask. This mask determines how fast inference is.</p>
+
+<figure class="anim" data-fig="pi0mask"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Prefix"><p>Images and instruction form the prefix, bidirectionally visible inside and unable to see anything after it.</p></li>
+<li data-t="State"><p>The state can see the prefix and itself.</p></li>
+<li data-t="Actions"><p>Action tokens can see everything, and see each other bidirectionally.</p></li>
+<li data-t="Cache"><p>Neither the prefix nor the state reads the actions, so their K and V stay fixed during integration and only the 51 suffix tokens are recomputed.</p></li>
+</ol>
+<figcaption><b>Figure 5.1</b>π0's block-wise attention mask (rows attend to columns; colored means allowed). Compute is roughly estimated as “2 × parameters × tokens”, counting matrix multiplications only.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Building the attention mask from three block ids</summary>
+<div class="in">
+<p>The prefix is block 0, the state block 1, the actions block 2. Rows of the matrix are queries and columns are keys. Padding positions are not included here.</p>
+<pre tabindex="0"><code>blocks = [0] * prefix_len + [1] + [2] * 50
+g = tensor(blocks)
+allowed = g[:, None] &gt;= g[None, :]
+scores = Q @ K.T / sqrt(d)
+scores = scores.masked_fill(~allowed, -inf)
+out = softmax(scores, dim=-1) @ V</code></pre>
+<p class="check"><b>Check</b>Prefix rows can see only the prefix. The last 50 rows should all see each other, because the whole action chunk is denoised together. A per-token lower-triangular mask would break this bidirectional interaction.</p>
+</div>
+</details>
+
+<p>How the time t enters the action expert differs between π0 and π0.5: π0 concatenates a sinusoidal embedding of t with each noisy action and passes them through an MLP; π0.5 switches to adaptive RMSNorm (t generates the scale and shift of each layer's normalization), as in the image diffusion model DiT. π0.5 also discretizes the proprioceptive state into text tokens placed in the prefix.</p>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Why does the action expert get its own weights instead of reusing the VLM's layers?</dt><dd>Actions and text have completely different statistics; sharing weights would let action training damage the VLM's existing knowledge, and every integration step would have to run the 2B model. A separate small expert protects the backbone and makes the 10 integration steps cheap. This “several weight sets in one layer, shared attention” structure resembles MoE, except tokens are assigned by type rather than by a router.</dd>
+<dt>Switching to another VLA (SmolVLA, GR00T), which intermediate results can still be reused?</dt><dd>Look at where actions first enter the computation. π0 shares attention layer by layer, so the prefix K/V can be reused; SmolVLA's action expert alternates cross-attention (reading VLM features) and self-attention, and uses only the first half of the VLM's layers; GR00T N1 lets the VLM finish first and feeds its features to a separate DiT action module. The more a design “finishes the VLM before handing off to the action module”, the easier caching and asynchrony become.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c6" data-toc="6|From RT-2 to π*0.6" data-tag="必会">
+<header><div class="chno">Chapter 6 <span class="badge must">Core</span></div>
+<h3 class="title">Which module did each VLA generation change, and what problem did it solve?</h3></header>
+<p class="lead">All generations are drawn on one skeleton: observation → vision encoder → VLM backbone → action interface → action. Click to switch; the pink boxes mark what changed from the previous generation.</p>
+
+<figure class="anim" data-fig="vlaEvo"><div class="stage"></div>
+<ol class="cap">
+<li data-t="RT-2 · 2023.07"><p>The first to fine-tune a large VLM directly into a robot policy: actions are written as numeric text and trained together with web data, transferring web knowledge to the robot (for example “put the object on the photo of Taylor Swift”).</p></li>
+<li data-t="OpenVLA · 2024.06"><p>An open-source 7B model trained on 970K trajectories from Open X-Embodiment; the vision side fuses DINOv2 and SigLIP.</p></li>
+<li data-t="π0 · 2024.10"><p>A flow-matching action expert that outputs 50-step continuous action chunks; control frequency reaches 50 Hz.</p></li>
+<li data-t="π0-FAST · 2025.01"><p>A parallel discrete route: autoregression over FAST tokens, fast to train, slow at inference.</p></li>
+<li data-t="π0.5 · 2025.04"><p>State the subtask first, then output actions; co-training on heterogeneous data; knowledge insulation protects the backbone. The goal is open-world generalization.</p></li>
+<li data-t="π*0.6 · 2025.11"><p>RECAP: keeps learning from autonomous execution and human corrections, using a value function and advantage conditioning.</p></li>
+</ol>
+<figcaption><b>Figure 6.1</b>A comparative view of VLA evolution. Parameter counts and data sizes are taken from each paper's public description.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>How one demonstration supervises two action interfaces</summary>
+<div class="in">
+<p>The same observation obs and demonstrated actions A are used to compare the two training paths. In real training, keep only the branch of the chosen model.</p>
+<pre tabindex="0"><code>ids = fast_encode(A)
+inp = [BOS] + ids
+labels = ids + [EOS]
+scores = token_policy(obs, inp)
+loss_token = cross_entropy(scores, labels)
+
+noise = randn_like(A)
+t = sample_time()
+noisy = (1 - t) * A + t * noise
+v = flow_policy(obs, noisy, t)
+loss_flow = mean((v - (noise - A))**2)</code></pre>
+<p class="check"><b>Check</b>The first model outputs a set of vocabulary scores at each position. The second outputs a velocity with the same shape as the action chunk. The supervision target changes accordingly between the two paths.</p>
+</div>
+</details>
+
+<table class="t">
+<tr><th>Other approaches</th><th>Key structure</th><th>How to classify it in an interview</th></tr>
+<tr><td>ACT (2023)</td><td>ResNet + Transformer, CVAE outputs action chunks, temporal ensembling</td><td>A strong single-task imitation-learning baseline; the origin of action chunks</td></tr>
+<tr><td>Diffusion Policy (2023)</td><td>DDPM denoising over action sequences, 1D U-Net or Transformer</td><td>The origin of generative action heads</td></tr>
+<tr><td>Octo (2024)</td><td>Transformer trained from scratch + diffusion head, open source</td><td>A generalist policy without a pretrained VLM</td></tr>
+<tr><td>GR00T N1 (2025)</td><td>VLM (System 2) + flow-matching DiT action module (System 1), aimed at humanoids</td><td>The representative of “VLM finishes first, then hands off to the action module”</td></tr>
+<tr><td>SmolVLA (2025)</td><td>≈ 450M parameters, skips the second half of the VLM's layers, action expert alternating cross/self-attention, asynchronous inference</td><td>Small model, deployable on consumer GPUs</td></tr>
+</table>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>What are the main reasons VLAs generalize poorly?</dt><dd>Robot data is orders of magnitude smaller than web data and lacks diversity in scenes, objects and lighting; action spaces differ across robots, making data hard to merge; demonstration quality varies. Remedies: co-train with web data to keep semantic ability (π0.5), unify action representations across robots, increase scene diversity rather than just trajectory count, and keep learning from deployment experience with RL (π*0.6).</dd>
+<dt>What does π0.5's “state the subtask first” buy you?</dt><dd>It decomposes long-horizon tasks into short skills the model knows well. Subtask text can be learned from web and human-annotated data, so semantic generalization comes from the VLM, while low-level actions only need to generalize over short skills. At inference the same model generates text first and then actions, with no separate planner.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c7" data-toc="7|Deployment: latency and real-time chunking" data-tag="必会">
+<header><div class="chno">Chapter 7 <span class="badge must">Core</span></div>
+<h3 class="title">Can a 50 Hz arm wait for a 120 ms model?</h3></header>
+<p class="lead">Yes, provided you convert inference latency into control steps, start the next inference early, and join the old and new chunks smoothly at the seam.</p>
+
+<figure class="anim" data-fig="rtc"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Clock"><p>50 Hz means an action every 20 ms; a 50-step chunk covers 1 second.</p></li>
+<li data-t="Latency"><p>A 120 ms inference equals 6 control steps. Inference starts at step 19 and the result arrives at step 25, so the first 6 steps of the new chunk are already stale.</p></li>
+<li data-t="Hard switch"><p>The new chunk is sampled independently and does not match the old one at the seam, so the switch causes a jump.</p></li>
+<li data-t="Real-time chunking"><p>When generating the new chunk, the already committed actions are treated as known conditions (inpainting), and the overlap gradually transitions to the new chunk. The seam is continuous and the latency is hidden inside execution.</p></li>
+</ol>
+<figcaption><b>Figure 7.1</b>Stitching action chunks. The curves are a 1-D example; RTC's guidance effect is approximated by a weighted blend.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Aligning old and new action chunks by timestamp</summary>
+<div class="in">
+<p>Only the simulated timeline is computed. Assume the old chunk starts at step 0, and the new chunk starts from the observation at step 19 and is available at step 25.</p>
+<pre tabindex="0"><code>hz, latency_ms = 50, 120
+delay = ceil(latency_ms * hz / 1000)
+start = 19
+ready = start + delay
+old_overlap = old_plan[ready:]
+fresh = new_plan[delay:]
+n = min(len(old_overlap), len(fresh), 8)
+w = linspace(0, 1, n)[:, None]
+blend = (1 - w) * old_overlap[:n] + w * fresh[:n]</code></pre>
+<p class="check"><b>Check</b>Row 6 of the new chunk and row 25 of the old chunk correspond to the same moment, both indexed from 0. The linear blend only demonstrates the seam; real latency must be recomputed from timestamps.</p>
+</div>
+</details>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>What if inference time jitters (120 ms on average, occasionally 280 ms)?</dt><dd>Leave margin for the worst case: 280 ms needs 14 steps, and the executed length must exceed that, or the queue runs dry and the robot stalls. You can also run inference asynchronously in a separate process (SmolVLA's asynchronous inference), monitor the remaining queue length, and trigger the next inference early when it drops below a threshold.</dd>
+<dt>How do you reduce inference latency?</dt><dd>Prefix K/V caching (Chapter 5); fewer integration steps or distillation; fewer image tokens (fewer cameras, lower resolution); quantization and compilation; running the VLM and the action module at different rates (natural for hierarchical designs like GR00T).</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c8" data-toc="8|RL for VLAs" data-tag="进阶">
+<header><div class="chno">Chapter 8 <span class="badge">Advanced</span></div>
+<h3 class="title">Can you do RL on a flow-matching VLA when the log probability can't be computed?</h3></header>
+<p class="lead">Imitation learning is capped by the quality of the demonstrations. For a robot to improve from its own successes and failures, it needs RL. PPO and GRPO in the main handbook both need log π(a | o), which is expensive for a flow-matching policy. There are currently three kinds of workaround.</p>
+
+<figure class="anim" data-fig="vlaRL"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Problem"><p>A deterministic integration process has no ready-made action probability.</p></li>
+<li data-t="Turn into an SDE"><p>Add noise at each integration step: every step is a known Gaussian, so the log probability of the whole chain can be summed step by step.</p></li>
+<li data-t="Advantage conditioning"><p>Skip the log probability: use a value function to label data as “good / bad” and condition on the label (π*0.6's RECAP).</p></li>
+<li data-t="Learn in noise space"><p>Freeze the VLA and learn only which initial noise to start from (DSRL).</p></li>
+</ol>
+<figcaption><b>Figure 8.1</b>Three ways to do RL on a flow-matching policy. The one-step SDE log probability is a hand-computed example.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Turning trajectory returns into advantage conditions</summary>
+<div class="in">
+<p>A full simulated trajectory demonstrates the core idea of advantage conditioning. V is a trained, frozen value estimate, and the example builds labels from the discounted return of the whole episode.</p>
+<pre tabindex="0"><code>G = 0.0
+examples = []
+for obs, action, reward in reversed(episode):
+    G = reward + gamma * G
+    adv = G - V(obs)
+    good = adv &gt; threshold
+    examples.append((obs, good, action))
+
+loss = mean([imitation_loss(o, flag, a) for o, flag, a in examples])</code></pre>
+<p class="check"><b>Check</b>With the same return of 0.8, if the states' expected values are 0.6 and 0.9, the advantages are +0.2 and −0.1. With a threshold of 0 they get different labels.</p>
+</div>
+</details>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Where do rewards come from when doing RL on robots?</dt><dd>In simulation, from task-completion checks; on real robots, commonly from success detection (human labels, or a trained success classifier / VLM judge), human intervention signals (a takeover means something went wrong), and a value function's estimate of how far the task is from completion. Sparse success rewards plus a value function are harder to game than hand-designed dense rewards.</dd>
+<dt>How do you do RL on a discrete-token VLA?</dt><dd>As in Chapter 13 of the main handbook: run several trajectories of the same task in parallel, compute group-relative advantages from success or failure, and apply GRPO to the action tokens (e.g. SimpleVLA-RL). Simulation parallelism determines efficiency.</dd>
+</dl></div></details>
+</section>

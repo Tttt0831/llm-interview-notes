@@ -1,0 +1,196 @@
+<section class="ch" id="c1" data-toc="1|One text-to-video run: prompt to 17 frames" data-tag="起点">
+<header><div class="chno">Chapter 1 <span class="badge start">Start</span><span class="badge must">Core</span></div>
+<h3 class="title">Does the model draw the first frame first, or generate the whole clip at once?</h3></header>
+<p class="lead">Mainstream open models (Wan, CogVideoX, HunyuanVideo) all generate the whole clip at once: first fix the compressed shape of the whole video, draw a whole block of noise in that shape, then let a DiT repeatedly predict “which direction should this draft change”; after dozens of steps you get a clean latent, which the VAE decodes into all frames. The top two rows of the figure are the data flow (cuboids are tensors, rounded boxes are networks), and the lower part shows the details of the current step.</p>
+
+<figure class="anim" data-fig="vgFlow"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Text"><p>The umT5 encoder turns the prompt into one 4096-dim vector per token, zero-padded to 512 rows. The text is encoded only once and read at every denoising step afterwards.</p></li>
+<li data-t="Noise"><p>By the VAE's compression rules, a 17-frame 128×192 video corresponds to a [16, 5, 16, 24] latent. Gaussian noise z<sub>1</sub> is drawn directly in this shape; there is no need to make 17 noise images first.</p></li>
+<li data-t="Patchify"><p>Every 1×2×2 neighboring latent cells (16 channels, 64 numbers in all) form one token, projected to 1536 dims: 5 × 8 × 12 = 480 tokens.</p></li>
+<li data-t="DiT"><p>30 DiT layers: each layer first runs self-attention among the 480 video tokens, then reads the text with cross-attention, and finally applies the feed-forward layer; the noise level σ affects every layer through modulation parameters. The output is a velocity v with the same shape as the latent.</p></li>
+<li data-t="Integration"><p>Take a small step along the velocity: z ← z + Δσ·v, with σ going from 1 to 0, repeated 50 times (with CFG each step is computed twice, Chapter 5). Drag the slider to watch the latent turn from noise into a ball; the visual changes are in Figure 1.2.</p></li>
+<li data-t="Decode"><p>The VAE decoder restores the 5 latent time cells into 17 frames. Played at 8 fps, the ball touches the ground at frame 8 (1 second) and bounces off to the right.</p></li>
+</ol>
+<figcaption><b>Figure 1.1</b>The complete data flow of one text-to-video run. Network sizes follow Wan2.1-T2V-1.3B; the latent texture is illustrative, and the frames are generated in the browser.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Generating a 17-frame video from a whole block of noise</summary>
+<div class="in">
+<p>Uses the single-sample sizes of the figure and 50 Euler updates. CFG is ignored for now, and the text is encoded only once.</p>
+<pre tabindex="0"><code>context = text_encoder(prompt)
+z = randn(16, 5, 16, 24)           <span class="c"># channels, time, height, width</span>
+grid = linspace(1, 0, 51)
+sigmas = 5 * grid / (1 + 4 * grid)
+for s, next_s in zip(sigmas, sigmas[1:]):
+    v = dit(z, s, context)
+    z = z + (next_s - s) * v
+frames = vae_decode(z)
+assert frames.shape == (3, 17, 128, 192)</code></pre>
+<p class="check"><b>Check</b>51 grid points give 50 updates, each processing the full latent. The 17 frames come from the temporal decoding factor and have nothing to do with the number of iterations.</p>
+</div>
+</details>
+
+<p>The integration in Figure 1.1 shows only one channel of the latent, so the change is hard to see. The figure below unrolls the 50 steps: the top row is what you would see by decoding the current z<sub>σ</sub> directly, and the bottom row is the network's guess x̂<sub>0</sub> of the final video at that step. You can play it continuously or drag the slider to stop at any step.</p>
+
+<figure class="anim" data-fig="denoise"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Start · σ = 1"><p>z is pure noise. The noise lives in latent space, so the 4 frames of one latent time cell share a block of noise. At this moment the network's best guess is just “the average of all videos matching the prompt”: only a blurry sky and ground.</p></li>
+<li data-t="Layout · step 25"><p>Half the steps are done, yet σ is still 0.83 and decoding z directly gives almost pure noise. But x̂<sub>0</sub> already shows the rough positions of the ground and the ball: the layout is fixed in the high-noise stage. That is why shift reserves steps for the high-noise stage, and why Wan2.2 gives this stage its own high-noise expert.</p></li>
+<li data-t="Shape · step 40"><p>σ ≈ 0.56. The ball's shape and the whole motion path are clear, with edges still blurry. In the directly decoded z, the ball starts to show through the noise.</p></li>
+<li data-t="Detail · step 47"><p>σ ≈ 0.24. The last few steps have the largest Δσ and change the values of z the most, but visually they only fill in edges and texture.</p></li>
+<li data-t="Done · σ = 0"><p>z = z<sub>0</sub>, and the two rows are identical. Decoding with the VAE gives the final 17 frames.</p></li>
+</ol>
+<figcaption><b>Figure 1.2</b>Changes during denoising. The σ grid and the values of the two components are actually computed; the noise in the frames is generated per latent cell, and x̂<sub>0</sub> uses “blur + ball opacity” varying with σ to imitate a real network's coarse-to-fine behavior, for illustration only.</figcaption>
+</figure>
+
+<div class="box"><b class="h">Numbers to remember (Wan2.1)</b>
+<ul>
+<li>VAE: time ×4, space ×8, 16 latent channels; frame counts are 4k + 1 (the first frame gets its own cell).</li>
+<li>DiT patch 1×2×2; 1.3B is width 1536 with 30 layers; 14B is width 5120 with 40 layers; every head is 128-dim.</li>
+<li>480p, 81 frames → 21 × 30 × 52 = 32,760 tokens; 720p → 75,600. Defaults: 50 steps, CFG scale 5.</li>
+</ul></div>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>If the whole clip is generated at once, why loop 50 times?</dt><dd>“Generating the whole clip at once” means each forward pass processes all frames; the loop is over denoising steps. Each step can only make a small correction near the current draft, because the network learns a local velocity field, not a direct map from noise to video. The step count sets the number of corrections and is unrelated to the frame count.</dd>
+<dt>The prompt says “bounces once”; why might it bounce twice?</dt><dd>The text condition is only a statistical association with no physical constraint. The random seed, motion patterns in the training data and the VAE's temporal compression can all change the number of ground contacts. Checking requires the whole ball-center trajectory (Chapter 7), not one sharp frame.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c2" data-toc="2|Video VAE, patchify and sequence length" data-tag="必会">
+<header><div class="chno">Chapter 2 <span class="badge must">Core</span></div>
+<h3 class="title">After two compressions, why are 480 tokens left from 17 frames?</h3></header>
+<p class="lead">The first compression is the VAE: it turns the RGB video into a dense latent grid, smaller in time and space, with more channels. The second is patchify: neighboring latent cells are merged into one Transformer token. Keep an eye on what happens to each of the three axes: time, space and channels.</p>
+
+<figure class="anim" data-fig="vae"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Pixels"><p>Arranged as [B, C, T, H, W], [1, 3, 17, 128, 192] is 1,253,376 numbers in all, with pixels normalized to [−1, 1].</p></li>
+<li data-t="Time"><p>The causal 3D convolution looks only into the past. The first frame is compressed into its own cell, then every 4 frames make one cell: T′ = 1 + (T − 1)/4. Click the buttons to change the frame count.</p></li>
+<li data-t="Space"><p>Height and width each shrink 8×, and channels go from 3 to 16. The element count shrinks 40.8×, not 4 × 8 × 8 = 256×.</p></li>
+<li data-t="Latent"><p>The encoder outputs 32 channels: the first 16 are the mean μ, the last 16 the log-variance. Inference takes μ and standardizes it per channel to get z.</p></li>
+<li data-t="Patchify"><p>The 4 latent cells and 16 channels of each 1×2×2 block are concatenated into 64 numbers and projected into one token. The red box is the block containing the ball.</p></li>
+<li data-t="Unpatchify"><p>The DiT's output head projects each token back to 64 numbers and puts them back by block coordinates, giving a velocity v with the same shape as z.</p></li>
+</ol>
+<figcaption><b>Figure 2.1</b>The video VAE and patchify. Compression factors and channel counts follow Wan2.1; latent colors are the orangeness of each 8×8 block, for illustration only.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Rearranging the latent grid into video tokens</summary>
+<div class="in">
+<p>The batch axis is omitted, and z is ordered [C, T, H, W]. Each token gathers all channels of a neighboring 1×2×2 group of cells.</p>
+<pre tabindex="0"><code>C, T, H, W = z.shape
+assert H % 2 == 0 and W % 2 == 0
+blocks = z.reshape(C, T, H//2, 2, W//2, 2)
+blocks = blocks.permute(1, 2, 4, 0, 3, 5)
+patches = blocks.reshape(T * (H//2) * (W//2), 4*C)
+tokens = patches @ W_patch + bias</code></pre>
+<p class="check"><b>Check</b>Input [16, 5, 16, 24] becomes [480, 64] after patchify. 480 × 64 equals the original element count: no latent cell is lost before the projection.</p>
+</div>
+</details>
+
+<p>Sequence length determines compute. The calculator below follows Wan's rules: the resolution must be divisible by “VAE spatial factor × 2”, and the frame count must be 4k + 1.</p>
+
+<figure class="anim" data-fig="seqlen"><div class="stage"></div>
+<ol class="cap"><li data-t=""></li></ol>
+<figcaption><b>Figure 2.2</b>Sequence-length calculator. Patches are all 1×2×2; “relative size” takes Wan2.1 at 480p, 81 frames (32,760 tokens) as 1.</figcaption>
+</figure>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>The VAE is causal in time; can the DiT only look at the past too?</dt><dd>No. Causality is only the temporal dependency of VAE encoding and decoding, so that the first frame can be encoded alone as an image and long videos can be processed in chunks. When denoising the whole clip the DiT is bidirectional, and early positions can read later ones. Streaming generation requires making the DiT causal as well (Chapter 7).</dd>
+<dt>Going from 17 to 33 frames, how much does attention cost grow?</dt><dd>Latent time goes from 5 to 9 and tokens from 480 to 864, so pairs per head grow (864/480)² = 3.24×, not the square of the frame ratio (33/17)² ≈ 3.77: the first frame occupying its own cell makes the ratio differ from the frame ratio.</dd>
+<dt>Is a higher compression factor always better?</dt><dd>No. The higher the spatial compression, the more pixels each latent cell must reconstruct, and details (text, small objects, fast motion) are lost more easily. Wan2.2-5B uses 16×16 with 48 channels, trading a stronger VAE for a shorter sequence; evaluation should look at VAE round-trip reconstruction quality separately.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c3" data-toc="3|Diffusion and flow matching" data-tag="必会">
+<header><div class="chno">Chapter 3 <span class="badge must">Core</span></div>
+<h3 class="title">Clean video appears only in training; where does inference go?</h3></header>
+<p class="lead">Training has real videos, so you can build “problems with known answers”: mix in some fraction of noise and have the network predict some quantity. Inference has only noise and must walk back step by step along the network's predicted direction. Taking a single component of the latent, every number can be computed by hand. This book uses the noise fraction σ: 0 is clean data, 1 is pure noise.</p>
+
+<figure class="anim" data-fig="vgFM"><div class="stage"></div>
+<ol class="cap">
+<li data-t="DDPM"><p>Classic diffusion: data and noise are mixed with variance-preserving coefficients, and the network predicts the added noise ε. Inverting at high noise amplifies errors.</p></li>
+<li data-t="Flow matching"><p>A straight line connects data and noise: z<sub>σ</sub> = (1 − σ)x<sub>0</sub> + σε. The network learns the slope of this line, u = ε − x<sub>0</sub>, trained with mean squared error.</p></li>
+<li data-t="Sampling"><p>Start from noise at σ = 1 and walk to σ = 0 with the Euler method z ← z + Δσ·v. The step is negative. The more curved the trajectory, the more steps it needs.</p></li>
+<li data-t="Time shift"><p>The σ grid is not uniform: shift reserves more steps for the high-noise stage. Higher resolution and more tokens need a larger shift.</p></li>
+</ol>
+<figcaption><b>Figure 3.1</b>Diffusion and flow matching. Values are hand-computed examples; the σ grid is computed live by σ′ = sσ / (1 + (s − 1)σ).</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Recovering the clean latent from a noisy sample</summary>
+<div class="in">
+<p>Uses the definition of straight-line flow matching, where s is the noise fraction. Training knows both x0 and the sampled noise.</p>
+<pre tabindex="0"><code>eps = randn_like(x0)
+z = (1 - s) * x0 + s * eps
+target = eps - x0
+v = dit(z, s, context)
+loss = mean((v - target)**2)
+x0_hat = z - s * v
+eps_hat = z + (1 - s) * v</code></pre>
+<p class="check"><b>Check</b>Replacing v with target, the last two lines should recover x0 and eps exactly. This inversion holds only for this chapter's straight-line noising path.</p>
+</div>
+</details>
+
+<table class="t">
+<tr><th></th><th>DDPM / DDIM</th><th>Flow matching (Rectified Flow)</th></tr>
+<tr><td>Noising path</td><td>√ᾱ x<sub>0</sub> + √(1−ᾱ) ε, squared coefficients sum to 1</td><td>(1 − σ)x<sub>0</sub> + σε, coefficients sum to 1</td></tr>
+<tr><td>Network predicts</td><td>Noise ε (or v-parameterization)</td><td>Velocity ε − x<sub>0</sub></td></tr>
+<tr><td>Sampling</td><td>DDPM samples stochastically, DDIM skips steps deterministically</td><td>Solve an ODE, usually with Euler</td></tr>
+<tr><td>Example models</td><td>Early video diffusion (SVD etc.), CogVideoX (v-prediction)</td><td>SD3, HunyuanVideo, Wan</td></tr>
+</table>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>With the time direction flipped (0 is noise, 1 is data), how do you verify nothing is reversed?</dt><dd>Walk two steps with a hand-computable scalar: let s = 1 − σ; the velocity becomes x<sub>0</sub> − ε = +3, the step +0.5, the product is still +1.5, and the endpoint should be the same. If only one of the four items (start point, target derivative, step, scheduler time conversion) is flipped, sampling goes the wrong way. openpi, diffusers and Wan all use different conventions, so check item by item.</dd>
+<dt>DDIM and flow matching both sample deterministically; are their training objectives the same?</dt><dd>No. DDIM reuses a diffusion model trained to predict noise and swaps in a deterministic sampling path; flow matching directly regresses the velocity of the chosen path. “What the training supervision is”, “whether sampling is stochastic” and “which numerical solver is used” are three independent questions.</dd>
+<dt>How is σ sampled during training?</dt><dd>Uniform sampling spends much compute at the two ends, which are either very easy or very hard. SD3 uses a logit-normal distribution so the middle noise range is drawn more often; video models usually pair it with a resolution-dependent shift that matches the inference shift.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c4" data-toc="4|DiT and spatiotemporal attention" data-tag="必会">
+<header><div class="chno">Chapter 4 <span class="badge must">Core</span></div>
+<h3 class="title">How is the ball before and after landing treated as the same object?</h3></header>
+<p class="lead">Pick, among the 480 tokens, the one containing the ball. It needs to know which frame and position it is at (3D RoPE), see the ball at other moments (spatiotemporal self-attention), know what the prompt says (cross-attention), and know how much noise there is right now (modulation). The figure shows one DiT layer, repeated 30 times.</p>
+
+<figure class="anim" data-fig="dit"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Index"><p>The 480 tokens are flattened by (time, row, column). The red box is the token containing the ball, and its 1-D index is computed from its three coordinates.</p></li>
+<li data-t="3D RoPE"><p>Each head's 128 dims are split into three parts: 44 dims rotate by the time coordinate, 42 by row, 42 by column. The dot product depends only on the relative offsets along the three directions.</p></li>
+<li data-t="Self-attention"><p>Full 3D attention: the query at the ball can directly read where the ball was one cell earlier. Compute grows with the square of the token count; click the buttons to compare 480p and 720p.</p></li>
+<li data-t="Cross-attention"><p>Queries come from the video, keys and values from the 512 text rows. The output is still 480 rows; the text does not become frames.</p></li>
+<li data-t="Modulation"><p>σ passes through a time MLP and becomes 6 groups of vectors: self-attention and the feed-forward layer each use one group of scale, shift and gate.</p></li>
+</ol>
+<figcaption><b>Figure 4.1</b>One DiT layer (Wan2.1 structure). Compute is roughly estimated for Wan2.1-14B, counting matrix multiplications only; the ball's token is computed from the frames in the browser.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Recovering the 3-D position from the 1-D index</summary>
+<div class="in">
+<p>Unrolled by time, row, column. First locate the token, then see where video self-attention and text cross-attention each read from. Modulation and the feed-forward layer are omitted.</p>
+<pre tabindex="0"><code>T, H, W = 5, 8, 12
+idx = arange(T * H * W)
+time = idx // (H * W)
+row = (idx // W) % H
+col = idx % W
+q, k, v = project_qkv(x)
+q = rope3d(q, time, row, col)
+k = rope3d(k, time, row, col)
+x = x + self_attn(q, k, v)
+x = x + cross_attn(q=x, k=text, v=text)</code></pre>
+<p class="check"><b>Check</b>Index 96 corresponds to (1, 0, 0). Cross-attention still has 480 queries; the text changes where the keys and values come from.</p>
+</div>
+</details>
+
+<div class="box"><b class="h">Why DiT instead of U-Net</b>
+<ul>
+<li>Early video models inserted temporal layers into an image U-Net (2D spatial + 1D temporal). DiT cuts the video into tokens and treats them uniformly, with scaling behavior similar to LLMs: wider, deeper and more data all improve it steadily.</li>
+<li>Full 3D attention lets any two spatiotemporal positions interact directly, so moving objects and objects reappearing after occlusion stay more consistent; the cost is N² compute, which makes VAE compression and sparse attention important.</li>
+</ul></div>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Does FlashAttention change which positions the ball can see?</dt><dd>No. Dense FlashAttention computes in blocks while maintaining each row's running max and normalizer; it is mathematically identical to standard attention and only reduces memory traffic. What actually cuts compute is sparse or local attention (such as sliding-tile attention, or HunyuanVideo 1.5's SSTA), which changes the connectivity and needs matching training.</dd>
+<dt>How do you split long-video inference across GPUs?</dt><dd>Sequence parallelism: distribute tokens across GPUs. Ulysses uses all-to-all before attention to redistribute by head, and Ring Attention rotates K and V between GPUs. Wan's open-source inference uses FSDP to shard weights and Ulysses to shard the sequence at the same time. These shorten wall-clock time but do not reduce total compute.</dd>
+<dt>Why can the ball still change color with global attention?</dt><dd>Being able to interact does not mean the model has learned to stay consistent. Training data, VAE detail loss, occlusion and the prompt condition all play a part. First fix the seed and compare before and after occlusion, then check separately whether VAE reconstruction loses the color.</dd>
+</dl></div></details>
+</section>

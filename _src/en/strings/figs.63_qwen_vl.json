@@ -1,0 +1,146 @@
+{
+ "c184191a": {
+  "zh": "可学习查询 query",
+  "en": "Learnable queries"
+ },
+ "3d2da369": {
+  "zh": "训练得到的参数，每张图都一样",
+  "en": "trained, image-independent"
+ },
+ "19013229": {
+  "zh": "LayerNorm + 位置编码",
+  "en": "LayerNorm + pos."
+ },
+ "087e5e0a": {
+  "zh": "16 × 16 二维正弦 · 固定",
+  "en": "16×16 2D sin · fixed"
+ },
+ "58b4db6e": {
+  "zh": "Q 输入",
+  "en": "Q input"
+ },
+ "43ec8c35": {
+  "zh": "每条带一个网格位置",
+  "en": "one grid position each"
+ },
+ "99d4dd95": {
+  "zh": "多头交叉注意力",
+  "en": "Cross-attention"
+ },
+ "7be83c7d": {
+  "zh": "32 头 × 128 维 · 一层",
+  "en": "32 heads × 128 · 1 layer"
+ },
+ "ded698ae": {
+  "zh": "输出",
+  "en": "Output"
+ },
+ "1b1440df": {
+  "zh": "256 个视觉 token",
+  "en": "256 visual tokens"
+ },
+ "7acdb61a": {
+  "zh": "接在文字前面送进 Qwen-7B",
+  "en": "→ Qwen-7B, before the text"
+ },
+ "e44a67fd": {
+  "zh": "LayerNorm + 投影",
+  "en": "LayerNorm + proj."
+ },
+ "3d4fba7d": {
+  "zh": "K（加位置）",
+  "en": "K (with position)"
+ },
+ "af3a0815": {
+  "zh": "V（不加位置）",
+  "en": "V (no position)"
+ },
+ "2f7199c3": {
+  "zh": "1.9B · 14 像素切块",
+  "en": "1.9B · 14-px patches"
+ },
+ "facbe403": {
+  "zh": "图块特征",
+  "en": "Patch features"
+ },
+ "9ed4877d": {
+  "zh": "32 × 32 个图块",
+  "en": "32 × 32 patches"
+ },
+ "1777a35e": {
+  "zh": "1664 → 4096 · 无偏置",
+  "en": "1664 → 4096 · no bias"
+ },
+ "7e985c2f": {
+  "zh": "query = nn.Parameter(torch.zeros(256, 4096))，用标准差 0.02 的截断正态分布初始化",
+  "en": "query = nn.Parameter(torch.zeros(256, 4096)), initialized from a truncated normal with std 0.02"
+ },
+ "a262e0eb": {
+  "zh": "参数量 256 × 4096 = 1,048,576；和 W<sub>Q</sub>、W<sub>K</sub> 一样由反向传播更新（预训练第一阶段与 ViT 一起训练，语言模型冻结）",
+  "en": "256 × 4096 = 1,048,576 parameters, updated by backprop just like W<sub>Q</sub> and W<sub>K</sub> (trained with the ViT in pre-training stage 1, language model frozen)"
+ },
+ "142e3a89": {
+  "zh": "它不是从图片算出来的：推理时 256 条向量是固定的常数，换任何一张图都一样。和图片有关的信息全部从下面的键和值进来，靠注意力权重决定每条查询读哪些图块、读多少。",
+  "en": "It is not computed from the image: at inference the 256 vectors are fixed constants, the same for any image. All image information enters through the keys and values below; the attention weights decide which patches each query reads and how much."
+ },
+ "83d9969b": {
+  "zh": "位置编码 P（16 × 16 个，部分行列）",
+  "en": "Position encoding P (16 × 16; some rows and columns shown)"
+ },
+ "6bf6c8a5": {
+  "zh": "第 ${i} 条查询 (${r}, ${c}) 与 1024 个键的位置相似度",
+  "en": "Position similarity of query ${i} (${r}, ${c}) with the 1024 keys"
+ },
+ "d153822d": {
+  "zh": "查询 (${a}, ${b})",
+  "en": "Query (${a}, ${b})"
+ },
+ "4a52e748": {
+  "zh": "P<sub>q</sub> · P<sub>k</sub> = Σ cos(Δ行 · ω) + Σ cos(Δ列 · ω)",
+  "en": "P<sub>q</sub> · P<sub>k</sub> = Σ cos(Δrow · ω) + Σ cos(Δcol · ω)"
+ },
+ "9aad206e": {
+  "zh": "只看位置编码本身（忽略内容和 W 投影，温度为示意）：这条查询的权重集中在 32 × 32 网格上对应的 2 × 2 图块附近（绿框），前 16 个图块拿走 ${pct(cum, 0)}，越远越小。点积只依赖两者的坐标差。所以 256 条查询各自「认领」16 × 16 网格上的一个位置，键用的是插值到 32 × 32 的同一套编码。",
+  "en": "Position encoding alone (ignoring content and the W projections; illustrative temperature): this query's weight concentrates near its corresponding 2 × 2 patches on the 32 × 32 grid (green box); the top 16 patches take ${pct(cum, 0)}, falling off with distance. The dot product depends only on the coordinate difference. So each of the 256 queries “claims” one position on the 16 × 16 grid, and the keys use the same encoding interpolated to 32 × 32."
+ },
+ "4812e321": {
+  "zh": "Q 输入 = LayerNorm(query) + P<sub>16×16</sub>　　P 是固定的正弦表，不训练",
+  "en": "Q input = LayerNorm(query) + P<sub>16×16</sub>　　P is a fixed sinusoidal table, not trained"
+ },
+ "4b7237a4": {
+  "zh": "图块特征 [1024, 1664] → kv_proj → [1024, 4096] → LayerNorm　　K = 结果 + P<sub>32×32</sub>　　V = 结果",
+  "en": "Patch features [1024, 1664] → kv_proj → [1024, 4096] → LayerNorm　　K = result + P<sub>32×32</sub>　　V = result"
+ },
+ "4a885c81": {
+  "zh": "键和值来自同一份图块特征。位置编码只加给键：它决定「去哪里读」，值是被读出来的内容，不需要带位置。448 × 448 的图固定得到 32 × 32 = 1024 个图块，位置表从 16 × 16 双三次插值到 32 × 32。",
+  "en": "Keys and values come from the same patch features. Position is added only to the keys: they decide “where to read”, while the values are the content read out and need no position. A 448 × 448 image always gives 32 × 32 = 1024 patches; the position table is bicubically interpolated from 16 × 16 to 32 × 32."
+ },
+ "543e7c6d": {
+  "zh": "每个头：Q<sub>h</sub> [256, 128] × K<sub>h</sub><sup>T</sup> [128, 1024] / √128 → [256, 1024] → 对 1024 个图块做 softmax → × V<sub>h</sub> [1024, 128] → [256, 128]",
+  "en": "Per head: Q<sub>h</sub> [256, 128] × K<sub>h</sub><sup>T</sup> [128, 1024] / √128 → [256, 1024] → softmax over 1024 patches → × V<sub>h</sub> [1024, 128] → [256, 128]"
+ },
+ "030427a4": {
+  "zh": "32 个头拼回 [256, 4096]，再乘注意力内部的输出矩阵 W<sub>O</sub>",
+  "en": "The 32 heads are concatenated into [256, 4096] and multiplied by attention's internal output matrix W<sub>O</sub>"
+ },
+ "34bef086": {
+  "zh": "这就是第 2 章的注意力公式，只是查询和键值来自不同的地方（交叉）：查询方 256 行，键值方 1024 行，输出行数等于查询数，所以 1024 个图块被压成 256 个向量，与图块数无关。",
+  "en": "This is Chapter 2's attention formula, except that queries and keys/values come from different places (cross): 256 query rows, 1024 key/value rows, and as many output rows as queries. So 1024 patches are compressed into 256 vectors, regardless of the patch count."
+ },
+ "be473b2e": {
+  "zh": "位置让每条查询偏向自己那一片，内容相似度让它能跨过位置去读相关的图块（示意，真实 ViT 第 11 层特征）",
+  "en": "Position biases each query toward its own region; content similarity lets it read relevant patches beyond that (illustrative, real ViT layer-11 features)"
+ },
+ "84fd721d": {
+  "zh": "输出投影",
+  "en": "Output proj."
+ },
+ "6e04a99f": {
+  "zh": "连接器共约 ${fmt(tot / 1e6, 1)}M 参数，其中 256 条查询只占 ${fmt(pq / 1e6, 2)}M",
+  "en": "The connector has about ${fmt(tot / 1e6, 1)}M parameters; the 256 queries are only ${fmt(pq / 1e6, 2)}M"
+ },
+ "f28bd331": {
+  "zh": "输出 [256, 4096] 再经 LayerNorm 和一个 4096 × 4096 的投影，宽度正好等于 Qwen-7B 的隐藏维度，直接作为 256 个 token 接在文字前面。对比 BLIP-2 的 Q-Former：只有 32 条查询（768 维），但要过 12 层，查询之间还有自注意力。",
+  "en": "The [256, 4096] output then passes through LayerNorm and a 4096 × 4096 projection; its width equals Qwen-7B's hidden size, so it is prepended to the text directly as 256 tokens. Compare BLIP-2's Q-Former: only 32 queries (768 dims), but through 12 layers, with self-attention among the queries."
+ }
+}

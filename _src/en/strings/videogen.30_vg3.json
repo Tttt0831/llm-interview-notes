@@ -1,0 +1,378 @@
+{
+ "1dbd218f": {
+  "zh": "226 个 token",
+  "en": "226 tokens"
+ },
+ "64a6e686": {
+  "zh": "专家 Transformer",
+  "en": "Expert Transformer"
+ },
+ "25ba8852": {
+  "zh": "文本 + 视频拼成一条序列",
+  "en": "text + video in one sequence"
+ },
+ "82877cf3": {
+  "zh": "49 帧 · 720×480 · 8 fps",
+  "en": "49 frames · 720×480 · 8 fps"
+ },
+ "42427693": {
+  "zh": "多模态 LLM + CLIP",
+  "en": "Multimodal LLM + CLIP"
+ },
+ "88ac9acb": {
+  "zh": "解码器特征 + 双向精炼",
+  "en": "decoder features + bidir refiner"
+ },
+ "2589b3cf": {
+  "zh": "双流 → 单流",
+  "en": "Dual → single stream"
+ },
+ "bf87bbdb": {
+  "zh": "20 + 40 块 · 13B",
+  "en": "20 + 40 blocks · 13B"
+ },
+ "a7d8bf41": {
+  "zh": "4×8×8 · 16 通道",
+  "en": "4×8×8 · 16 ch"
+ },
+ "fe6343bc": {
+  "zh": "129 帧 · 720p · 24 fps",
+  "en": "129 frames · 720p · 24 fps"
+ },
+ "39fcaa47": {
+  "zh": "多语言 · 512 个 token",
+  "en": "multilingual · 512 tokens"
+ },
+ "c7900faf": {
+  "zh": "交叉注意力 DiT",
+  "en": "Cross-attention DiT"
+ },
+ "887dafe2": {
+  "zh": "4×8×8 · 16 通道 · 特征缓存",
+  "en": "4×8×8 · 16 ch · feature cache"
+ },
+ "f79f52a1": {
+  "zh": "高噪 / 低噪两个专家",
+  "en": "High / low-noise experts"
+ },
+ "16c9cb38": {
+  "zh": "各 14B · 每步只用一个",
+  "en": "14B each · one per step"
+ },
+ "68102ef1": {
+  "zh": "81 帧 · 480p / 720p · 16 fps",
+  "en": "81 frames · 480p / 720p · 16 fps"
+ },
+ "dac04b5f": {
+  "zh": "同 2.1",
+  "en": "same as 2.1"
+ },
+ "637412a0": {
+  "zh": "稠密 DiT · 5B",
+  "en": "Dense DiT · 5B"
+ },
+ "23846715": {
+  "zh": "文生、图生共用",
+  "en": "shared by T2V and I2V"
+ },
+ "21dd9add": {
+  "zh": "4×16×16 · 48 通道",
+  "en": "4×16×16 · 48 ch"
+ },
+ "bdc5177a": {
+  "zh": "121 帧 · 1280×704 · 24 fps",
+  "en": "121 frames · 1280×704 · 24 fps"
+ },
+ "29f6cbb6": {
+  "zh": "文本编码器",
+  "en": "Text encoder"
+ },
+ "1780186b": {
+  "zh": "SSTA 稀疏注意力",
+  "en": "SSTA sparse attention"
+ },
+ "44120862": {
+  "zh": "3D 因果 VAE",
+  "en": "3D causal VAE"
+ },
+ "21f3d761": {
+  "zh": "时间 4× · 空间 16×",
+  "en": "time 4× · space 16×"
+ },
+ "cc8041f3": {
+  "zh": "视频超分",
+  "en": "Video super-res"
+ },
+ "f1f8b774": {
+  "zh": "视",
+  "en": "V"
+ },
+ "1d56b27a": {
+  "zh": "文",
+  "en": "T"
+ },
+ "2c73aea7": {
+  "zh": "联合注意力 6 × 6",
+  "en": "Joint attention 6 × 6"
+ },
+ "368cd4d7": {
+  "zh": "49 帧 720×480：T′ = 1 + 48/4 = 13，潜网格 60 × 90，2×2 切块 → 13 × 30 × 45 = 17,550 个视频 token + 226 个文本 token",
+  "en": "49 frames at 720×480: T′ = 1 + 48/4 = 13, latent grid 60 × 90, 2×2 patches → 13 × 30 × 45 = 17,550 video tokens + 226 text tokens"
+ },
+ "20c635da": {
+  "zh": "文本和视频 token 拼成一条序列做完整的 3D 注意力：视频读文本，文本也读视频并在每层被更新（右下和左下的块）。两种 token 的分布差别很大，所以各用一套自适应 LayerNorm 的调制参数（「专家」AdaLN），其余权重共享。",
+  "en": "Text and video tokens are concatenated into one sequence for full 3D attention: video reads text, and text also reads video and is updated at every layer (the lower-right and lower-left blocks). The two token types have very different distributions, so each gets its own adaptive LayerNorm modulation (“expert” AdaLN), with all other weights shared."
+ },
+ "8e122c6f": {
+  "zh": "双流块 × 20",
+  "en": "Dual-stream × 20"
+ },
+ "54a54bb6": {
+  "zh": "视频权重",
+  "en": "Video weights"
+ },
+ "a735933e": {
+  "zh": "文本权重",
+  "en": "Text weights"
+ },
+ "1dd2f38b": {
+  "zh": "QKV · 前馈",
+  "en": "QKV · FFN"
+ },
+ "f06ce711": {
+  "zh": "↓ Q、K、V 拼起来做一次联合注意力，再拆回两路",
+  "en": "↓ Q, K, V are concatenated for one joint attention, then split back into two streams"
+ },
+ "53cf8614": {
+  "zh": "单流块 × 40",
+  "en": "Single-stream × 40"
+ },
+ "29e4e5ef": {
+  "zh": "共享权重",
+  "en": "Shared weights"
+ },
+ "b3ad0915": {
+  "zh": "视频 + 文本一条序列",
+  "en": "video + text in one sequence"
+ },
+ "0ef2eb4e": {
+  "zh": "前 20 块两种模态各用各的投影和前馈（先各自消化），注意力里互相读；后 40 块拼成一条序列、完全共享权重（深度融合）。文本编码器换成多模态 LLM：解码器的因果特征再经一个双向的 token 精炼模块，另用 CLIP 的全局特征做调制。",
+  "en": "In the first 20 blocks each modality has its own projections and FFN (digesting separately) while reading each other in attention; the last 40 blocks concatenate into one sequence with fully shared weights (deep fusion). The text encoder becomes a multimodal LLM: its causal decoder features pass through a bidirectional token refiner, and CLIP's global features are used for modulation."
+ },
+ "bdc75d80": {
+  "zh": "自注意力 4 × 4 + 交叉注意力 4 × 2",
+  "en": "Self-attn 4 × 4 + cross-attn 4 × 2"
+ },
+ "7ce1332f": {
+  "zh": "1.3B：宽 1536、30 层，推理约 8 GB 显存　　14B：宽 5120、40 层、40 头",
+  "en": "1.3B: width 1536, 30 layers, ≈ 8 GB memory for inference　　14B: width 5120, 40 layers, 40 heads"
+ },
+ "a6fab11b": {
+  "zh": "文本只作为交叉注意力的 K、V 被读取，本身不更新，所以文本 K、V 每一步都可以缓存。Wan-VAE 用因果卷积加特征缓存，按「首帧 + 每 4 帧」分块编码解码，任意长的 1080p 视频也不会爆显存。这是之后整个开源社区（LoRA、加速、可控生成）的主要基座。",
+  "en": "Text is only read as the K, V of cross-attention and is never updated, so the text K, V can be cached at every step. Wan-VAE uses causal convolutions with a feature cache and encodes/decodes in chunks of “first frame + every 4 frames”, so even arbitrarily long 1080p videos do not run out of memory. It became the main base model for the whole open-source community afterwards (LoRA, acceleration, controllable generation)."
+ },
+ "3598599d": {
+  "zh": "40 步、shift = ${s}：t = σ′ × 1000 ≥ 875 的有 <b>${hi}</b> 步走高噪专家（红），其余 ${40 - hi} 步走低噪专家（绿）",
+  "en": "40 steps, shift = ${s}: <b>${hi}</b> steps with t = σ′ × 1000 ≥ 875 go to the high-noise expert (red), the remaining ${40 - hi} to the low-noise expert (green)"
+ },
+ "4c6675c6": {
+  "zh": "总参数 27B，每步只激活一个 14B 专家，计算量和 2.1 的 14B 相同。路由变量是去噪时间而不是 token：整段视频这一步交给同一个专家。高噪专家定布局和大运动，低噪专家补纹理。边界 0.875 是时间刻度，不是步数比例：shift 越大，越多步数落在高噪段。两套权重都要驻留或来回换入，显存比单个 14B 大。",
+  "en": "27B parameters in total, but each step activates only one 14B expert, so compute equals 2.1's 14B. The routing variable is denoising time, not tokens: the whole video goes to the same expert at a given step. The high-noise expert sets layout and large motion, the low-noise expert fills in texture. The 0.875 boundary is on the time scale, not a fraction of steps: the larger the shift, the more steps fall in the high-noise stage. Both weight sets must stay resident or be swapped in and out, so memory exceeds a single 14B model."
+ },
+ "521f7fd3": {
+  "zh": "1280×704、121 帧：用 2.1 的 VAE → 31 × 44 × 80 = ${nfmt(a)} 个 token；用 2.2 的 VAE → 31 × 22 × 40 = ${nfmt(b)} 个",
+  "en": "1280×704, 121 frames: with the 2.1 VAE → 31 × 44 × 80 = ${nfmt(a)} tokens; with the 2.2 VAE → 31 × 22 × 40 = ${nfmt(b)}"
+ },
+ "ce7b7c09": {
+  "zh": "VAE 空间压缩到 16×16、通道加到 48，再加 1×2×2 切块，总压缩 4 × 32 × 32。token 减到四分之一，注意力约降到十六分之一，5B 的稠密模型就能在单张消费级显卡上出 720p、24 fps 的视频。代价转移到 VAE：每个潜格要重建 16×16 个像素，重建质量是这条路线的关键。",
+  "en": "The VAE compresses space to 16×16 and raises channels to 48; with 1×2×2 patches the total compression is 4 × 32 × 32. Tokens drop to a quarter and attention to about a sixteenth, so a 5B dense model can produce 720p, 24 fps video on a single consumer GPU. The cost moves to the VAE: each latent cell must reconstruct 16×16 pixels, and reconstruction quality is the crux of this route."
+ },
+ "9bd5a980": {
+  "zh": "块级稀疏：只算保留的 K/V 块（示意）",
+  "en": "Block sparse: only kept K/V blocks are computed (illustrative)"
+ },
+ "c6b62479": {
+  "zh": "把时空 token 按小块（tile）划分，每个查询块只算邻近的滑动窗口和少数被选中的 K/V 块，其余跳过。技术报告给出：生成 10 秒 720p 视频，端到端比 FlashAttention-3 快 1.87 倍。两阶段：DiT 先出 480p / 720p，再用单独的视频超分网络提到 1080p，高分辨率的细节不用在 DiT 的长序列里生成。",
+  "en": "Spatiotemporal tokens are divided into tiles, and each query tile computes only a nearby sliding window plus a few selected K/V tiles, skipping the rest. The technical report states that generating a 10-second 720p video is 1.87× faster end to end than FlashAttention-3. Two stages: the DiT first produces 480p / 720p, then a separate video super-resolution network lifts it to 1080p, so high-resolution detail need not be generated inside the DiT's long sequence."
+ },
+ "2f0bb123": {
+  "zh": "提示词",
+  "en": "Prompt"
+ },
+ "64c512de": {
+  "zh": "橙球向右落地",
+  "en": "Orange ball lands right"
+ },
+ "7c955351": {
+  "zh": " 解码",
+  "en": " decode"
+ },
+ "fa4e33b6": {
+  "zh": "视频",
+  "en": "Video"
+ },
+ "891924a3": {
+  "zh": "480p · 81 帧",
+  "en": "480p · 81 frames"
+ },
+ "b9350a9d": {
+  "zh": "720p · 81 帧",
+  "en": "720p · 81 frames"
+ },
+ "0f079212": {
+  "zh": "DiT 前向次数 = ${S.steps} 步 × ${S.cfg} 路 × (1 − ${pct(S.cache, 0)} 缓存跳过) = <b>${fmt(nfe, 0)}</b>　　每次 ≈ ${fmt(fwd(N, sparse) / 1e15, 2)} PFLOPs${sparse ? '（注意力只算 30%）' : ''}",
+  "en": "DiT forward passes = ${S.steps} steps × ${S.cfg} branches × (1 − ${pct(S.cache, 0)} cache skip) = <b>${fmt(nfe, 0)}</b>　　each ≈ ${fmt(fwd(N, sparse) / 1e15, 2)} PFLOPs${sparse ? ' (attention at 30%)' : ''}"
+ },
+ "4bb19316": {
+  "zh": "基线",
+  "en": "Base"
+ },
+ "25e74dce": {
+  "zh": "当前",
+  "en": "Now"
+ },
+ "a571718d": {
+  "zh": "${fmt(now / 1e15, 1)} PFLOPs　快 ${fmt(base / now, 1)} 倍（只计 DiT）",
+  "en": "${fmt(now / 1e15, 1)} PFLOPs　${fmt(base / now, 1)}× faster (DiT only)"
+ },
+ "cde9b52b": {
+  "zh": "分辨率",
+  "en": "Resolution"
+ },
+ "bc0d9c65": {
+  "zh": "步数",
+  "en": "Steps"
+ },
+ "b059a885": {
+  "zh": "50 步",
+  "en": "50 steps"
+ },
+ "690ec230": {
+  "zh": "8 步（蒸馏）",
+  "en": "8 steps (distilled)"
+ },
+ "b725d8e0": {
+  "zh": "4 步（蒸馏）",
+  "en": "4 steps (distilled)"
+ },
+ "e3b92fe9": {
+  "zh": "引导",
+  "en": "Guidance"
+ },
+ "f6ea8fd2": {
+  "zh": "两路 CFG",
+  "en": "Two-branch CFG"
+ },
+ "e9a0920c": {
+  "zh": "CFG 蒸馏成一路",
+  "en": "CFG distilled to one"
+ },
+ "4cb406d1": {
+  "zh": "特征缓存",
+  "en": "Caching"
+ },
+ "78ac1ae0": {
+  "zh": "不用",
+  "en": "Off"
+ },
+ "0612cdef": {
+  "zh": "跳过 30% 前向",
+  "en": "Skip 30% of passes"
+ },
+ "bcab1777": {
+  "zh": "跳过 50% 前向",
+  "en": "Skip 50% of passes"
+ },
+ "553c3ea9": {
+  "zh": "稀疏注意力",
+  "en": "Sparse attn"
+ },
+ "6a8a8799": {
+  "zh": " 注意力只算 30% 的块",
+  "en": " attention on only 30% of blocks"
+ },
+ "70feafb9": {
+  "zh": "四类手段砍不同的项：<b>步数蒸馏</b>（一致性模型、DMD 分布匹配蒸馏）把 50 步压到 4–8 步；<b>CFG 蒸馏</b>把两路并成一路；<b>特征缓存</b>（如 TeaCache）在相邻两步的输入变化很小时直接复用上一步的输出；<b>稀疏注意力</b>减少每次前向的注意力。并行（序列并行把一条长序列分到多卡）不减总计算，只缩短时间。VAE 解码、文本编码另算：步数很少时它们会变成瓶颈。",
+  "en": "The four kinds of method cut different factors: <b>step distillation</b> (consistency models, DMD distribution-matching distillation) compresses 50 steps to 4–8; <b>CFG distillation</b> merges two branches into one; <b>feature caching</b> (e.g. TeaCache) reuses the previous step's output when the input changes little between adjacent steps; <b>sparse attention</b> reduces the attention in each forward pass. Parallelism (sequence parallelism splits one long sequence across GPUs) does not reduce total compute, only wall-clock time. VAE decoding and text encoding are extra: with very few steps they become the bottleneck."
+ },
+ "ec876e73": {
+  "zh": "${f} 真",
+  "en": "${f} real"
+ },
+ "5edb75b0": {
+  "zh": "${f} 自",
+  "en": "${f} self"
+ },
+ "3e987590": {
+  "zh": "整段双向（5 个潜时间格）",
+  "en": "Whole clip, bidirectional (5 latent time cells)"
+ },
+ "d6e2203a": {
+  "zh": "前面各章的模型一次去噪整段：每一格都能看到所有格，包括「未来」。质量好，但必须等整段生成完才能播放，长度受显存限制，也不能根据用户的实时操作改变后面的内容。",
+  "en": "The models in earlier chapters denoise the whole clip at once: every cell can see all cells, including the “future”. Quality is good, but playback must wait until the whole clip is generated, length is limited by memory, and later content cannot change in response to the user in real time."
+ },
+ "95c9e42b": {
+  "zh": "块因果：只看自己和过去",
+  "en": "Block-causal: only self and past"
+ },
+ "e058a247": {
+  "zh": "改成块因果掩码：第 i 格只读 0…i 格。每生成完一格（或一块），把它的 K、V 存进缓存，下一格只算自己的 token，像语言模型逐 token 生成一样，可以边生成边播放、无限延长。CausVid 用这种结构，再用分布匹配蒸馏把每块压到几步。",
+  "en": "Switch to a block-causal mask: cell i reads only cells 0…i. Each time a cell (or chunk) is finished, its K, V go into a cache, and the next cell computes only its own tokens, like a language model generating token by token, so playback can start during generation and continue indefinitely. CausVid uses this structure, then compresses each chunk to a few steps with distribution-matching distillation."
+ },
+ "3c853e09": {
+  "zh": "Teacher Forcing：训练时下一块总以<b>真实</b>的前文为条件（绿色）。但推理时前文是模型自己生成的，带着小误差；训练从没见过这种前文，误差逐块累积，几秒后球就开始漂移、变形（曝光偏差）。",
+  "en": "Teacher Forcing: during training the next chunk is always conditioned on the <b>real</b> preceding context (green). But at inference the context is self-generated and carries small errors; training never saw such context, so errors accumulate chunk by chunk and after a few seconds the ball starts drifting and deforming (exposure bias)."
+ },
+ "f394c72f": {
+  "zh": "Self Forcing：训练时就按推理的方式滚动生成，用 KV 缓存把模型<b>自己</b>生成的前文（红色）接着往下生成，再对整段结果算一个视频级的分布匹配损失。训练和推理看到的前文一致，误差不再单向累积。代价是训练要做完整的滚动，比 Teacher Forcing 贵。",
+  "en": "Self Forcing: training already rolls out the way inference does, using the KV cache to keep generating from the model's <b>own</b> preceding context (red), and then computes a video-level distribution-matching loss over the whole result. Training and inference see the same kind of context, so errors no longer accumulate in one direction. The cost is that training must do full rollouts, more expensive than Teacher Forcing."
+ },
+ "63917a8d": {
+  "zh": "帧",
+  "en": "frame"
+ },
+ "853175be": {
+  "zh": "离地高度：参考（蓝）与「生成」（红）",
+  "en": "Height above ground: reference (blue) and “generated” (red)"
+ },
+ "544d0ae5": {
+  "zh": "11 跳",
+  "en": "11 skip"
+ },
+ "dbd53fc3": {
+  "zh": "先把「看起来不对」变成可计算的量：逐帧检测球心（颜色阈值或检测器），得到离地高度曲线。「生成」的视频每一帧都很清晰，但球在 8–10 帧贴地抖动，第 11 帧突然跳起。",
+  "en": "First turn “looks wrong” into a computable quantity: detect the ball center frame by frame (color threshold or a detector) to get the height-above-ground curve. Every frame of the “generated” video is sharp, but the ball jitters along the ground in frames 8–10 and suddenly jumps up in frame 11."
+ },
+ "632ffe6e": {
+  "zh": "接触检测：单阈值 ${eA.length} 次，加滞回 ${eB.length} 次",
+  "en": "Contact detection: ${eA.length} with one threshold, ${eB.length} with hysteresis"
+ },
+ "e8c0e163": {
+  "zh": "接触",
+  "en": "contact"
+ },
+ "2d8bd33c": {
+  "zh": "误报",
+  "en": "false"
+ },
+ "85b5e283": {
+  "zh": "相邻帧球心位移：参考（蓝）与「生成」（红）",
+  "en": "Frame-to-frame ball displacement: reference (blue) and “generated” (red)"
+ },
+ "3edaf9c3": {
+  "zh": "像素",
+  "en": "px"
+ },
+ "d20cce91": {
+  "zh": "接触 = 离地距离进入阈值的上升沿。单阈值（≤ 2）下，第 9 帧抖到 2.5 像素又落回，被数成第二次触地；加滞回（进入 ≤ 2、离开要 > 6）后是 ${eB.length} 次，和参考的 ${e1.length} 次一致。真正的毛病在右图：第 ${jg} 帧位移 ${fmt(dg[jg], 1)} 像素，参考的最大值只有 ${fmt(mr, 1)}，这就是跳帧。",
+  "en": "Contact = rising edge of the ground distance entering the threshold. With a single threshold (≤ 2), frame 9 jitters to 2.5 px and back and is counted as a second contact; with hysteresis (enter ≤ 2, exit needs > 6) the count is ${eB.length}, matching the reference's ${e1.length}. The real defect is in the right plot: frame ${jg} moves ${fmt(dg[jg], 1)} px, while the reference's maximum is only ${fmt(mr, 1)}. That is the frame skip."
+ },
+ "2d874c5d": {
+  "zh": "定位顺序：原视频采样 → VAE 往返重建 → 生成 → 导出 / 插帧，每一环都跑同一个检测",
+  "en": "Localization order: source sampling → VAE round trip → generation → export / frame interpolation, running the same detector at each stage"
+ },
+ "595c49d7": {
+  "zh": "若 VAE 往返重建就已经跳帧，问题在编码解码（分块接缝、时间裁剪），不用动 DiT；若只在生成里出现，再查训练数据：采样帧率是否一致、完整的触地-反弹片段是否够多。公开基准 VBench 把质量拆成 16 个维度（主体一致性、背景一致性、运动平滑度、动态程度、成像质量、物体类别、空间关系等），每个维度用专门的检测器自动打分；但「弹几次」「有没有跳帧」这类具体的物理事件，仍要像上面这样自己写检查。",
+  "en": "If the VAE round trip already skips frames, the problem is in encoding/decoding (chunk seams, temporal cropping), and the DiT need not be touched; if it appears only in generation, check the training data: whether the sampling frame rate is consistent, and whether there are enough complete contact-and-bounce clips. The public benchmark VBench splits quality into 16 dimensions (subject consistency, background consistency, motion smoothness, dynamic degree, imaging quality, object class, spatial relationship, etc.), each scored automatically by a dedicated detector; but concrete physical events such as “how many bounces” or “is there a frame skip” still need checks written by hand like the one above."
+ }
+}

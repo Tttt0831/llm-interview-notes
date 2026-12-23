@@ -1,0 +1,78 @@
+<section class="ch" id="c2" data-toc="2|One Transformer layer, in full" data-tag="必会">
+<header><div class="chno">Chapter 2 <span class="badge must">Core</span></div>
+<h3 class="title">Besides attention, what else happens in a layer? And in which layer does 「喵」 appear?</h3></header>
+<p class="lead">Chapter 1 looked at a single head. Now we walk through all of layer 20: two normalizations, 16 heads, the output projection, two residual additions and an MLP. Each cuboid is a tensor whose front face is “token × dimension” and whose depth is the number of heads. The pink band is the row for 「“」, and the numbers below are its values in the real forward pass.</p>
+
+<figure class="anim" data-fig="layerFlow">
+<div class="stage"></div>
+<ol class="cap">
+<li data-t="RMSNorm"><p>Before attention comes RMSNorm: divide by the root mean square, then multiply by a learned scale γ. It only adjusts the vector's magnitude, not its direction, so every layer sees inputs of a stable scale. Compared with LayerNorm it skips subtracting the mean, which saves compute.</p></li>
+<li data-t="Multi-head & GQA"><p>One matrix multiply gives a 2048-dim q; cut into 16 pieces, that is 16 heads. k and v have only 8 groups, each shared by two query heads: grouped-query attention (GQA). The benefit is at inference: half as many k, v to cache (Chapter 4).</p></li>
+<li data-t="QK-Norm & RoPE"><p>Qwen3 applies another RMSNorm to each head's q and k (QK-Norm) so the dot products do not blow up during training. RoPE then rotates q and k by token position, hiding position information in the vectors' direction (Figure 2.3). v is not rotated.</p></li>
+<li data-t="16 heads"><p>Each of the 16 heads runs the Chapter 1 computation, with different roles. Head 13 finds the subject; most heads park their weight on the first token. This “attention sink” shows up in almost every large model (Figure 2.4).</p></li>
+<li data-t="Concat & project"><p>The 16 heads' z are concatenated back into 2048 dims and multiplied by the output matrix W<sub>O</sub>, which mixes the heads' information into the attention sublayer's output o.</p></li>
+<li data-t="Residual"><p>o does not replace the original vector; it is added to it. Each sublayer only computes an “increment”, and the original information stays on this residual stream, which is why dozens of stacked layers still train stably.</p></li>
+<li data-t="SwiGLU MLP"><p>Another RMSNorm, then the MLP: two matrices lift 2048 dims to 6144; one branch goes through SiLU as a “gate” and is multiplied element-wise with the other, then projected back to 2048. Attention moves information between tokens; the MLP processes it within each token.</p></li>
+<li data-t="Second residual"><p>The MLP output is also added to the residual stream, giving the input of layer 21. All 28 layers have the same structure, only different parameters.</p></li>
+</ol>
+<figcaption><b>Figure 2.1</b> Real intermediate results inside layer 20 for the last token of 「一只小猫的叫声是“」.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>One Transformer layer with GQA, by hand</summary>
+<div class="in">
+<p>h has shape [T, 2048]. split_heads splits the last dim and moves heads to the front. Batch dim omitted.</p>
+<pre tabindex="0"><code>x = rms_attn(h)
+q = split_heads(x @ Wq, 16)       <span class="c"># [16, T, 128]</span>
+k = split_heads(x @ Wk, 8)
+v = split_heads(x @ Wv, 8)
+q = rope(q_norm(q), positions)
+k = rope(k_norm(k), positions)
+k = repeat_interleave(k, 2, dim=0)
+v = repeat_interleave(v, 2, dim=0)
+scores = q @ k.transpose(-1, -2) / sqrt(128)
+w = softmax(scores + causal_mask(T), dim=-1)
+h = h + merge_heads(w @ v) @ Wo
+x = rms_mlp(h)
+out = h + (silu(x @ Wgate) * (x @ Wup)) @ Wdown</code></pre>
+<p class="check"><b>Check</b>The causal mask is −∞ above the main diagonal and 0 elsewhere. Both residual additions should have shape [T, 2048]. The inference cache stores only the original 8 groups of K, V.</p>
+</div>
+</details>
+
+<h4>In which layer does the answer appear?</h4>
+<p>Feed the vector at the end of each layer straight into the output layer (the final RMSNorm plus the vocabulary matrix) and you see “what the model would say if it stopped here”. This is called the logit lens.</p>
+<figure class="anim" data-fig="logitLens"><div class="stage"></div><ol class="cap"><li></li></ol>
+<figcaption><b>Figure 2.2</b> Reading out layer by layer: each layer's output goes straight to the output head, and we record the current top-1. The first 12 layers give meaningless word fragments; layers 13–20 mostly give generic words like 「声音」 (sound). <b>Once head 13 of layer 20 has read 「猫」 (cat), 「喵」 (meow) is top-1 from that layer's output on (x = 21)</b>. For the puppy sentence 「狗」 (dog) appears first at x = 21–23, and only from 24 on does it become 「汪」 (woof).</figcaption></figure>
+
+<h4>Where position lives: RoPE</h4>
+<p>Attention by itself does not know which token comes first. RoPE splits the 128 dims into 64 pairs, treats each pair as a point in the plane, and rotates it by “position × that pair's frequency”. q and k are each rotated by their own position before the dot product, so the result depends only on their <b>relative distance</b>. Below we take the real q「“」 and k「猫」 from head 13, place them at different distances and recompute the score.</p>
+<figure class="anim" data-fig="rope"><div class="stage"></div><ol class="cap"><li></li></ol>
+<figcaption><b>Figure 2.3</b> Attention score of the real q「“」 and k「猫」 at different relative distances. The first pairs rotate fast and resolve order nearby; the last pairs need millions of positions for one turn and handle long range. This model uses base 5×10⁶ (10⁶ for the text-only Qwen3), leaving position room for long videos and documents.</figcaption></figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Writing position into 64 pairs</summary>
+<div class="in">
+<p>Uses the split-half pairing convention: dim i of a head's first 64 pairs with dim i of the last 64. Position pos starts at 0.</p>
+<pre tabindex="0"><code>def rotate(x, pos, inv_freq):
+    a, b = x[:64], x[64:]
+    theta = pos * inv_freq
+    c, s = cos(theta), sin(theta)
+    return concat([a*c - b*s, a*s + b*c])
+
+score = dot(rotate(q, i, freq), rotate(k, j, freq))</code></pre>
+<p class="check"><b>Check</b>Adding 10 to both i and j should leave the dot product unchanged. This catches bugs such as rotating only Q or rotating K the wrong way.</p>
+</div>
+</details>
+
+<h4>Attention sinks</h4>
+<figure class="anim" data-fig="sink"><div class="stage"></div><ol class="cap"><li></li></ol>
+<figcaption><b>Figure 2.4</b> Average weight the 16 heads of each layer give to the first token. Softmax weights must sum to 1, so when a head has “nothing to read” it parks its weight on the first token. This is also why methods like StreamingLLM must keep the first few tokens when truncating the context.</figcaption></figure>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Why Pre-Norm (normalize before the sublayer) instead of the original Transformer's Post-Norm?</dt><dd>Pre-Norm lets gradients on the residual stream pass straight through all layers, so deep models train more stably and depend less on learning-rate warmup. The cost is that values on the residual stream grow layer by layer (here ‖h‖ of the 「“」 row rises from 1.6 at the embedding to 3327 at layer 28), so a final normalization is needed before the output layer.</dd>
+<dt>MHA vs GQA vs MQA?</dt><dd>They differ in how many groups of k, v there are: MHA has one per query head, MQA one shared by all heads, GQA something in between. This model has 16 query heads and 8 KV groups. Fewer KV groups mean a smaller cache and less bandwidth pressure at inference, at a slight cost in expressiveness. GQA is the mainstream choice in open models today. (DeepSeek's MLA is in Chapter 21.)</dd>
+<dt>What makes SwiGLU better than a plain ReLU MLP?</dt><dd>An extra gating branch decides per dimension how much to let through based on the input; empirically it does better at equal parameter count. To keep parameters equal, the hidden width is usually about 8/3× (3× here).</dd>
+<dt>Why does RoPE encode relative position?</dt><dd>q at position m is rotated by mθ and k at position n by nθ, so their dot product depends only on (m − n)θ. It needs no extra parameters and can extrapolate to longer contexts by adjusting the base (e.g., NTK, YaRN; see Chapter 25).</dd>
+<dt>What problem does QK-Norm solve?</dt><dd>Late in training the norms of q and k can keep growing, causing exploding attention scores, saturated softmax and loss spikes. RMSNorm on each head's q and k keeps scores in a sane range; Qwen3, Gemma 3 and others use it.</dd>
+</dl></div></details>
+</section>

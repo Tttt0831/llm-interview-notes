@@ -1,0 +1,116 @@
+<div class="partHead" id="p5" data-name="Ⅴ　Key Improvements">
+  <div class="pn">PART V</div>
+  <h2>Key improvements: less memory, faster, longer, larger</h2>
+  <p>The model of Part I runs, but it is a few steps short of industrial deployment: at long context the KV cache outgrows the weights, attention memory grows with the square of length, a bigger model means proportionally more compute, making the model “think deeper” means more layers and parameters, and decoding emits one token at a time. This part covers the improvements mainstream models adopt for these problems, still using the Part I sentence 「一只小猫的叫声是“」 (“A kitten's cry is ‘”) and the real configuration and tensors of Qwen3-VL-2B. For each one we first say what it saves, then work through one computation in full.</p>
+</div>
+
+<section class="ch" id="c21" data-toc="21|KV compression: MHA → GQA → MLA" data-tag="必会">
+<header><div class="chno">Chapter 21 <span class="badge must">Core</span></div>
+<h3 class="title">The KV cache is bigger than the model. Can we store less?</h3></header>
+<p class="lead">Chapter 4 computed it: this model's KV cache is 112 KB per token, and one 32K-token sequence takes 3.5 GB, close to the weights themselves. Every decoding step reads the whole cache, so a bigger cache means tighter memory and slower decoding. The four attention variants differ only in “how many copies of K and V are stored, and how”. The figure below compares them at the same model size; the red box marks what changed.</p>
+
+<figure class="anim" data-fig="kvVariants"><div class="stage"></div>
+<ol class="cap">
+<li data-t="MHA"><p>Multi-head attention: each of the 16 query heads has its own K and V. Most expressive, largest cache. The first generation boxes only the K and V projections that later generations modify.</p></li>
+<li data-t="MQA"><p>Multi-query attention: all 16 heads share one K and V; the cache drops to 1/16 at some cost in quality.</p></li>
+<li data-t="GQA"><p>Grouped-query attention (this model): every 2 query heads share one group, 8 groups in total. Click the buttons to change the group count and watch the cache.</p></li>
+<li data-t="MLA"><p>Multi-head latent attention (DeepSeek): caches only a 512-dim latent vector and a 64-dim shared positional key; each head's K and V are reconstructed when needed.</p></li>
+</ol>
+<figcaption><b>Figure 21.1</b> KV cache of the four attention variants. Sizes use this model (28 layers, 16 query heads, 128 dims per head); MLA's 512 + 64 come from DeepSeek-V2/V3.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>How much KV memory one sequence needs</summary>
+<div class="in">
+<p>All in BF16, 28 layers, 128 dims per head, length 32768. GiB denotes binary capacity.</p>
+<pre tabindex="0"><code>def cache_gib(kv_heads, length=32768):
+    per_token = 28 * 2 * kv_heads * 128 * 2
+    return length * per_token / (1024**3)
+
+mha = cache_gib(16)
+gqa = cache_gib(8)
+mqa = cache_gib(1)
+mla = 32768 * 28 * (512 + 64) * 2 / (1024**3)</code></pre>
+<p class="check"><b>Check</b>GQA gives 3.5 GiB. The first 2 stands for K and V; the trailing 2 is bytes. MLA's latent is shared, so it must not be multiplied by the K/V factor of 2 again.</p>
+</div>
+</details>
+
+<p>MLA's cache savings seem to cost compute: every step must reconstruct K and V from the latents of all past tokens. The key is that associativity of matrix multiplication removes this step.</p>
+
+<figure class="anim" data-fig="mlaAbsorb"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Compress"><p>The current token's hidden state is down-projected to a 512-dim latent c, which is cached instead of K and V.</p></li>
+<li data-t="Reconstruct"><p>When needed, each head's own up-projection reconstructs K and V from c. Explicit reconstruction trades the saved memory for compute.</p></li>
+<li data-t="Absorb"><p>q·(W<sub>UK</sub> c) = (W<sub>UK</sub><sup>T</sup> q)·c: fold the up-projection into W<sub>Q</sub> and dot directly with the cached c; W<sub>UV</sub> is folded into W<sub>O</sub> likewise.</p></li>
+<li data-t="Decoupled RoPE"><p>RoPE's rotation sitting in between would break absorption, so positional information goes through a separate 64-dim key k<sup>R</sup> shared by all heads, which is also cached.</p></li>
+</ol>
+<figcaption><b>Figure 21.2</b> MLA's low-rank compression and matrix absorption. Hand calculation uses a toy example with a 3-dim latent and 2-dim heads; the two paths agree to every digit.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Move MLA's up-projection out of the history</summary>
+<div class="in">
+<p>Single-head example. Each row of C is a past latent. pos_score is the score the decoupled positional branch gives each position; scale includes the scaling.</p>
+<pre tabindex="0"><code>K, V = C @ Wk, C @ Wv
+scores = K @ q + pos_score
+direct = softmax(scores * scale, dim=0) @ V
+
+latent_query = Wk @ q
+scores = C @ latent_query + pos_score
+weights = softmax(scores * scale, dim=0)
+absorbed = (weights @ C) @ Wv
+assert allclose(direct, absorbed)</code></pre>
+<p class="check"><b>Check</b>Both paths use the same positional scores. The key identity is (C @ Wk) @ q = C @ (Wk @ q), so K need not be reconstructed for every past position.</p>
+</div>
+</details>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Why can GQA be obtained from an MHA checkpoint?</dt><dd>Average the K and V projection matrices of the heads in each group to form the shared projection, then continue training with about 5% of the original compute (uptraining) and the model adapts. This is far cheaper than training from scratch; LLaMA-2-70B and others did this.</dd>
+<dt>MLA's cache is about the size of MQA's. Why is its quality better?</dt><dd>In MQA all heads read the same K and V. MLA caches a wider latent (512 dims vs 128), and each head extracts different K and V from it with its own up-projection: each head effectively still has its own K and V, only constrained to the same 512-dim subspace. DeepSeek-V2 reports MLA slightly outperforming MHA.</dd>
+<dt>Besides memory, what else does a smaller KV cache buy?</dt><dd>Decoding is memory-bound: every generated token reads the whole cache. A smaller cache means fewer bytes per step and faster decoding; the same memory also fits more concurrent requests, raising throughput.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c22" data-toc="22|FlashAttention" data-tag="必会">
+<header><div class="chno">Chapter 22 <span class="badge must">Core</span></div>
+<h3 class="title">Attention computes N × N scores. Can we avoid storing them?</h3></header>
+<p class="lead">The multiplications in attention are not slow; what is slow is writing the N × N score matrix to memory and reading it back. FlashAttention splits Q, K and V into tiles that fit in on-chip SRAM, computes softmax and the weighted sum within each tile, and writes back only the result. The difficulty is that softmax needs the row's maximum and sum, while a tile shows only part of the row: online softmax solves this. Below we work through it by hand with the real scores of the Chapter 2 head (layer 20, head 13) over 7 tokens.</p>
+
+<figure class="anim" data-fig="flashAttn"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Standard"><p>S = QK<sup>T</sup> is written to memory, the softmaxed P is written back, and finally P is read and multiplied by V. At N = 32K, S alone is 2 GB for one head.</p></li>
+<li data-t="Tiling"><p>Q is tiled by rows and K/V by columns; a tile S<sub>ij</sub> exists only in SRAM. The outer loop takes one Q tile; the inner loop reads K and V tiles in turn.</p></li>
+<li data-t="Online softmax"><p>For each new tile, update each row's maximum m, denominator l and unnormalized output o; when the maximum changes, the earlier l and o are multiplied by a rescaling factor. Click the buttons to see the state after each tile.</p></li>
+<li data-t="Same result"><p>The final o / l equals full-row softmax times V to every digit: FlashAttention is exact, not an approximation.</p></li>
+<li data-t="Cost"><p>Extra memory drops from O(N²) to O(N). Click the buttons to see how much is stored at different lengths.</p></li>
+</ol>
+<figcaption><b>Figure 22.1</b> FlashAttention's tiling and online softmax. Scores, softmax weights and v are this model's real computation on the sentence; 2 keys per tile only to make hand calculation easy.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Online softmax with three running quantities</summary>
+<div class="in">
+<p>One query q only. Each iteration reads one tile of K and V; mask keeps only the keys visible to this query. Valid scores are assumed finite.</p>
+<pre tabindex="0"><code>m, denom = -inf, 0.0
+acc = zeros(d_value)
+for K, V, mask in blocks:
+    if not mask.any():
+        continue
+    s = K[mask] @ q / sqrt(d_key)
+    new_m = max(m, s.max())
+    alpha = exp(m - new_m)
+    w = exp(s - new_m)
+    acc = alpha * acc + w @ V[mask]
+    denom = alpha * denom + w.sum()
+    m = new_m
+out = acc / denom if denom &gt; 0 else zeros(d_value)</code></pre>
+<p class="check"><b>Check</b>When the maximum grows, both the old numerator and the old denominator are multiplied by alpha. Splitting every tile in half and recomputing should give the same output up to floating-point rounding.</p>
+</div>
+</details>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Does FlashAttention reduce compute?</dt><dd>No. The forward pass does the same number of multiplications, and the backward pass slightly more because P is recomputed. What it reduces is memory traffic (HBM accesses), and attention is exactly bandwidth-bound, so it gets faster. It does not change the result either, so model quality is unaffected.</dd>
+<dt>How does it differ from sparse and linear attention?</dt><dd>FlashAttention is still full dense attention over every token pair. Sparse attention computes only some pairs; linear attention (e.g., Qwen3.5's Gated DeltaNet in Chapter 8) replaces softmax and brings complexity down to O(N). Those change the model itself and require corresponding training.</dd>
+<dt>Is FlashAttention used in decoding too?</dt><dd>In decoding the query is a single row and the bottleneck is reading the KV cache. FlashDecoding splits the long KV sequence into chunks processed in parallel by several thread blocks for the same query, then merges each chunk's (m, l, o) with the same formula as online softmax.</dd>
+</dl></div></details>
+</section>

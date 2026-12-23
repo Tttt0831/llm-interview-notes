@@ -1,0 +1,145 @@
+<section class="ch" id="c3" data-toc="3|Training: pre-training & SFT" data-tag="必会">
+<header><div class="chno">Chapter 3 <span class="badge must">Core</span></div>
+<h3 class="title">How did the model learn to say 「喵」? And why does it answer badly when you just type 「小猫的叫声是」?</h3></header>
+<p class="lead">There is only one training objective: make the correct next token more likely. What differs is the data you feed and which positions count toward the loss.</p>
+
+<h4>Pre-training: shift by one, and every position is a question</h4>
+<figure class="anim" data-fig="trainShift">
+<div class="stage"></div>
+<ol class="cap">
+<li data-t="Shifted labels"><p>Shift the sentence left by one and you have the labels: position t must predict the token at position t+1. No human labels are needed; any text can be used for training as is.</p></li>
+<li data-t="Parallel prediction"><p>The causal mask ensures each position sees only itself and what came before, so one forward pass gives predictions at all 8 positions at once. This is the root of the Transformer's training efficiency.</p></li>
+<li data-t="Cross-entropy"><p>Take the probability of the correct answer at each position; its negative log is the loss. For 「“」→「喵」 the model gives 86.1%, a loss of only 0.15; 「小」 after 「一只」 (a) is nearly impossible to guess, loss 7.7. Early words carry little information, so their loss is naturally higher.</p></li>
+<li data-t="Average & backprop"><p>Average the losses over all positions and run one backward pass to update all parameters. Pre-training repeats this step over trillions of tokens.</p></li>
+</ol>
+<figcaption><b>Figure 3.1</b> Real per-position probabilities and losses for 「一只小猫的叫声是“喵”。」 (“A little cat's sound is ‘meow’.”). Positions with a determined answer have very low loss (「“」→「喵」 is only 0.15); open-ended positions stay high. After 「一只」 (a) any noun could follow, so that loss cannot go to 0.</figcaption>
+</figure>
+
+<h4>Supervised fine-tuning (SFT): the same loss, on dialogue data, counted only on the answer</h4>
+<figure class="anim" data-fig="sftMask">
+<div class="stage"></div>
+<ol class="cap">
+<li data-t="Chat template"><p>SFT data is wrapped in a fixed format: &lt;|im_start|&gt; marks the speaker's role and &lt;|im_end|&gt; ends a turn. From these special tokens the model learns to tell “the user is asking” from “now it is my turn to answer”.</p></li>
+<li data-t="Loss mask"><p>The model does not need to learn to “generate” the user's question, so those labels are set to −100 (PyTorch's ignore_index) and produce no loss. Only the answer 「喵」 and the end token &lt;|im_end|&gt; are trained. Learning to emit the end token is how the model knows when to stop.</p></li>
+<li data-t="Per-position loss"><p>The struck-out numbers are the losses those positions would have had; training discards them. The answer's loss is very low: this model has been thoroughly instruction-tuned.</p></li>
+<li data-t="Why format matters"><p>The same model continuing 「小猫的叫声是」 (“A kitten's sound is”) as plain text ranks 「通过」 (“through”) first at 8.6%; asked the same question inside the chat template, 「喵」 gets 99.7%. An instruction model is used to the chat format; the wrong format is like a different task.</p></li>
+</ol>
+<figcaption><b>Figure 3.2</b> Real tokens and per-position losses under Qwen's chat template.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Shift SFT labels and mask everything but the answer</summary>
+<div class="in">
+<p>ids, is_answer and valid have the same length. is_answer marks the supervised answer tokens; valid excludes padding.</p>
+<pre tabindex="0"><code>logits = model(ids, attention_mask=valid)
+pred = logits[:-1]                     <span class="c"># [T-1, vocab size]</span>
+target = ids[1:].clone()
+keep = is_answer[1:] &amp; valid[1:] &amp; valid[:-1]
+target[~keep] = -100
+if keep.any():
+    loss = cross_entropy(pred, target, ignore_index=-100)
+    loss.backward()</code></pre>
+<p class="check"><b>Check</b>The first answer token is predicted from the logits at the position before it. If the model API shifts internally, pass unshifted labels so you do not shift twice.</p>
+</div>
+</details>
+
+<div class="box"><b class="h">From pre-training to post-training</b>
+<ul>
+<li><b>Pre-training</b>: huge amounts of web pages, books and code, next-token prediction. The model learns language and knowledge.</li>
+<li><b>SFT</b>: hundreds of thousands to millions of high-quality dialogues, the same loss plus a mask. The model learns to answer in the instruction format; this is where instruction following starts (classic work: FLAN, the SFT stage of InstructGPT).</li>
+<li><b>Preference alignment and RL</b>: SFT only teaches “write it like this”. It cannot tell the model which of two correct answers is better, nor reward “got it right”. Part III covers RLHF, DPO and GRPO, which do.</li>
+</ul></div>
+
+<p>The first thing to look at during training is the curves. Step 1 below shows the normal shape; each later step is a common anomaly. Recognize the symptom first, then check the cause and the fix.</p>
+
+<figure class="anim" data-fig="lmDiag"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Normal"><p>Pre-training loss starts near 11.9 and falls as a power law, with validation hugging training; the gradient norm is large at first, then steady; the learning rate warms up and then decays on a cosine.</p></li>
+<li data-t="Spike"><p>Loss jumps up suddenly and then returns to the trend. Common causes: a bad data batch, a learning rate that is too high, growing attention logits.</p></li>
+<li data-t="Divergence"><p>Loss rises exponentially until NaN, and the gradient norm explodes with it.</p></li>
+<li data-t="Not decreasing"><p>Loss stays near ln(vocab) and gradients are near 0: the model is not learning at all.</p></li>
+<li data-t="Suspiciously low"><p>Loss is near 0 within tens of steps: labels not shifted, data leakage, or padding counted in the loss.</p></li>
+<li data-t="Overfitting (SFT)"><p>Multi-epoch SFT: training loss drops in a step at the start of each epoch, while validation loss rises after epoch 1.</p></li>
+</ol>
+<figcaption><b>Figure 3.3</b> Pre-training and SFT curves: normal and common anomalies. The curves are synthesized from each symptom's typical shape and are illustrative only; the gray dashed line is the normal curve.</figcaption>
+</figure>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Why does SFT compute loss only on the answer? What if it also counted the question?</dt><dd>The question comes from the user; teaching the model to “generate the user's words” is pointless and dilutes the gradient on the answer. This is especially visible with short answers and long prompts. Some multi-turn data computes loss only on the final turn's answer.</dd>
+<dt>How do you batch samples of different lengths?</dt><dd>Usually by packing: concatenate samples end to end to fill a sequence, then use a block-diagonal attention mask or cu_seqlens so samples cannot see each other. This avoids wasting compute on lots of padding.</dd>
+<dt>What is wrong with teacher forcing?</dt><dd>During training every position sees the correct prefix, but at inference the prefix is the model's own output, so one mistake can snowball (exposure bias). The RL stage trains on the model's own samples, which partly mitigates this.</dd>
+<dt>Why average the loss instead of summing? Average over tokens or over samples?</dt><dd>Averaging makes the loss size independent of sequence length, so the learning rate is easier to tune. Per-token averaging gives long answers more weight; per-sample averaging weighs every sample equally. Both are used, and the question comes back with the GRPO variants in Part III.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c4" data-toc="4|Inference: KV cache & sampling" data-tag="必会">
+<header><div class="chno">Chapter 4 <span class="badge must">Core</span></div>
+<h3 class="title">How many forward passes does one sentence take? Where does the GPU memory go?</h3></header>
+<p class="lead">Training processes the whole sentence in parallel; inference must generate one token at a time, running all 28 layers again for each. What is actually saved is recomputing the k, v of the prefix.</p>
+
+<figure class="anim" data-fig="decode">
+<div class="stage"></div>
+<ol class="cap">
+<li data-t="Prefill"><p>First the whole prompt is processed in parallel (prefill), and every layer's and group's k, v are stored. This step is compute-bound; its time is driven mainly by prompt length and determines the time to first token.</p></li>
+<li data-t="Token 1"><p>The last row's output during prefill is the distribution of the first new token: 「喵」 is picked with 86.1%.</p></li>
+<li data-t="Token 2"><p>Feed 「喵」 into the model: compute q, k, v for this one token only, append the new k, v to the cache (highlighted column), and score q against all 8 cached rows. This time 「喵」 and 「”，」 (closing quote + comma) are almost equally likely (43.9% vs 38.3%); greedy decoding takes the larger, 「喵」.</p></li>
+<li data-t="Token 3"><p>The cache grows by one row. Each step is little compute, but all weights and the whole KV cache must be read from memory, so decoding is bound by memory bandwidth, not compute.</p></li>
+<li data-t="Token 4"><p>Greedy decoding repeats easily (「喵喵喵」, meow meow meow). Real use adds sampling or a repetition penalty, or stops when the model emits the end token.</p></li>
+<li data-t="Token 5"><p>Without an end token the model keeps going: 「那么」 (“so”). This is typical of an instruction model used without the chat format, consistent with Chapter 3.</p></li>
+<li data-t="Token 6"><p>6 tokens generated: 1 prefill plus 5 single-token forward passes; the cache grows from 7 rows to 12 (the last generated token has not been fed in yet). The longer the context, the more cache each step must read.</p></li>
+</ol>
+<figcaption><b>Figure 4.1</b> Real greedy decoding from 「一只小猫的叫声是“」, producing 「喵喵喵”，那么“」 (“meow meow meow”, so “).</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Token-by-token generation with a KV cache</summary>
+<div class="in">
+<p>forward returns logits for each input position and the updated per-layer cache. The prompt is assumed non-empty and is read once in full first.</p>
+<pre tabindex="0"><code>logits, cache = forward(prompt, cache=None)
+out = []
+for step in range(max_new_tokens):
+    token = argmax(logits[-1])
+    if token == eos_id:
+        break
+    out.append(token)
+    pos = cache.length
+    logits, cache = forward([token], cache=cache, position=pos)</code></pre>
+<p class="check"><b>Check</b>The prompt has 7 tokens, so the first incremental forward uses position 7 and leaves a cache of length 8. Compare a step's output with a full recomputation; they should be close.</p>
+</div>
+</details>
+
+<table class="t">
+<tr><th>KV cache (this model, bf16)</th><th>Per token</th><th>32K context</th></tr>
+<tr><td>GQA: 16 query heads share 8 KV groups (actual)</td><td class="num">28 layers × 2 × 8 × 128 × 2 B = 112 KB</td><td class="num">3.5 GB</td></tr>
+<tr><td>If MHA (16 KV groups)</td><td class="num">224 KB</td><td class="num">7.0 GB</td></tr>
+<tr><td>If MQA (1 KV group)</td><td class="num">14 KB</td><td class="num">0.44 GB</td></tr>
+</table>
+<p>For comparison, the model weights are about 4.3 GB. With long contexts or high concurrency the KV cache easily exceeds the weights, which is why GQA, MLA (DeepSeek compresses KV into a low-rank latent), KV quantization and PagedAttention (vLLM manages the cache in pages) exist. Part V covers each of them (Chapters 21 and 27).</p>
+
+<h4>Temperature and top-p: the same scores, different ways to choose</h4>
+<figure class="anim" data-fig="sampling"><div class="stage"></div><ol class="cap"><li></li></ol>
+<figcaption><b>Figure 4.2</b> The real logits at step 1. Temperature divides all scores by T before softmax: T below 1 makes the distribution sharper, above 1 flatter. Top-p keeps the smallest set of candidates whose cumulative probability reaches p, then renormalizes.</figcaption></figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Temperature scaling and top-p sampling</summary>
+<div class="in">
+<p>Assume 0 &lt; p ≤ 1. Sort, accumulate, and keep the token at which the threshold is first reached.</p>
+<pre tabindex="0"><code>def sample_next(logits, T, p):
+    if T == 0:
+        return argmax(logits)
+    probs = softmax(logits / T, dim=-1)
+    values, ids = sort_descending(probs)
+    end = searchsorted(cumsum(values), p) + 1
+    kept = values[:end]
+    return ids[categorical(kept / kept.sum())]</code></pre>
+<p class="check"><b>Check</b>With probabilities [0.6, 0.3, 0.1] and p = 0.8, the first two are kept and sampled with 2/3 and 1/3 after renormalization.</p>
+</div>
+</details>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>What are the bottlenecks of prefill and decode?</dt><dd>Prefill processes the whole prompt at once with large matrix multiplies and is compute-bound. Decode processes one token per step but must read all weights and the KV cache, so it is memory-bandwidth-bound. Inference systems therefore often schedule the two separately, even on different machines (prefill/decode disaggregation).</dd>
+<dt>What problem does continuous batching solve?</dt><dd>Requests generate different lengths. A static batch waits for the longest one; continuous batching swaps finished requests for new ones at every decode step, giving much higher GPU utilization. vLLM and SGLang are built on it (Chapter 27).</dd>
+<dt>Why does speculative decoding speed things up without changing the output distribution?</dt><dd>A small model guesses several tokens at once and the large model verifies them in one parallel forward pass. Accepted tokens save several decode steps. The rejection-sampling rule guarantees the final distribution is exactly that of the large model alone (Chapter 26 works it out by hand on this model's real distributions).</dd>
+<dt>What does temperature 0 mean?</dt><dd>Greedy decoding: take the most likely token at every step. Output is deterministic and reproducible but repeats easily. Tasks that need stable output, such as code and math, often use low temperature.</dd>
+</dl></div></details>
+</section>

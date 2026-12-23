@@ -1,0 +1,226 @@
+{
+ "09149e11": {
+  "zh": "窗口 ${WIN.toLocaleString()} token",
+  "en": "window ${WIN.toLocaleString()} tokens"
+ },
+ "24d441cd": {
+  "zh": "超出 ${(used + ANS - WIN).toLocaleString()}",
+  "en": "over by ${(used + ANS - WIN).toLocaleString()}"
+ },
+ "3f0a5d6d": {
+  "zh": "system + 工具定义 ${SYS}",
+  "en": "system + tool defs ${SYS}"
+ },
+ "725e3258": {
+  "zh": "长期记忆摘要 ${MEM}",
+  "en": "long-term memory summary ${MEM}"
+ },
+ "9ea7f6fb": {
+  "zh": "图像 ${IMG}",
+  "en": "image ${IMG}"
+ },
+ "8e93ac4a": {
+  "zh": "前 ${old} 轮的摘要 ${SUMM}",
+  "en": "summary of first ${old} turns ${SUMM}"
+ },
+ "bfb69afd": {
+  "zh": "最近 ${live} 轮对话 + 工具结果 ${(live * TURN).toLocaleString()}",
+  "en": "last ${live} turns + tool results ${(live * TURN).toLocaleString()}"
+ },
+ "3fd4cc6a": {
+  "zh": "留给回答 ${ANS}",
+  "en": "reserved for answer ${ANS}"
+ },
+ "b47b9b67": {
+  "zh": "${WIN.toLocaleString()} − ${SYS} − ${MEM} − ${IMG}${old ? ' − ' + SUMM : ''} − ${(live * TURN).toLocaleString()} = ${free.toLocaleString()}　${over ? '< ' : '≥ '}${ANS}（回答预留）",
+  "en": "${WIN.toLocaleString()} − ${SYS} − ${MEM} − ${IMG}${old ? ' − ' + SUMM : ''} − ${(live * TURN).toLocaleString()} = ${free.toLocaleString()}　${over ? '< ' : '≥ '}${ANS} (answer reserve)"
+ },
+ "805059b5": {
+  "zh": " 压缩：只保留最近 3 轮原文",
+  "en": " Compact: keep only the last 3 turns verbatim"
+ },
+ "cae457b0": {
+  "zh": "对话轮数",
+  "en": "Turns"
+ },
+ "146671b0": {
+  "zh": "用户消息",
+  "en": "User message"
+ },
+ "c678442c": {
+  "zh": "图 + 问题",
+  "en": "image + question"
+ },
+ "14304745": {
+  "zh": "理解",
+  "en": "Understand"
+ },
+ "939de987": {
+  "zh": "LLM：要查什么",
+  "en": "LLM: what to search"
+ },
+ "82fe1caf": {
+  "zh": "检索：疫苗",
+  "en": "Search: vaccines"
+ },
+ "a32a82be": {
+  "zh": "检索：预约",
+  "en": "Search: booking"
+ },
+ "8061321a": {
+  "zh": "证据够吗？",
+  "en": "Enough evidence?"
+ },
+ "82126401": {
+  "zh": "LLM 判断",
+  "en": "LLM judges"
+ },
+ "065b4570": {
+  "zh": "回答",
+  "en": "Answer"
+ },
+ "ed7750fc": {
+  "zh": "LLM，带引用",
+  "en": "LLM, with citations"
+ },
+ "d400d2ae": {
+  "zh": "等待用户确认",
+  "en": "Await user consent"
+ },
+ "e6e62749": {
+  "zh": "中断 · 存检查点",
+  "en": "interrupt · checkpoint"
+ },
+ "48b81b53": {
+  "zh": "写操作",
+  "en": "write"
+ },
+ "76b98808": {
+  "zh": "结束",
+  "en": "End"
+ },
+ "a69bf3c1": {
+  "zh": "够",
+  "en": "yes"
+ },
+ "a2be9b98": {
+  "zh": "不够：换个查询再搜",
+  "en": "no: rewrite query, search again"
+ },
+ "6e8704de": {
+  "zh": "要预约",
+  "en": "wants booking"
+ },
+ "72b989a7": {
+  "zh": "路径固定的流程（workflow）：每一步做什么由代码写死，模型只负责每个节点里的内容。能用流程解决的，就不要让模型自己决定下一步：更快、更便宜、更好调试。",
+  "en": "A workflow with a fixed path: what each step does is hard-coded, and the model only fills in the content of each node. If a workflow can do the job, do not let the model choose the next step: it is faster, cheaper and easier to debug."
+ },
+ "c943f289": {
+  "zh": "加一条回边：证据不够就回到「理解」换个查询再搜。从这里开始，下一步由模型的判断决定，就是 Agent 了。要给回边设上限（最多 3 次），否则可能一直循环。",
+  "en": "Add a back edge: if the evidence is not enough, return to “Understand” and search with a new query. From here on, the next step is decided by the model's judgment, which makes it an agent. Cap the back edge (at most 3 times), or it may loop forever."
+ },
+ "e147bb1d": {
+  "zh": "class State(TypedDict):\\n    docs: Annotated[list, operator.add]   # 两路结果合并",
+  "en": "class State(TypedDict):\\n    docs: Annotated[list, operator.add]   # merge results of both branches"
+ },
+ "97ee28a5": {
+  "zh": "「什么时候打」和「能不能约」互不依赖，可以并行检索。两条分支都写 docs，需要声明合并规则（reducer），否则后写的会覆盖先写的。",
+  "en": "“When is it” and “can I book” are independent, so the two searches can run in parallel. Both branches write docs, so a merge rule (reducer) must be declared; otherwise the later write overwrites the earlier one."
+ },
+ "14afabf6": {
+  "zh": "answer = interrupt({\"draft\": visit})   # 进程可以退出\\n# 用户确认后：\\ngraph.invoke(Command(resume=\"确认\"), config={\"thread_id\": \"t1\"})",
+  "en": "answer = interrupt({\"draft\": visit})   # the process may exit\\n# after the user confirms:\\ngraph.invoke(Command(resume=\"confirm\"), config={\"thread_id\": \"t1\"})"
+ },
+ "2dcff9a2": {
+  "zh": "写操作前暂停。状态（对话、证据、草稿）按 thread_id 存进检查点，进程可以退出；用户几小时后回复，从同一个检查点恢复，而不是从头再跑一遍。",
+  "en": "Pause before a write. The state (conversation, evidence, draft) is checkpointed by thread_id, and the process can exit; when the user replies hours later, execution resumes from the same checkpoint instead of rerunning from scratch."
+ },
+ "9ba763ea": {
+  "zh": "用户",
+  "en": "User"
+ },
+ "ca35e257": {
+  "zh": "Agent 运行程序",
+  "en": "Agent runtime"
+ },
+ "299beec2": {
+  "zh": "诊所预约服务",
+  "en": "Clinic booking API"
+ },
+ "f4dbbc63": {
+  "zh": "数据库",
+  "en": "Database"
+ },
+ "69c111ef": {
+  "zh": "好，帮我约周六上午",
+  "en": "OK, book Saturday morning for me"
+ },
+ "8445ca9b": {
+  "zh": "草稿：12-26 周六 上午 · 德牧幼犬 · 疫苗加强针，确认吗？",
+  "en": "Draft: Sat 12-26 morning · GSD puppy · vaccine booster. Confirm?"
+ },
+ "b56d9ac6": {
+  "zh": "确认",
+  "en": "Confirm"
+ },
+ "653f1cf6": {
+  "zh": "生成幂等键 <code>K8</code>，和草稿一起存进检查点",
+  "en": "Create idempotency key <code>K8</code>, checkpoint it with the draft"
+ },
+ "48442799": {
+  "zh": "POST /visits　Idempotency-Key: K8",
+  "en": "POST /visits　Idempotency-Key: K8"
+ },
+ "854faa5c": {
+  "zh": "写入预约单 <b>T42</b>，记录 K8 → T42",
+  "en": "Write booking <b>T42</b>, record K8 → T42"
+ },
+ "fdbf4fca": {
+  "zh": "201 Created　T42",
+  "en": "201 Created　T42"
+ },
+ "17272b36": {
+  "zh": "超时：状态 = <b>UNKNOWN</b>（不是失败）",
+  "en": "Timeout: status = <b>UNKNOWN</b> (not failed)"
+ },
+ "9f72a916": {
+  "zh": "重试　POST /visits　Idempotency-Key: K8",
+  "en": "Retry　POST /visits　Idempotency-Key: K8"
+ },
+ "1c4ebcc7": {
+  "zh": "查到 K8 已处理过，直接返回原结果",
+  "en": "K8 already processed; return the original result"
+ },
+ "3d3ef7e3": {
+  "zh": "200　T42（同一张）",
+  "en": "200　T42 (same one)"
+ },
+ "aa2f530b": {
+  "zh": "预约单仍然只有 1 张 ✓",
+  "en": "Still only 1 booking ✓"
+ },
+ "71897133": {
+  "zh": "<b>如果没有幂等键</b>：重试被当成一个新请求，又写入一张 T43，用户被约了两次 ✗",
+  "en": "<b>Without an idempotency key</b>: the retry is treated as a new request, a second booking T43 is written, and the user is booked twice ✗"
+ },
+ "34a08658": {
+  "zh": "尝试次数 k",
+  "en": "attempts k"
+ },
+ "460cb6d3": {
+  "zh": "pass@k：k 次里至少成功 1 次",
+  "en": "pass@k: at least 1 success in k"
+ },
+ "db5c1a03": {
+  "zh": "pass^k：k 次全部成功",
+  "en": "pass^k: all k succeed"
+ },
+ "9325a9f8": {
+  "zh": "研究「能不能做到」看 pass@k；上线的 Agent 要每次都做对，看 pass^k（τ-bench 提出）。单次成功率 80% 的 Agent，连续服务 3 个用户都不出错的概率只有约一半。",
+  "en": "Research on “can it be done” looks at pass@k; a deployed agent must get it right every time, so look at pass^k (proposed by τ-bench). An agent with an 80% single-run success rate serves 3 users in a row without error only about half the time."
+ },
+ "e4f91dac": {
+  "zh": "单次成功率",
+  "en": "Single-run success"
+ }
+}

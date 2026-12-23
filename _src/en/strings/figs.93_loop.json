@@ -1,0 +1,254 @@
+{
+ "fb0619ca": {
+  "zh": "层 ",
+  "en": "Layer "
+ },
+ "706a8021": {
+  "zh": "＋ e",
+  "en": "+ e"
+ },
+ "04ac8d96": {
+  "zh": "第 ${k} 次",
+  "en": "pass ${k}"
+ },
+ "29cc1536": {
+  "zh": "嵌入",
+  "en": "Embed"
+ },
+ "7a915dc7": {
+  "zh": "编号 → 向量",
+  "en": "id → vector"
+ },
+ "3dcbeeea": {
+  "zh": "前奏 P",
+  "en": "Prelude P"
+ },
+ "bcb75c05": {
+  "zh": "尾声 C",
+  "en": "Coda C"
+ },
+ "7d3c8f32": {
+  "zh": "输出头",
+  "en": "LM head"
+ },
+ "1bbed5ad": {
+  "zh": "向量 → 词表",
+  "en": "vector → vocab"
+ },
+ "aa4d4dba": {
+  "zh": "不同的层（参数）",
+  "en": "Distinct layers (params)"
+ },
+ "ec0e81b1": {
+  "zh": "展开后的深度",
+  "en": "Unrolled depth"
+ },
+ "eda93580": {
+  "zh": "每个 token 的计算",
+  "en": "Compute per token"
+ },
+ "570462fe": {
+  "zh": "：",
+  "en": ": "
+ },
+ "39ed04f1": {
+  "zh": " 份",
+  "en": " units"
+ },
+ "6ca6738e": {
+  "zh": "小明",
+  "en": "Al"
+ },
+ "28351260": {
+  "zh": "大明",
+  "en": "Bob"
+ },
+ "9f343065": {
+  "zh": "老明",
+  "en": "Cal"
+ },
+ "43c830dc": {
+  "zh": "太明",
+  "en": "Dan"
+ },
+ "60e4c920": {
+  "zh": "小红",
+  "en": "Eve"
+ },
+ "75b1ee76": {
+  "zh": "红父",
+  "en": "Fred"
+ },
+ "3a175b01": {
+  "zh": "红祖",
+  "en": "Gus"
+ },
+ "f126ab6e": {
+  "zh": "事实表（键 → 值）",
+  "en": "Fact table (key → value)"
+ },
+ "118ef932": {
+  "zh": "${ENT[a]} 的父亲是 ${ENT[b]}",
+  "en": "${ENT[a]}'s father is ${ENT[b]}"
+ },
+ "6561682b": {
+  "zh": "（到头，停在原地）",
+  "en": " (end of chain, stays put)"
+ },
+ "f333b294": {
+  "zh": "第 1 次循环：查询 = 「小明」",
+  "en": "Pass 1: query = “Al”"
+ },
+ "5a8c893c": {
+  "zh": "键",
+  "en": "key"
+ },
+ "da335e20": {
+  "zh": "分数",
+  "en": "score"
+ },
+ "5b7bfdcd": {
+  "zh": "权重",
+  "en": "weight"
+ },
+ "92107e0f": {
+  "zh": "分数 = ${BETA} × (查询 · 键)。命中的那行权重 e<sup>6</sup> / (e<sup>6</sup> + 5) = 98.8%，输出 ≈ 值「大明」。",
+  "en": "score = ${BETA} × (query · key). The matching row gets weight e<sup>6</sup> / (e<sup>6</sup> + 5) = 98.8%, so the output ≈ value “Bob”."
+ },
+ "cbf708e6": {
+  "zh": "循环 ${i} 次后",
+  "en": "after ${i} passes"
+ },
+ "e8850440": {
+  "zh": "输入",
+  "en": "input"
+ },
+ "03cd6140": {
+  "zh": "父亲",
+  "en": "father"
+ },
+ "bb0883fd": {
+  "zh": "祖父",
+  "en": "grandfather"
+ },
+ "0d998724": {
+  "zh": "曾祖父",
+  "en": "great-grandfather"
+ },
+ "a2ffdaee": {
+  "zh": "循环 ${r} 次，读出：${ENT[top]}（${pct(s[top], 1)}）",
+  "en": "${r} passes, readout: ${ENT[top]} (${pct(s[top], 1)})"
+ },
+ "c5d4c136": {
+  "zh": "问「小明的曾祖父」要走 3 跳：正好 3 次循环答对。",
+  "en": "“Al's great-grandfather” takes 3 hops: exactly 3 passes get it right."
+ },
+ "f0ed563d": {
+  "zh": "多循环的 ${r - 3} 次停在「太明」不动（不动点），答案不变。",
+  "en": "The ${r - 3} extra passes stay at “Dan” (a fixed point); the answer does not change."
+ },
+ "ac41377d": {
+  "zh": "只走了 ${r} 跳，读出的是小明的${QS[r - 1]}，<b style=\"color:#c0392b\">答错</b>。",
+  "en": "Only ${r} hops taken: the readout is Al's ${QS[r - 1]}, <b style=\"color:#c0392b\">wrong</b>."
+ },
+ "305a6cc7": {
+  "zh": "问：小明的曾祖父是谁？推理时循环几次：",
+  "en": "Q: Who is Al's great-grandfather? Passes at inference:"
+ },
+ "793578ec": {
+  "zh": " 次",
+  "en": ""
+ },
+ "fc107a37": {
+  "zh": "每次循环用同一组权重查一次表：状态从小明走到大明、老明、太明。层数固定的模型能走的跳数被层数锁死；循环模型在推理时多转几圈就能多走几跳，不增加参数。",
+  "en": "Each pass looks up the table once with the same weights: the state walks from Al to Bob, Cal, Dan. A fixed-depth model's number of hops is locked by its layer count; a looped model takes more hops by looping more at inference, with no extra parameters."
+ },
+ "d274eee8": {
+  "zh": "一",
+  "en": "一"
+ },
+ "462f338e": {
+  "zh": "只",
+  "en": "只"
+ },
+ "922517cc": {
+  "zh": "小",
+  "en": "小"
+ },
+ "e10bd9f0": {
+  "zh": "猫",
+  "en": "猫"
+ },
+ "0746bd62": {
+  "zh": "的",
+  "en": "的"
+ },
+ "793f8679": {
+  "zh": "叫",
+  "en": "叫"
+ },
+ "7e4d6c40": {
+  "zh": "声",
+  "en": "声"
+ },
+ "30160a21": {
+  "zh": "是",
+  "en": "是"
+ },
+ "73a68721": {
+  "zh": "第 ${d} 次",
+  "en": "pass ${d}"
+ },
+ "376f40ba": {
+  "zh": "路由器决定每个 token 循环几次（深色 = 这一次还在算）",
+  "en": "The router decides how many passes each token gets (dark = still computing in this pass)"
+ },
+ "4907ccef": {
+  "zh": "固定循环 3 次",
+  "en": "fixed 3 passes"
+ },
+ "e44a1d85": {
+  "zh": "按 token 分配",
+  "en": "per-token"
+ },
+ "e7a29edb": {
+  "zh": " 份 KV",
+  "en": " KV sets"
+ },
+ "0bcc0ddf": {
+  "zh": "每一次循环都有自己的 K、V。固定循环 3 次要存 ${TK.length} × 3 = ${kvAll} 份；MoR 只为还在算的 token 存，第 d 次循环里的注意力也只在这些 token 之间做，共 ${kvMor} 份，计算同样减少。「的」「一」这类容易的 token 早早退出，「猫」「是」多转几圈。",
+  "en": "Every pass has its own K and V. Fixed 3 passes store ${TK.length} × 3 = ${kvAll} sets; MoR stores only for tokens still computing, and attention in pass d runs only among those tokens: ${kvMor} sets in total, with compute reduced likewise. Easy tokens such as 「的」 (a particle) and 「一」 (one) exit early; 「猫」 (cat) and 「是」 (is) loop a few more times."
+ },
+ "b7b71dae": {
+  "zh": "← 梯度",
+  "en": "← grad"
+ },
+ "7a5d4871": {
+  "zh": "不存激活",
+  "en": "no activations"
+ },
+ "1393256c": {
+  "zh": "每个批次随机抽循环次数 r（Huginn 从均值 32 的分布里抽），模型因此学会「转几圈都能给出合理输出」，推理时才能按需加圈。展开 r 次反传要存 r 份激活，所以只对最后 k 次反传（Huginn 取 k = 8），前面的循环在 no_grad 下跑（图中 r = 10、k = 4）：显存与 r 无关，梯度仍通过尾声 C 和最后几次循环流回共享的 θ<sub>a</sub>、θ<sub>b</sub>。",
+  "en": "Each batch samples a random loop count r (Huginn draws from a distribution with mean 32), so the model learns to give a sensible output however many passes it makes, and can add passes on demand at inference. Backprop through r unrolled passes stores r sets of activations, so only the last k passes are backpropagated (Huginn uses k = 8) and earlier passes run under no_grad (r = 10, k = 4 in the figure): memory is independent of r, and gradients still flow back through the coda C and the last few passes into the shared θ<sub>a</sub>, θ<sub>b</sub>."
+ },
+ "e02e55cc": {
+  "zh": "初始状态 s<sub>0</sub> 取随机噪声、每次循环都注入 e：模型学到的是一个从任意起点都收敛到答案的迭代映射，这也是多转几圈不会跑偏的原因。",
+  "en": "The initial state s<sub>0</sub> is random noise and e is injected in every pass: the model learns an iterative map that converges to the answer from any starting point, which is also why extra passes do not drift."
+ },
+ "a8f35e1e": {
+  "zh": "标准 Transformer：8 层各有一套参数 θ<sub>1</sub> … θ<sub>8</sub>，一个 token 依次经过 8 层。",
+  "en": "Standard Transformer: 8 layers each with their own parameters θ<sub>1</sub> … θ<sub>8</sub>; a token passes through the 8 layers in turn."
+ },
+ "196202c4": {
+  "zh": "中间 6 层换成同一个 2 层块，循环 3 次：展开后仍是 8 层深、每个 token 的计算量不变，但不同的参数只剩 4 份。循环省的是参数（显存、存储），不省计算。",
+  "en": "Replace the middle 6 layers with one 2-layer block looped 3 times: unrolled it is still 8 layers deep with the same per-token compute, but only 4 distinct sets of parameters remain. Looping saves parameters (memory, storage), not compute."
+ },
+ "a0d53311": {
+  "zh": "s<sub>0</sub> ~ 噪声，　s<sub>i</sub> = R( A·[s<sub>i−1</sub> ; e] )，　i = 1 … r，　输出 = C(s<sub>r</sub>)",
+  "en": "s<sub>0</sub> ~ noise,　s<sub>i</sub> = R( A·[s<sub>i−1</sub> ; e] ),　i = 1 … r,　output = C(s<sub>r</sub>)"
+ },
+ "01b584fe": {
+  "zh": "e 是前奏 P 的输出。每次循环把 e 和上一轮状态拼起来，经线性层 A 降回原宽度再进 R。不注入时，转几圈之后输入的信息就被冲淡；注入后 R 更像在「反复读题、修正答案」。",
+  "en": "e is the output of the prelude P. Each pass concatenates e with the previous state, maps it back to the original width with a linear layer A, then feeds R. Without injection, the input's information washes out after a few passes; with it, R behaves more like “rereading the question and revising the answer”."
+ }
+}

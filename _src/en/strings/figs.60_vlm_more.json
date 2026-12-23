@@ -1,0 +1,130 @@
+{
+ "e10bd9f0": {
+  "zh": "猫",
+  "en": "Cat"
+ },
+ "2fcbe72f": {
+  "zh": "狗",
+  "en": "Dog"
+ },
+ "d5062a3e": {
+  "zh": "猫眼特写",
+  "en": "Cat-eye close-up"
+ },
+ "5b176e61": {
+  "zh": "一只蓝眼睛的虎斑猫",
+  "en": "A blue-eyed tabby cat"
+ },
+ "4a9e1832": {
+  "zh": "一只德国牧羊犬幼犬",
+  "en": "A German Shepherd puppy"
+ },
+ "223ec90c": {
+  "zh": "一只蓝色猫眼的特写",
+  "en": "A close-up of a blue cat eye"
+ },
+ "ef05ea63": {
+  "zh": "文本 ${j + 1}",
+  "en": "Text ${j + 1}"
+ },
+ "b69c3ff9": {
+  "zh": "图 ${i + 1}",
+  "en": "Image ${i + 1}"
+ },
+ "1ec849c0": {
+  "zh": "行 softmax ${pct(p, 0)}",
+  "en": "row softmax ${pct(p, 0)}"
+ },
+ "1f4e4e84": {
+  "zh": "列 softmax ${pct(p, 0)}",
+  "en": "column softmax ${pct(p, 0)}"
+ },
+ "a8ada655": {
+  "zh": "每个格子是图像向量与文本向量的余弦相似度（两边都先归一化）。对角线是配对的图文，其余都是不配对的「负样本」。",
+  "en": "Each cell is the cosine similarity of an image vector and a text vector (both normalized first). The diagonal holds the matching pairs; all others are mismatched “negatives”."
+ },
+ "8f21e62f": {
+  "zh": "CLIP 按行做 softmax：图 1 要在 3 段文本里把概率集中到自己的描述上，交叉熵只看对角线那一格。分母包含同一批次的所有文本，批次越大，负样本越多。",
+  "en": "CLIP applies softmax per row: image 1 must concentrate probability on its own caption among the 3 texts, and the cross-entropy looks only at the diagonal cell. The denominator includes every text in the batch, so a larger batch means more negatives."
+ },
+ "6deb5b60": {
+  "zh": "再按列做一次 softmax（文本找图），两个方向的损失取平均。注意「猫」和「猫眼特写」相似度本来就高，它们互相是困难负样本。",
+  "en": "Then softmax per column (text finds image), and the two directions' losses are averaged. Note that “cat” and “cat-eye close-up” are similar to begin with: they are hard negatives for each other."
+ },
+ "3861be63": {
+  "zh": "SigLIP 改成每格独立的二分类：对角线标签 1，其他标签 0，用 sigmoid 加交叉熵。不需要整行整列归一化，大批次可以分块计算，不必把全部特征汇总到一张卡上。",
+  "en": "SigLIP turns every cell into an independent binary classification: diagonal label 1, others 0, with sigmoid plus cross-entropy. No row or column normalization, so large batches can be computed in chunks without gathering all features onto one GPU."
+ },
+ "47ae58d9": {
+  "zh": "输入边长",
+  "en": "Input side"
+ },
+ "02d8b74b": {
+  "zh": "ViT 图块数",
+  "en": "ViT patches"
+ },
+ "8d3cccde": {
+  "zh": "进入语言模型的 token",
+  "en": "Tokens into the LM"
+ },
+ "1912e46c": {
+  "zh": "ViT 注意力计算量（相对 512²）",
+  "en": "ViT attention compute (vs 512²)"
+ },
+ "a8353a2a": {
+  "zh": "语言模型 KV 缓存（第 4 章：112 KB/token）",
+  "en": "LM KV cache (Chapter 4: 112 KB/token)"
+ },
+ "84c8354c": {
+  "zh": "拖动改变输入分辨率（每格 = 1 个视觉 token = 32×32 像素）",
+  "en": "Drag to change the input resolution (each cell = 1 visual token = 32×32 pixels)"
+ },
+ "dc790e6c": {
+  "zh": "第 ${i} 对频率 → ${a}",
+  "en": "frequency pair ${i} → ${a}"
+ },
+ "76bd2c51": {
+  "zh": "Qwen2-VL / 2.5-VL：分段 [16, 24, 24]",
+  "en": "Qwen2-VL / 2.5-VL: segmented [16, 24, 24]"
+ },
+ "235993b8": {
+  "zh": "时间轴只拿到最高频的 16 对，宽、高拿到低频。长视频里时间跨度大，却没有低频可用。",
+  "en": "Time gets only the 16 highest-frequency pairs; height and width get the low frequencies. Long videos span a lot of time but have no low frequencies to use."
+ },
+ "faba2a62": {
+  "zh": "Qwen3-VL：交错 [24, 20, 20]",
+  "en": "Qwen3-VL: interleaved [24, 20, 20]"
+ },
+ "e0c06021": {
+  "zh": "t、h、w 轮流分配，每个轴都同时覆盖高频和低频（最后 4 对给了 t）。",
+  "en": "t, h and w take turns, so every axis covers both high and low frequencies (the last 4 pairs go to t)."
+ },
+ "b9f4e0e2": {
+  "zh": "时间 t",
+  "en": "time t"
+ },
+ "48bc11b4": {
+  "zh": "高 h",
+  "en": "height h"
+ },
+ "78bb8c16": {
+  "zh": "宽 w",
+  "en": "width w"
+ },
+ "f01e2550": {
+  "zh": "颜色越深频率越高（转得越快），从左到右频率递减",
+  "en": "Darker = higher frequency (rotates faster); frequency decreases left to right"
+ },
+ "ceffdbcd": {
+  "zh": "「${n.top[0].t}」${pct(n.top[0].p)}，损失 ${fmt(n.loss, 3)}",
+  "en": "「${n.top[0].t}」 ${pct(n.top[0].p)}, loss ${fmt(n.loss, 3)}"
+ },
+ "834fd63c": {
+  "zh": "随机",
+  "en": "random"
+ },
+ "f9433562": {
+  "zh": "${v === 'cat' ? '猫' : '狗'}的照片：P(「${n.top[0].t}」)",
+  "en": "${v === 'cat' ? 'Cat' : 'Dog'} photo: P(「${n.top[0].t}」)"
+ }
+}

@@ -1,0 +1,274 @@
+{
+ "ac029526": {
+  "zh": "缩放到 448×448（固定）",
+  "en": "Fixed 448×448"
+ },
+ "2f7199c3": {
+  "zh": "1.9B · 14 像素切块",
+  "en": "1.9B · 14-px patches"
+ },
+ "4a2185f6": {
+  "zh": "交叉注意力",
+  "en": "Cross-attention"
+ },
+ "d99fef0a": {
+  "zh": "256 条可学习查询",
+  "en": "256 learnable queries"
+ },
+ "061d4200": {
+  "zh": "一维 RoPE",
+  "en": "1D RoPE"
+ },
+ "4aad7246": {
+  "zh": "对齐到 28 的倍数：504×504",
+  "en": "28-aligned: 504×504"
+ },
+ "2c419f61": {
+  "zh": "二维 RoPE · 任意分辨率",
+  "en": "2D RoPE · any res."
+ },
+ "c54472fe": {
+  "zh": "504×504（同上一代）",
+  "en": "504×504 (same)"
+ },
+ "4a4b4ecf": {
+  "zh": "ViT · 窗口注意力",
+  "en": "ViT · window attention"
+ },
+ "122988ca": {
+  "zh": "28 层窗口 + 4 层全局",
+  "en": "28 window + 4 global"
+ },
+ "c8ce0e4a": {
+  "zh": "2×2 合并 · MLP",
+  "en": "2×2 merge · MLP"
+ },
+ "475aae7f": {
+  "zh": "M-RoPE · 对齐绝对时间",
+  "en": "M-RoPE · abs. time"
+ },
+ "f8001fcf": {
+  "zh": "对齐到 32 的倍数：512×512",
+  "en": "32-aligned: 512×512"
+ },
+ "e55739e5": {
+  "zh": "ViT · SigLIP2 初始化",
+  "en": "ViT · SigLIP2 init"
+ },
+ "d45cdd91": {
+  "zh": "16 像素切块 · 2D RoPE",
+  "en": "16-px patches · 2D RoPE"
+ },
+ "32f59d36": {
+  "zh": "另取 ViT 第 5/11/17 层",
+  "en": "+ ViT layers 5/11/17"
+ },
+ "b800e20e": {
+  "zh": "交错 M-RoPE · 前 3 层注入",
+  "en": "interleaved M-RoPE"
+ },
+ "5b6b473b": {
+  "zh": "512×512（同上一代）",
+  "en": "512×512 (same)"
+ },
+ "d214f24b": {
+  "zh": "结构同 Qwen3-VL",
+  "en": "same as Qwen3-VL"
+ },
+ "e670bf7f": {
+  "zh": "去掉 DeepStack",
+  "en": "DeepStack removed"
+ },
+ "1ec2691c": {
+  "zh": "Gated DeltaNet ×3 + 全注意力 ×1",
+  "en": "DeltaNet ×3 + full ×1"
+ },
+ "0a0ce84d": {
+  "zh": "图像",
+  "en": "Image"
+ },
+ "09c25e74": {
+  "zh": "视觉特征",
+  "en": "Visual features"
+ },
+ "0d12908c": {
+  "zh": " 个图块",
+  "en": " patches"
+ },
+ "6ee50f2d": {
+  "zh": " 个",
+  "en": ""
+ },
+ "ded698ae": {
+  "zh": "输出",
+  "en": "Output"
+ },
+ "fbbafec9": {
+  "zh": "喵",
+  "en": "喵"
+ },
+ "7f03facb": {
+  "zh": "1 条查询 q",
+  "en": "1 query q"
+ },
+ "da8aba83": {
+  "zh": "与每个 k 打分",
+  "en": "Score against every k"
+ },
+ "7d5953d4": {
+  "zh": "余弦相似度 ÷ 0.1",
+  "en": "cosine ÷ 0.1"
+ },
+ "c141151a": {
+  "zh": "1024 个图块的 k",
+  "en": "k of 1024 patches"
+ },
+ "efb5cabb": {
+  "zh": "1024 个权重",
+  "en": "1024 weights"
+ },
+ "878cdf9b": {
+  "zh": "1 个输出",
+  "en": "1 output"
+ },
+ "114b92e9": {
+  "zh": "× 256 条",
+  "en": "× 256"
+ },
+ "d9abfd91": {
+  "zh": "${it.desc.replace(/。$/, '（绿框）。')}权重有 ${pct(it.inreg, 0)} 落在这个区域，最大的 5% 图块拿走 ${pct(it.top5, 0)}。示意用的是真实的 ViT 第 11 层特征；省去了 W 投影，用区域平均特征代替学到的查询。真实模型里查询是 256 条训练出来的固定参数，完整结构见图 8.2。",
+  "en": "${it.desc.replace(/\\.$/, ' (green box).')} ${pct(it.inreg, 0)} of the weight falls in this region, and the top 5% of patches take ${pct(it.top5, 0)}. The illustration uses real ViT layer-11 features, omits the W projections and replaces the learned query with a region-average feature. In the real model the queries are 256 trained, fixed parameters; see Figure 8.2 for the full structure."
+ },
+ "6a388ebb": {
+  "zh": "输入（宽×高）",
+  "en": "Input (W×H)"
+ },
+ "1af4b04e": {
+  "zh": "图块（14 像素）",
+  "en": "Patches (14 px)"
+ },
+ "338d7ff6": {
+  "zh": "视觉 token",
+  "en": "Visual tokens"
+ },
+ "12d8145a": {
+  "zh": "原生动态分辨率：图多大，token 就多少",
+  "en": "Native dynamic resolution: tokens follow the image size"
+ },
+ "a351dd8a": {
+  "zh": "边长先对齐到 28 的倍数（14 像素切块 × 2×2 合并）。512×512 的猫图会变成 504×504。",
+  "en": "Sides are first aligned to multiples of 28 (14-pixel patches × 2×2 merge). The 512×512 cat photo becomes 504×504."
+ },
+ "9c6770d4": {
+  "zh": "2×2 合并：相邻 4 块 → 1 个 token",
+  "en": "2×2 merge: 4 neighboring patches → 1 token"
+ },
+ "99e04829": {
+  "zh": "4 块 × 1280",
+  "en": "4 patches × 1280"
+ },
+ "0b812b15": {
+  "zh": "拼接",
+  "en": "Concat"
+ },
+ "f31884db": {
+  "zh": "1 个 token",
+  "en": "1 token"
+ },
+ "2877ade2": {
+  "zh": "每个视觉 token 只对应固定的 2×2 个图块，空间结构原样保留；它在语言模型里还带着 (t, h, w) 三个坐标（M-RoPE）。",
+  "en": "Each visual token corresponds to a fixed 2×2 patches, so spatial structure is preserved; in the language model it also carries (t, h, w) coordinates (M-RoPE)."
+ },
+ "83f22eb7": {
+  "zh": "全局层：这一块看全部 1296 块。整张图 1296² ≈ 168 万对。",
+  "en": "Global layer: this patch sees all 1296 patches. The whole image is 1296² ≈ 1.68M pairs."
+ },
+ "931aa5f0": {
+  "zh": "窗口层：这一块只看同一个 8×8 窗口里的 64 块。36 不是 8 的倍数，边上的窗口不满，整张图合计 16×64² + 8×32² + 16² = 73,984 对，约为全局的 1/23。",
+  "en": "Window layer: this patch sees only the 64 patches of its 8×8 window. 36 is not a multiple of 8, so edge windows are partial; the whole image totals 16×64² + 8×32² + 16² = 73,984 pairs, about 1/23 of global."
+ },
+ "daf95b18": {
+  "zh": "第 ${i} 层：${full ? '全局' : '窗口'}",
+  "en": "Layer ${i}: ${full ? 'global' : 'window'}"
+ },
+ "6de0da58": {
+  "zh": "窗口层",
+  "en": "Window layer"
+ },
+ "c2265eb3": {
+  "zh": "全局层",
+  "en": "Global layer"
+ },
+ "3197371e": {
+  "zh": "ViT 的 32 层（深色 = 全局注意力，从 0 数第 7、15、23、31 层）",
+  "en": "The ViT's 32 layers (dark = global attention: layers 7, 15, 23, 31, counting from 0)"
+ },
+ "97d466f6": {
+  "zh": "窗口层的计算量与图块数成正比，全局层成平方关系；保留 4 层全局，信息仍能在窗口之间传播。同时把 ViT 的 LayerNorm、GELU MLP 换成与语言模型一致的 RMSNorm、SwiGLU。",
+  "en": "Window layers cost compute linear in the patch count, global layers quadratic; keeping 4 global layers still lets information travel between windows. The ViT's LayerNorm and GELU MLP are also replaced with RMSNorm and SwiGLU, matching the language model."
+ },
+ "ac68a4a6": {
+  "zh": "${tgt}（模长 ${fmt(norm, 1)}）",
+  "en": "${tgt} (norm ${fmt(norm, 1)})"
+ },
+ "3c27c644": {
+  "zh": "ViT 第 23 层",
+  "en": "ViT layer 23"
+ },
+ "622bd90e": {
+  "zh": "主 merger",
+  "en": "Main merger"
+ },
+ "e6cb15f0": {
+  "zh": "替换占位符，作为语言模型第 0 层的输入",
+  "en": "replaces the placeholders as layer-0 input of the LM"
+ },
+ "ff4670a0": {
+  "zh": "ViT 第 ${l} 层",
+  "en": "ViT layer ${l}"
+ },
+ "9a717de1": {
+  "zh": "加到语言模型第 ${i} 层输出的同一位置",
+  "en": "added at the same position of LM layer ${i}'s output"
+ },
+ "4cf570a6": {
+  "zh": "粉框这个视觉 token（猫左眼所在的 2×2 块）在 Qwen3-VL-2B 里的四份特征。三份额外特征不占序列长度，只加在视觉位置的残差流上；浅层特征保留更多纹理和边缘。",
+  "en": "The four features of the pink-boxed visual token (the 2×2 patches over the cat's left eye) in Qwen3-VL-2B. The three extra features take no sequence length; they are only added to the residual stream at visual positions. Shallow features keep more texture and edges."
+ },
+ "880a96cf": {
+  "zh": "第 ${i} 层：${full ? '全注意力' : 'Gated DeltaNet'}",
+  "en": "Layer ${i}: ${full ? 'full attention' : 'Gated DeltaNet'}"
+ },
+ "71f45c02": {
+  "zh": "${kb} KB / token · 256K 上下文 ${fmt(kb / 4, 0)} GB",
+  "en": "${kb} KB / token · ${fmt(kb / 4, 0)} GB at 256K context"
+ },
+ "a3eba839": {
+  "zh": "Qwen3.5-2B 语言模型的 24 层：Δ = Gated DeltaNet（线性注意力），F = 全注意力",
+  "en": "The 24 layers of the Qwen3.5-2B language model: Δ = Gated DeltaNet (linear attention), F = full attention"
+ },
+ "d0625b4f": {
+  "zh": "每个 token 的 KV 缓存（bf16）",
+  "en": "KV cache per token (bf16)"
+ },
+ "c66caf8f": {
+  "zh": "Qwen3-VL-2B：28 层全注意力",
+  "en": "Qwen3-VL-2B: 28 full-attention layers"
+ },
+ "039bf998": {
+  "zh": "Qwen3.5-2B：6 层全注意力",
+  "en": "Qwen3.5-2B: 6 full-attention layers"
+ },
+ "64ef880c": {
+  "zh": "112 KB = 28 层 × (k, v) × 8 组 × 128 维 × 2 字节；12 KB = 6 层 × (k, v) × 2 组 × 256 维 × 2 字节。另外 18 层 DeltaNet 各有一个固定大小的状态矩阵，不随长度增长。",
+  "en": "112 KB = 28 layers × (k, v) × 8 groups × 128 dims × 2 bytes; 12 KB = 6 layers × (k, v) × 2 groups × 256 dims × 2 bytes. The other 18 DeltaNet layers each keep a fixed-size state matrix that does not grow with length."
+ },
+ "c56d1aa8": {
+  "zh": "状态 S",
+  "en": "State S"
+ },
+ "fb88be57": {
+  "zh": "每读一个 token：先按门控衰减旧状态，再用当前 k 读出旧值、把误差写回（delta 规则）。读的时候 out = S q。状态大小固定，所以长视频不会撑爆显存。",
+  "en": "For each token read: decay the old state by the gate, read the old value with the current k and write the error back (delta rule). To read, out = S q. The state has a fixed size, so long videos do not blow up memory."
+ }
+}

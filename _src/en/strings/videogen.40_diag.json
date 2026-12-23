@@ -1,0 +1,74 @@
+{
+ "61f5e061": {
+  "zh": "训练 loss（全部 σ 平均 / 只看高 σ）",
+  "en": "Training loss (all σ averaged / high σ only)"
+ },
+ "9cf52548": {
+  "zh": "验证集 FVD（越低越好）",
+  "en": "Validation FVD (lower is better)"
+ },
+ "e4e5e75a": {
+  "zh": "生成样本的动态程度",
+  "en": "Dynamic degree of samples"
+ },
+ "778fc8f9": {
+  "zh": "全部",
+  "en": "all"
+ },
+ "c00d2d97": {
+  "zh": "高 σ",
+  "en": "high σ"
+ },
+ "c80f0456": {
+  "zh": "总 loss 抖动、看上去几乎不降；只看高噪声等级的 loss 能看到缓慢下降；FVD 稳定下降，动态程度保持稳定。",
+  "en": "Total loss jitters and looks almost flat; loss at high noise levels alone shows a slow decline; FVD falls steadily and dynamic degree stays stable."
+ },
+ "f43bc3ab": {
+  "zh": "每一步随机抽噪声等级 σ：高 σ 的预测天然难、误差大，低 σ 的很容易，总 loss 被这种随机性主导，进步只有几个百分点（第 3 章）。所以不能只看总 loss 判断训练好坏。",
+  "en": "Each step draws a random noise level σ: predictions at high σ are inherently hard with large errors, those at low σ easy, so total loss is dominated by this randomness and improves only by a few percent (Chapter 3). So total loss alone cannot tell you whether training is going well."
+ },
+ "bc47cce9": {
+  "zh": "按 σ 分桶记录 loss（高 σ 段的下降最能反映构图和运动）；定期用固定种子和提示生成样本，看 FVD、VBench 与动态程度；保留一组固定的验证提示做人工对比。",
+  "en": "Log loss in σ buckets (the decline in the high-σ range best reflects layout and motion); periodically generate samples with fixed seeds and prompts and track FVD, VBench and dynamic degree; keep a fixed set of validation prompts for side-by-side human comparison."
+ },
+ "22795557": {
+  "zh": "loss 和 FVD 都正常，但生成的视频动得越来越少。",
+  "en": "Loss and FVD both look normal, but the generated videos move less and less."
+ },
+ "6ca6f563": {
+  "zh": "训练数据里静态或慢镜头占比高；运动主要在高 σ 段学到，时间偏移 shift 太小、高噪声段训练不足；CFG 系数过大也会让画面变「僵」（第 5 章）。",
+  "en": "Training data has a high share of static or slow-motion clips; motion is learned mainly in the high-σ range, and a shift that is too small undertrains the high-noise stage; an overly large CFG scale also makes frames “stiff” (Chapter 5)."
+ },
+ "8ae6e72e": {
+  "zh": "按光流或运动强度筛选、重采样训练数据；增大训练与推理的 shift；提示里写明运动；监控动态程度。",
+  "en": "Filter and resample training data by optical flow or motion strength; increase the shift in training and inference; describe the motion in the prompt; monitor dynamic degree."
+ },
+ "6b12f3d2": {
+  "zh": "切到 720p",
+  "en": "switch to 720p"
+ },
+ "bb78a775": {
+  "zh": "提高分辨率或帧数（序列变长）进入下一阶段后，loss 出现尖峰并很快变成 NaN。",
+  "en": "After raising resolution or frame count (a longer sequence) in the next stage, the loss spikes and quickly becomes NaN."
+ },
+ "2220d685": {
+  "zh": "token 数成倍增加，注意力 logits 变大、softmax 溢出（没有 QK-Norm 时更明显）；时间采样与 shift 没有随分辨率调整；学习率沿用了小分辨率阶段的值。",
+  "en": "Token counts multiply, attention logits grow and softmax overflows (worse without QK-Norm); time sampling and shift were not adjusted for resolution; the learning rate was carried over from the low-resolution stage."
+ },
+ "af8bc249": {
+  "zh": "加 QK-Norm 或对 logits 截断；阶段切换时降学习率并短暂 warmup；按分辨率调整 shift（第 3 章）；检查注意力累加的精度。",
+  "en": "Add QK-Norm or clip the logits; lower the learning rate and do a short warmup at stage transitions; adjust shift by resolution (Chapter 3); check the precision of attention accumulation."
+ },
+ "6c35cea7": {
+  "zh": "小数据集微调（例如 LoRA）：训练 loss 持续下降、低于正常水平，验证 FVD 先降后升，生成的视频和训练集里的片段几乎一样。",
+  "en": "Small-dataset fine-tuning (e.g. LoRA): training loss keeps falling below normal levels, validation FVD falls then rises, and generated videos look almost identical to training clips."
+ },
+ "4029bac8": {
+  "zh": "数据太少、步数太多，模型直接记住了训练样本，对新提示的泛化变差。",
+  "en": "Too little data and too many steps: the model memorizes the training samples and generalizes worse to new prompts."
+ },
+ "0e1a4646": {
+  "zh": "按留出提示的样本质量早停；减少步数、降低 LoRA 的秩或学习率；增加数据多样性；检查生成结果与训练集的相似度。",
+  "en": "Early-stop on sample quality for held-out prompts; reduce steps, lower the LoRA rank or learning rate; increase data diversity; check the similarity between generated results and the training set."
+ }
+}

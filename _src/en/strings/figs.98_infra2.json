@@ -1,0 +1,270 @@
+{
+ "42cf8b4a": {
+  "zh": "W<sub>1</sub> 第 ${g * 2}–${g * 2 + 1} 列",
+  "en": "W<sub>1</sub> cols ${g * 2}–${g * 2 + 1}"
+ },
+ "3166f0c3": {
+  "zh": "ReLU 后 Y<sub>",
+  "en": "ReLU → Y<sub>"
+ },
+ "37a3c25b": {
+  "zh": "W<sub>2</sub> 第 ${g * 2}–${g * 2 + 1} 行",
+  "en": "W<sub>2</sub> rows ${g * 2}–${g * 2 + 1}"
+ },
+ "8c6aad81": {
+  "zh": "部分和 Z<sub>",
+  "en": "Partial Z<sub>"
+ },
+ "39ebc71c": {
+  "zh": "all-reduce：Z<sub>0</sub> + Z<sub>1</sub>",
+  "en": "all-reduce: Z<sub>0</sub> + Z<sub>1</sub>"
+ },
+ "e23d7c3e": {
+  "zh": "本书模型一层 MLP：X [s, 2048] × W<sub>gate/up</sub> [2048, 6144] → SwiGLU → × W<sub>down</sub> [6144, 2048]",
+  "en": "One MLP layer of this book's model: X [s, 2048] × W<sub>gate/up</sub> [2048, 6144] → SwiGLU → × W<sub>down</sub> [6144, 2048]"
+ },
+ "f95b7d31": {
+  "zh": "模型大到一张卡放不下一层，或者想让一层算得更快，就把这一层的矩阵切到几张卡上（张量并行，TP）。下面用 2 张卡、2 × 2 的小矩阵手算；激活函数换成 ReLU 便于手算，SwiGLU 同样是逐元素的，结论不变。",
+  "en": "When a layer is too big for one GPU, or should compute faster, cut its matrices across several GPUs (tensor parallelism, TP). Below we compute by hand with 2 GPUs and 2 × 2 matrices; ReLU replaces the activation for easy hand calculation, and since SwiGLU is also elementwise the conclusion is the same."
+ },
+ "c58063fe": {
+  "zh": "W<sub>1</sub> 按列切：每张卡算隐藏层的一半（X 每张卡都有一份）。激活函数逐元素作用，每张卡在自己那一半上算就行，不需要通信。",
+  "en": "W<sub>1</sub> split by columns: each GPU computes half of the hidden layer (each GPU has a copy of X). The activation acts elementwise, so each GPU applies it to its own half with no communication."
+ },
+ "3cc911ff": {
+  "zh": "W<sub>2</sub> 按行切，正好接上一步切出的那一半隐藏层：每张卡得到的是完整形状、但只算了一半求和项的「部分和」。",
+  "en": "W<sub>2</sub> split by rows, matching exactly the half of the hidden layer from the previous step: each GPU gets a “partial sum” of full shape that covers only half of the summation terms."
+ },
+ "6418766a": {
+  "zh": "单卡直接算：Z = ReLU(X W<sub>1</sub>) W<sub>2</sub> = [[${Z[0].join(', ')}], [${Z[1].join(', ')}]]　　两卡部分和相加：[[${add(Z0, Z1)[0].join(', ')}], [${add(Z0, Z1)[1].join(', ')}]]",
+  "en": "Single GPU directly: Z = ReLU(X W<sub>1</sub>) W<sub>2</sub> = [[${Z[0].join(', ')}], [${Z[1].join(', ')}]]　　Sum of the two partials: [[${add(Z0, Z1)[0].join(', ')}], [${add(Z0, Z1)[1].join(', ')}]]"
+ },
+ "db690af4": {
+  "zh": "先列切、再行切，整个 MLP 前向只需要一次 all-reduce；反向同样一次。如果两层都按列切，中间就要多一次通信。这就是 Megatron-LM 的切法。",
+  "en": "Column split first, then row split: the whole MLP forward pass needs only one all-reduce, and backward likewise one. If both layers were split by columns, an extra communication would be needed in between. This is Megatron-LM's scheme."
+ },
+ "863ae6a0": {
+  "zh": "注意力按头切：16 个查询头、8 组 KV → TP = 2 时每卡 8 个查询头、4 组 KV；W<sub>O</sub> 按行切，再一次 all-reduce",
+  "en": "Attention split by heads: 16 query heads, 8 KV groups → with TP = 2, 8 query heads and 4 KV groups per GPU; W<sub>O</sub> split by rows, then one all-reduce"
+ },
+ "b4b087f5": {
+  "zh": "每个头的计算本来就互相独立，按头切天然不需要通信；QKV 投影相当于按列切，输出投影 W<sub>O</sub> 按行切，和 MLP 一个道理。所以每层前向 2 次 all-reduce（注意力一次、MLP 一次），反向 2 次。TP 的度数不能超过 KV 组数，否则 KV 头要复制。",
+  "en": "Heads compute independently anyway, so splitting by heads needs no communication; the QKV projection amounts to a column split and the output projection W<sub>O</sub> to a row split, just like the MLP. So each layer has 2 all-reduces in forward (one for attention, one for the MLP) and 2 in backward. The TP degree cannot exceed the number of KV groups, or KV heads must be replicated."
+ },
+ "6eb94417": {
+  "zh": "每次 all-reduce 的数据量 = s · b · h × 2 字节；s = 4096，h = 2048 时 16 MB，每层前向反向共 4 次",
+  "en": "Data per all-reduce = s · b · h × 2 bytes; 16 MB at s = 4096, h = 2048; 4 per layer across forward and backward"
+ },
+ "b8767be7": {
+  "zh": "序列并行（Megatron 的 SP）：LayerNorm、dropout 这些部分在 TP 的各卡上本来是重复计算、重复存储的，把它们沿序列维度切开，每卡只算 1/t 的 token；原来的 all-reduce 拆成 reduce-scatter + all-gather，通信量不变，激活显存再降为 1/t。TP 每层都要通信、量也大，所以通常限制在一台机器内（NVLink），度数不超过 8。",
+  "en": "Sequence parallelism (Megatron's SP): parts such as LayerNorm and dropout are otherwise computed and stored redundantly on every TP GPU; splitting them along the sequence means each GPU computes only 1/t of the tokens. The original all-reduce becomes reduce-scatter + all-gather, with the same communication volume and activation memory cut to 1/t again. TP communicates every layer, and heavily, so it is usually kept within one machine (NVLink) at a degree of at most 8."
+ },
+ "3db33c11": {
+  "zh": "p = ${p} 个阶段，m = ${m} 个微批次（F 耗时 1，B 耗时 2）：总时长 ${S.T}，气泡 ${pct(S.bubble, 0)}（公式 (p − 1)/(m + p − 1) = ${pct((p - 1) / (m + p - 1), 0)}）；单卡最多同时存 ${S.peak} 个微批次的激活",
+  "en": "p = ${p} stages, m = ${m} micro-batches (F takes 1, B takes 2): total ${S.T}, bubble ${pct(S.bubble, 0)} (formula (p − 1)/(m + p − 1) = ${pct((p - 1) / (m + p - 1), 0)}); each GPU holds at most ${S.peak} micro-batches' activations at once"
+ },
+ "dc7a28b3": {
+  "zh": "流水线并行（PP）：把 28 层按顺序切成 4 段放到 4 张卡上，卡之间只传边界上的激活（和梯度），通信量小，适合跨机器。问题是依赖：GPU 1 要等 GPU 0 算完才能开始，只有 1 个批次时，任一时刻只有一张卡在干活。",
+  "en": "Pipeline parallelism (PP): cut the 28 layers in order into 4 stages on 4 GPUs; only boundary activations (and gradients) pass between GPUs, a small volume suited to crossing machines. The problem is dependency: GPU 1 must wait for GPU 0 to finish, so with a single batch only one GPU works at any time."
+ },
+ "be0c1e8c": {
+  "zh": "GPipe：把一个批次切成 m 个微批次，GPU 0 算完第 1 个就交给 GPU 1，自己接着算第 2 个，流水线就转起来了。气泡（空闲）只剩开头和结尾的斜坡。代价是先做完全部前向，要同时存 m 个微批次的激活。",
+  "en": "GPipe: cut a batch into m micro-batches; GPU 0 hands the 1st to GPU 1 as soon as it is done and moves on to the 2nd, and the pipeline gets going. Bubbles (idle time) remain only in the ramps at the start and end. The cost: all forwards run first, so activations for m micro-batches are held at once."
+ },
+ "71aade9a": {
+  "zh": "1F1B：每张卡先做几个前向「预热」，之后一前一后交替，算完一个微批次的反向就能释放它的激活。气泡和 GPipe 一样，但每张卡同时存的激活从 m 个降到最多 p 个，m 可以开得很大。Megatron 默认用它。",
+  "en": "1F1B: each GPU first runs a few forwards to “warm up”, then alternates one forward, one backward, freeing a micro-batch's activations as soon as its backward is done. The bubble is the same as GPipe, but per-GPU activations drop from m to at most p, so m can be large. Megatron uses it by default."
+ },
+ "bdeabe45": {
+  "zh": "气泡比例 (p − 1)/(m + p − 1)：微批次越多越小。交错式（interleaved）让每张卡负责几段不相邻的层（虚拟阶段 v），气泡再降为原来的 1/v，代价是通信次数变多。DeepSeek-V3 的 DualPipe 让前向和反向的计算与通信互相重叠，进一步压缩气泡。",
+  "en": "Bubble fraction (p − 1)/(m + p − 1): smaller with more micro-batches. Interleaving gives each GPU several non-adjacent groups of layers (virtual stages v), cutting the bubble to 1/v at the cost of more communication. DeepSeek-V3's DualPipe overlaps forward and backward computation with communication, compressing the bubble further."
+ },
+ "b0a2ba20": {
+  "zh": "机器 ${n}",
+  "en": "node ${n}"
+ },
+ "ea8e717e": {
+  "zh": "64 张卡：8 台机器，每台 8 张，机内 NVLink 互联（约 450 GB/s 单向），机器之间走网卡（400 Gb/s ≈ 50 GB/s），机内快约 9 倍。",
+  "en": "64 GPUs: 8 machines with 8 GPUs each, NVLink within a machine (about 450 GB/s one way), NICs between machines (400 Gb/s ≈ 50 GB/s): intra-node is about 9× faster."
+ },
+ "3a7c9dfb": {
+  "zh": "张量并行 TP = ${TP}：同一台机器的 8 张卡切同一层的矩阵（颜色相同 = 同一个 TP 组）。TP 每层都要 all-reduce，必须放在最快的机内链路上。",
+  "en": "Tensor parallel TP = ${TP}: the 8 GPUs of one machine split the same layer's matrices (same color = same TP group). TP all-reduces every layer and must sit on the fastest intra-node links."
+ },
+ "1f090617": {
+  "zh": "流水线 PP = ${PP}：每 4 台机器串成一条流水线，每台负责 1/4 的层（S0–S3）。PP 只在相邻阶段之间传激活，量小，可以跨机器。",
+  "en": "Pipeline PP = ${PP}: every 4 machines form a pipeline, each owning 1/4 of the layers (S0–S3). PP passes activations only between adjacent stages, a small volume that can cross machines."
+ },
+ "3ee4be3d": {
+  "zh": "数据并行 DP = ${DP}：上下两组各是一份完整的模型副本，吃不同的数据，梯度在对应的卡之间 all-reduce（或用 ZeRO 切分）。8 × 4 × 2 = 64。",
+  "en": "Data parallel DP = ${DP}: the top and bottom groups are each a full model replica eating different data; gradients are all-reduced between corresponding GPUs (or sharded with ZeRO). 8 × 4 × 2 = 64."
+ },
+ "b1c2bf4c": {
+  "zh": "专家 ${g * 2}、${g * 2 + 1}",
+  "en": "Experts ${g * 2}, ${g * 2 + 1}"
+ },
+ "06aac9ad": {
+  "zh": "MoE 再加一维专家并行（EP）：不同的专家放在不同的卡上。每张卡上的 token 按路由结果（圆点颜色 = 要去的专家所在的卡）通过 all-to-all 发到对应的卡，算完再 all-to-all 发回来（第 23 章）。这两次 all-to-all 是 MoE 训练和推理的主要通信开销。",
+  "en": "MoE adds one more dimension, expert parallelism (EP): different experts live on different GPUs. Each GPU's tokens are sent by routing result (dot color = the GPU holding the target expert) via all-to-all to the right GPU, and sent back by another all-to-all after computing (Chapter 23). These two all-to-alls are the main communication cost of MoE training and inference."
+ },
+ "675a2540": {
+  "zh": "规模",
+  "en": "Scale"
+ },
+ "1a26edf9": {
+  "zh": "其他",
+  "en": "Other"
+ },
+ "a17e37c3": {
+  "zh": "16K 张 H100",
+  "en": "16K H100s"
+ },
+ "18c3dbc3": {
+  "zh": "最多 128（FSDP）",
+  "en": "up to 128 (FSDP)"
+ },
+ "e39d1487": {
+  "zh": "长上下文阶段加上下文并行 CP",
+  "en": "context parallel CP added in the long-context stage"
+ },
+ "88e1e452": {
+  "zh": "2048 张 H800",
+  "en": "2048 H800s"
+ },
+ "78ac1ae0": {
+  "zh": "不用",
+  "en": "none"
+ },
+ "9970ba92": {
+  "zh": "16（DualPipe）",
+  "en": "16 (DualPipe)"
+ },
+ "7b4d27fc": {
+  "zh": "EP = 64，跨 8 台机器",
+  "en": "EP = 64, across 8 machines"
+ },
+ "36d2234f": {
+  "zh": "选择的顺序：先看一层能否放进一张卡、能否接受机内 TP；层数太多再加 PP 跨机；剩下的卡做 DP（配合 ZeRO 省显存）；序列很长时加上下文并行（CP，把序列切到多卡，注意力用 Ring Attention 或 Ulysses）；MoE 加 EP。DeepSeek-V3 的显存足够省（MLA、FP8、重计算），干脆不用 TP，避免它昂贵的通信。",
+  "en": "Order of choice: first see whether a layer fits on one GPU and whether intra-node TP is acceptable; with too many layers add PP across machines; use the remaining GPUs for DP (with ZeRO to save memory); for very long sequences add context parallelism (CP, splitting the sequence across GPUs with Ring Attention or Ulysses); for MoE add EP. DeepSeek-V3 saves enough memory (MLA, FP8, recomputation) to skip TP entirely, avoiding its expensive communication."
+ },
+ "a92b7bda": {
+  "zh": "生成 rollout ${Math.round(phase.roll / tot * 100)}%",
+  "en": "rollout ${Math.round(phase.roll / tot * 100)}%"
+ },
+ "7b40b2ef": {
+  "zh": "推理引擎（vLLM / SGLang）逐 token 解码 64 条回答",
+  "en": "inference engine (vLLM / SGLang) decodes 64 answers token by token"
+ },
+ "d61fa604": {
+  "zh": "算 log π",
+  "en": "log π"
+ },
+ "ddda0221": {
+  "zh": "训练引擎对回答算 π_old、π_ref 的概率",
+  "en": "training engine computes π_old and π_ref of the answers"
+ },
+ "d3ad08c0": {
+  "zh": "FSDP / Megatron 前向反向、更新",
+  "en": "FSDP / Megatron forward, backward, update"
+ },
+ "e88ab5ba": {
+  "zh": "同步",
+  "en": "sync"
+ },
+ "82a73ca9": {
+  "zh": "新权重发回推理引擎",
+  "en": "new weights sent back to the inference engine"
+ },
+ "570462fe": {
+  "zh": "：",
+  "en": ": "
+ },
+ "2be95435": {
+  "zh": "一轮 GRPO（第 13 章）分四段，用两套引擎：生成用推理引擎（分页缓存、连续批处理，第 27 章），训练用训练框架（ZeRO、TP、PP，前几章）。推理模型的回答动辄上万 token，生成通常占一轮时间的大半。各段耗时为示意。",
+  "en": "One round of GRPO (Chapter 13) has four phases on two engines: generation on an inference engine (paged cache, continuous batching, Chapter 27), training on a training framework (ZeRO, TP, PP, previous chapters). Reasoning models' answers often run over ten thousand tokens, so generation usually takes most of a round. Phase durations are illustrative."
+ },
+ "80315136": {
+  "zh": "最长 ${nf(mx)}",
+  "en": "max ${nf(mx)}"
+ },
+ "e778c480": {
+  "zh": "64 条回答分到 8 张卡（蓝 = 这张卡在生成，白线 = 本卡平均长度，灰 = 空等）",
+  "en": "64 answers on 8 GPUs (blue = this GPU generating, white line = this GPU's mean length, gray = idle)"
+ },
+ "a06b99ec": {
+  "zh": "回答长度是长尾分布（这里平均 ${nf(meanLen)} token，最长 ${nf(T)}）。一张卡上只要有一条特别长，整张卡就要一直解码到它结束，而全体都要等最慢的那张卡。按 token 算，生成阶段的利用率只有约 ${pct(util, 0)}。缓解办法：连续批处理让短的先退出、换新请求；把超长的回答截断到下一轮接着生成（partial rollout，Kimi k1.5）。",
+  "en": "Answer lengths are long-tailed (here mean ${nf(meanLen)} tokens, max ${nf(T)}). One especially long answer keeps its whole GPU decoding until it ends, and everyone waits for the slowest GPU. Counted in tokens, generation utilization is only about ${pct(util, 0)}. Remedies: continuous batching lets short answers exit and new requests enter; overlong answers are cut and continued in the next round (partial rollout, Kimi k1.5)."
+ },
+ "579cc66b": {
+  "zh": "共置：同一批卡轮流当推理引擎和训练引擎（2 轮）",
+  "en": "Colocated: the same GPUs alternate as inference and training engine (2 rounds)"
+ },
+ "4aa23063": {
+  "zh": "生成",
+  "en": "generate"
+ },
+ "796e01d5": {
+  "zh": "训练",
+  "en": "train"
+ },
+ "2f116b7d": {
+  "zh": "切换",
+  "en": "switch"
+ },
+ "ed49f49e": {
+  "zh": "分离：推理卡和训练卡各干各的，训练用上一轮的回答（相差 1 步）",
+  "en": "Split: inference and training GPUs work separately; training uses last round's answers (1 step behind)"
+ },
+ "3b2458fa": {
+  "zh": "生成 1",
+  "en": "gen 1"
+ },
+ "dbaa4900": {
+  "zh": "生成 2",
+  "en": "gen 2"
+ },
+ "3cdaf35f": {
+  "zh": "收权重",
+  "en": "recv w"
+ },
+ "8d10a9a7": {
+  "zh": "等第 1 批",
+  "en": "wait batch 1"
+ },
+ "72655458": {
+  "zh": "训练 1",
+  "en": "train 1"
+ },
+ "00b2fe42": {
+  "zh": "发权重",
+  "en": "send w"
+ },
+ "e82f5abc": {
+  "zh": "空等",
+  "en": "idle"
+ },
+ "00cacb5f": {
+  "zh": "训练 2",
+  "en": "train 2"
+ },
+ "10222e01": {
+  "zh": "共置（verl 的 HybridEngine）：同一批卡先当推理引擎生成，再把权重重新切分（reshard）成训练布局去训练，显存里两种状态要来回腾挪，但没有卡闲着等别的卡。分离（OpenRLHF 等用 Ray 编排）：推理和训练用不同的卡同时工作，生成下一批时训练这一批，代价是训练用的回答来自旧一步的策略。",
+  "en": "Colocated (verl's HybridEngine): the same GPUs first generate as the inference engine, then reshard the weights into the training layout to train; the two states must be shuffled in and out of memory, but no GPU sits waiting for another. Split (orchestrated with Ray in OpenRLHF and others): inference and training run on different GPUs at once, training this batch while generating the next, at the cost of training on answers from a policy one step old."
+ },
+ "ff1593de": {
+  "zh": "本书模型 BF16 权重 3.4 GB：机内 NVLink 约 7.5 ms，跨机 50 GB/s 约 0.07 s；72B 模型 145 GB，跨机约 2.9 s",
+  "en": "This book's model, BF16 weights 3.4 GB: about 7.5 ms over intra-node NVLink, about 0.07 s inter-node at 50 GB/s; a 72B model is 145 GB, about 2.9 s inter-node"
+ },
+ "6554753b": {
+  "zh": "每轮训练完都要把新权重送到推理引擎。两边的切分方式不同（训练端 FSDP 按参数平铺切，推理端按 TP 切矩阵），所以要么先收集再按推理布局重切，要么逐层流式发送。模型越大，这一步越不能忽略；共置时它变成显存里的重切分，分离时是跨机器的广播。",
+  "en": "After each round of training, the new weights must reach the inference engine. The two sides shard differently (training-side FSDP flattens and shards parameters, inference-side TP splits matrices), so either gather and reshard into the inference layout, or stream layer by layer. The bigger the model, the less negligible this step; colocated it becomes an in-memory reshard, split it is a cross-machine broadcast."
+ },
+ "2df5712c": {
+  "zh": "ρ = π<sub>θ</sub>(y) / π<sub>old</sub>(y)：回答由落后 k 步的策略生成时，π<sub>old</sub> 就取当时那个版本的概率",
+  "en": "ρ = π<sub>θ</sub>(y) / π<sub>old</sub>(y): when an answer was generated by a policy k steps behind, π<sub>old</sub> takes that version's probability"
+ },
+ "190c015e": {
+  "zh": "异步之后，训练用的数据不再是当前策略生成的（off-policy）。PPO / GRPO 的重要性比率和裁剪（第 12 章）本来就是为「数据来自稍旧的策略」设计的，落后 1–2 步通常没问题；落后太多时比率被大量裁剪，梯度失效。完全异步的系统（如 AReaL）会限制最大落后步数，并按版本记录每条回答的 π<sub>old</sub>。",
+  "en": "With asynchrony, training data is no longer generated by the current policy (off-policy). The importance ratio and clipping of PPO / GRPO (Chapter 12) were designed precisely for “data from a slightly older policy”, so a lag of 1–2 steps is usually fine; with too much lag, ratios get clipped en masse and gradients vanish. Fully asynchronous systems (such as AReaL) cap the maximum lag and record each answer's π<sub>old</sub> by version."
+ }
+}

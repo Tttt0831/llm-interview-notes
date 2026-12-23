@@ -51,7 +51,7 @@ FIG.rtc = (st, fig) => {
   const line = (pts, a) => add('polyline', Object.assign({ points: pts.map(([i, v]) => `${X(i)},${Y(v)}`).join(' '), fill: 'none', 'stroke-width': 2 }, a));
   const lay = s => { const gEl = document.createElementNS(NS, 'g'); gEl.setAttribute('data-s', s); svg.append(gEl); return gEl; };
   add('line', { x1: L, y1: Hh - 30, x2: W - 10, y2: Hh - 30, stroke: '#9aa3ab' });
-  for (let i = 0; i <= 75; i += 25) add('text', { x: X(i), y: Hh - 14, 'text-anchor': 'middle', 'font-size': 11, fill: '#7b8590' }, `${i * dt} ms`);
+  for (let i = 0; i <= 75; i += 25) add('text', { x: X(i), y: Hh - 14, 'text-anchor': i === 75 ? 'end' : 'middle', 'font-size': 11, fill: '#7b8590' }, `${i * dt} ms`);
   add('rect', { x: X(s0), y: 10, width: X(25) - X(s0), height: Hh - 40, fill: '#fde8ef' }).setAttribute('data-s', '1');
   add('text', { x: (X(s0) + X(25)) / 2, y: 22, 'text-anchor': 'middle', 'font-size': 11, fill: '#b0245a' }, `推理 ${lat} ms`).setAttribute('data-s', '1');
   line(A.map((v, i) => [i, v]), { stroke: '#5b84b1' });

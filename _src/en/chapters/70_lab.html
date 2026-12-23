@@ -1,0 +1,58 @@
+<div class="partHead" id="p7" data-name="Lab">
+  <div class="pn">LAB</div>
+  <h2>Build a model by hand: what happens when one component is missing</h2>
+  <p>Drag components into the diagram to assemble a language model or a vision-language model, then actually train it in the browser: watch the training curves and the matrices and outputs before and after training. Then remove one component, train again, and compare with the full model to see where the curves and outputs go wrong, and why.</p>
+</div>
+
+<section class="ch" id="lab" data-toc="T1|Build, train, compare">
+<header><div class="chno">Lab 1</div>
+<h3 class="title">Build, train, compare</h3></header>
+<p class="lead">The model is only 8 dims wide, with 2 layers and 2 heads, and trains for a few hundred steps in a few seconds; but every step is a real forward pass, backward pass and Adam update, and the matrices in the figure come straight from the model's parameters and forward results.</p>
+<p>Two tasks. The <b>language model</b> learns 12 five-character Tang quatrains (静夜思 Quiet Night Thoughts, 春晓 Spring Dawn, 登鹳雀楼 On the Stork Tower, 相思 Longing, 鹿柴 Deer Park, 江雪 River Snow, 寻隐者不遇 Seeking the Hermit in Vain, 悯农 Pity the Farmers, 竹里馆 Bamboo Grove Lodge, 宿建德江 Mooring on the Jiande River, 夜宿山寺 Night at a Mountain Temple, 鸟鸣涧 Birdsong Brook). Each sample is a 12-character window from a random position in one poem, and the model predicts each next character from the first 11. The <b>VLM</b> looks at a photo of a cat or a dog (randomly cropped, flipped and brightened each time) and, after 「图里的动物叫声是」 (“the animal in the picture says”), answers 「喵」 (meow) or 「汪」 (woof). The corpus stays in Chinese: each character is one token, which keeps the vocabulary tiny.</p>
+<figure class="anim" data-fig="lab"><div class="stage"></div>
+<ol class="cap"><li data-t=""></li></ol>
+<figcaption><b>Figure T1.1</b>The lab. Components on the left, the model diagram in the middle, training curves on the right; below are the before/after comparisons and the diagnosis when components are missing. Curves, matrices and outputs are all trained live in the browser, and the same settings always give the same result.</figcaption>
+</figure>
+<div class="box"><b class="h">Suggested experiments</b><ol>
+<li>Click “Add all”, then “Train”, and look at the full model first: training and eval loss fall together, and the continuations reproduce the original poems.</li>
+<li>Remove “Causal mask” and train again: training loss drops to nearly 0, but eval loss keeps rising and the continuations turn into garbage.</li>
+<li>Remove “Self-attention”: both curves stall together on a plateau around 0.66.</li>
+<li>Put it back, remove “Residual” and set the learning rate to 0.15: training is completely stuck. Remove “Norm” instead: a spike appears mid-training.</li>
+<li>Switch to VLM and remove “Image-text splice”: accuracy stays at 50% and the answer loss stays at ln 2, while the overall loss looks perfectly normal.</li>
+<li>Restore the VLM, remove “Norm”, learning rate 0.15: the numbers blow up, visual tokens grow into the thousands, and the probabilities of 「喵」 and 「汪」 both fall to nearly 0.</li>
+</ol></div>
+</section>
+
+<section class="ch" id="lab-tab" data-toc="T2|Missing components: table">
+<header><div class="chno">Lab 2</div>
+<h3 class="title">Missing components: symptoms and causes</h3></header>
+<p class="lead">The table below lists actual runs under the default settings (learning rate 0.03, 600 steps for the language model, 300 for the VLM); rows marked with another learning rate were rerun at that rate.</p>
+<table class="t">
+<thead><tr><th>Task</th><th>Missing</th><th>Training curves</th><th>Output</th><th>Cause</th></tr></thead>
+<tbody>
+<tr><td>LM</td><td>Nothing (full)</td><td>Training and eval loss both fall to ≈ 0.06</td><td>7 of 8 openings continue into the original poem</td><td>—</td></tr>
+<tr><td>LM</td><td>Self-attention</td><td>Both curves stall at ≈ 0.66</td><td>Cycles among a few common pairs</td><td>Each position sees only itself, so the model degenerates into a bigram model; a character can be followed by several others, and that uncertainty cannot be removed</td></tr>
+<tr><td>LM</td><td>Causal mask</td><td>Training loss → 0, eval loss rises to ≈ 2.8</td><td>Garbage</td><td>In training the next character is visible, so the model learns to copy; at inference there is nothing to copy</td></tr>
+<tr><td>LM</td><td>Residual</td><td>0.03: slow start, final ≈ 0.22; 0.15: stuck at ≈ 3.6</td><td>0.03: partly correct; 0.15: commas only</td><td>Gradients must pass through every layer's transform to flow back; a large learning rate scrambles the model from the start</td></tr>
+<tr><td>LM</td><td>Norm</td><td>0.03: almost identical to the full model; 0.15: eval loss spikes to ≈ 2.3 around step 200 (full model ≈ 0.24), then recovers</td><td>Mostly normal in the end</td><td>Layer activations have no scale control, and at a large learning rate one update can push them too far</td></tr>
+<tr><td>LM</td><td>Pos. encoding</td><td>Almost identical to the full model</td><td>Normal</td><td>Under a causal mask each position sees a different number of characters, so the model can infer position on its own (NoPE); long context and length extrapolation still need positional encoding</td></tr>
+<tr><td>LM</td><td>FFN</td><td>Almost identical to the full model</td><td>Normal</td><td>The task is tiny and embeddings plus attention have enough capacity; in real models the FFN stores most of the knowledge</td></tr>
+<tr><td>LM</td><td>Embedding / output head</td><td colspan="2">Cannot train</td><td>No vectors to compute with / outputs cannot become probabilities over the vocabulary</td></tr>
+<tr><td>VLM</td><td>Nothing (full)</td><td>100% accuracy after ≈ 100 steps</td><td>Cats get 「喵」, dogs get 「汪」</td><td>—</td></tr>
+<tr><td>VLM</td><td>Image-text splice</td><td>Answer loss stuck at ln 2 ≈ 0.69, 50% accuracy, yet overall loss as low as ≈ 0.08</td><td>Same answer for cats and dogs</td><td>The image never enters the language model; the other characters are fixed text, so the overall loss hides the problem</td></tr>
+<tr><td>VLM</td><td>Connector</td><td colspan="2">Cannot train</td><td>Visual tokens are 12-d and the language model is 8-d: the shapes do not match</td></tr>
+<tr><td>VLM</td><td>Self-attention</td><td>Answer loss stuck at ln 2, 50% accuracy</td><td>Same answer for cats and dogs</td><td>The visual tokens enter the model but have no path to the answer position</td></tr>
+<tr><td>VLM</td><td>Residual</td><td>Answer loss stuck at ≈ 1.4, accuracy 50%–75%</td><td>Right some of the time, with probability spread to other characters</td><td>Each layer's output replaces its input; after attention the positions are averaged, and the model can hardly tell which position should answer</td></tr>
+<tr><td>VLM</td><td>Norm</td><td>0.03: almost identical to the full model; 0.15: answer loss shoots above 20, accuracy jumps between 0 and 50% (the full model still reaches 100%)</td><td>「喵」 and 「汪」 both near 0; the probability goes to other characters</td><td>The numeric scale runs away, and the large learning rate blows up the activations</td></tr>
+<tr><td>VLM</td><td>Vision encoder</td><td>Almost identical to the full model</td><td>Normal</td><td>The two photos differ a lot in color, so a linear projection of each patch separates them; only tasks that need relations between patches depend on it</td></tr>
+<tr><td>VLM</td><td>Causal mask</td><td>Eval loss clearly above training loss</td><td>Accuracy can still be high</td><td>In training the answer character is visible; the image alone is also enough to answer</td></tr>
+</tbody></table>
+<p class="note">The “almost identical” rows are not flaws of the lab but honest results: whether a component helps depends on whether the task needs it. When an interviewer asks “what happens if you remove component X”, a good answer likewise depends on the case: which task, which scale, which learning rate.</p>
+<div class="box"><b class="h">Implementation details</b><ul>
+<li><b>Model</b>: 8 dims wide, 2 layers, 2 attention heads per layer, FFN 8 → 32 → 8 (SiLU), RMSNorm, learned absolute positions. The VLM adds a patch embedding (8×8×3 pixels → 12 dims), a vision encoder with 1 bidirectional attention layer, and a two-layer MLP connector (12 → 16 → 8); 16 visual tokens are placed before the text.</li>
+<li><b>Training</b>: cross-entropy, Adam, gradients clipped elementwise to ±5, learning rate cosine-decayed to 10% of its initial value. The language model uses 32 sequences per step, the VLM 16 images per step. Eval always masks the future (matching inference), which is why training and eval separate only when the causal mask is missing.</li>
+<li><b>Autograd</b>: a ≈ 150-line backpropagation implementation for 2-D tensors inside the page, with hand-written backward passes for matmul, attention, RMSNorm, SiLU and cross-entropy.</li>
+<li><b>Data</b>: the 12 Tang poems are in the public domain; the cat photo “Tabby cat with blue eyes” (CC0) and the dog photo “Sunny the German Shepherd puppy (2009)” (public domain) both come from Wikimedia Commons, downscaled to 48×48 and then randomly cropped to 32×32.</li>
+</ul></div>
+<p class="note">Related components: <a href="components.html#cp-embed">embedding</a>, <a href="components.html#cp-rope">positional encoding</a>, <a href="components.html#cp-norm">normalization</a>, <a href="components.html#cp-attn">self-attention</a>, <a href="components.html#cp-mlp">FFN</a>, <a href="components.html#cp-resid">residual</a>, <a href="components.html#cp-head">output head</a>, <a href="components.html#cp-patch">patch embedding</a>, <a href="components.html#cp-merger">connector</a>, <a href="components.html#cp-splice">image-text splice</a>; more training-curve anomalies are in <a href="index.html#c3">Figure 3.3</a>.</p>
+</section>

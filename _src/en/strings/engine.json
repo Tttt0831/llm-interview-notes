@@ -1,0 +1,58 @@
+{
+ "460f3303": {
+  "zh": "缺少张量 ",
+  "en": "Missing tensor "
+ },
+ "41d5239a": {
+  "zh": "${o.name || '向量'} · 第 ${i} 维 / 共 ${n} 维<br>… ${parts.join(', ')} …",
+  "en": "${o.name || 'vector'} · dim ${i} of ${n}<br>… ${parts.join(', ')} …"
+ },
+ "b499e69d": {
+  "zh": "上一步（←）",
+  "en": "Previous (←)"
+ },
+ "5f357e91": {
+  "zh": "下一步（→）",
+  "en": "Next (→)"
+ },
+ "7b237690": {
+  "zh": "全屏查看",
+  "en": "Full screen"
+ },
+ "93c44f6b": {
+  "zh": "全屏",
+  "en": "Full screen"
+ },
+ "1a789b8f": {
+  "zh": "❚❚ 暂停",
+  "en": "❚❚ Pause"
+ },
+ "2efeb789": {
+  "zh": "↻ 重播",
+  "en": "↻ Replay"
+ },
+ "b410f774": {
+  "zh": "▶ 播放",
+  "en": "▶ Play"
+ },
+ "3c095cd3": {
+  "zh": "图解加载失败：",
+  "en": "Figure failed to load: "
+ },
+ "8fcfb98d": {
+  "zh": "[反馈] 第 ${n} 章 ${name || ''}",
+  "en": "[Feedback] Ch. ${n} ${name || ''}"
+ },
+ "eed95a90": {
+  "zh": "[反馈] 附录 ${n} ${name || ''}",
+  "en": "[Feedback] Appendix ${n} ${name || ''}"
+ },
+ "2bccce0f": {
+  "zh": "页面：${page}#${sec.id}\\n章节：${t.textContent.trim()}\\n\\n哪里有问题（可以写图号和第几步）：\\n\\n",
+  "en": "Page: ${page}#${sec.id}\\nChapter: ${t.textContent.trim()}\\n\\nWhat is wrong (figure number and step help):\\n\\n"
+ },
+ "6deb1126": {
+  "zh": "反馈本章 ↗",
+  "en": "Feedback ↗"
+ }
+}

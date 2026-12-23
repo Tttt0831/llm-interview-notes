@@ -1,0 +1,115 @@
+<div class="partHead" id="p4" data-name="Ⅳ　Agents">
+  <div class="pn">PART IV</div>
+  <h2>Agents: the model only writes text, so who actually does things?</h2>
+  <p>A user sends the dog photo from Part II and asks “When is its second vaccine shot? Can I book this Saturday morning?”. The model has to search a knowledge base, read the results, maybe search again, and finally make a booking after the user confirms. This part follows that one conversation to look at the tool-call format, the runtime's duties, how retrieval finds evidence, how context is managed, and writes and evaluation. Knowledge-base retrieval uses real vectors from a local bge-small-zh-v1.5. The documents are in Chinese; the figures show English translations, while all scores are computed on the Chinese originals. The last chapter uses these multi-turn trajectories for reinforcement learning (agentic RL).</p>
+</div>
+
+<section class="ch" id="c15" data-toc="15|A minimal agent loop" data-tag="起点">
+<header><div class="chno">Chapter 15 <span class="badge start">Start</span><span class="badge must">Core</span></div>
+<h3 class="title">The model says “let me look that up”. Who actually looks it up?</h3></header>
+<p class="lead">Agent = model + a loop. The model only generates the next piece of text; the runtime finds the tool call in that text, executes it, appends the result to the end of the context as a new message, and lets the model continue. On the left below is the token sequence the model actually sees (Qwen's chat template, with some instructions omitted).</p>
+
+<figure class="anim" data-fig="agentLoop"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Tool definitions"><p>Each tool's name, purpose and parameter format are written into the system prompt as JSON Schema. The model has no “tool interface” at all; everything it knows about the tools is this text.</p></li>
+<li data-t="User message"><p>The photo becomes 256 visual tokens placed before the question (Chapter 5). The question asks two things: when the second shot is due, and whether a booking is possible.</p></li>
+<li data-t="Call 1"><p>The model decides it needs to look something up, outputs a <code>&lt;tool_call&gt;</code> in the agreed format, and stops. Note that the model writes the query itself: instead of copying “German Shepherd puppy second shot”, it rephrases it the way documents are more likely to say it.</p></li>
+<li data-t="Execute & return"><p>The runtime parses the JSON, validates the arguments, calls retrieval, wraps the result in <code>&lt;tool_response&gt;</code> and appends it as a user message. The model never “executes” anything.</p></li>
+<li data-t="Call 2"><p>The first result answers only “when”. After reading it, the model decides on its own to look up “can I book on Saturday”, so there is another round. This “think a step, act a step, look at the result” loop is ReAct.</p></li>
+<li data-t="Answer"><p>There is no tool call in the output, so the loop ends. Every fact in the answer cites its source. Booking is a write action, so the model only proposes it and waits for the user to confirm.</p></li>
+<li data-t="Training"><p>When training an agent, loss is computed only on tokens the model generated itself; tool results get mask 0. Same reasoning as SFT computing loss only on the answer in Chapter 3.</p></li>
+</ol>
+<figcaption><b>Figure 15.1</b> One complete tool-call loop. The template format matches the official Qwen3 template; both retrieval results come from real vector retrieval (Chapter 17).</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Feeding tool results back into the next turn</summary>
+<div class="in">
+<p>This minimal loop exposes only read-only tools. Keep the model's calls and their IDs so multiple results can be matched back to their requests.</p>
+<pre tabindex="0"><code>messages = [system_message, user_message]
+for turn in range(max_turns):
+    reply = model(messages, tools=read_only_tools)
+    messages.append(reply)
+    if not reply.calls:
+        break
+    for call in reply.calls:
+        if allowed(call) and valid_args(call):
+            data = run_with_timeout(call)
+        else:
+            data = {"error": "call failed validation"}
+        messages.append(tool_result(call.id, data))
+else:
+    stop_with_reason("turn limit reached")</code></pre>
+<p class="check"><b>Check</b>Assume the executor wraps timeouts as error results too. Tool output is passed back as data; returned text must never be able to change tool permissions.</p>
+</div>
+</details>
+
+<div class="box"><b class="h">Division of labor between model and runtime</b>
+<ul>
+<li><b>Model</b>: decides whether to call, which tool, with what arguments, and what to do next once results arrive.</li>
+<li><b>Runtime</b>: parsing and validation, execution, timeouts and retries, permissions and user confirmation, context assembly, the max number of turns. Anything that must be guaranteed (e.g., confirmation before writes) lives on this side, not relying on the model to “remember”.</li>
+</ul></div>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>If the model outputs three tool calls at once, is that three reasoning steps?</dt><dd>No. Those are parallel calls: all three are decided in the same generation and cannot see each other's results. Only a step generated after receiving results is another step based on new information. Independent queries suit parallel calls; dependent ones must be sequential.</dd>
+<dt>Why do tool results use the user role? Won't they be taken as the user's words?</dt><dd>Qwen's template puts tool results in a user turn wrapped in &lt;tool_response&gt; tags, and the training data always does the same, so the model learns to tell them apart. Other models may use a separate tool role; it is the same thing, a template convention. When switching models, use that model's own template or the call format will break.</dd>
+<dt>How do you decide when to stop?</dt><dd>The model no longer calling tools is the normal ending. The runtime adds backstops: a max number of turns, a total token budget, stopping after two identical queries with no new results, and honestly telling the user what was and was not found.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c16" data-toc="16|Tool protocols & MCP" data-tag="必会">
+<header><div class="chno">Chapter 16 <span class="badge must">Core</span></div>
+<h3 class="title">The model can generate JSON. What else does it take to connect tools?</h3></header>
+<p class="lead">Three more things: where tools come from (discovery), how calls reach the tools (protocol), and what to do when results are wrong or harmful (boundaries). MCP (Model Context Protocol) standardizes these three between the host application and tool servers.</p>
+
+<figure class="anim" data-fig="mcp"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Initialize"><p>The host creates one MCP client per server (one-to-one). After connecting they handshake, exchanging protocol versions and supported capabilities. Local servers use stdio, remote ones Streamable HTTP, and all messages are JSON-RPC 2.0.</p></li>
+<li data-t="Discover"><p>tools/list returns each tool's name, description and JSON Schema for its parameters. This is exactly where the text written into the system prompt in Chapter 15 comes from.</p></li>
+<li data-t="Hand to model"><p>The host merges the tools of all servers and converts them into the model's own format. MCP does not care how the model calls tools, so one server can serve any model.</p></li>
+<li data-t="Call"><p>The model outputs &lt;tool_call&gt;; the host converts it into a tools/call request to the right server.</p></li>
+<li data-t="Return"><p>The result is a list of content blocks (text, images, etc.). When the tool itself fails it still returns a result, just with isError = true, so the model sees why and can correct itself.</p></li>
+<li data-t="Boundaries"><p>Tool results may smuggle in instructions. Authorization for writes must come from the host and the user, not from text the model reads.</p></li>
+</ol>
+<figcaption><b>Figure 16.1</b> One MCP discovery and call. Message formats abbreviated from the MCP specification (2025-06-18).</figcaption>
+</figure>
+
+<p>JSON generated by a model is occasionally invalid: a missing quote, a wrong argument type. Besides validating and asking the model to retry, decoding can be constrained directly: compile the JSON Schema into a state machine that allows only valid tokens at each step.</p>
+
+<figure class="anim" data-fig="jsonMask"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Unconstrained"><p>A tool name should come next, but invalid tokens such as 「查」 (look up) and 「我」 (I) still have sizable probability.</p></li>
+<li data-t="Mask"><p>Invalid tokens get −∞ added to their logits, so their probability after softmax is 0 and the rest scale up proportionally. This is how structured outputs are implemented; values are illustrative.</p></li>
+<li data-t="State machine"><p>Which tokens are valid is decided by the state machine compiled from the JSON Schema: append a candidate token to what has been written; if the machine can still proceed, it is valid. Real libraries precompute the valid token set for each state.</p></li>
+</ol>
+<figcaption><b>Figure 16.2</b> Constrained decoding: a grammar mask guarantees the output can be parsed.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Masking invalid tokens before sampling</summary>
+<div class="in">
+<p>The grammar state records the JSON prefix generated so far. A candidate token may contain several characters, so the whole fragment must be checked.</p>
+<pre tabindex="0"><code>state = grammar.start()
+for step in range(max_tokens):
+    valid = grammar.valid_next_ids(state, tokenizer)
+    if not valid:
+        raise DecodeError("no valid continuation")
+    raw = logits(prefix)
+    scores = full_like(raw, -inf)
+    scores[valid] = raw[valid]
+    t = sample(softmax(scores, dim=-1))
+    if t == EOS:
+        break
+    state = grammar.advance(state, token_bytes(t))
+    prefix.append(t)
+assert grammar.complete(state)</code></pre>
+<p class="check"><b>Check</b>EOS is allowed only in a complete state. Even after the grammar passes, the host must still check the tool name, argument ranges and call permissions.</p>
+</div>
+</details>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>With structured outputs on, do arguments still need validating?</dt><dd>Yes. The grammar guarantees a valid format, not correct content: a well-formed date that is in the past, a pet ID that does not belong to this user. Business validation and permission checks must be done by code before execution.</dd>
+<dt>How does MCP relate to function calling?</dt><dd>Function calling is a capability on the model side: emitting calls in a format. MCP is the protocol between host and tools: how tools are discovered, called and return results. An agent usually uses both: MCP fetches the tool list, which is then handed to the model in its function-calling format.</dd>
+<dt>What if there are many tools (hundreds)?</dt><dd>Putting them all in the prompt eats context and makes choosing hard. Common approaches: retrieve the dozen or so tools relevant to the user's question first and put only those in the prompt; or group tools by scenario and let a router pick the group first.</dd>
+</dl></div></details>
+</section>

@@ -1,0 +1,302 @@
+{
+ "16167059": {
+  "zh": "猫的照片",
+  "en": "Cat photo"
+ },
+ "cf3d2119": {
+  "zh": "狗的照片",
+  "en": "Dog photo"
+ },
+ "909f8336": {
+  "zh": "切换照片，所有贴图、热图和概率都换成另一次真实前向的结果",
+  "en": "Switch photo: every texture, heatmap and probability changes to the other real forward pass"
+ },
+ "6e81cc46": {
+  "zh": "视觉",
+  "en": "Vision"
+ },
+ "b0022169": {
+  "zh": "① 照片",
+  "en": "① Photo"
+ },
+ "2b301e89": {
+  "zh": "切块",
+  "en": "Patchify"
+ },
+ "06858809": {
+  "zh": "16×16 · 2 帧",
+  "en": "16×16 · 2 frames"
+ },
+ "07fb4a26": {
+  "zh": "② 图块",
+  "en": "② Patches"
+ },
+ "b00cbc9a": {
+  "zh": "W<sub>patch</sub> + 位置",
+  "en": "W<sub>patch</sub> + pos"
+ },
+ "6b83b8b5": {
+  "zh": "③ 嵌入",
+  "en": "③ Embed"
+ },
+ "4254cf6d": {
+  "zh": "24 层",
+  "en": "24 layers"
+ },
+ "4b91585e": {
+  "zh": "④ ViT 输出",
+  "en": "④ ViT out"
+ },
+ "1bbcb0e8": {
+  "zh": "⑤ 视觉 token",
+  "en": "⑤ Vis. tokens"
+ },
+ "f4d3dab8": {
+  "zh": "文字",
+  "en": "Text"
+ },
+ "2f0bb123": {
+  "zh": "提示词",
+  "en": "Prompt"
+ },
+ "5229aee6": {
+  "zh": "${vs} 个 token + &lt;|image_pad|&gt;×256 + ${L - ve - 1} 个 token",
+  "en": "${vs} tokens + &lt;|image_pad|&gt;×256 + ${L - ve - 1} tokens"
+ },
+ "6f41e5d1": {
+  "zh": "嵌入表 E",
+  "en": "Embedding table E"
+ },
+ "e30f4ec4": {
+  "zh": "查表",
+  "en": "lookup"
+ },
+ "237a4761": {
+  "zh": "占位的序列",
+  "en": "Placeholders"
+ },
+ "ff28febe": {
+  "zh": "按位置替换",
+  "en": "Replace by position"
+ },
+ "998c6392": {
+  "zh": "用 ⑤ 覆盖占位行",
+  "en": "rows ← ⑤"
+ },
+ "3d85898c": {
+  "zh": "⑥ 输入序列",
+  "en": "⑥ Input sequence"
+ },
+ "928ad788": {
+  "zh": "28 层",
+  "en": "28 layers"
+ },
+ "d6c38f37": {
+  "zh": "⑦ 下一个字",
+  "en": "⑦ Next token"
+ },
+ "9d7e4a81": {
+  "zh": "第 ${tr.r} 行第 ${tr.c} 列，16×16 像素",
+  "en": "Row ${tr.r}, column ${tr.c}, 16×16 pixels"
+ },
+ "06ff0f56": {
+  "zh": "照片缩放到 512×512（边长必须是 32 的倍数：16 像素一块，之后再 2×2 合并）。每 16×16 像素是一个图块，共 32×32 = 1024 块。粉框是我们一路跟踪的那一块，落在猫的左眼上。",
+  "en": "The photo is resized to 512×512 (sides must be multiples of 32: 16-pixel patches, then a 2×2 merge). Each 16×16 pixels is a patch, 32×32 = 1024 patches in all. The pink box is the patch we follow throughout; it falls on the cat's left eye."
+ },
+ "251275b2": {
+  "zh": "一个图块",
+  "en": "One patch"
+ },
+ "732ad2fd": {
+  "zh": "复制 2 帧 · 展平",
+  "en": "Duplicate 2 frames · flatten"
+ },
+ "a5383785": {
+  "zh": "一行：1536 个数",
+  "en": "One row: 1536 numbers"
+ },
+ "afd9ce3a": {
+  "zh": "R（2 帧） · G（2 帧） · B（2 帧）",
+  "en": "R (2 frames) · G (2 frames) · B (2 frames)"
+ },
+ "485a2d1c": {
+  "zh": "1024 块各一行",
+  "en": "one row per patch, 1024 rows"
+ },
+ "23761ca5": {
+  "zh": "颜色就是像素本身：每个数先除以 255，再减 0.5 除以 0.5，落在 −1 到 1 之间。复制成两帧，是为了和视频共用同一个切块层（视频每 2 帧切一块）。1024 行的顺序不是逐行扫描：同一个 2×2 合并组的 4 块排在相邻 4 行，跟踪的这块是第 ${tr.pidx} 行（粉带）。",
+  "en": "The colors are the pixels themselves: each value is divided by 255, then shifted by 0.5 and divided by 0.5, landing in −1 to 1. Duplicating into two frames lets images share the patch layer with video (video cuts one patch per 2 frames). The 1024 rows are not in raster order: the 4 patches of one 2×2 merge group sit in 4 adjacent rows; the tracked patch is row ${tr.pidx} (pink band)."
+ },
+ "854ad656": {
+  "zh": "像素向量",
+  "en": "Pixel vector"
+ },
+ "6cab849d": {
+  "zh": "切块嵌入",
+  "en": "Patch embedding"
+ },
+ "e9bdf57f": {
+  "zh": "位置编码",
+  "en": "Position embedding"
+ },
+ "5c5dc7e0": {
+  "zh": "切块层在官方实现里是核大小等于步长的 Conv3d，对每个图块恰好就是一次 1536 → 1024 的线性变换。位置编码是 48×48 张可学习的向量，按 32×32 的网格双线性插值得到；ViT 里还有二维 RoPE。从这里开始，颜色不再是像素颜色，而是特征的数值（红正蓝负）。",
+  "en": "In the official implementation the patch layer is a Conv3d with kernel size equal to stride, which for each patch is exactly a 1536 → 1024 linear map. The position embedding is a 48×48 table of learned vectors, bilinearly interpolated to the 32×32 grid; the ViT also uses 2D RoPE. From here on, colors are no longer pixel colors but feature values (red positive, blue negative)."
+ },
+ "2c35c5ac": {
+  "zh": "进入 ViT",
+  "en": "Into the ViT"
+ },
+ "1e711b8c": {
+  "zh": "第 5 层后",
+  "en": "After layer 5"
+ },
+ "63c884a7": {
+  "zh": "第 11 层后",
+  "en": "After layer 11"
+ },
+ "e5e08b77": {
+  "zh": "第 23 层后",
+  "en": "After layer 23"
+ },
+ "00eaef33": {
+  "zh": "第 11 层：这块看向哪里",
+  "en": "Layer 11: where this patch looks"
+ },
+ "b9d293bf": {
+  "zh": "前四张图把每块的 1024 维特征用主成分投成三种颜色，颜色接近 = 特征接近（每块先做 LayerNorm，和 merger 的输入一致）。第 5 层还主要反映颜色和纹理；第 11 层已经按部位分组：眼睛、鼻子、耳朵、背景各成一片；到第 23 层，大部分图块反而变得很像，只有眼睛等少数部位突出，另有零散的离群块。24 层双向注意力让每一块都混进了全图的信息，这一点第 9 章的遮挡实验会再用到。",
+  "en": "The first four maps project each patch's 1024-dim feature onto three colors with PCA; similar color = similar feature (each patch is layer-normed first, matching the merger's input). Layer 5 still mostly reflects color and texture; layer 11 is grouped by part: eyes, nose, ears and background each form a region; by layer 23 most patches look alike again, with only a few parts such as the eyes standing out, plus scattered outliers. 24 layers of bidirectional attention have mixed whole-image information into every patch, which the occlusion experiment in Chapter 9 uses again."
+ },
+ "490b082b": {
+  "zh": "最右图是跟踪的左眼块在第 11 层的注意力（16 头平均）：除了自己，它主要看向另一只眼睛。",
+  "en": "The rightmost map is the tracked left-eye patch's attention at layer 11 (16-head average): besides itself, it mostly looks at the other eye."
+ },
+ "8bc9c9d1": {
+  "zh": "最右图是跟踪的那一块在第 11 层的注意力（16 头平均）。",
+  "en": "The rightmost map is the tracked patch's attention at layer 11 (16-head average)."
+ },
+ "f52046da": {
+  "zh": "2×2 的 4 块（ViT 输出 → LayerNorm）",
+  "en": "4 patches of a 2×2 (ViT out → LayerNorm)"
+ },
+ "0b812b15": {
+  "zh": "拼接",
+  "en": "Concat"
+ },
+ "3362f47a": {
+  "zh": "拼接后",
+  "en": "Concatenated"
+ },
+ "8677af29": {
+  "zh": "GELU 后",
+  "en": "After GELU"
+ },
+ "a0809001": {
+  "zh": "1 个视觉 token",
+  "en": "1 visual token"
+ },
+ "f2c074b0": {
+  "zh": "上面完整算了一组：4 块 → 1 个 token。256 组各算一次 →",
+  "en": "One group computed in full above: 4 patches → 1 token. Once for each of 256 groups →"
+ },
+ "2c7b8531": {
+  "zh": "这就是 merger（也叫 MLP projector）：两层全连接，把 ViT 的 1024 维特征换到语言模型的 2048 维空间，同时把 token 数压到 1/4。跟踪的眼睛块属于第 ${tg} 号视觉 token。",
+  "en": "This is the merger (also called the MLP projector): two fully connected layers that move the ViT's 1024-dim features into the language model's 2048-dim space while cutting the token count to 1/4. The tracked eye patch belongs to visual token ${tg}."
+ },
+ "9ba5dadf": {
+  "zh": "ID 151655 重复 256 次",
+  "en": "ID 151655 repeated 256 times"
+ },
+ "b1d6bbf2": {
+  "zh": "「${tw}」查词表",
+  "en": "Lookup of 「${tw}」"
+ },
+ "640f90d6": {
+  "zh": "&lt;|image_pad|&gt; 查词表",
+  "en": "Lookup of &lt;|image_pad|&gt;"
+ },
+ "77213483": {
+  "zh": "256 个占位符查到 256 行一模一样的向量（模长 ${fmt(n.padnorm, 2)}）",
+  "en": "256 placeholders look up 256 identical vectors (norm ${fmt(n.padnorm, 2)})"
+ },
+ "baf9c3de": {
+  "zh": "灰色 = 占位",
+  "en": "gray = placeholder"
+ },
+ "0350f62f": {
+  "zh": "处理器先根据图片大小算出需要 256 个视觉 token，就在文字里放 256 个 &lt;|image_pad|&gt; 占位，前后用 &lt;|vision_start|&gt;、&lt;|vision_end|&gt; 包起来。整段文本照常查词表。",
+  "en": "The processor first works out from the image size that 256 visual tokens are needed, puts 256 &lt;|image_pad|&gt; placeholders into the text, wrapped in &lt;|vision_start|&gt; and &lt;|vision_end|&gt;. The whole text is looked up as usual."
+ },
+ "f4e65c7f": {
+  "zh": "替换前",
+  "en": "Before"
+ },
+ "60aebe40": {
+  "zh": "替换后",
+  "en": "After"
+ },
+ "c15f44cf": {
+  "zh": "第 ${tr.seqpos} 行",
+  "en": "Row ${tr.seqpos}"
+ },
+ "a24f7521": {
+  "zh": "占位向量",
+  "en": "Placeholder vector"
+ },
+ "63afbaad": {
+  "zh": "第 ${tg} 号视觉 token（模长 ${fmt(n.tokvnorm, 1)}）",
+  "en": "Visual token ${tg} (norm ${fmt(n.tokvnorm, 1)})"
+ },
+ "a3bcc1cb": {
+  "zh": "image_mask = input_ids == 151655                 # 哪些位置是占位符\\ninputs_embeds = inputs_embeds.masked_scatter(image_mask, image_embeds)   # 按顺序整行覆盖",
+  "en": "image_mask = input_ids == 151655                 # which positions are placeholders\\ninputs_embeds = inputs_embeds.masked_scatter(image_mask, image_embeds)   # overwrite whole rows in order"
+ },
+ "6c8de3c1": {
+  "zh": "语言模型不需要视觉 token 的「词表 ID」：它接收的本来就是 2048 维向量序列，ID 只用来在查表之后找到要覆盖的位置。替换后第 0 层看到的是「${vs} 行文字 + 256 行视觉 + ${L - ve - 1} 行文字」。它能读懂这些视觉向量，是因为对齐训练让 merger 把图像特征映射到了语言模型熟悉的方向上（第 9 章）。",
+  "en": "The language model needs no “vocabulary ID” for visual tokens: its input is a sequence of 2048-dim vectors to begin with, and IDs only locate the positions to overwrite after lookup. After replacement, layer 0 sees “${vs} text rows + 256 visual rows + ${L - ve - 1} text rows”. It can read these visual vectors because alignment training taught the merger to map image features into directions the language model knows (Chapter 9)."
+ },
+ "96b3b6b5": {
+  "zh": "序列位置",
+  "en": "Seq. position"
+ },
+ "fd9f8086": {
+  "zh": "位置 (t, h, w)",
+  "en": "Position (t, h, w)"
+ },
+ "a0aa4010": {
+  "zh": "视觉 #${i - vs}",
+  "en": "visual #${i - vs}"
+ },
+ "a1b4f0d2": {
+  "zh": "M-RoPE 给每个 token 三个位置坐标。文字的三个坐标相同，退化成普通 RoPE。视觉 token 的 t 相同，h、w 是它在 16×16 网格里的行列号再加上起始偏移，所以「上下相邻」「左右相邻」的关系被保留下来。图片之后的文字从 ${pos[0][ve + 1]} 继续编号，而不是从序列位置 ${ve + 1}：一张图只占 16 个位置的跨度。跟踪的视觉 token 在网格第 ${gr} 行第 ${gc} 列。",
+  "en": "M-RoPE gives each token three position coordinates. For text all three are equal, reducing to ordinary RoPE. Visual tokens share t, while h and w are their row and column in the 16×16 grid plus a starting offset, so “vertical neighbor” and “horizontal neighbor” relations are preserved. The text after the image continues from ${pos[0][ve + 1]}, not from sequence position ${ve + 1}: one image spans only 16 positions. The tracked visual token is at row ${gr}, column ${gc} of the grid."
+ },
+ "17298219": {
+  "zh": "28 层平均",
+  "en": "Mean of 28 layers"
+ },
+ "56085dea": {
+  "zh": "第 ${l} 层（16 头平均）",
+  "en": "Layer ${l} (16-head mean)"
+ },
+ "98c816e7": {
+  "zh": "最后一个位置（要预测答案的那一行）分给 256 个视觉 token 的注意力，叠在照片上，可拖动逐层查看。粉框是跟踪的视觉 token（2×2 个图块）。",
+  "en": "Attention from the last position (the row predicting the answer) to the 256 visual tokens, overlaid on the photo; drag to step through layers. The pink box is the tracked visual token (2×2 patches)."
+ },
+ "96b8478a": {
+  "zh": "每层分给整张图的注意力合计：${tshare.map((x, i) => i % 4 === 0 ? `第 ${i} 层 ${pct(x, 0)}` : null).filter(Boolean).join('，')}。其余大多停在第一个 token（注意力汇）上。",
+  "en": "Total attention on the whole image per layer: ${tshare.map((x, i) => i % 4 === 0 ? `layer ${i} ${pct(x, 0)}` : null).filter(Boolean).join(', ')}. Most of the rest parks on the first token (attention sink)."
+ },
+ "21deb162": {
+  "zh": "DeepStack：ViT 第 5、11、17 层的中间特征经过各自的 merger，直接加到语言模型第 0、1、2 层输出的视觉位置上（第 8 章）。",
+  "en": "DeepStack: middle features from ViT layers 5, 11 and 17 pass through their own mergers and are added directly at the visual positions of the language model's layer 0, 1 and 2 outputs (Chapter 8)."
+ },
+ "00a3682a": {
+  "zh": "下一个字（前 6 名）",
+  "en": "Next token (top 6)"
+ },
+ "761b0a81": {
+  "zh": "和第 1 章完全相同：最后一行乘词表矩阵，再 softmax。「${ans.t}」${pct(ans.p)}，「${other.t}」${other.p < 1e-5 ? '不到 0.001%' : pct(other.p, 3)}。切换到${v === 'cat' ? '狗' : '猫'}的照片，同一句提问答「${v === 'cat' ? '汪' : '喵'}」。整个过程中，语言模型的输入里从没出现过「${v === 'cat' ? '猫' : '狗'}」这个字，它是从 256 个视觉向量里读出来的。",
+  "en": "Exactly as in Chapter 1: the last row times the vocabulary matrix, then softmax. 「${ans.t}」 ${pct(ans.p)}, 「${other.t}」 ${other.p < 1e-5 ? 'under 0.001%' : pct(other.p, 3)}. Switch to the ${v === 'cat' ? 'dog' : 'cat'} photo and the same question gets 「${v === 'cat' ? '汪' : '喵'}」 (${v === 'cat' ? 'woof' : 'meow'}). The character 「${v === 'cat' ? '猫' : '狗'}」 (${v === 'cat' ? 'cat' : 'dog'}) never appears in the language model's input; it is read out of 256 visual vectors."
+ }
+}

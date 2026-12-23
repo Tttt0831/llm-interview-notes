@@ -4,7 +4,15 @@
 
 每一张图都可以逐步播放。先把**一次**计算完整算给你看，再告诉你它被重复了多少次；主流做法讲透，历史上的奠基工作讲清楚为什么被取代。
 
-**在线阅读**：https://tttt0831.github.io/llm-interview-notes/
+**在线阅读**：https://tttt0831.github.io/llm-interview-notes/　｜　**English**：https://tttt0831.github.io/llm-interview-notes/en/
+
+顶栏右侧的「EN / 中文」可在中英文之间切换，并停在同一章；版本号也在顶栏，首页的更新看板列出最近的改动。
+
+## English
+
+An interactive handbook for LLM / VLM interviews that works offline. It dissects one real open model, **Qwen3-VL-2B-Instruct**, by running a forward pass on one sentence and one photo and drawing the intermediate tensors. Every figure steps through one computation in full and then tells you how many times it repeats. It covers language models, VLMs, RL post-training, agents, key improvements, and training and inference systems, plus a component atlas, an in-browser Lab where you build and train a tiny model, and two standalone books on VLA and video generation.
+
+Read it at https://tttt0831.github.io/llm-interview-notes/en/ and switch languages with “EN / 中文” in the top bar. The model's inputs are Chinese, so real-model data keeps the original Chinese tokens with English glosses.
 
 ## 目录
 
@@ -28,8 +36,10 @@
 ## 从源码构建
 
 ```bash
-python _src/build.py        # 生成全部 9 个页面到仓库根目录
-python _src/check.py        # 可选：用本机 Edge 逐图逐步截图，检查横向溢出与控制台报错（需要 playwright）
+python _src/build.py               # 生成中英文全部页面：中文在仓库根目录，英文在 en/
+python _src/build.py en lab        # 只生成指定语言的指定页面
+python _src/i18n.py todo [过滤词]   # 列出图解脚本里还没有译文的中文字符串
+python _src/check.py [--en] [@页面] # 可选：用本机 Edge 逐图逐步截图，检查横向溢出、文字溢出与控制台报错（需要 playwright）
 ```
 
 | 目录 / 文件 | 说明 |
@@ -41,6 +51,9 @@ python _src/check.py        # 可选：用本机 Edge 逐图逐步截图，检�
 | `_src/extract/` | 提取张量的脚本（需要本地运行模型） |
 | `_src/engine.js`、`style.css`、`page.html` | 分步动画引擎、样式与页面模板 |
 | `_src/site.json` | 站点配置：仓库地址、评论区、赞赏码 |
+| `_src/changelog.json` | 版本号与更新内容，顶栏版本号和首页更新看板由它生成（中英文各一份） |
+| `_src/en/` | 英文版：与中文同路径的章节 HTML（缺文件时回退中文并告警）；`strings/` 按脚本存放图解字符串的译文；`data.json` 为数据里中文短语的译文 |
+| `_src/i18n.py` | 构建英文版时把图解脚本里的中文字符串替换成译文，也用于列出、合并待译条目 |
 
 ## 站点配置
 

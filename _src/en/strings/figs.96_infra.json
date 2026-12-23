@@ -1,0 +1,266 @@
+{
+ "87ebaac9": {
+  "zh": "本书 1.7B",
+  "en": "Ours 1.7B"
+ },
+ "c6c280ad": {
+  "zh": "不用 FlashAttention",
+  "en": "No FlashAttention"
+ },
+ "cabcde73": {
+  "zh": "全部重计算",
+  "en": "Full recompute"
+ },
+ "3bb1a180": {
+  "zh": "每个参数占多少字节",
+  "en": "Bytes per parameter"
+ },
+ "5323eec3": {
+  "zh": "BF16 权重",
+  "en": "BF16 weights"
+ },
+ "a5f3afee": {
+  "zh": "BF16 梯度",
+  "en": "BF16 grads"
+ },
+ "4945364f": {
+  "zh": "FP32 主权重",
+  "en": "FP32 master"
+ },
+ "4e5e6b3a": {
+  "zh": "Adam 一阶矩 m",
+  "en": "Adam 1st moment m"
+ },
+ "3ea9be26": {
+  "zh": "Adam 二阶矩 v",
+  "en": "Adam 2nd moment v"
+ },
+ "4641f34b": {
+  "zh": " 字节",
+  "en": " bytes"
+ },
+ "561b895d": {
+  "zh": "合计 16 字节 / 参数",
+  "en": "Total 16 bytes / param"
+ },
+ "98fd0cbd": {
+  "zh": "模型",
+  "en": "Model"
+ },
+ "6e39d997": {
+  "zh": "序列",
+  "en": "Seq"
+ },
+ "5b7bfdcd": {
+  "zh": "权重",
+  "en": "weights"
+ },
+ "54f328d6": {
+  "zh": "梯度",
+  "en": "grads"
+ },
+ "ef311812": {
+  "zh": "主权重 + Adam",
+  "en": "master + Adam"
+ },
+ "4c258208": {
+  "zh": "激活",
+  "en": "Activations"
+ },
+ "469127c7": {
+  "zh": "一张 80 GB 的卡",
+  "en": "one 80 GB GPU"
+ },
+ "13227baf": {
+  "zh": "${M.n}：${segs.map(x => `${x.t} ${gbf(x.v)}`).join(' + ')} = <b>${gbf(tot)}</b>",
+  "en": "${M.n}: ${segs.map(x => `${x.t} ${gbf(x.v)}`).join(' + ')} = <b>${gbf(tot)}</b>"
+ },
+ "7d2b8a1a": {
+  "zh": "本书模型的语言部分：嵌入 151,936 × 2048 + 28 层 × (注意力 12.6M + MLP 37.7M) ≈ 1.72B 参数　→　BF16 权重 ${gbf(2 * M0.P)}",
+  "en": "Language part of this book's model: embedding 151,936 × 2048 + 28 layers × (attention 12.6M + MLP 37.7M) ≈ 1.72B parameters　→　BF16 weights ${gbf(2 * M0.P)}"
+ },
+ "a3a9bdce": {
+  "zh": "推理只需要这一项（外加 KV 缓存）。训练还要为每个参数存梯度和优化器状态，下面一项项加上去。",
+  "en": "Inference needs only this item (plus the KV cache). Training also stores gradients and optimizer states for every parameter; we add them one by one below."
+ },
+ "a81fb71f": {
+  "zh": "反向传播为每个参数算出一个梯度，和权重同样大小、同样用 BF16 存：再加 2 字节 / 参数。",
+  "en": "Backprop computes one gradient per parameter, the same size as the weights and also stored in BF16: another 2 bytes / parameter."
+ },
+ "15c7640f": {
+  "zh": "Adam：m ← β<sub>1</sub>m + (1 − β<sub>1</sub>)g　v ← β<sub>2</sub>v + (1 − β<sub>2</sub>)g²　w ← w − η·m̂ / (√v̂ + ε)",
+  "en": "Adam: m ← β<sub>1</sub>m + (1 − β<sub>1</sub>)g　v ← β<sub>2</sub>v + (1 − β<sub>2</sub>)g²　w ← w − η·m̂ / (√v̂ + ε)"
+ },
+ "8907d85c": {
+  "zh": "混合精度训练：前向反向用 BF16，但更新要在 FP32 上做（BF16 只有 8 位尾数，1e-4 量级的更新加到 1 上会被直接舍掉），所以额外存一份 FP32 主权重，再加 Adam 的 m、v 各 4 字节：12 字节 / 参数。优化器状态是权重本身的 6 倍，这正是下一章 ZeRO 首先要切分的对象。",
+  "en": "Mixed-precision training: forward and backward in BF16, but updates must happen in FP32 (BF16 has only an 8-bit mantissa, so an update of order 1e-4 added to 1 is simply rounded away). Hence an extra FP32 copy of the master weights, plus Adam's m and v at 4 bytes each: 12 bytes / parameter. Optimizer states are 6 times the weights themselves, which is exactly what ZeRO shards first in the next chapter."
+ },
+ "c5773696": {
+  "zh": "每层激活 ≈ s · b · h · (34 + 5 · a · s / h) 字节　（s 序列长度，b 批大小，h 宽度，a 头数）",
+  "en": "Activations per layer ≈ s · b · h · (34 + 5 · a · s / h) bytes　(s sequence length, b batch size, h width, a heads)"
+ },
+ "6c35cd60": {
+  "zh": "前向时每层的中间结果要留到反向用。括号里第二项是注意力分数矩阵（s × s，每个头一份），随长度平方增长；FlashAttention（第 22 章）不存它，只剩 34 这一项。点按钮比较：本书模型在 4K 长度下，不用 FlashAttention 的激活比参数和优化器加起来还大。",
+  "en": "Each layer's intermediate results from the forward pass are kept for the backward pass. The second term in parentheses is the attention score matrix (s × s, one per head), growing with the square of length; FlashAttention (Chapter 22) does not store it, leaving only the 34 term. Click to compare: at 4K length, this book's model without FlashAttention needs more activation memory than parameters and optimizer combined."
+ },
+ "f15dbf5f": {
+  "zh": "全部重计算（activation checkpointing）：前向只存每层的输入（2·s·b·h 字节），反向时把这一层的前向重新算一遍再求梯度。激活显存从「层数 × 每层」降到「层数 × 输入 + 一层」，代价是多做约一次前向（总计算多约 33%）。实际常用选择性重计算：只重算便宜但占显存多的部分。",
+  "en": "Full recomputation (activation checkpointing): the forward pass stores only each layer's input (2·s·b·h bytes), and the backward pass recomputes that layer's forward before taking gradients. Activation memory drops from “layers × per layer” to “layers × input + one layer”, at the cost of about one extra forward pass (about 33% more compute in total). In practice selective recomputation is common: recompute only the parts that are cheap but memory-hungry."
+ },
+ "81dae6c0": {
+  "zh": "块 0",
+  "en": "chunk 0"
+ },
+ "48960004": {
+  "zh": "块 1",
+  "en": "chunk 1"
+ },
+ "0d09b7f3": {
+  "zh": "块 2",
+  "en": "chunk 2"
+ },
+ "fc620187": {
+  "zh": "块 3",
+  "en": "chunk 3"
+ },
+ "e6424e88": {
+  "zh": "发块 ${sn.send.find(([x]) => x === g)[1]} → GPU ${(g + 1) % N}",
+  "en": "send ${sn.send.find(([x]) => x === g)[1]} → GPU ${(g + 1) % N}"
+ },
+ "782e55c5": {
+  "zh": "→ 回到 GPU 0",
+  "en": "→ back to GPU 0"
+ },
+ "95eb10f0": {
+  "zh": "初始：各卡自己的梯度",
+  "en": "Start: each GPU's own gradient"
+ },
+ "c7c7a8b1": {
+  "zh": "reduce-scatter 第 ${k} 步",
+  "en": "reduce-scatter step ${k}"
+ },
+ "9e27b9e8": {
+  "zh": "all-gather 第 ${k - 3} 步",
+  "en": "all-gather step ${k - 3}"
+ },
+ "84c5510c": {
+  "zh": "粉色 = 本步收到并累加（或覆盖）的块，绿色 = 已是 4 张卡的总和。",
+  "en": "Pink = chunk received and added (or overwritten) this step; green = already the sum over all 4 GPUs."
+ },
+ "ab307c3f": {
+  "zh": "目标：每块的总和 [${SUM.join(', ')}]",
+  "en": "Goal: per-chunk sums [${SUM.join(', ')}]"
+ },
+ "1b10c455": {
+  "zh": "第 ${k} 步",
+  "en": "step ${k}"
+ },
+ "b8cf6b4e": {
+  "zh": "第 ${k - 3} 步",
+  "en": "step ${k - 3}"
+ },
+ "203ab31f": {
+  "zh": "数据并行：4 张卡各放一份完整的模型，各自吃不同的数据、算出各自的梯度（左边 4 个数代表切成 4 块的整份梯度）。更新前要让每张卡都拿到 4 份梯度的平均，这一步叫 all-reduce。",
+  "en": "Data parallelism: each of 4 GPUs holds a full copy of the model, eats different data and computes its own gradient (the 4 numbers on the left stand for a full gradient cut into 4 chunks). Before the update, every GPU must get the average of the 4 gradients; this step is called all-reduce."
+ },
+ "bfca64c5": {
+  "zh": "每一步，每张卡把一块发给右边的邻居，邻居把它加到自己的同一块上。走 3 步（N − 1 步）后，每张卡恰好有一块是全部 4 份的总和，而且各不相同：总和被「散」到了 4 张卡上。",
+  "en": "At each step every GPU sends one chunk to its right neighbor, which adds it to its own copy of that chunk. After 3 steps (N − 1), each GPU holds exactly one chunk that is the sum over all 4, a different one on each: the sum has been “scattered” across the 4 GPUs."
+ },
+ "e74ced6b": {
+  "zh": "再转 3 步，这次不是相加而是覆盖：把自己那块完整的总和传下去。3 步后每张卡都有了全部 4 块的总和。all-reduce = reduce-scatter + all-gather，ZeRO 和张量并行会把这两半拆开单独用。",
+  "en": "Three more steps, this time overwriting instead of adding: each GPU passes its complete chunk along. After 3 steps every GPU has the sums of all 4 chunks. all-reduce = reduce-scatter + all-gather; ZeRO and tensor parallelism use the two halves separately."
+ },
+ "30a00c86": {
+  "zh": "每张卡发送 2 (N − 1) × (Ψ / N) = 2 (N − 1)/N · Ψ ≈ 2Ψ，与卡数几乎无关",
+  "en": "Each GPU sends 2 (N − 1) × (Ψ / N) = 2 (N − 1)/N · Ψ ≈ 2Ψ, almost independent of the GPU count"
+ },
+ "7a4899df": {
+  "zh": "本书模型 BF16 梯度 Ψ = 3.4 GB：每步每卡约发送 6.9 GB；节点内 NVLink（约 450 GB/s 单向）约 15 ms，跨节点 400 Gb/s 网卡（50 GB/s）约 0.14 s",
+  "en": "This book's model, BF16 gradients Ψ = 3.4 GB: each GPU sends about 6.9 GB per step; about 15 ms over intra-node NVLink (about 450 GB/s one way), about 0.14 s over a 400 Gb/s inter-node NIC (50 GB/s)"
+ },
+ "c9844b89": {
+  "zh": "如果都发给一张卡汇总再广播，那张卡要收发 (N − 1) 份，卡越多越慢；环形让每张卡的通信量固定在约 2 倍梯度大小，带宽被所有链路平均分担。NCCL 在节点内外会选环形或树形等不同算法。",
+  "en": "If everything went to one GPU to be summed and broadcast, that GPU would send and receive N − 1 copies, slower with more GPUs; the ring fixes each GPU's traffic at about 2× the gradient size, spreading bandwidth evenly over all links. NCCL picks ring, tree or other algorithms within and across nodes."
+ },
+ "6577dd33": {
+  "zh": "反向计算",
+  "en": "Backward"
+ },
+ "25646a46": {
+  "zh": "层 ${l}",
+  "en": "layer ${l}"
+ },
+ "f97cb6b6": {
+  "zh": "通信",
+  "en": "Comms"
+ },
+ "6d73b23a": {
+  "zh": "桶 1",
+  "en": "bucket 1"
+ },
+ "4a0787c1": {
+  "zh": "桶 2",
+  "en": "bucket 2"
+ },
+ "f2c6afbc": {
+  "zh": "桶 3",
+  "en": "bucket 3"
+ },
+ "8f51cf67": {
+  "zh": "不必等整个反向结束：反向是从最后一层往前算的，后面几层的梯度先算好，就先打包成一个「桶」发出去做 all-reduce，同时继续算前面的层。通信藏在计算后面，PyTorch DDP 默认每桶 25 MB。",
+  "en": "No need to wait for the whole backward pass: backward runs from the last layer forward, so the gradients of the last few layers are ready first and are packed into a “bucket” and all-reduced while earlier layers are still computing. Communication hides behind computation; PyTorch DDP uses 25 MB buckets by default."
+ },
+ "947bf1bd": {
+  "zh": "参数 BF16",
+  "en": "Params BF16"
+ },
+ "3c2edac0": {
+  "zh": "梯度 BF16",
+  "en": "Grads BF16"
+ },
+ "5ea1a2a0": {
+  "zh": "优化器 FP32",
+  "en": "Optim. FP32"
+ },
+ "54c85bce": {
+  "zh": "每张卡都存完整的参数、梯度和优化器状态，反向后对梯度做一次 all-reduce。最简单，但显存完全没有省：每张卡都要 16Ψ 字节。",
+  "en": "Every GPU stores the full parameters, gradients and optimizer states, and all-reduces gradients after backward. Simplest, but saves no memory at all: every GPU needs 16Ψ bytes."
+ },
+ "252f198f": {
+  "zh": "把占大头的优化器状态切成 4 份，每张卡只更新自己那 1/4 的参数：梯度 all-reduce 后各卡只用自己那份去更新，再 all-gather 更新后的参数。通信量不变。",
+  "en": "Shard the dominant optimizer states into 4, and each GPU updates only its 1/4 of the parameters: after the gradient all-reduce, each GPU updates with its own shard, then the updated parameters are all-gathered. Communication is unchanged."
+ },
+ "04f53726": {
+  "zh": "梯度也切：反向时直接 reduce-scatter，每张卡只收到自己负责那 1/4 的梯度总和，不必存完整梯度。通信量仍然不变（reduce-scatter + all-gather = 一次 all-reduce）。",
+  "en": "Shard the gradients too: backward reduce-scatters directly, so each GPU receives only the summed gradients for its 1/4 and never stores the full gradient. Communication is still unchanged (reduce-scatter + all-gather = one all-reduce)."
+ },
+ "09ab1269": {
+  "zh": "前向",
+  "en": "Forward"
+ },
+ "03010fef": {
+  "zh": "收集层 ${l}",
+  "en": "gather ${l}"
+ },
+ "d2774ce5": {
+  "zh": "算层 ${l}",
+  "en": "run ${l}"
+ },
+ "63af4190": {
+  "zh": "参数也切：平时每张卡只存 1/4，算到某一层时先 all-gather 拼出这一层的完整参数，算完立刻释放；反向时再收集一次，并 reduce-scatter 梯度。通信量变成 3Ψ（多一次参数收集），换来显存随卡数线性下降。PyTorch 的 FSDP 就是这种做法，收集下一层可以和当前层的计算重叠。",
+  "en": "Shard the parameters as well: normally each GPU stores 1/4; on reaching a layer it all-gathers that layer's full parameters and frees them right after computing; backward gathers once more and reduce-scatters the gradients. Communication becomes 3Ψ (one extra parameter gather), buying memory that falls linearly with the GPU count. This is PyTorch FSDP's approach, and gathering the next layer can overlap with computing the current one."
+ },
+ "3100e7a8": {
+  "zh": "每卡 = ${['16Ψ', '4Ψ + 12Ψ/N', '2Ψ + 14Ψ/N', '16Ψ/N'][k]} 字节（N = ${n}）；每步通信 ${v.comm}",
+  "en": "Per GPU = ${['16Ψ', '4Ψ + 12Ψ/N', '2Ψ + 14Ψ/N', '16Ψ/N'][k]} bytes (N = ${n}); comms per step ${v.comm}"
+ },
+ "7372ae63": {
+  "zh": "卡数 N",
+  "en": "GPUs N"
+ },
+ "c5fb190e": {
+  "zh": "每个长方体是这张卡上的一类状态，分成 4 段；彩色 = 这张卡存着，灰色 = 存在别的卡上。只计参数、梯度、优化器状态（不含激活），超过 80 GB 的标红。",
+  "en": "Each cuboid is one kind of state on this GPU, in 4 segments; colored = stored on this GPU, gray = stored on other GPUs. Only parameters, gradients and optimizer states are counted (no activations); over 80 GB is marked red."
+ }
+}

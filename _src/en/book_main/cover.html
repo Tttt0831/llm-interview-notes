@@ -1,0 +1,15 @@
+<div class="cover">
+  <div class="eyebrow">INTERVIEW PREP &amp; STUDY · WINTER 2026</div>
+  <h1>One real model, read from a sentence to an image</h1>
+  <p>The whole book dissects a single open model, <b>Qwen3-VL-2B-Instruct</b>. Every colored block in the first two parts is a real intermediate tensor from a local forward pass over the sentence 「小猫的叫声是」 (“a kitten's sound is”) and a photo of a cat, with shapes matching the official implementation. The inputs are Chinese, so tokens appear in Chinese with English glosses.</p>
+  <p>Each chapter starts from a concrete question, computes <b>one</b> instance in full, and then tells you how many times it is repeated. Mainstream methods are explained thoroughly; foundational historical work is covered enough to show why it was superseded; the rest is only mentioned.</p>
+  <p class="note" style="margin-top:14px">The book has 6 pages: use the top bar or the tiles below. The appendix, Component Atlas, explains components such as embeddings, attention and normalization one by one; network blocks with a dotted underline in the data-flow figures jump there when clicked. In the Lab you drag components to build a tiny model, train it live in the browser, and watch how the curves and outputs go wrong when a component is missing. VLA and Video Generation are two separate books, at the right end of the top bar.</p>
+  <div class="roadmap r3">
+    <a class="rm" href="#p1"><b>Ⅰ　Language Models</b>How a word becomes the next word: embeddings, attention, the full layer, training, inference</a>
+    <a class="rm" href="vlm.html"><b>Ⅱ　Vision-Language Models</b>Replace “kitten” with a photo: patches, ViT, merger, splicing, reading the image</a>
+    <a class="rm" href="rl.html"><b>Ⅲ　RL Post-Training</b>Let the model answer and update by how good it was: policy gradient, PPO, GRPO and variants, DPO</a>
+    <a class="rm" href="agent.html"><b>Ⅳ　Agents</b>The model only writes text: the tool-call loop, MCP, retrieval, context and orchestration, writes and evals, agentic RL</a>
+    <a class="rm" href="improve.html"><b>Ⅴ　Key Improvements</b>Cheaper, faster, longer, bigger: GQA and MLA, FlashAttention, MoE, looped Transformers, YaRN, speculative decoding, paging and quantization</a>
+    <a class="rm" href="infra.html"><b>Ⅵ　Training &amp; Inference Systems</b>The memory budget, ZeRO and FSDP, tensor / context / pipeline parallelism, frameworks and common techniques, RL training systems</a>
+  </div>
+</div>

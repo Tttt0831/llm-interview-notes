@@ -1,0 +1,186 @@
+{
+ "6d2f23c0": {
+  "zh": "动作块 [50, 7]",
+  "en": "Action chunk [50, 7]"
+ },
+ "31c1732f": {
+  "zh": "x 位移（红）、z 位移（蓝）、夹爪（灰）随 50 个控制步变化",
+  "en": "x displacement (red), z displacement (blue), gripper (gray) over 50 control steps"
+ },
+ "1ffc2eeb": {
+  "zh": "每一维都已按分位数归一化到 [−1, 1]。曲线很平滑：相邻两步的数值几乎一样。",
+  "en": "Each dim is normalized to [−1, 1] by quantiles. The curves are smooth: adjacent steps have nearly the same values."
+ },
+ "88f9e930": {
+  "zh": "第 0 步 x = ${fmt(X[0][0], 4)}　→　箱号 ⌊(x + 1)/2 × 256⌋ = ${bins[0][0]}　→　还原 ${fmt(binR[0][0], 4)}",
+  "en": "Step 0 x = ${fmt(X[0][0], 4)}　→　bin ⌊(x + 1)/2 × 256⌋ = ${bins[0][0]}　→　restored ${fmt(binR[0][0], 4)}"
+ },
+ "bd5a9b74": {
+  "zh": "token 数 = 50 步 × 7 维 = 350；最大还原误差 ${fmt(binErr, 4)}（半个箱宽 = 1/256）",
+  "en": "Tokens = 50 steps × 7 dims = 350; max reconstruction error ${fmt(binErr, 4)} (half a bin width = 1/256)"
+ },
+ "257142a4": {
+  "zh": "误差不是问题，问题在 token 的信息量：x 维相邻两步的箱号相同的比例是 ${pct(bins[0].slice(1).filter((b, i) => b === bins[0][i]).length / (H - 1), 0)}。下一个 token 几乎总能从上一个猜到，自回归训练的损失很快变小，模型却没学到多少。控制频率越高，这个问题越严重。",
+  "en": "The error is not the problem; the information per token is. In the x dim, ${pct(bins[0].slice(1).filter((b, i) => b === bins[0][i]).length / (H - 1), 0)} of adjacent steps share the same bin. The next token can almost always be guessed from the previous one, so the autoregressive training loss drops quickly while the model learns little. The higher the control frequency, the worse this gets."
+ },
+ "cefc0d4c": {
+  "zh": "每一维沿时间",
+  "en": "each dim along time"
+ },
+ "e5894141": {
+  "zh": "系数 [50, 7]",
+  "en": "Coefficients [50, 7]"
+ },
+ "7c8a5977": {
+  "zh": "频率 0–49",
+  "en": "freq 0–49"
+ },
+ "81a72c36": {
+  "zh": "各频率的能量（7 维合计）",
+  "en": "Energy per frequency (7 dims summed)"
+ },
+ "dd551d42": {
+  "zh": "前 5 个频率占了 ${pct(cum5, 1)} 的能量。平滑的曲线只需要少数低频余弦叠加。",
+  "en": "The first 5 frequencies hold ${pct(cum5, 1)} of the energy. A smooth curve needs only a few low-frequency cosines."
+ },
+ "4b57a2f3": {
+  "zh": "round(${gam} × 系数)",
+  "en": "round(${gam} × coef)"
+ },
+ "70a9580d": {
+  "zh": "非零系数 ${nz} / 350　　逆 DCT 还原的最大误差 ${fmt(err, 3)}",
+  "en": "Nonzero coefficients ${nz} / 350　　max inverse-DCT reconstruction error ${fmt(err, 3)}"
+ },
+ "e9600971": {
+  "zh": "x 维的前 6 个整数：[${Q[0].slice(0, 6).join(', ')}]，后面几乎全是 0。γ 越大保留越多细节，token 也越多；FAST 默认 γ = 10。",
+  "en": "First 6 integers of the x dim: [${Q[0].slice(0, 6).join(', ')}], and nearly all zeros after that. A larger γ keeps more detail and more tokens; FAST defaults to γ = 10."
+ },
+ "c4870720": {
+  "zh": "x 维：原始（红）与还原（黑虚线）",
+  "en": "x dim: original (red) and reconstructed (black dashed)"
+ },
+ "62f5c8dc": {
+  "zh": "按频率从低到高展平：先放 7 维的第 0 个系数，再放第 1 个……",
+  "en": "Flatten from low to high frequency: first the 0th coefficient of all 7 dims, then the 1st…"
+ },
+ "c96866de": {
+  "zh": "350 个整数里最后一个非零值在第 ${last} 位，之后全是 0。再用 BPE（第 1 章的分词方法）把常见的整数组合和成串的 0 合并成词表里的 token，序列长度就从 350 降到几十，而且长度随动作复杂程度变化。解码时反过来：BPE 还原整数 → 除以 γ → 逆 DCT。",
+  "en": "Of the 350 integers, the last nonzero value is at position ${last}, and everything after it is 0. BPE (the tokenization method of Chapter 1 in the main handbook) then merges common integer combinations and runs of zeros into vocabulary tokens, shrinking the sequence from 350 to a few dozen, with length varying with the complexity of the motion. Decoding reverses it: BPE restores the integers → divide by γ → inverse DCT."
+ },
+ "9835d522": {
+  "zh": "训练样本：示范动作 A = ${A}，抽噪声 ε = ${eps}，抽时间 t = ${t0}",
+  "en": "Training sample: demonstrated action A = ${A}, noise ε = ${eps}, time t = ${t0}"
+ },
+ "e3f84839": {
+  "zh": "目标速度 u = dx_t/dt = ε − A = ${eps} − ${A} = ${eps - A}　　损失 L = ‖v_θ(x_t, t, o) − u‖²",
+  "en": "Target velocity u = dx_t/dt = ε − A = ${eps} − ${A} = ${eps - A}　　loss L = ‖v_θ(x_t, t, o) − u‖²"
+ },
+ "e7412f65": {
+  "zh": "训练时不需要解任何方程：随机抽一个 t，在噪声和真实动作之间连一条直线，让网络预测这条直线的斜率。π0 的 t 从 Beta(1.5, 1) 中采样，更偏向噪声大的一端。",
+  "en": "Training solves no equations: draw a random t, connect noise and the real action with a straight line, and have the network predict the slope of that line. π0 samples t from Beta(1.5, 1), favoring the noisier end."
+ },
+ "afcbc47d": {
+  "zh": "推理：从 x₁ = ε = ${eps} 出发，步长 Δt = −0.5",
+  "en": "Inference: start from x₁ = ε = ${eps}, step Δt = −0.5"
+ },
+ "370b4324": {
+  "zh": "时间从 1 走到 0，Δt 为负，所以是「减去」速度。这里假设网络预测得完全准确，两步就回到了 A。但实际网络不知道 ε 对应哪个 A：同一个 x_t 可能来自很多对 (ε, A)，它只能学到平均速度。",
+  "en": "Time goes from 1 to 0, so Δt is negative and the velocity is “subtracted”. Here the network is assumed perfectly accurate, and two steps return to A. But a real network does not know which A an ε belongs to: the same x_t can come from many (ε, A) pairs, so it can only learn the average velocity."
+ },
+ "195d5df6": {
+  "zh": "t = 1：噪声",
+  "en": "t = 1: noise"
+ },
+ "197e4ee7": {
+  "zh": "t = 0：${K} 步之后",
+  "en": "t = 0: after ${K} steps"
+ },
+ "d5639b1e": {
+  "zh": "只走 1 步：所有粒子都落到两个峰的中点 (1, 0)，和均方误差回归完全一样（第 2 章）。因为 t = 1 时网络只看到纯噪声，最优速度只能指向数据的平均值。",
+  "en": "Only 1 step: every particle lands at the midpoint (1, 0) between the two modes, exactly like MSE regression (Chapter 2). At t = 1 the network sees pure noise, so the best velocity can only point to the data mean."
+ },
+ "c135f552": {
+  "zh": "${K} 步：粒子分成两群，各自落在一个峰上（绿圈），颜色按终点分。越早的步骤决定去哪个峰，后面的步骤只做细化。",
+  "en": "${K} steps: the particles split into two groups, each landing on one mode (green circles), colored by endpoint. Early steps decide which mode to go to; later steps only refine."
+ },
+ "b8cfb497": {
+  "zh": "1 步",
+  "en": "1 step"
+ },
+ "decbdce3": {
+  "zh": "2 步",
+  "en": "2 steps"
+ },
+ "f9952061": {
+  "zh": "10 步",
+  "en": "10 steps"
+ },
+ "dec071e0": {
+  "zh": "二维动作的两种走法：上绕 (1, 0.8) 与下绕 (1, −0.8)。速度场用两峰混合分布的精确解析式计算，相当于一个完美训练的网络。",
+  "en": "Two valid paths for a 2-D action: over the top (1, 0.8) and under the bottom (1, −0.8). The velocity field is computed with the exact analytic formula for a two-mode mixture, equivalent to a perfectly trained network."
+ },
+ "3aa7180a": {
+  "zh": "图 1",
+  "en": "img 1"
+ },
+ "26d0b00d": {
+  "zh": "图 2",
+  "en": "img 2"
+ },
+ "27daa05e": {
+  "zh": "图 3",
+  "en": "img 3"
+ },
+ "8edb1267": {
+  "zh": "指令",
+  "en": "instr."
+ },
+ "62e951a6": {
+  "zh": "状态",
+  "en": "state"
+ },
+ "23822e4f": {
+  "zh": "PaliGemma 权重",
+  "en": "PaliGemma weights"
+ },
+ "71ddcf44": {
+  "zh": "宽 2048 · 处理前缀",
+  "en": "width 2048 · prefix"
+ },
+ "2ca16f44": {
+  "zh": "动作专家权重",
+  "en": "Action expert weights"
+ },
+ "05b657d0": {
+  "zh": "宽 1024 · 处理状态和动作",
+  "en": "width 1024 · state and actions"
+ },
+ "04d465cd": {
+  "zh": "两套权重、同样 18 层。每一层里各自算 Q、K、V，再拼在一起做一次注意力（共享注意力），按左边的掩码决定谁能看谁。",
+  "en": "Two weight sets, both 18 layers. In each layer each set computes its own Q, K, V, then they are concatenated for one attention (shared attention), with the mask on the left deciding who sees whom."
+ },
+ "f585db95": {
+  "zh": "前缀（3 × 256 个图像 token + 指令）内部双向注意力，和 VLM 预训练时一样。它看不到后面的状态和动作。",
+  "en": "The prefix (3 × 256 image tokens + instruction) uses bidirectional attention inside, as in VLM pretraining. It cannot see the state and actions after it."
+ },
+ "74548fdf": {
+  "zh": "状态 token 能看前缀和自己。把它单独成块，使它的 K、V 在积分过程中也不变。",
+  "en": "The state token can see the prefix and itself. Making it a separate block keeps its K and V unchanged during integration too."
+ },
+ "223bd722": {
+  "zh": "50 个动作 token 能看所有内容，彼此之间也双向可见：整块动作一起去噪，而不是一个接一个生成。",
+  "en": "The 50 action tokens can see everything and see each other bidirectionally: the whole chunk is denoised together, not generated one by one."
+ },
+ "eafa87c8": {
+  "zh": "前缀（含 SigLIP）≈ 2 × 2.0B × 816 + 2 × 0.4B × 768 ≈ ${fmt((prefT + vit) / 1e12, 1)} TFLOPs，只算 1 次",
+  "en": "Prefix (incl. SigLIP) ≈ 2 × 2.0B × 816 + 2 × 0.4B × 768 ≈ ${fmt((prefT + vit) / 1e12, 1)} TFLOPs, computed once"
+ },
+ "bbfb9647": {
+  "zh": "后缀 ≈ 2 × 0.3B × 51 ≈ ${fmt(suf / 1e9, 0)} GFLOPs，× 10 步 = ${fmt(suf * 10 / 1e12, 2)} TFLOPs",
+  "en": "Suffix ≈ 2 × 0.3B × 51 ≈ ${fmt(suf / 1e9, 0)} GFLOPs, × 10 steps = ${fmt(suf * 10 / 1e12, 2)} TFLOPs"
+ },
+ "f75012f3": {
+  "zh": "粗略只算矩阵乘法。有缓存时 10 步积分只占总计算的 ${pct(suf * 10 / (prefT + vit + suf * 10), 0)}；如果每一步都把前缀重算一遍，总量会变成约 ${fmt((prefT + vit + suf) * 10 / 1e12, 0)} TFLOPs。掩码设计的目的就是让「图和指令」与「动作草稿」解耦。",
+  "en": "A rough count of matrix multiplications only. With the cache, the 10 integration steps take just ${pct(suf * 10 / (prefT + vit + suf * 10), 0)} of the total compute; recomputing the prefix at every step would raise the total to about ${fmt((prefT + vit + suf) * 10 / 1e12, 0)} TFLOPs. The mask is designed to decouple “images and instruction” from the “action draft”."
+ }
+}

@@ -11,7 +11,7 @@ function vgPlot(o) {
   if (o.yl) add('text', { x: L - 4, y: 12, 'font-size': 11.5, fill: '#5b6670' }, o.yl);
   if (o.zero) add('line', { x1: L, y1: Y(0), x2: W - R, y2: Y(0), stroke: '#e4e4e4' });
   for (const s of o.series || []) add('polyline', { points: s.x.map((x, i) => `${X(x)},${Y(s.y[i])}`).join(' '), fill: 'none', stroke: s.c, 'stroke-width': s.w || 2, 'stroke-dasharray': s.dash || '' });
-  for (const [x, y, t, c, dy] of o.pts || []) { add('circle', { cx: X(x), cy: Y(y), r: 3.8, fill: '#fff', stroke: c || '#8a2b1f', 'stroke-width': 1.8 }); if (t) add('text', { x: X(x) + 6, y: Y(y) - 6 + (dy || 0), 'font-size': 11.5, fill: c || '#8a2b1f' }, t); }
+  for (const [x, y, t, c, dy] of o.pts || []) { add('circle', { cx: X(x), cy: Y(y), r: 3.8, fill: '#fff', stroke: c || '#8a2b1f', 'stroke-width': 1.8 }); if (t) { const r = X(x) > W - R - 30; add('text', { x: X(x) + (r ? -6 : 6), y: Y(y) - 6 + (dy || 0), 'font-size': 11.5, fill: c || '#8a2b1f', 'text-anchor': r ? 'end' : 'start' }, t); } }
   return svg;
 }
 

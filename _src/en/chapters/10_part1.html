@@ -1,0 +1,102 @@
+<div class="partHead" id="p1" data-name="Ⅰ　Language Models">
+  <div class="pn">PART I</div>
+  <h2>Language models: how a sentence becomes the next token</h2>
+  <p>This part does one thing: it takes apart the language half of Qwen3-VL-2B and follows the 7 tokens of 「一只小猫的叫声是“」 (“A little cat's sound is “”) step by step until the model produces 「喵」 (meow). The vision model in Part II simply replaces the word 「小猫」 (little cat) with a photo.</p>
+  <p class="note">About the examples: every number in Parts I and II is a real intermediate value from the model running on Chinese input, so the tokens in the figures stay in Chinese. Each one is glossed in English the first time it matters.</p>
+</div>
+
+<section class="ch" id="c1" data-toc="1|A minimal language model" data-tag="起点">
+<header><div class="chno">Chapter 1 <span class="badge start">Start</span><span class="badge must">Core</span></div>
+<h3 class="title">Given 「一只小猫的叫声是“」, how does the model know the next token is 「喵」?</h3></header>
+<p class="lead">A language model does exactly one thing: given the preceding tokens, it computes a probability for every token in the vocabulary being the next one. Below we walk through a real model end to end. Tensors are drawn as cuboids and networks as blocks; the words and IDs on the left line up with the rows on the front face of each cuboid, so row i is token i. Later steps only add to the right or below; nothing shown earlier is taken away.</p>
+
+<figure class="anim" data-fig="llmFlow">
+<div class="stage"></div>
+<ol class="cap">
+<li data-t="Tokenize"><p>The tokenizer splits the sentence into <span data-v="L">7</span> tokens: 一只 (a) · 小 (little) · 猫 (cat) · 的 ('s) · 叫声 (call) · 是 (is) · “. The vocabulary has 151,936 tokens. 「小猫」 is split into 「小」 and 「猫」, while 「小狗」 (puppy) is a single token, because the split depends on which fragments co-occur often in the training corpus (BPE).</p></li>
+<li data-t="IDs"><p>Each token maps to an integer ID in the vocabulary. The model sees only IDs; it does not know the characters themselves.</p></li>
+<li data-t="Lookup"><p>Each ID selects one row of the embedding table E, giving a 2048-dim token vector x. One row per token, so the input is a [<span data-v="L">7</span>, 2048] matrix. Each row on the cuboid's front face is one token's vector, colored by its real values (96 evenly spaced dims shown per row; red positive, blue negative). The pink band is the row for 「猫」.</p></li>
+<li data-t="Layer by layer"><p>These rows pass through 28 Transformer layers in turn. Each layer adds what attention and the MLP compute back onto the rows. We stop at the entrance of layer 20 and look at what its 13th attention head does, chosen because its job is the easiest to explain: it finds the subject.</p></li>
+<li data-t="q, k, v"><p>Every row is multiplied by the same three matrices, giving three 128-dim vectors. q means “what am I looking for”, k “how can I be found”, v “what do I hand over once found”. The row that must predict the next token is the last one, 「“」, so we focus on its q.</p></li>
+<li data-t="Scores"><p>First compute one pair in full: multiply q「“」 and k「<span data-v="subj">猫</span>」 element-wise, sum the 128 products to get <span data-v="sum">159.72</span>, divide by √128 and get <b data-v="score">14.12</b>. Doing the same for every row gives the score column below.</p></li>
+<li data-t="softmax"><p>Softmax turns the scores into weights that sum to 1. 「<span data-v="subj">猫</span>」 gets <b data-v="w">90.5%</b>: at the last position, this head looks specifically for the subject of the sentence.</p></li>
+<li data-t="Weighted sum"><p>Summing each row's v with these weights gives the head's output z. The weight sits on 「<span data-v="subj">猫</span>」, so z is essentially v「<span data-v="subj">猫</span>」. That is how the subject's information is moved to the position that makes the prediction.</p></li>
+<li data-t="Output"><p>The 16 heads' outputs are concatenated, projected and added back to the residual, then go through the MLP and the remaining 7 layers. The last row is multiplied by the vocabulary matrix to give 151,936 scores; after softmax 「<span data-v="top">喵</span>」 (meow) takes <b data-v="ptop">86.1%</b>. Switch to 「一只小狗」 (a puppy): the same head puts about 91% of its weight on 「小狗」 and the answer becomes 「汪」 (woof).</p></li>
+</ol>
+<figcaption><b>Figure 1.1</b> Real forward pass of Qwen3-VL-2B on 「一只小猫的叫声是“」 (“A little cat's sound is “”). q, k, v, scores and weights come from head 13 of layer 20.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>The attention that 「猫」 receives</summary>
+<div class="in">
+<p>Head 13 of layer 20; Q and K are already normalized and rotated by position. Only the last row is computed here.</p>
+<pre tabindex="0"><code>q = Q[-1]                        <span class="c"># [128]</span>
+scores = K @ q / sqrt(128)       <span class="c"># [7], one score per position</span>
+w = softmax(scores, dim=0)
+z = w @ V                        <span class="c"># [128]</span>
+cat_weight = w[2]                <span class="c"># 0-indexed: the 3rd token is 「猫」 (cat)</span></code></pre>
+<p class="check"><b>Check</b>The score of 「猫」 is about 159.72 / √128 ≈ 14.12, which becomes 90.5% after normalization. The final 「喵」 still needs the output head.</p>
+</div>
+</details>
+
+<div class="box"><b class="h">Keep the scale in mind</b>
+<ul>
+<li>Above we looked at 1 head, 1 layer and 1 query position. In reality all 16 heads of every layer do the same computation, across 28 layers, and every position has its own query, not just the last row.</li>
+<li>q, k and v are vectors; only the dot product q·k and the post-softmax weights are scalars. The weighted sum z is a vector again.</li>
+<li>During training every row predicts “its own next token”, so one forward pass yields 7 training signals (Chapter 3). At inference only the last row is needed.</li>
+</ul></div>
+
+<table class="t">
+<tr><th>Tensor</th><th>Shape (7 tokens here)</th><th>Notes</th></tr>
+<tr><td>Input IDs</td><td class="num">[7]</td><td>Integers</td></tr>
+<tr><td>Embedding table E</td><td class="num">[151936, 2048]</td><td>311M parameters, shared with the output layer (tie_word_embeddings)</td></tr>
+<tr><td>Layer input h</td><td class="num">[7, 2048]</td><td>Updated additively through 28 layers (the residual stream)</td></tr>
+<tr><td>W<sub>Q</sub> / W<sub>K</sub> / W<sub>V</sub></td><td class="num">[2048, 16×128] / [2048, 8×128] / [2048, 8×128]</td><td>16 query heads share 8 groups of k, v (GQA, Chapter 2)</td></tr>
+<tr><td>Attention weights</td><td class="num">[16, 7, 7]</td><td>One lower-triangular matrix per head</td></tr>
+<tr><td>Output logits</td><td class="num">[7, 151936]</td><td>Every position scores the whole vocabulary</td></tr>
+</table>
+
+<p>In the first step, why is 「小猫」 split in two while 「小狗」 is one token? The tokenizer is learned from corpus statistics with BPE. Below we run its training process in full on a small corpus.</p>
+
+<figure class="anim" data-fig="bpe"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Start"><p>The training corpus is first broken into the smallest units. For readability we use single characters here; the real Qwen tokenizer starts from UTF-8 bytes.</p></li>
+<li data-t="Count pairs"><p>Count how often each pair of adjacent units occurs (weighted by phrase frequency). 「小 + 狗」 (little + dog) is the most frequent.</p></li>
+<li data-t="Merge"><p>Merge the most frequent pair into a new unit, record it in the merge table, recount, and merge again. Use the buttons to step through each merge.</p></li>
+<li data-t="Split a new sentence"><p>Apply the rules in merge-table order. After 3 merges, the split of 「一只小猫的叫声是」 already matches the real tokenizer.</p></li>
+<li data-t="Real tokenizer"><p>Qwen's real split and token IDs. Which fragments become tokens depends only on their frequency in the corpus.</p></li>
+</ol>
+<figcaption><b>Figure 1.2</b> Training and applying BPE. The merges are computed live in the browser; the final split and IDs come from the Qwen3-VL-2B tokenizer.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Train BPE, then split new text with the merge table</summary>
+<div class="in">
+<p>The corpus is split into phrases; counts holds how often each phrase occurs. The toy example starts from single characters.</p>
+<pre tabindex="0"><code>rules = []
+for step in range(max_merges):
+    freq = Counter()
+    for seq, count in zip(corpus, counts):
+        for pair in zip(seq, seq[1:]):
+            freq[pair] += count
+    if not freq:
+        break
+    pair = freq.most_common(1)[0][0]
+    rules.append(pair)
+    corpus = [merge_left_to_right(s, pair) for s in corpus]
+
+tokens = list("一只小猫的叫声是")
+for pair in rules:
+    tokens = merge_left_to_right(tokens, pair)</code></pre>
+<p class="check"><b>Check</b>A merge scans left to right and skips positions already merged. Splitting new text only replays the learned rules; it never recounts frequencies on the new text.</p>
+</div>
+</details>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Why divide by √d<sub>k</sub>?</dt><dd>q·k is a sum of d<sub>k</sub> products. If each component has variance about 1, the dot product has variance about d<sub>k</sub>, so values grow with dimension. Without scaling, softmax saturates into a near one-hot distribution, gradients become tiny and training is unstable. Here 159.7 → 14.1 is that step.</dd>
+<dt>Only the last row is used for the prediction. What are the other rows for?</dt><dd>At inference their k, v are kept for later tokens to read (the KV cache, Chapter 4). During training every row predicts its own next token, giving training signals in parallel.</dd>
+<dt>Why keep k and v separate instead of one vector?</dt><dd>“How I can be found” and “what I hand over once found” are different things. For example, 「猫」 uses k to say “I am the subject noun of this sentence” and v to hand over content like “feline, says meow”. Separating them lets each be learned on its own.</dd>
+<dt>6.9% of the weight goes to the first token 「一只」. Is the head reading it?</dt><dd>Probably not. Many heads park their spare attention on the first position of the sequence, which is called an attention sink. In this model the middle and late layers put 57%–68% of their attention on the first token on average, as Chapter 2 shows.</dd>
+<dt>Why can the input embedding and the output layer share one table?</dt><dd>Both have shape “vocabulary × hidden size”, and their roles are symmetric: the input takes a row as a vector, the output scores a vector against every row with a dot product. Sharing saves 311M parameters, about 15% of this 2B model. Small models often do this; in large models the vocabulary matrix is a small share, so most do not share.</dd>
+</dl></div></details>
+</section>

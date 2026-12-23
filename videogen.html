@@ -382,13 +382,43 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 .rlt{display:grid;grid-template-columns:12px 1fr 46px 20px 66px;gap:3px 6px;font-size:12.5px;align-items:center}
 .rlt .hd{font:600 11px var(--sans);color:var(--dim)}
 .gpb{display:inline-flex;align-items:center;justify-content:center;height:20px;border-radius:3px;color:#fff;font:600 11px var(--sans)}
+
+/* ---------- 版本号、语言切换、更新看板 ---------- */
+.top .ver{margin-left:-8px;padding:1px 7px;border:1px solid var(--line2);border-radius:10px;font:600 11.5px var(--mono);color:var(--accent);text-decoration:none;background:var(--card);flex:none}
+.top .ver:hover{border-color:var(--accent)}
+.top .books a.lang{font-weight:600;color:var(--accent)}
+.board{max-width:880px;margin:6px 0 34px;border:1px solid var(--line2);border-radius:8px;background:var(--card);padding:14px 20px 12px}
+.board-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.board-t{font:700 17px var(--serif)}
+.board-v{font:700 15px var(--mono);color:var(--accent)}
+.board-d{font-size:13px;color:var(--dim)}
+.board-head a{margin-left:auto;font-size:13px;text-decoration:none}
+.board-list{list-style:none;margin:0;padding:0}
+.board-list>li{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.board-list>li:last-child{border-bottom:0}
+.board .bv b{display:block;font:700 13.5px var(--mono);color:var(--sub)}
+.board .bv span{font-size:12px;color:var(--dim)}
+.board li.cur .bv b{color:var(--accent)}
+.board-list ul{margin:0;padding-left:18px;font-size:14px;line-height:1.7;color:var(--sub)}
+.board li.cur ul{color:var(--ink)}
+.board-more{border-top:1px dashed var(--line);padding-top:6px}
+.board-more summary{cursor:pointer;font-size:13px;color:var(--dim);list-style:none}
+.board-more summary::before{content:"+ "}
+.board-more[open] summary::before{content:"− "}
+@media(max-width:600px){.board-list>li{grid-template-columns:1fr;gap:2px}}
+
+/* ---------- 英文版 ---------- */
+html[lang=en]{--serif:Georgia,"Times New Roman","Noto Serif SC",serif;--sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,"Noto Sans SC","Microsoft YaHei",sans-serif}
+html[lang=en] body{font-size:15.5px;line-height:1.7}
+html[lang=en] details.qa dt::before{content:"Q\00a0\00a0"}
+html[lang=en] .partHead .pn,html[lang=en] .toc .part,html[lang=en] .cover .eyebrow{letter-spacing:.08em}
 </style>
 </head>
 <body>
 <div class="top">
   <button class="menu" aria-label="目录">☰</button>
-  <a class="brand" href="#top"><b>视频生成</b>讲义</a>
-  <nav class="books"><a href="index.html">语言模型</a><a href="vlm.html">视觉语言模型</a><a href="rl.html">强化学习</a><a href="agent.html">Agent</a><a href="improve.html">改进算法</a><a href="infra.html">Infra</a><a href="components.html">组件图鉴</a><a href="lab.html">试验台</a><span class="sep"></span><a href="vla.html">VLA</a><a class="on" href="#top">VideoGen</a></nav>
+  <a class="brand" href="#top"><b>视频生成</b>讲义</a><a class="ver" href="index.html#updates" title="版本 2.0 · 2026-12-23 更新 · 查看更新看板">v2.0</a>
+  <nav class="books"><a href="index.html">语言模型</a><a href="vlm.html">视觉语言模型</a><a href="rl.html">强化学习</a><a href="agent.html">Agent</a><a href="improve.html">改进算法</a><a href="infra.html">Infra</a><a href="components.html">组件图鉴</a><a href="lab.html">试验台</a><span class="sep"></span><a href="vla.html">VLA</a><a class="on" href="#top">VideoGen</a><span class="sep"></span><a class="lang" href="en/videogen.html" hreflang="en" title="English version" onclick="this.href=this.href.split('#')[0]+location.hash">EN</a></nav>
 </div>
 <div class="layout" id="top">
 <aside class="toc">
@@ -792,7 +822,7 @@ largest_jump_frame = argmax(jumps) + 1</code></pre>
 
 </main>
 </div>
-<script>window.__DATA__={"t":{},"img":{},"n":{}};window.__SITE__={"repo": "https://github.com/Tttt0831/llm-interview-notes"};</script>
+<script>window.__DATA__={"t":{},"img":{},"n":{}};window.__SITE__={"repo": "https://github.com/Tttt0831/llm-interview-notes", "lang": "zh"};</script>
 <script>'use strict';
 /* ========== 基础工具 ========== */
 const $ = (s, r = document) => r.querySelector(s);
@@ -1442,7 +1472,7 @@ FIG.vgFlow = (st, fig) => {
   fig.wire(z0, dec, { s: '5', from: 'b', to: 't' });
   const ins = h('div', { class: 'insets' });
   ins.append(at('0-0', null, h('div', { class: 'vstack', style: { gap: '6px' } },
-    h('div', { class: 'calc', style: { gap: '4px' } }, ...['橙', '球', '向', '右', '落', '地', '，', '弹', '起', '一次', '</s>'].map(t => h('span', { class: 'tok', style: { fontSize: '13px', minWidth: '26px' } }, t)), h('span', { class: 'note', style: { marginLeft: '8px' } }, '（切分只是示意）')),
+    h('div', { class: 'calc', style: { gap: '4px' } }, ...'橙|球|向|右|落|地|，|弹|起|一次|</s>'.split('|').map(t => h('span', { class: 'tok', style: { fontSize: '13px', minWidth: '26px' } }, t)), h('span', { class: 'note', style: { marginLeft: '8px' } }, '（切分只是示意）')),
     vgNote('umT5 是多语言 T5 的编码器（24 层，宽 4096）。每个 token 得到一个 4096 维向量，超出实际长度的位置补零到 512 行。它只算一次，后面 50 步去噪都读同一份文本特征；进入 DiT 前再由一个小 MLP 投影到 1536 维。'))));
   ins.append(at('1-1', null, h('div', { class: 'vstack', style: { gap: '6px' } },
     vgEq('T′ = 1 + (17 − 1) / 4 = 5　　H′ = 128 / 8 = 16　　W′ = 192 / 8 = 24　　→　z<sub>1</sub> 形状 [16, 5, 16, 24]，共 30,720 个数'),
@@ -1631,7 +1661,7 @@ function vgPlot(o) {
   if (o.yl) add('text', { x: L - 4, y: 12, 'font-size': 11.5, fill: '#5b6670' }, o.yl);
   if (o.zero) add('line', { x1: L, y1: Y(0), x2: W - R, y2: Y(0), stroke: '#e4e4e4' });
   for (const s of o.series || []) add('polyline', { points: s.x.map((x, i) => `${X(x)},${Y(s.y[i])}`).join(' '), fill: 'none', stroke: s.c, 'stroke-width': s.w || 2, 'stroke-dasharray': s.dash || '' });
-  for (const [x, y, t, c, dy] of o.pts || []) { add('circle', { cx: X(x), cy: Y(y), r: 3.8, fill: '#fff', stroke: c || '#8a2b1f', 'stroke-width': 1.8 }); if (t) add('text', { x: X(x) + 6, y: Y(y) - 6 + (dy || 0), 'font-size': 11.5, fill: c || '#8a2b1f' }, t); }
+  for (const [x, y, t, c, dy] of o.pts || []) { add('circle', { cx: X(x), cy: Y(y), r: 3.8, fill: '#fff', stroke: c || '#8a2b1f', 'stroke-width': 1.8 }); if (t) { const r = X(x) > W - R - 30; add('text', { x: X(x) + (r ? -6 : 6), y: Y(y) - 6 + (dy || 0), 'font-size': 11.5, fill: c || '#8a2b1f', 'text-anchor': r ? 'end' : 'start' }, t); } }
   return svg;
 }
 

@@ -1,0 +1,192 @@
+<section class="ch" id="c1" data-toc="1|One inference: observation to action chunk" data-tag="起点">
+<header><div class="chno">Chapter 1 <span class="badge start">Start</span><span class="badge must">Core</span></div>
+<h3 class="title">Seeing the blue cup on the table, what exactly does one π0 inference compute?</h3></header>
+<p class="lead">VLA = vision-language model + action output. The inputs are several camera views, an instruction and the robot's own joint readings; the output is the action for each of the next 50 control steps. The upper part of the figure is the global data flow (cuboids are tensors, shape only; rounded boxes are networks), and the lower part shows the details of the current step.</p>
+
+<figure class="anim" data-fig="vlaFlow"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Observation"><p>One observation contains 3 images (the main view and two wrist cameras), the instruction “put the blue cup on the coaster”, and the proprioceptive state (joint angles, gripper opening). State and action dimensions differ across robots, so both are zero-padded to 32.</p></li>
+<li data-t="Prefix"><p>Each image is 224×224; SigLIP cuts it into 16×16 = 256 tokens, 768 for the 3 images. Together with the instruction they go into PaliGemma (a SigLIP + Gemma 2B VLM). This part is called the prefix; its K and V at every layer are computed once and cached.</p></li>
+<li data-t="Noise"><p>The action chunk starts as pure Gaussian noise of shape [50, 32]. Each row is the action for one future control step. The flow-matching time t (starting at 1) is mixed in as well.</p></li>
+<li data-t="Action expert"><p>The action expert is a separate, smaller set of weights (≈ 300M parameters) with as many layers as PaliGemma. In each layer, the state and action tokens read the prefix's K, V and each other, and output a velocity v of the same shape.</p></li>
+<li data-t="Integration"><p>Step 0.1 along −v, 10 times: t goes from 1 to 0 and the noise becomes a smooth action chunk. Drag the slider to see the intermediate states.</p></li>
+<li data-t="Execute"><p>Map the normalized actions back to real units, execute the first part (here 25 steps), then observe and infer again. For a 50 Hz robot one chunk covers 1 second.</p></li>
+</ol>
+<figcaption><b>Figure 1.1</b>The complete data flow of one π0 inference. Shapes follow the π0 paper and openpi; the content of the action chunk is an example trajectory generated in the browser.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Generating 50 action steps from one observation</summary>
+<div class="in">
+<p>Following the π0 example, the batch dimension is omitted. Images and instruction are fixed during this inference, so the per-layer prefix cache is computed first.</p>
+<pre tabindex="0"><code>prefix = encode_prefix(images, instruction)
+cache = prefill(prefix)
+state = pad_to_32(normalize_state(obs))
+actions = randn(50, 32)
+for step in range(10):
+    t = 1 - step / 10
+    v = action_expert(cache, state, actions, t)
+    actions = actions - 0.1 * v
+plan = denormalize_action(actions[:, :action_dim])</code></pre>
+<p class="check"><b>Check</b>The loop runs 10 times and updates all 50 rows together each time. Finally the padded action dimensions are cut off, giving a candidate action chunk of shape [50, action_dim].</p>
+</div>
+</details>
+
+<div class="box"><b class="h">Numbers to remember</b>
+<ul>
+<li>3 cameras × 256 = 768 image tokens; the instruction takes at most 48 tokens (π0.5 raises this to 200 because the state is also written as text).</li>
+<li>Action chunk [50, 32]; 10 integration steps; backbone width 2048, action expert width 1024, both 18 layers.</li>
+<li>Actions and states are normalized by the 1%/99% quantiles (or mean and variance) of the training data, and deployment maps them back with the same statistics: a new robot needs new statistics.</li>
+</ul></div>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Are actions joint angles or end-effector poses? Absolute or delta?</dt><dd>It depends on the dataset. The π0 family commonly uses joint angles (deltas relative to the current state, or absolute targets), with the gripper as a separate dimension. Deltas are insensitive to absolute position errors, but errors accumulate; absolute targets are more stable but more sensitive to calibration. Training and deployment must use the same convention.</dd>
+<dt>Why input the proprioceptive state? Isn't the arm visible in the images?</dt><dd>Cameras cannot see every joint angle, especially under occlusion and from wrist-camera viewpoints. The state is a precise, low-dimensional signal that matters for details like the moment of grasping and contact force. But it also invites shortcuts (replaying along the state trajectory), so some works add noise to the state or randomly drop it.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c2" data-toc="2|Action chunks and generative policies" data-tag="必会">
+<header><div class="chno">Chapter 2 <span class="badge must">Core</span></div>
+<h3 class="title">Why generate a whole chunk at once? Why not regress the next action directly?</h3></header>
+<p class="lead">Demonstrations of the same scene often contain several reasonable ways to act. Regressing with mean squared error learns their average, which may be an action nobody performed, one that even hits an obstacle.</p>
+
+<figure class="anim" data-fig="bimodal"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Demos"><p>There is an obstacle in the middle. Of 10 demonstrations, half go around the top and half around the bottom; both are correct.</p></li>
+<li data-t="Regression"><p>The optimum of mean squared error is the conditional mean: at every moment it averages the upper and lower groups, passing right through the middle of the obstacle.</p></li>
+<li data-t="Generation"><p>Diffusion and flow matching learn the whole distribution, so each sample lands on one mode; generating the whole chunk together keeps it self-consistent. ACT does the same with a CVAE latent variable.</p></li>
+</ol>
+<figcaption><b>Figure 2.1</b>Regression versus generation under multimodal demonstrations. The demonstrations are generated randomly in the browser; the regression result is their pointwise average.</figcaption>
+</figure>
+
+<p>Action chunks also solve another problem: when predicting step by step, each small error carries the robot into states never seen in the demonstrations, and the errors snowball (compounding error). Predicting a chunk and executing only part of it before observing again trades off between coherent motion and timely feedback.</p>
+
+<figure class="anim" data-fig="chunkExec"><div class="stage"></div>
+<ol class="cap">
+<li data-t="One chunk"><p>Each inference predicts 8 steps and executes only the first 4.</p></li>
+<li data-t="Replanning"><p>After 4 steps, infer again from a new observation; the remaining 4 steps of the old chunk are discarded. Fewer executed steps give more timely feedback, but more frequent inference and more discontinuity between chunks.</p></li>
+<li data-t="Temporal ensembling"><p>ACT infers at every step, so several chunks predict the same moment; their predictions are averaged with exponential weights for smoother actions. The cost is a model call at every step.</p></li>
+</ol>
+<figcaption><b>Figure 2.2</b>How action chunks are executed. A π0 chunk has 50 steps, and usually about 25 are executed before re-inferring.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Dropping the second half of the old chunk when replanning</summary>
+<div class="in">
+<p>Demonstrated with a simulator. Each prediction covers 8 steps, only the first 4 are used, and the next round reads a fresh observation.</p>
+<pre tabindex="0"><code>obs = sim.reset()
+for cycle in range(max_cycles):
+    plan = policy(obs, horizon=8)
+    for action in plan[:4]:
+        obs, done = sim.step(action)
+        if done:
+            break
+    if done:
+        break</code></pre>
+<p class="check"><b>Check</b>If the task does not end early, executing 12 steps takes 3 inferences. The first action of the second round comes from a new observation, and the 4 unexecuted steps of the old chunk are simply discarded.</p>
+</div>
+</details>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>How do you choose the chunk length?</dt><dd>By control frequency and task rhythm: a chunk should cover a meaningful motion segment (such as one grasp approach), commonly 0.5–2 seconds. Too short brings back the problems of step-by-step prediction; too long reacts slowly to surprises, and distant actions are hard to predict anyway. The executed length is usually about half the chunk, adjusted for inference latency (Chapter 7).</dd>
+<dt>How do ACT and Diffusion Policy differ?</dt><dd>ACT (2023) uses a Transformer + CVAE and outputs the whole chunk in one forward pass, trained with L1 loss plus KL; Diffusion Policy (2023) applies DDPM/DDIM denoising to the whole action chunk, which expresses multimodal distributions better but needs many iterations at inference. Both are direct ancestors of VLA action heads.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c3" data-toc="3|Representing actions: binning and FAST" data-tag="必会">
+<header><div class="chno">Chapter 3 <span class="badge must">Core</span></div>
+<h3 class="title">How do you make a language model “say” a motion?</h3></header>
+<p class="lead">The most direct way: turn actions into tokens too, and do next-token prediction just like text. The key is how to cut them: bin each dimension at each step (RT-2, OpenVLA), or compress the whole trajectory as a signal (FAST). Below, both are computed live on the same [50, 7] action chunk.</p>
+
+<figure class="anim" data-fig="fast"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Action chunk"><p>50 steps × 7 dims (3 translations, 3 rotations, gripper), normalized to [−1, 1]. The trajectory is smooth, and adjacent steps differ very little.</p></li>
+<li data-t="Binning"><p>Each number goes into one of 256 bins on its own: 350 tokens. The error is tiny; the problem is that adjacent tokens are nearly identical, so the next token is too easy to guess and the training signal is weak.</p></li>
+<li data-t="DCT"><p>Apply a discrete cosine transform along time for each dimension. The energy of a smooth curve concentrates in the lowest few frequencies.</p></li>
+<li data-t="Quantize"><p>Multiply the coefficients by γ and round: the vast majority of high-frequency coefficients become 0. Switch γ to see the trade-off between the number of nonzeros and the reconstruction error.</p></li>
+<li data-t="Flatten and BPE"><p>Flatten from low to high frequency, then merge common combinations with BPE. The sequence drops from 350 to a few dozen tokens, and the process is invertible.</p></li>
+</ol>
+<figcaption><b>Figure 3.1</b>Two ways to tokenize actions. DCT, quantization and reconstruction error are all computed live in the browser on an example trajectory; the BPE part is illustrative only.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Compressing an action chunk along the time axis</summary>
+<div class="in">
+<p>A has shape [50, 7], and each column is one trajectory. Assume γ &gt; 0 and a BPE already trained on integer coefficient sequences.</p>
+<pre tabindex="0"><code>C = dct(A, axis=0, norm="ortho")
+quantized = round(gamma * C).astype(int)
+tokens = bpe.encode(quantized.flatten().tolist())
+
+values = bpe.decode(tokens)
+assert len(values) == 50 * 7
+C_hat = array(values).reshape(50, 7) / gamma
+A_hat = idct(C_hat, axis=0, norm="ortho")
+mse = mean((A_hat - A)**2)</code></pre>
+<p class="check"><b>Check</b>BPE decoding should restore the integer sequence exactly. The action reconstruction error comes from rounding the coefficients. Changing the DCT axis to 1 would mix different joints together.</p>
+</div>
+</details>
+
+<table class="t">
+<tr><th>Approach</th><th>Output for one chunk</th><th>Where the cost is</th><th>Examples</th></tr>
+<tr><td>Per-dimension binning</td><td>H × D tokens (e.g. 350)</td><td>Long sequences, low information density; slow autoregressive decoding</td><td>RT-2, OpenVLA</td></tr>
+<tr><td>FAST</td><td>A few dozen tokens, variable length</td><td>Needs encoding and decoding; a decoding error can produce invalid coefficients</td><td>π0-FAST, π0.5 pretraining</td></tr>
+<tr><td>Continuous action head</td><td>One [H, D] float tensor</td><td>Diffusion / flow matching need several iterations; a regression head only gives the mean</td><td>π0, GR00T, SmolVLA</td></tr>
+</table>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Why study discretization instead of just using continuous actions?</dt><dd>Discrete tokens make VLA training exactly like VLM training (cross-entropy, the same infrastructure), make co-training with web data easy, and allow log-probability-based RL such as GRPO directly. π0.5 takes both: the backbone learns with FAST tokens, and the action expert produces continuous actions with flow matching.</dd>
+<dt>How do you choose FAST's γ?</dt><dd>Look at reconstruction error and token count on a validation set: the error should be below the precision the robot can execute, and fewer tokens are better. The paper's default is γ = 10. Action statistics differ across robots, so FAST+ trains a universal BPE vocabulary on a large number of trajectories.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c4" data-toc="4|Flow matching: noise to action" data-tag="必会">
+<header><div class="chno">Chapter 4 <span class="badge must">Core</span></div>
+<h3 class="title">From noise to action: why does inference “subtract” the velocity?</h3></header>
+<p class="lead">Flow matching draws straight lines between noise and data and trains a network to predict the direction of those lines; at inference it starts from noise and follows the learned direction back to the data. This chapter keeps the convention of the openpi code: t = 1 is noise, t = 0 is the action.</p>
+
+<figure class="anim" data-fig="flow"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Training"><p>Look at a single number in the action chunk, A = 2. Draw noise ε = −1 and time t = 0.5, build x<sub>t</sub> = 0.5, and the target velocity is u = ε − A = −3. The loss is the squared difference between the network output and −3.</p></li>
+<li data-t="Inference"><p>Start from x<sub>1</sub> = −1 with step −0.5; two steps return to 2. Because Δt is negative, the update moves against the velocity.</p></li>
+<li data-t="1 step only"><p>A 2-D action has two valid ways to go. With only 1 integration step, every particle lands at the midpoint between the two modes, exactly like regression: at t = 1 the network sees pure noise, and the best velocity it can give points only to the data mean.</p></li>
+<li data-t="10 steps"><p>After 10 steps the particles split into two groups, each landing on one mode. Switch between 1 / 2 / 10 steps to compare. This is why flow matching can express multiple modes, and why the step count cannot be too small.</p></li>
+</ol>
+<figcaption><b>Figure 4.1</b>Flow matching by hand and with particles. The 2-D velocity field is the exact analytic solution for a two-mode Gaussian mixture, equivalent to a perfectly trained network.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Checking the sign of the velocity with one number</summary>
+<div class="in">
+<p>Training defines the velocity going from action to noise; sampling returns from noise along a decreasing time grid.</p>
+<pre tabindex="0"><code>A, noise, t = 2.0, -1.0, 0.5
+x_t = (1 - t) * A + t * noise
+target = noise - A
+loss = (predict(x_t, t) - target)**2
+
+x = noise
+for dt in [-0.5, -0.5]:
+    x = x + dt * target              <span class="c"># assume a perfect prediction</span>
+assert x == 2.0</code></pre>
+<p class="check"><b>Check</b>This line has velocity −3; multiplied by the negative step, each update adds 1.5. Real sampling has no A at hand and must re-estimate the velocity with the network at every step.</p>
+</div>
+</details>
+
+<p>The loss of a flow-matching policy never reaches 0, and by itself it does not tell you whether the robot works well. The figure below compares several common situations and which curves to watch.</p>
+
+<figure class="anim" data-fig="vlaDiag"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Normal"><p>The loss jitters and settles on a plateau above 0; action error decreases steadily; success rate rises with a lag; new instructions stay below trained tasks.</p></li>
+<li data-t="Good offline, bad on robot"><p>Loss and action error both look good, but closed-loop success is very low.</p></li>
+<li data-t="Low loss, zero success"><p>Training metrics are normal, but the arm does not move as intended at all.</p></li>
+<li data-t="Overfitting demos"><p>Action error falls then rises; success rate peaks midway and then declines.</p></li>
+<li data-t="Forgetting language"><p>Trained tasks keep improving, while success on new instructions rises and then falls.</p></li>
+</ol>
+<figcaption><b>Figure 4.2</b>VLA training curves: normal and common anomalies. The curves are synthesized from typical shapes, for illustration only; the gray dashed line is the normal curve.</figcaption>
+</figure>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>How does flow matching differ from diffusion (DDPM)?</dt><dd>Both connect data and noise through a family of intermediate distributions. DDPM uses a curved variance-preserving path and predicts noise, and sampling often takes dozens of steps; flow matching (rectified flow) uses straight paths and predicts velocity, so the paths are straighter and a few steps give good results. Under Gaussian noise the two can be converted into each other; the main differences are the path and the parameterization.</dd>
+<dt>Can the integration be cut to 1 step?</dt><dd>Cutting directly to 1 step degenerates to the mean (step 3 of this figure). Getting to 1–2 steps needs distillation (consistency models, shortcut models, etc.) so the network learns to “jump to the end” directly. π0 uses 10 steps, which costs little because the action expert is small and the prefix is cached (Chapter 5).</dd>
+<dt>Why sample the time t biased toward the noise end?</dt><dd>The conditional distribution of actions is often very concentrated (given an observation, few actions are feasible), so denoising near the data end is easy; the hard part is deciding from noise which mode to head for. π0 uses Beta(1.5, 1) so that t falls more often on the noisy side.</dd>
+</dl></div></details>
+</section>

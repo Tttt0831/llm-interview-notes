@@ -1,0 +1,562 @@
+{
+ "05b67686": {
+  "zh": "词嵌入",
+  "en": "Embedding"
+ },
+ "c4c3e484": {
+  "zh": "编号 → 8 维",
+  "en": "id → 8-d"
+ },
+ "e9bdf57f": {
+  "zh": "位置编码",
+  "en": "Pos. encoding"
+ },
+ "6762a0d0": {
+  "zh": "每个位置一个向量",
+  "en": "one vec per pos"
+ },
+ "77d9fb27": {
+  "zh": "归一化",
+  "en": "Norm"
+ },
+ "2a9d80ad": {
+  "zh": "自注意力",
+  "en": "Self-attention"
+ },
+ "255ac5e6": {
+  "zh": "2 个头",
+  "en": "2 heads"
+ },
+ "ccd6fba7": {
+  "zh": "因果掩码",
+  "en": "Causal mask"
+ },
+ "d4a70cea": {
+  "zh": "挡住未来",
+  "en": "hide the future"
+ },
+ "3b2dbfd4": {
+  "zh": "前馈层",
+  "en": "FFN"
+ },
+ "4317f8f0": {
+  "zh": "残差连接",
+  "en": "Residual"
+ },
+ "7d3c8f32": {
+  "zh": "输出头",
+  "en": "Output head"
+ },
+ "dfbc5eb4": {
+  "zh": "8 维 → 词表",
+  "en": "8-d → vocab"
+ },
+ "6cab849d": {
+  "zh": "切块嵌入",
+  "en": "Patch embed"
+ },
+ "80b91b47": {
+  "zh": "8×8×3 → 12 维",
+  "en": "8×8×3 → 12-d"
+ },
+ "ba6f8679": {
+  "zh": "视觉编码器",
+  "en": "Vision encoder"
+ },
+ "b3c87f87": {
+  "zh": "1 层双向注意力",
+  "en": "bidir attn ×1"
+ },
+ "c2dd0286": {
+  "zh": "连接器",
+  "en": "Connector"
+ },
+ "a8621231": {
+  "zh": "图文拼接",
+  "en": "Image-text splice"
+ },
+ "45513196": {
+  "zh": "视觉 token 放在文字前",
+  "en": "vis tokens first"
+ },
+ "2bbb3c2a": {
+  "zh": "语言模型：续写唐诗",
+  "en": "LM: continue Tang poems"
+ },
+ "6fecc008": {
+  "zh": "VLM：看照片说叫声",
+  "en": "VLM: photo → animal sound"
+ },
+ "85dd114a": {
+  "zh": "学习率 ",
+  "en": "LR "
+ },
+ "e94e216d": {
+  "zh": "全部装上",
+  "en": "Add all"
+ },
+ "84fcd70d": {
+  "zh": "清空",
+  "en": "Clear"
+ },
+ "e7dc8213": {
+  "zh": "点击或拖回左侧即可拿掉",
+  "en": "Click, or drag back to the left, to remove"
+ },
+ "b437a7ca": {
+  "zh": "拖到中间的模型里，或直接点击",
+  "en": "Drag into the model in the middle, or click"
+ },
+ "9cfcbbe6": {
+  "zh": "把「${PARTS[k][0]}」拖到这里",
+  "en": "Drag ${PARTS[k][0]} here"
+ },
+ "bd41c797": {
+  "zh": "文字：图里的动物叫声是 _",
+  "en": "Text: 图里的动物叫声是 _"
+ },
+ "fb45132d": {
+  "zh": "文字：床前明月光，疑是…",
+  "en": "Text: 床前明月光，疑是…"
+ },
+ "08ae1b68": {
+  "zh": "＋",
+  "en": "＋"
+ },
+ "786fd217": {
+  "zh": "Transformer 层 × 2",
+  "en": "Transformer layer × 2"
+ },
+ "ac9f3920": {
+  "zh": "下一个字的概率",
+  "en": "Next-character probs"
+ },
+ "50ea8afc": {
+  "zh": "照片（随机裁剪）",
+  "en": "Photos (random crop)"
+ },
+ "f269eb19": {
+  "zh": "→ 接到文字前面",
+  "en": "→ prepended to text"
+ },
+ "7359f06c": {
+  "zh": "组件",
+  "en": "Components"
+ },
+ "bf16f063": {
+  "zh": "拖到中间的模型里，或直接点击；拖回这里或点中间的组件即可拿掉。同名组件在各层一起装上。",
+  "en": "Drag into the model in the middle, or click; drag back here or click a component in the model to remove it. Components with the same name are added to every layer together."
+ },
+ "a1e3ebde": {
+  "zh": "已全部装上。",
+  "en": "All added."
+ },
+ "ff55e9cd": {
+  "zh": "从左边把组件拖进结构图（或直接点击），至少要有「词嵌入」和「输出头」才能训练。也可以先点「全部装上」。",
+  "en": "Drag components from the left into the diagram (or click them). Training needs at least “Embedding” and “Output head”. Or click “Add all” first."
+ },
+ "d0899d6a": {
+  "zh": "⚠ 无法训练：",
+  "en": "⚠ Cannot train: "
+ },
+ "d37409af": {
+  "zh": "还缺：${miss.map(k => PARTS[k][0]).join('、')}。可以照样训练，看看会出什么问题。",
+  "en": "Missing: ${miss.map(k => PARTS[k][0]).join(', ')}. You can still train and see what goes wrong."
+ },
+ "485ea05d": {
+  "zh": "完整模型，点「开始训练」。训练完再拿掉一个组件重新训练，对比曲线和输出。",
+  "en": "Complete model: click “Train”. After training, remove one component and train again to compare curves and outputs."
+ },
+ "e75ab6b7": {
+  "zh": "训练前",
+  "en": "Before"
+ },
+ "45464334": {
+  "zh": "训练后",
+  "en": "After"
+ },
+ "a1b11250": {
+  "zh": "训练完显示",
+  "en": "Shown after training"
+ },
+ "d9b59879": {
+  "zh": "月",
+  "en": "月"
+ },
+ "0e248e56": {
+  "zh": "山",
+  "en": "山"
+ },
+ "3e450648": {
+  "zh": "春",
+  "en": "春"
+ },
+ "9be4611e": {
+  "zh": "花",
+  "en": "花"
+ },
+ "4912771a": {
+  "zh": "人",
+  "en": "人"
+ },
+ "fca811d4": {
+  "zh": "明",
+  "en": "明"
+ },
+ "5ae567c8": {
+  "zh": "光",
+  "en": "光"
+ },
+ "9acc91a1": {
+  "zh": "鸟",
+  "en": "鸟"
+ },
+ "1fb4634a": {
+  "zh": "床前明月光，疑是",
+  "en": "床前明月光，疑是"
+ },
+ "7a2b45ae": {
+  "zh": "床前",
+  "en": "床前"
+ },
+ "0a9ab43f": {
+  "zh": "白日",
+  "en": "白日"
+ },
+ "0a378480": {
+  "zh": "千山",
+  "en": "千山"
+ },
+ "27a92614": {
+  "zh": "举头",
+  "en": "举头"
+ },
+ "8dff6da2": {
+  "zh": "床前明月",
+  "en": "床前明月"
+ },
+ "fbbafec9": {
+  "zh": "喵",
+  "en": "喵"
+ },
+ "84db34bb": {
+  "zh": "汪",
+  "en": "汪"
+ },
+ "689da0f7": {
+  "zh": "词嵌入：8 个字的 8 维向量（嵌入表 E 的对应行）",
+  "en": "Embeddings: 8-d vectors of 8 characters (their rows of E)"
+ },
+ "51820289": {
+  "zh": "训练前是随机初始化；训练后每个字有了自己的坐标，在诗里出现位置、搭配相近的字会变得相似。",
+  "en": "Before training: random init. After training each character has its own coordinates, and characters with similar positions and neighbors in the poems become similar. (月 moon, 山 mountain, 春 spring, 花 flower, 人 person, 明 bright, 光 light, 鸟 bird.)"
+ },
+ "4f6e8d4b": {
+  "zh": "注意力：第 1 层第 1 个头，输入「床前明月光，疑是」",
+  "en": "Attention: layer 1, head 1, input 「床前明月光，疑是」 (“Before my bed, bright moonlight; I took it for…”)"
+ },
+ "2d42f82a": {
+  "zh": "每行是一个位置分给各字的权重（和为 1）。训练前接近平均；训练后集中到对预测下一个字有用的位置。",
+  "en": "Each row is the weight one position gives to each character (sums to 1). Before training it is near uniform; after training it concentrates on positions useful for predicting the next character."
+ },
+ "3b7dca42": {
+  "zh": "<b style=\"color:#c0392b\">没有因果掩码：右上三角也有权重，即看到了未来的字。</b>",
+  "en": " <b style=\"color:#c0392b\">No causal mask: the upper-right triangle has weight too, i.e. the model sees future characters.</b>"
+ },
+ "47b6ae52": {
+  "zh": "概率",
+  "en": "prob"
+ },
+ "e360e4ca": {
+  "zh": "输出：「床前明月」的下一个字（前 5 名），以及逐字续写",
+  "en": "Output: the next character after 「床前明月」 (top 5), and character-by-character continuations"
+ },
+ "ce444ab4": {
+  "zh": "正确的下一个字是「光」。续写时粗体是给定的开头，其余由模型逐字生成；绿色表示与原诗一致，红色表示原诗里没有这一串。",
+  "en": "The correct next character is 「光」 (light). In the continuations, bold is the given opening and the rest is generated by the model one character at a time; green means it matches an original poem, red means the string appears in no poem."
+ },
+ "d46bd810": {
+  "zh": "块1",
+  "en": "p1"
+ },
+ "b6ed38fd": {
+  "zh": "块2",
+  "en": "p2"
+ },
+ "184781a4": {
+  "zh": "块3",
+  "en": "p3"
+ },
+ "289d60b8": {
+  "zh": "块4",
+  "en": "p4"
+ },
+ "83bc1a4b": {
+  "zh": "块5",
+  "en": "p5"
+ },
+ "bb95568d": {
+  "zh": "块6",
+  "en": "p6"
+ },
+ "90a9d7f4": {
+  "zh": "块7",
+  "en": "p7"
+ },
+ "1103d675": {
+  "zh": "块8",
+  "en": "p8"
+ },
+ "31afb794": {
+  "zh": "视觉 token：第 1 张图前 8 个图块的 8 维向量（连接器输出）",
+  "en": "Visual tokens: 8-d vectors of the first 8 patches of image 1 (connector output)"
+ },
+ "642315f7": {
+  "zh": "图块经切块嵌入、视觉编码器、连接器，变成和文字一样宽的 8 维向量，再拼到文字前面。训练让这些向量带上「猫还是狗」的信息。",
+  "en": "Patches pass through the patch embedding, vision encoder and connector, becoming 8-d vectors as wide as text tokens, and are then prepended to the text. Training makes these vectors carry “cat or dog” information."
+ },
+ "a17dd7cc": {
+  "zh": "注意力：「是」分给 16 个图块的权重（第 1 层第 1 个头，按图中位置排成 4×4）",
+  "en": "Attention: weights that 「是」 (“is”, the last prompt character) gives the 16 patches (layer 1, head 1, arranged 4×4 as in the image)"
+ },
+ "a2f6783b": {
+  "zh": "答案在「是」之后生成，「是」要从视觉 token 里读出信息。其余权重落在文字上，这里没画。",
+  "en": "The answer is generated after 「是」, so 「是」 must read the information out of the visual tokens. The remaining weight falls on text and is not drawn here."
+ },
+ "968a9c2d": {
+  "zh": "P(喵)",
+  "en": "P(喵)"
+ },
+ "9870ab4f": {
+  "zh": "P(汪)",
+  "en": "P(汪)"
+ },
+ "b35382e2": {
+  "zh": "看图回答：4 张验证图（随机裁剪、翻转、亮度变化）",
+  "en": "Answers: 4 validation images (random crop, flip, brightness)"
+ },
+ "4189d1e5": {
+  "zh": "第 1、3 张是猫，第 2、4 张是狗。回答取「喵」「汪」中概率大的那个。",
+  "en": "Images 1 and 3 are cats, 2 and 4 are dogs. The answer is whichever of 「喵」 (meow) and 「汪」 (woof) has the higher probability."
+ },
+ "66924fbc": {
+  "zh": "▶ 开始训练",
+  "en": "▶ Train"
+ },
+ "7138fba5": {
+  "zh": "■ 停止",
+  "en": "■ Stop"
+ },
+ "b1f5e550": {
+  "zh": "▶ 再训练一次",
+  "en": "▶ Train again"
+ },
+ "8789ad67": {
+  "zh": "loss（对数坐标）",
+  "en": "loss (log scale)"
+ },
+ "796e01d5": {
+  "zh": "训练",
+  "en": "train"
+ },
+ "94b2cb8c": {
+  "zh": "评测·答案",
+  "en": "eval · answer"
+ },
+ "04503f0a": {
+  "zh": "评测",
+  "en": "eval"
+ },
+ "edeeab18": {
+  "zh": "完整模型·评测",
+  "en": "full model · eval"
+ },
+ "6459aab6": {
+  "zh": "看图回答的准确率（32 张验证图）",
+  "en": "Answer accuracy (32 validation images)"
+ },
+ "81f601bd": {
+  "zh": "本模型",
+  "en": "This model"
+ },
+ "442be1bd": {
+  "zh": "瞎猜",
+  "en": "chance"
+ },
+ "ee849537": {
+  "zh": "横轴是训练步数。${vlm ? '训练 loss 算全部字，评测 loss 只算答案那一个字；' : ''}评测时一律挡住未来，与逐字生成时的条件一致。",
+  "en": "x-axis: training steps. ${vlm ? 'Training loss covers all characters; eval loss covers only the answer character. ' : ''}Eval always masks the future, matching the conditions of generation."
+ },
+ "614f1bf9": {
+  "zh": "平台期",
+  "en": "Plateau"
+ },
+ "113917e9": {
+  "zh": "每个位置只能看到它自己这个字，模型退化成「看一个字猜下一个字」。同一个字后面可以接不同的字（「人」后面有「，」「语」「踪」「不」「闲」「。」），所以 loss 停在约 0.6～0.7 降不下去，续写在几个常见搭配之间打转。",
+  "en": "Each position can see only its own character, so the model degenerates into “guess the next character from one character”. The same character can be followed by different ones (「人」 is followed by 「，」「语」「踪」「不」「闲」「。」), so the loss stalls around 0.6–0.7 and continuations cycle among a few common pairs."
+ },
+ "cc89c507": {
+  "zh": "低得可疑",
+  "en": "Suspiciously low"
+ },
+ "e9cedc05": {
+  "zh": "训练时每个位置都能看到下一个字，照抄就能答对，所以训练 loss 很快接近 0；评测和续写时未来的字还没写出来，没有可抄的，评测 loss 反而越训练越高，续写变成乱码。训练 loss 越低、离评测越远，越要怀疑信息泄露（图 3.3）。",
+  "en": "In training every position can see the next character and simply copy it, so training loss quickly approaches 0. In eval and generation the future characters do not exist yet and there is nothing to copy: eval loss rises as training goes on, and continuations turn into garbage. The lower the training loss and the farther it is from eval, the more you should suspect information leakage (Figure 3.3)."
+ },
+ "c43839ab": {
+  "zh": "卡住不动",
+  "en": "Stuck"
+ },
+ "7e4f0318": {
+  "zh": "没有残差，梯度必须穿过每一层的变换才能传回去；学习率大时一开始就被打乱，loss 停在高处再也下不来，只会输出最常见的字（逗号）。残差给梯度一条直通的路（附录 A7）。",
+  "en": "Without residuals, gradients must pass through every layer's transform to flow back; with a large learning rate the model is scrambled from the start, the loss stays high and never comes down, and the model only outputs the most common character (the comma). Residuals give gradients a direct path (Appendix A7)."
+ },
+ "be72f91f": {
+  "zh": "前期慢、最终偏高",
+  "en": "Slow start, higher final loss"
+ },
+ "ebecf6a3": {
+  "zh": "没有残差，梯度必须穿过每一层的变换才能传回去，前期下降明显更慢，最终 loss 也高于完整模型。把学习率调到 0.15 再训练一次，会完全卡住（附录 A7）。",
+  "en": "Without residuals, gradients must pass through every layer's transform to flow back; the early decrease is clearly slower and the final loss is higher than the full model's. Set the learning rate to 0.15 and train again: it gets completely stuck (Appendix A7)."
+ },
+ "f88717cd": {
+  "zh": "中途尖峰",
+  "en": "Mid-training spike"
+ },
+ "36ae2f32": {
+  "zh": "学习率 0.15 时，缺归一化的模型数值尺度失控，中途评测 loss 出现尖峰再慢慢回落；完整模型靠 RMSNorm 把每层输入拉回统一尺度，曲线平稳（附录 A4）。",
+  "en": "At learning rate 0.15, the model without normalization loses control of its numeric scale: eval loss spikes mid-training and then slowly recovers. The full model uses RMSNorm to pull each layer's input back to a common scale, and its curve stays smooth (Appendix A4)."
+ },
+ "158f70bf": {
+  "zh": "默认学习率下差别很小。把学习率调到 0.15 再训练一次，缺归一化的曲线会在中途冒出尖峰（附录 A4）。",
+  "en": "At the default learning rate the difference is small. Set the learning rate to 0.15 and train again: the curve without normalization spikes mid-training (Appendix A4)."
+ },
+ "d053580f": {
+  "zh": "有因果掩码时，每个位置能看到的字数各不相同，模型可以借此推断自己的位置（不加位置编码的解码器也能工作，文献称 NoPE）；12 首诗靠字的组合也足以区分。真实模型里，位置编码对长上下文、精确语序和长度外推仍然重要（附录 A3）。",
+  "en": "With a causal mask each position sees a different number of characters, so the model can infer its own position from that (decoders without positional encoding also work; the literature calls this NoPE). Character combinations are also enough to tell the 12 poems apart. In real models, positional encoding still matters for long context, precise word order and length extrapolation (Appendix A3)."
+ },
+ "32b27658": {
+  "zh": "12 首诗只需记住字与字的接续，嵌入加注意力就够了。真实模型里前馈层占每层参数的约三分之二，存放大部分知识，去掉后容量大幅下降（附录 A6）。",
+  "en": "The 12 poems only require memorizing which character follows which; embeddings plus attention are enough. In real models the FFN holds about two-thirds of each layer's parameters and stores most of the knowledge; removing it cuts capacity sharply (Appendix A6)."
+ },
+ "8cef8863": {
+  "zh": "图像信息根本没进语言模型，模型对猫和狗只能给同一个答案。最优做法是「喵」「汪」各给一半概率，所以答案位置的 loss 停在 ln 2 ≈ 0.69。整体 loss 仍然很低，因为其余的字都是固定文本：只看整体 loss 会漏掉这个问题。",
+  "en": "Image information never enters the language model, so it can only give cats and dogs the same answer. The best it can do is split the probability evenly between 「喵」 and 「汪」, so the answer-position loss stalls at ln 2 ≈ 0.69. The overall loss is still very low because the other characters are fixed text: watching only the overall loss misses this problem."
+ },
+ "b5228de1": {
+  "zh": "瞎猜：准确率 50%",
+  "en": "Chance: 50% accuracy"
+ },
+ "7f026e26": {
+  "zh": "没有注意力，文字位置读不到视觉 token，效果和没拼接一样：图进了模型，却没有通路流到回答的位置。",
+  "en": "Without attention, text positions cannot read the visual tokens, which is the same as having no splice: the image enters the model but has no path to the answer position."
+ },
+ "22ee8f9a": {
+  "zh": "这两张照片的颜色差别很大，切块嵌入加连接器（相当于对图块做线性分类）就够了。需要理解图块之间关系的任务（数数、方位、细节）才离不开视觉编码器。",
+  "en": "The two photos differ a lot in color, so patch embedding plus connector (effectively a linear classifier over patches) is enough. Tasks that need relations between patches (counting, spatial layout, details) are the ones that cannot do without the vision encoder."
+ },
+ "1a65e8fd": {
+  "zh": "评测高于训练",
+  "en": "Eval above train"
+ },
+ "258233be": {
+  "zh": "训练时「是」能看到后面的答案字，抄过去即可；评测时挡住未来，没得抄，评测 loss 明显高于训练 loss。准确率仍可能很高，因为图像本身也足以给出答案，泄露只是让训练 loss 失真。",
+  "en": "In training, 「是」 can see the answer character after it and copy it; eval masks the future, so there is nothing to copy and eval loss is clearly above training loss. Accuracy can still be high because the image alone is enough to answer; the leak only distorts the training loss."
+ },
+ "4eb9d58b": {
+  "zh": "几乎看不出（如实说明）",
+  "en": "Barely visible (reported as is)"
+ },
+ "982f82af": {
+  "zh": "猫狗分类只看颜色和纹理，不需要知道图块的排列。需要「左边是什么、右边是什么」的任务才必须有位置信息。",
+  "en": "Cat-vs-dog classification only looks at color and texture and does not need the arrangement of patches. Tasks like “what is on the left, what is on the right” are the ones that require position information."
+ },
+ "3a68bfed": {
+  "zh": "数值失控",
+  "en": "Numeric blow-up"
+ },
+ "0b1ac384": {
+  "zh": "学习率 0.15 时，缺归一化的模型数值尺度失控：答案 loss 冲到 20 以上（正确答案的概率接近 0），准确率在 0～50% 之间乱跳；同样的学习率下完整模型照样到 100%。归一化把每层的输入拉回统一尺度，大学习率才不至于把激活推爆（附录 A4）。",
+  "en": "At learning rate 0.15, the model without normalization loses control of its numeric scale: answer loss shoots above 20 (the correct answer's probability is near 0) and accuracy jumps around between 0 and 50%; at the same learning rate the full model still reaches 100%. Normalization pulls each layer's input back to a common scale, so a large learning rate does not blow up the activations (Appendix A4)."
+ },
+ "b0263312": {
+  "zh": "几乎看不出",
+  "en": "Barely visible"
+ },
+ "510afbaa": {
+  "zh": "默认学习率下差别很小。把学习率调到 0.15 再训练一次，缺归一化的模型会数值失控（附录 A4）。",
+  "en": "At the default learning rate the difference is small. Set the learning rate to 0.15 and train again: the model without normalization blows up numerically (Appendix A4)."
+ },
+ "eda69e4b": {
+  "zh": "学不会",
+  "en": "Fails to learn"
+ },
+ "5effd0ae": {
+  "zh": "没有残差，每层的输出直接取代输入：经过一次注意力，每个位置都变成各位置的加权平均，「我是哪个字、在哪个位置」的信息被冲淡，模型连哪个位置该回答都难以分清。答案位置的 loss 停在约 1.4（正确答案只拿到约 25% 的概率，其余分散到别的字上），准确率在 50%～75% 徘徊。残差让每层只在原有表示上「加」一点修改（附录 A7）。",
+  "en": "Without residuals each layer's output replaces its input: after one attention pass every position becomes a weighted average of all positions, the information “which character am I, at which position” is washed out, and the model can hardly tell which position should answer. Answer-position loss stalls around 1.4 (the correct answer gets only ≈ 25% probability, the rest spreads to other characters), and accuracy hovers at 50%–75%. Residuals let each layer only “add” a small change to the existing representation (Appendix A7)."
+ },
+ "600a2fa1": {
+  "zh": "影响不大",
+  "en": "Little effect"
+ },
+ "319c68fb": {
+  "zh": "任务简单，注意力和连接器就够了。",
+  "en": "The task is simple; attention and the connector are enough."
+ },
+ "7cda09af": {
+  "zh": "训练 loss ${fmt(last(H.tr), 3)}，评测${vlm ? '（答案位置）' : ''} loss ${fmt(last(H.ev), 3)}${vlm ? '，准确率 ' + pct(last(H.acc), 0) : ''}",
+  "en": "Training loss ${fmt(last(H.tr), 3)}, eval${vlm ? ' (answer position)' : ''} loss ${fmt(last(H.ev), 3)}${vlm ? ', accuracy ' + pct(last(H.acc), 0) : ''}"
+ },
+ "8dbfef66": {
+  "zh": "；完整模型：评测 loss ${fmt(last(B.ev), 3)}${vlm ? '，准确率 ' + pct(last(B.acc), 0) : ''}",
+  "en": "; full model: eval loss ${fmt(last(B.ev), 3)}${vlm ? ', accuracy ' + pct(last(B.acc), 0) : ''}"
+ },
+ "f9266908": {
+  "zh": "。",
+  "en": "."
+ },
+ "7e48d024": {
+  "zh": "这次训练",
+  "en": "This run"
+ },
+ "aa47889b": {
+  "zh": "完整模型",
+  "en": "Full model"
+ },
+ "d240af0f": {
+  "zh": " 训练与评测 loss 一起下降、贴得很近，输出基本正确。现在拿掉一个组件再训练，对比灰色虚线。",
+  "en": " Training and eval loss fall together and stay close; outputs are mostly correct. Now remove a component and train again, comparing against the gray dashed line."
+ },
+ "292e87ff": {
+  "zh": "缺少${PARTS[k][0]}：${t}",
+  "en": "Missing ${PARTS[k][0]}: ${t}"
+ },
+ "59eefd29": {
+  "zh": "再看下面的矩阵：",
+  "en": "Also in the matrices below: "
+ },
+ "fce99270": {
+  "zh": "注意力塌缩",
+  "en": "attention collapse"
+ },
+ "30c88491": {
+  "zh": "训练后的注意力图里，${n + 2 > 7 ? '几乎' : ''}每一行都把全部权重压在一个字上，softmax 饱和成了 one-hot（注意力熵塌缩）。注意力分数的尺度失控时就会这样，大学习率、缺归一化是常见诱因；塌缩后梯度几乎为 0，这些头很难再学回来。",
+  "en": "In the trained attention map, ${n + 2 > 7 ? 'almost ' : ''}every row puts all its weight on one character: softmax has saturated into one-hot (attention entropy collapse). This happens when the scale of attention scores runs away, commonly from a large learning rate or missing normalization; after collapse the gradient is nearly 0 and these heads can hardly recover."
+ },
+ "beac735a": {
+  "zh": "激活爆炸",
+  "en": "activation blow-up"
+ },
+ "79f1a972": {
+  "zh": "训练后视觉 token 的数值涨到 ±${mx >= 1e4 ? Math.round(mx / 1e4) + ' 万' : mx >= 1000 ? Math.round(mx / 1000) + ' 千' : Math.round(mx)}（正常训练后在 ±10 以内），激活已经爆了，后面的层只能输出饱和的结果。",
+  "en": "After training the visual-token values reach ±${mx >= 1000 ? Math.round(mx / 1000) + 'k' : Math.round(mx)} (within ±10 after normal training): the activations have blown up, and later layers can only output saturated results."
+ },
+ "1e082276": {
+  "zh": "概率给了别的字",
+  "en": "probability went to other characters"
+ },
+ "9fcbcb1a": {
+  "zh": "4 张图上「喵」「汪」的概率都接近 0：模型把概率压在了别的字上，连「该回答一个叫声」都没学到。",
+  "en": "On all 4 images the probabilities of 「喵」 and 「汪」 are both near 0: the model put its probability on other characters and did not even learn that the answer should be an animal sound."
+ }
+}

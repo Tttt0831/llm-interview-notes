@@ -1,0 +1,101 @@
+<section class="ch" id="cp-patch" data-toc="B1|Patch embedding" data-tag="必会">
+<header><div class="chno">Appendix B1 <span class="badge must">Core</span></div>
+<h3 class="title">Patch embedding: how an image becomes a sequence of tokens</h3></header>
+<p class="lead">A ViT cuts the image into fixed-size patches, flattens each and multiplies it by the same matrix, giving a “one row per token” matrix just like word vectors.</p>
+<figure class="anim" data-fig="cpPatch"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Structure"><p>A 512 × 512 image is cut into 32 × 32 = 1024 patches of 1536 numbers each, multiplied by W<sub>patch</sub> into 1024 dims, then position is added.</p></li>
+<li data-t="Equals a convolution"><p>Cutting into patches and multiplying by one matrix equals a convolution whose kernel size and stride both equal the patch size. Verified by hand on a 4 × 4 toy image.</p></li>
+</ol>
+<figcaption><b>Figure B1.1</b> Patch embedding. Sizes follow this book's model (Qwen3-VL's ViT, 16-pixel patches); step 2 is a hand-computed toy example.</figcaption>
+</figure>
+<div class="box"><b class="h">Basic properties</b><ul>
+<li><b>Equivalent to a convolution</b>: implementations are usually just a Conv2d / Conv3d.</li>
+<li><b>Token count = (side / patch size)<sup>2</sup></b>: double the resolution and the token count quadruples, which is where the visual-token budget comes from (Chapter 7).</li>
+<li><b>Position must be added separately</b>: early ViTs learned a fixed-size position table; from Qwen2-VL on, 2D RoPE inside the ViT handles any resolution.</li>
+</ul></div>
+<p class="note">In the book: <a href="vlm.html#c5">Figure 5.1 steps 1–3</a>.</p>
+</section>
+
+<section class="ch" id="cp-vit" data-toc="B2|ViT vision encoder" data-tag="必会">
+<header><div class="chno">Appendix B2 <span class="badge must">Core</span></div>
+<h3 class="title">ViT: patches look at each other</h3></header>
+<p class="lead">The vision encoder is a stack of Transformer layers almost identical to the language model's, except there is no causal mask: every patch sees all patches.</p>
+<figure class="anim" data-fig="cpVit"><div class="stage"></div>
+<ol class="cap"><li data-t="Structure"><p>Visual tokens plus position pass through 24 layers of bidirectional self-attention and feed-forward layers, producing patch features of the same shape.</p></li></ol>
+<figcaption><b>Figure B2.1</b> ViT structure (the vision tower of this book's model).</figcaption>
+</figure>
+<div class="box"><b class="h">Basic properties</b><ul>
+<li><b>Bidirectional</b>: there is no “before and after”, so no causal mask is needed, and it cannot generate one token at a time like a language model.</li>
+<li><b>Hierarchical features</b>: shallow layers favor edges and texture, middle layers group by parts, and in deep layers every patch mixes in information from the whole image (the principal-component coloring of Figure 5.1); DeepStack exploits features from different layers (Chapter 8).</li>
+<li><b>Initialization matters</b>: vision towers are usually initialized from contrastive models such as CLIP / SigLIP (B5), already aligned with language.</li>
+</ul></div>
+<p class="note">In the book: <a href="vlm.html#c5">Figure 5.1 step 4</a>, <a href="vlm.html#c8">Chapter 8 window attention and DeepStack</a>.</p>
+</section>
+
+<section class="ch" id="cp-merger" data-toc="B3|Connector" data-tag="必会">
+<header><div class="chno">Appendix B3 <span class="badge must">Core</span></div>
+<h3 class="title">Connector: turning visual features into tokens the language model can read</h3></header>
+<p class="lead">The connector does two things: matches the width of the language model, and decides how many visual tokens the language model gets. The mainstream approach concatenates each 2 × 2 group of neighboring patches and passes them through an MLP.</p>
+<figure class="anim" data-fig="cpMerger"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Structure"><p>4 neighboring patches are concatenated into 4096 dims and a two-layer MLP maps them to 2048, exactly the language model's width.</p></li>
+<li data-t="Variants"><p>MLP projection, 2 × 2 merging, learnable queries, Q-Former: trade-offs between token count and detail.</p></li>
+</ol>
+<figcaption><b>Figure B3.1</b> The connector. Sizes follow this book's model (Qwen3-VL-2B).</figcaption>
+</figure>
+<div class="box"><b class="h">Basic properties</b><ul>
+<li><b>Sets the number of visual tokens</b>: more tokens mean more detail, but longer sequences and slower compute.</li>
+<li><b>The first part to be trained</b>: the alignment stage trains only the connector, with the vision tower and language model frozen (Chapter 9).</li>
+<li><b>Keeping spatial structure is better</b>: fixed 2 × 2 merging keeps each token's position, while learnable queries scramble positions (Figure 8.2).</li>
+</ul></div>
+<p class="note">In the book: <a href="vlm.html#c5">Figure 5.1 step 5</a>, <a href="vlm.html#c8">Figure 8.2 Qwen-VL's connector</a>.</p>
+</section>
+
+<section class="ch" id="cp-splice" data-toc="B4|Splicing visual tokens" data-tag="必会">
+<header><div class="chno">Appendix B4 <span class="badge must">Core</span></div>
+<h3 class="title">Splicing: how visual tokens go into the text sequence</h3></header>
+<p class="lead">Placeholders reserve the positions in the text; after lookup, those rows are replaced wholesale by the connector's output, and from then on the language model treats everything alike.</p>
+<figure class="anim" data-fig="cpSplice"><div class="stage"></div>
+<ol class="cap"><li data-t="Structure"><p>256 &lt;|image_pad|&gt; placeholders are replaced by 256 visual tokens, giving a sequence of 278 rows.</p></li></ol>
+<figcaption><b>Figure B4.1</b> Splicing visual tokens (real sequence length of this book's model).</figcaption>
+</figure>
+<div class="box"><b class="h">Basic properties</b><ul>
+<li><b>Visual tokens have no vocabulary ids</b>: ids only locate the positions to replace; the language model receives only vectors.</li>
+<li><b>Position uses three coordinates</b>: visual tokens carry (t, h, w), so the language model knows which tokens are vertical or horizontal neighbors (Chapter 7 M-RoPE).</li>
+<li><b>The other route is cross-attention</b>: instead of putting visual tokens in the sequence, insert image-reading layers into the language model (B6, Chapter 10).</li>
+</ul></div>
+<p class="note">In the book: <a href="vlm.html#c5">Figure 5.1 steps 6–8</a>.</p>
+</section>
+
+<section class="ch" id="cp-clip" data-toc="B5|Contrastive encoders" data-tag="必会">
+<header><div class="chno">Appendix B5 <span class="badge must">Core</span></div>
+<h3 class="title">Contrastive learning: how images and text enter the same space</h3></header>
+<p class="lead">CLIP and SigLIP each turn images and text into vectors with one encoder per modality, trained to pull matching image–text pairs together and push mismatched ones apart. The trained vision tower is often used to initialize a VLM.</p>
+<figure class="anim" data-fig="cpClip"><div class="stage"></div>
+<ol class="cap"><li data-t="Structure"><p>Images and texts are encoded and normalized separately; pairwise dot products give a similarity matrix whose diagonal holds the matching pairs.</p></li></ol>
+<figcaption><b>Figure B5.1</b> Structure of contrastive learning (the similarity matrix is illustrative).</figcaption>
+</figure>
+<div class="box"><b class="h">Basic properties</b><ul>
+<li><b>Shared space</b>: images and text can be compared directly, which is what zero-shot classification and image–text retrieval rely on.</li>
+<li><b>Bigger batches are better</b>: each sample's “negatives” come from the other samples in the batch; SigLIP replaces softmax with a per-cell sigmoid, making large batches easier (Chapter 6).</li>
+<li><b>Good at “what”, weak on detail</b>: the contrastive objective only requires an overall match, so details such as counting, text and spatial relations must come from later VLM training.</li>
+</ul></div>
+<p class="note">In the book: <a href="vlm.html#c6">Chapter 6</a>.</p>
+</section>
+
+<section class="ch" id="cp-cross" data-toc="B6|Cross-attention" data-tag="必会">
+<header><div class="chno">Appendix B6 <span class="badge must">Core</span></div>
+<h3 class="title">Cross-attention: one side asks, the other answers</h3></header>
+<p class="lead">The same formula as self-attention, except the queries come from one side and the keys and values from the other. The number of output rows is set by the queries, so the sequence does not get longer.</p>
+<figure class="anim" data-fig="cpCross"><div class="stage"></div>
+<ol class="cap"><li data-t="Structure"><p>Side A's N<sub>q</sub> query rows read side B's N<sub>kv</sub> key-value rows and output N<sub>q</sub> rows.</p></li></ol>
+<figcaption><b>Figure B6.1</b> Structure of cross-attention.</figcaption>
+</figure>
+<div class="box"><b class="h">Basic properties</b><ul>
+<li><b>Output length = query length</b>: any number of inputs can be compressed into a fixed number of outputs (Qwen-VL's 256 queries, Figure 8.2).</li>
+<li><b>Takes no sequence length</b>: Flamingo and Llama 3.2 Vision read images this way, so visual information never enters the language model's sequence; the cost is inserting new layers into the language model.</li>
+<li><b>The side being read can be cached</b>: keys and values depend only on side B, so if B does not change they are computed once (in video generation the DiT reads text, whose K and V are the same at every step).</li>
+</ul></div>
+<p class="note">In the book: <a href="vlm.html#c8">Figure 8.2</a>, <a href="vlm.html#c10">Chapter 10 other routes</a>, VideoGen Notes <a href="videogen.html#c4">Chapter 4</a>.</p>
+</section>

@@ -1,0 +1,124 @@
+<section class="ch" id="c13" data-toc="13|GRPO & verifiable rewards" data-tag="必会">
+<header><div class="chno">Chapter 13 <span class="badge must">Core</span></div>
+<h3 class="title">Without a value model, who decides what is “better than expected”?</h3></header>
+<p class="lead">GRPO (DeepSeekMath, 2024) samples a group of answers for the same question and uses the group's mean and standard deviation as the baseline. It drops the value model, which is as large as the policy, at the cost of generating several answers per question. DeepSeek-R1 used it with rule-based rewards to train long chains of thought.</p>
+
+<figure class="anim" data-fig="grpo"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Groups"><p>Same question, two photos, 8 samples each. The model almost never errs on the cat photo: all 8 are 「喵」 (meow). The dog photo gives 5× 「汪」 (woof), 2× 「呜」 (whimper) and 1× 「不」 (no).</p></li>
+<li data-t="Group normalization"><p>A = (r − μ)/σ. Dog: μ = 0.625, σ = 0.484, right +0.775, wrong −1.291. Cat: all right, σ = 0, A all 0; this group contributes nothing to the gradient.</p></li>
+<li data-t="Broadcast"><p>An answer's advantage is copied to each of its tokens (including the end token). This is the key difference from PPO: PPO's value model gives each token its own advantage, while in GRPO all tokens of an answer share one A, even across the thousands of tokens of a reasoning model.</p></li>
+<li data-t="Loss"><p>Ratio and clipping as in PPO, plus a KL term added directly to the loss (the k3 estimator, always non-negative). On the first update ρ = 1 and ΣA = 0 within the group, so the loss value is 0, but the gradient is not.</p></li>
+<li data-t="Dead groups"><p>When a whole group gets the same reward there is no gradient. With success probability p near 0 or 1, such groups dominate: the cat photo has a 98.5% chance of an all-right group, the dog only 1.37%. Late in training most questions look like the cat, so they must be filtered or resampled.</p></li>
+</ol>
+<figcaption><b>Figure 13.1</b> GRPO's group-relative advantage. Starting probabilities are Qwen3-VL-2B's real outputs on the two photos; sampling is stratified for reproducibility.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>GRPO loss, grouped by question</summary>
+<div class="in">
+<p>reward has shape [questions, group size]; logp, old_logp and mask have an extra time dim. This keeps the original per-answer averaging and omits the KL term.</p>
+<pre tabindex="0"><code>r = reward.float()
+center = r - r.mean(dim=1, keepdim=True)
+std = sqrt((center**2).mean(dim=1, keepdim=True))
+A = (center / (std + 1e-8)).detach()[..., None]
+ratio = exp(logp - old_logp.detach())
+gain = minimum(ratio * A, clamp(ratio, 0.8, 1.2) * A)
+length = mask.sum(dim=-1)
+per_answer = (gain * mask).sum(dim=-1) / length.clamp_min(1)
+loss = -per_answer[length &gt; 0].mean()</code></pre>
+<p class="check"><b>Check</b>Assume at least one non-empty answer in the batch. With 5 right and 3 wrong, the advantages are about +0.775 and −1.291. When a whole group ties, the policy term is zero.</p>
+</div>
+</details>
+
+<p>The original GRPO loss averages “within each answer, then within the group”, and this seemingly natural choice introduces a length bias. Several 2025 works changed the normalization, the sampling strategy and the granularity of clipping. The figure puts them on the same data; click to compare.</p>
+
+<figure class="anim" data-fig="grpoVar"><div class="stage"></div>
+<ol class="cap">
+<li data-t="GRPO"><p>Each answer gets the same total weight, so each token of a long answer weighs less: 1/4 for the short one, 1/16 for the long one.</p></li>
+<li data-t="Dr. GRPO"><p>Divide by a fixed constant so every token weighs the same; drop the division by the standard deviation.</p></li>
+<li data-t="DAPO"><p>Average over all tokens in the batch; plus clip-higher, dynamic sampling and an overlong penalty.</p></li>
+<li data-t="GSPO"><p>Ratio and clipping are both computed per whole answer.</p></li>
+</ol>
+<figcaption><b>Figure 13.2</b> How GRPO and three refinements differ in loss normalization and clipping. Both answers are right, with lengths 2 and 8 (illustrative).</figcaption>
+</figure>
+
+<div class="box"><b class="h">Curves to watch during training</b>
+<ul>
+<li><b>Reward and held-out accuracy</b>: if reward rises but held-out accuracy does not, audit the top-scoring samples first and look for grader loopholes (e.g., plain string matching, allowing several answers).</li>
+<li><b>Entropy</b>: a fast drop means exploration is disappearing (the curve in Figure 11.1); mitigate with clip-higher, a higher temperature or an entropy bonus.</li>
+<li><b>Answer length</b>: in reasoning tasks length usually grows during training; if accuracy does not rise with it, check for length bias (Figure 13.2).</li>
+<li><b>Train vs inference probability gap</b>: sampling uses an inference engine such as vLLM and training uses different kernels, so the same token's log-probability can differ. Monitor π<sub>train</sub>/π<sub>rollout</sub> and apply an importance-sampling correction if needed.</li>
+<li><b>pass@k</b>: RL often raises pass@1 but lowers pass@k at large k, which suggests it redistributes probability within existing abilities rather than learning new solutions.</li>
+</ul></div>
+
+<p>RL training goes wrong more easily than pre-training, and the training reward itself cannot be fully trusted. The figure collects the most common cases: reward, entropy, length and held-out accuracy must be read together.</p>
+
+<figure class="anim" data-fig="rlDiag"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Normal"><p>Reward rises steadily, entropy falls slowly without reaching zero, answer length grows gradually, held-out accuracy tracks the reward.</p></li>
+<li data-t="Entropy collapse"><p>Entropy approaches 0 quickly and the reward saturates early at a low level.</p></li>
+<li data-t="Reward hacking"><p>Training reward climbs to near full marks while held-out accuracy falls, and the output's form changes abruptly.</p></li>
+<li data-t="Length explosion"><p>Answer length hits the limit, and truncation drags reward and accuracy down.</p></li>
+<li data-t="Collapse"><p>After some step the reward plunges, entropy spikes and length hits the ceiling.</p></li>
+<li data-t="No learning"><p>Reward stays flat for a long time: questions too hard or too easy, whole groups tie, no gradient.</p></li>
+</ol>
+<figcaption><b>Figure 13.3</b> GRPO training curves: normal and common anomalies. Curves are synthesized from typical shapes and illustrative only; the gray dashed line is the normal curve.</figcaption>
+</figure>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Why can GRPO drop the value model? What does it cost?</dt><dd>Multiple answers to the same question provide “this question's average level”, exactly what a baseline needs. The cost is generating G answers per question (commonly 8–64), and generation already dominates RL time; per-token value estimates are also lost, so all tokens of an answer share one advantage.</dd>
+<dt>What was DeepSeek-R1-Zero's reward?</dt><dd>Rules only: answer correctness (checking math answers, running code tests) and format (reasoning inside designated tags). No neural reward model, precisely to avoid reward hacking.</dd>
+<dt>What is entropy collapse and how is it mitigated?</dt><dd>The policy quickly becomes very certain, sampled answers are nearly identical, there is no variation within a group, and learning stalls. Mitigations: DAPO's clip-higher loosens the upper bound so low-probability tokens can rise; a higher sampling temperature; updating only high-entropy “forking” tokens.</dd>
+<dt>Does GRPO still need KL?</dt><dd>The original GRPO has it; DAPO and Dr. GRPO drop it for reasoning tasks with verifiable rewards, because a grader cannot be “fooled” and long chains of thought need to move far from the initial model anyway. With a neural reward model it is still advisable to keep it.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c14" data-toc="14|DPO & preference optimization" data-tag="必会">
+<header><div class="chno">Chapter 14 <span class="badge must">Core</span></div>
+<h3 class="title">With only “A is better than B” data, can we skip training a reward model?</h3></header>
+<p class="lead">Whether an explanation is clear or a tone is appropriate is hard to write as a grading program; only humans can compare. Classic RLHF first fits a reward model and then runs PPO; DPO (2023) showed the two steps can be merged into one classification loss that needs only the policy and a frozen reference model.</p>
+
+<figure class="anim" data-fig="dpo"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Preference pair"><p>For the same dog photo, an annotator prefers 「汪」 (woof) over 「呜」 (whimper). The top row is classic two-stage RLHF; the bottom row is DPO.</p></li>
+<li data-t="Reward model"><p>The classic approach trains a reward model first: P(chosen wins) = σ(r<sub>w</sub> − r<sub>l</sub>) (the Bradley–Terry model), minimizing −log σ(r<sub>w</sub> − r<sub>l</sub>). Only the score difference matters.</p></li>
+<li data-t="Implicit reward"><p>DPO uses β·log(π<sub>θ</sub>/π<sub>ref</sub>) as the reward and plugs it into the same loss: L = −log σ(β·Δ), where Δ is the difference between the chosen and rejected log-ratios. At the start π<sub>θ</sub> = π<sub>ref</sub>, Δ = 0, and the loss is ln 2 = 0.693.</p></li>
+<li data-t="Gradient"><p>The softmax denominator cancels in Δ, so the gradient acts only on the 「汪」 and 「呜」 logits, with size β·σ(−βΔ). σ(−βΔ) measures how wrongly the model still ranks this pair; once ranked correctly, the gradient shrinks automatically.</p></li>
+<li data-t="Many steps"><p>40 iterations on the real initial logits. Switch β to compare: the larger β, the more the same log-ratio difference lowers the loss, so the policy need not move far from the reference.</p></li>
+</ol>
+<figcaption><b>Figure 14.1</b> DPO on a single preference pair. The initial distribution is Qwen3-VL-2B's real output; the iterations are computed live in the browser.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>A preference pair as a DPO loss</summary>
+<div class="in">
+<p>For the same prompt x, compute the sequence log-probabilities of the preferred answer win and the rejected answer lose. Only answer positions are summed.</p>
+<pre tabindex="0"><code>def log_ratio(y):
+    chosen = token_logp(policy, x, y).sum()
+    base = token_logp(reference, x, y).sum().detach()
+    return chosen - base
+
+margin = log_ratio(win) - log_ratio(lose)
+loss = -logsigmoid(beta * margin)</code></pre>
+<p class="check"><b>Check</b>When policy and reference are identical, margin = 0 and the loss is ln 2 ≈ 0.693. Swapping win and lose should flip the sign of margin.</p>
+</div>
+</details>
+
+<p>Real answers have many tokens, and log π(y) is the sum of the tokens' log-probabilities. Then Δ can grow in two ways: the chosen answer's probability rises, or the rejected one's falls faster. In practice both often <b>fall together</b>, the rejected one just faster, with probability moving to some third answer. This is the most frequently probed DPO phenomenon.</p>
+
+<table class="t">
+<tr><th>Variant</th><th>What changed</th><th>Motivation</th></tr>
+<tr><td>IPO (2023)</td><td>Replace −log σ with a squared loss pulling βΔ toward a fixed value</td><td>When preferences are near-certain, DPO pushes Δ to infinity and overfits</td></tr>
+<tr><td>KTO (2024)</td><td>No pairs needed; label single answers “good / bad”</td><td>Pairwise labels are expensive; prospect theory weighs losses and gains asymmetrically</td></tr>
+<tr><td>SimPO (2024)</td><td>Drop the reference model; use length-normalized mean log-probability as the reward, plus a margin</td><td>Saves memory; reduces length bias</td></tr>
+<tr><td>ORPO (2024)</td><td>SFT loss plus an odds-ratio penalty, in one step</td><td>Skips the separate SFT stage and the reference model</td></tr>
+<tr><td>Online / iterative DPO</td><td>Generate new answers with the current policy, label preferences with a reward model or humans</td><td>Offline data mismatches the current policy's distribution</td></tr>
+</table>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>If the DPO loss falls, must the chosen answer's probability rise?</dt><dd>No. The loss only looks at Δ, the difference of the two log-ratios. With many tokens the chosen and rejected log-probabilities often fall together. Mitigations: add an SFT term on the chosen answer (e.g., RPO), or use online data.</dd>
+<dt>DPO or PPO-RLHF?</dt><dd>DPO is simple, stable and memory-light, suited to alignment with existing preference data; but it is offline and cannot learn answers outside the data. PPO or GRPO explore online with a higher ceiling, suited to reasoning tasks with reliable rewards, at much higher engineering complexity. In practice DPO often comes first, then online RL.</dd>
+<dt>How should β be understood?</dt><dd>β is the strength of the KL constraint: DPO is derived from the optimum of “maximize reward − β·KL(π‖π<sub>ref</sub>)”. Small β allows moving further from the reference; large β is more conservative. Around 0.1 is common.</dd>
+</dl></div></details>
+</section>

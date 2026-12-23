@@ -382,13 +382,43 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 .rlt{display:grid;grid-template-columns:12px 1fr 46px 20px 66px;gap:3px 6px;font-size:12.5px;align-items:center}
 .rlt .hd{font:600 11px var(--sans);color:var(--dim)}
 .gpb{display:inline-flex;align-items:center;justify-content:center;height:20px;border-radius:3px;color:#fff;font:600 11px var(--sans)}
+
+/* ---------- 版本号、语言切换、更新看板 ---------- */
+.top .ver{margin-left:-8px;padding:1px 7px;border:1px solid var(--line2);border-radius:10px;font:600 11.5px var(--mono);color:var(--accent);text-decoration:none;background:var(--card);flex:none}
+.top .ver:hover{border-color:var(--accent)}
+.top .books a.lang{font-weight:600;color:var(--accent)}
+.board{max-width:880px;margin:6px 0 34px;border:1px solid var(--line2);border-radius:8px;background:var(--card);padding:14px 20px 12px}
+.board-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.board-t{font:700 17px var(--serif)}
+.board-v{font:700 15px var(--mono);color:var(--accent)}
+.board-d{font-size:13px;color:var(--dim)}
+.board-head a{margin-left:auto;font-size:13px;text-decoration:none}
+.board-list{list-style:none;margin:0;padding:0}
+.board-list>li{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.board-list>li:last-child{border-bottom:0}
+.board .bv b{display:block;font:700 13.5px var(--mono);color:var(--sub)}
+.board .bv span{font-size:12px;color:var(--dim)}
+.board li.cur .bv b{color:var(--accent)}
+.board-list ul{margin:0;padding-left:18px;font-size:14px;line-height:1.7;color:var(--sub)}
+.board li.cur ul{color:var(--ink)}
+.board-more{border-top:1px dashed var(--line);padding-top:6px}
+.board-more summary{cursor:pointer;font-size:13px;color:var(--dim);list-style:none}
+.board-more summary::before{content:"+ "}
+.board-more[open] summary::before{content:"− "}
+@media(max-width:600px){.board-list>li{grid-template-columns:1fr;gap:2px}}
+
+/* ---------- 英文版 ---------- */
+html[lang=en]{--serif:Georgia,"Times New Roman","Noto Serif SC",serif;--sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,"Noto Sans SC","Microsoft YaHei",sans-serif}
+html[lang=en] body{font-size:15.5px;line-height:1.7}
+html[lang=en] details.qa dt::before{content:"Q\00a0\00a0"}
+html[lang=en] .partHead .pn,html[lang=en] .toc .part,html[lang=en] .cover .eyebrow{letter-spacing:.08em}
 </style>
 </head>
 <body>
 <div class="top">
   <button class="menu" aria-label="目录">☰</button>
-  <a class="brand" href="#top">大模型<b>主线</b>讲义</a>
-  <nav class="books"><a href="index.html">语言模型</a><a href="vlm.html">视觉语言模型</a><a href="rl.html">强化学习</a><a href="agent.html">Agent</a><a href="improve.html">改进算法</a><a class="on" href="#top">Infra</a><a href="components.html">组件图鉴</a><a href="lab.html">试验台</a><span class="sep"></span><a href="vla.html">VLA</a><a href="videogen.html">VideoGen</a></nav>
+  <a class="brand" href="#top">大模型<b>主线</b>讲义</a><a class="ver" href="index.html#updates" title="版本 2.0 · 2026-12-23 更新 · 查看更新看板">v2.0</a>
+  <nav class="books"><a href="index.html">语言模型</a><a href="vlm.html">视觉语言模型</a><a href="rl.html">强化学习</a><a href="agent.html">Agent</a><a href="improve.html">改进算法</a><a class="on" href="#top">Infra</a><a href="components.html">组件图鉴</a><a href="lab.html">试验台</a><span class="sep"></span><a href="vla.html">VLA</a><a href="videogen.html">VideoGen</a><span class="sep"></span><a class="lang" href="en/infra.html" hreflang="en" title="English version" onclick="this.href=this.href.split('#')[0]+location.hash">EN</a></nav>
 </div>
 <div class="layout" id="top">
 <aside class="toc">
@@ -837,7 +867,7 @@ for m in [1, 8, 16]:
 
 </main>
 </div>
-<script>window.__DATA__={"t":{},"img":{},"n":{}};window.__SITE__={"repo": "https://github.com/Tttt0831/llm-interview-notes"};</script>
+<script>window.__DATA__={"t":{},"img":{},"n":{}};window.__SITE__={"repo": "https://github.com/Tttt0831/llm-interview-notes", "lang": "zh"};</script>
 <script>'use strict';
 /* ========== 基础工具 ========== */
 const $ = (s, r = document) => r.querySelector(s);
@@ -3088,7 +3118,7 @@ FIG.rag = (st, fig) => {
   const qname = ['用户原话', '模型改写后', '换种说法'];
   const E = new Float32Array(R.dvec.flat());
   const bg = s => { s = s.replace(/[\s，。、；：？！（）“”]/g, ''); return Array.from({ length: s.length - 1 }, (_, i) => s.slice(i, i + 2)); };
-  const DB = D.map(d => bg(d.t)), avg = DB.reduce((a, d) => a + d.length, 0) / N;
+  const DB = D.map(d => bg(d.t_zh || d.t)), avg = DB.reduce((a, d) => a + d.length, 0) / N;
   const bm25 = q => { const qs = [...new Set(bg(q))]; return DB.map(d => qs.reduce((s, t) => { const n = DB.filter(x => x.includes(t)).length, f = d.filter(x => x === t).length; if (!f) return s; return s + Math.log((N - n + .5) / (n + .5) + 1) * f * 2.5 / (f + 1.5 * (.25 + .75 * d.length / avg)); }, 0)); };
   const rank = (v, keepZero) => { const r = Array(N).fill(null); v.map((x, i) => [x, i]).filter(x => keepZero || x[0] > 0).sort((a, b) => b[0] - a[0]).forEach(([, i], k) => r[i] = k + 1); return r; };
   let qi = 0;
@@ -3096,13 +3126,13 @@ FIG.rag = (st, fig) => {
   const head = h('div', { class: 'fhead' }, seg(qname, i => { qi = i; render(); fig.go(fig.k); }), h('span', { class: 'note' }, '向量、余弦相似度均为本机 bge-small-zh-v1.5 的真实计算；词项检索与融合在浏览器里实时计算'));
   st.append(head, body);
   function render() {
-    const q = R.queries[QS[qi]], sim = q.sim, bm = bm25(q.q), rd = rank(sim, true), rb = rank(bm), rrf = rd.map((r, i) => 1 / (60 + r) + (rb[i] ? 1 / (60 + rb[i]) : 0)), rr = rank(rrf, true);
+    const q = R.queries[QS[qi]], sim = q.sim, bm = bm25(q.q_zh || q.q), rd = rank(sim, true), rb = rank(bm), rrf = rd.map((r, i) => 1 / (60 + r) + (rb[i] ? 1 / (60 + rb[i]) : 0)), rr = rank(rrf, true);
     const best = sim.indexOf(Math.max(...sim)), vi = D.findIndex(d => d.k === '疫苗');
     const RH = 17, keys = D.map(d => d.k);
     const sc = (v, f, r, mx) => ({ rows: v.map((x, i) => ({ t: f(x) + (r && r[i] ? ` #${r[i]}` : ''), fill: css(seqc(Math.max(0, Math.min(1, mx(x))) * .8)), dark: mx(x) > .7, b: r && r[i] === 1 })) });
     body.innerHTML = '';
     const rowA = h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0' } },
-      h('div', { class: 'citem' }, h('div', { class: 'cn' }, '知识库 8 段'), tokCube(D.map(d => d.t.slice(0, 9) + '…'), { w: 150, rh: RH, lrows: keys, fill: '#fbfaf7' })),
+      h('div', { class: 'citem' }, h('div', { class: 'cn' }, '知识库 8 段'), tokCube(D.map(d => d.t.slice(0, d.t_zh ? 20 : 9) + '…'), { w: 150, rh: RH, lrows: keys, fill: '#fbfaf7' })),
       link('bge 编码器', '4 层 BERT · 取 [CLS]', { kind: 'enc', stack: true }),
       cubeItem('文档向量 [8, 512]', { w: 110, hgt: N * RH, d: 12, tex: texURL(E, N, 512, { maxC: 128 }), dims: { w: '512' } }, '每行模长 = 1'),
       at('2', null, link('余弦 = 点积', '', { kind: 'attn' })),
@@ -3127,7 +3157,7 @@ FIG.rag = (st, fig) => {
         h('span', { class: 'note', style: { maxWidth: '260px' } }, '先把一对算完整，再对 8 段各做一次。实际库有百万段时用近似最近邻（HNSW、IVF）只算一小部分。'))));
     }
     ins.append(at('3-3', null, h('span', { class: 'note', style: { maxWidth: '900px' } }, qi === 0 ? `用户原话的第 1 名是「${D[best].k}」（${fmt(sim[best], 3)}），真正回答「第二针」的「疫苗」段排第 ${rd[vi]}（${fmt(sim[vi], 3)}）。两段都在讲疫苗时间，向量很接近。所以要取前 k 段而不是只取 1 段，或者再用重排模型细看。切到「模型改写后」看去掉品种名、换成「接种时间表」的效果。` : qi === 1 ? `改写后「疫苗」段排第 ${rd[vi]}（${fmt(sim[vi], 3)}）。这就是图 15.1 里模型自己写的查询：把口语问题改写成文档的说法，往往比换检索模型更有效。` : `「小狗」「打针」「隔」在文档里都没有原词，稠密检索仍把「疫苗」排第 ${rd[vi]}：编码器学过「小狗≈幼犬」「打针≈接种」。`)));
-    const bmTop = rb.indexOf(1), bmRows = (() => { if (bmTop < 0) return []; const qs = [...new Set(bg(q.q))], d = DB[bmTop];
+    const bmTop = rb.indexOf(1), bmRows = (() => { if (bmTop < 0) return []; const qs = [...new Set(bg(q.q_zh || q.q))], d = DB[bmTop];
       return qs.map(t => { const nn = DB.filter(x => x.includes(t)).length, f = d.filter(x => x === t).length; if (!f) return null; const idf = Math.log((N - nn + .5) / (nn + .5) + 1), tf = f * 2.5 / (f + 1.5 * (.25 + .75 * d.length / avg)); return { t, nn, f, idf, tf, s: idf * tf }; }).filter(Boolean).sort((x, y) => y.s - x.s); })();
     ins.append(at('4-4', null, h('div', { class: 'vstack', style: { gap: '6px' } },
       h('span', { class: 'big-eq', style: { fontSize: '13px' }, html: 'BM25(q, d) = Σ<sub>词 t</sub> IDF(t) · f·(k<sub>1</sub> + 1) / (f + k<sub>1</sub>·(1 − b + b·|d| / 平均长度))　　IDF(t) = ln((N − n + 0.5) / (n + 0.5) + 1)　　k<sub>1</sub> = 1.5，b = 0.75' }),
@@ -4714,6 +4744,10 @@ FIG.agentDiag = (st, fig) => {
 const cpRow = (...kids) => h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0' } }, ...kids);
 const cpPlus = t => h('span', { class: 'big-eq', style: { margin: '0 6px', fontSize: '14px' } }, t);
 const cpSeed = s => { const r = RL.rng(s); return () => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r()); };
+// 英文版：词向量例子的中文词保留（它们是数据的键），显示时附英文释义
+const cpEN = (window.__SITE__ || {}).lang === 'en';
+const cpGL = { 国王: 'king', 女王: 'queen', 王子: 'prince', 公主: 'princess', 男人: 'man', 女人: 'woman', 男孩: 'boy', 女孩: 'girl', 父亲: 'father', 母亲: 'mother', 儿子: 'son', 女儿: 'daughter', 丈夫: 'husband', 妻子: 'wife', 哥哥: 'big bro', 姐姐: 'big sis', 弟弟: 'little bro', 妹妹: 'little sis', 爷爷: 'grandpa', 奶奶: 'grandma', 叔叔: 'uncle', 阿姨: 'aunt', 演员: 'actor', 女演员: 'actress', 先生: 'mister', 女士: 'madam', 北京: 'Beijing', 中国: 'China', 东京: 'Tokyo', 日本: 'Japan', 巴黎: 'Paris', 法国: 'France', 伦敦: 'London', 英国: 'UK', 柏林: 'Berlin', 德国: 'Germany', 首尔: 'Seoul', 韩国: 'Korea', 猫: 'cat', 狗: 'dog', 小猫: 'kitten', 小狗: 'puppy', 喵: 'meow', 汪: 'woof', 牛: 'cow', 小牛: 'calf', 羊: 'sheep', 小羊: 'lamb', 鸡: 'chicken', 小鸡: 'chick', 走: 'walk', 走了: 'walked', 跑: 'run', 跑了: 'ran', 吃: 'eat', 吃了: 'ate', 大: 'big', 更大: 'bigger', 小: 'small', 更小: 'smaller', 好: 'good', 更好: 'better', 冷: 'cold', 热: 'hot', 白天: 'day', 黑夜: 'night', 春天: 'spring', 夏天: 'summer', 医生: 'doctor', 护士: 'nurse', 老师: 'teacher', 学生: 'student' };
+const cpW = w => cpEN && cpGL[w] ? `${w} ${cpGL[w]}` : w;
 const cpMat = (M, f = 2, o = {}) => cube({ w: o.w || M[0].length * (o.cw || 34), hgt: M.length * 16, d: 8, rows: M.map(r => ({ t: r.map(x => typeof x === 'string' ? x : fmt(x, f)).join('  '), fill: o.fill || '#eef1f5' })), dims: o.dims || {} });
 
 /* A1 分词器 */
@@ -4743,23 +4777,23 @@ FIG.cpEmbed = (st, fig) => {
     ipNote('查表就是 one-hot 向量乘矩阵，只是不必真的做乘法。E 和其他权重一起训练，本模型有 151,936 × 2048 ≈ 3.1 亿个参数，还和输出头共用同一个矩阵（A8）。训练前它是随机数；训练后，意思相近的词会落在相近的方向上，下面几步看这个性质。'))));
   {
     const box = h('div'), keys = Object.keys(Wd.neigh);
-    const draw = i => { const w = keys[i]; box.innerHTML = ''; box.append(barRows(Wd.neigh[w].map(([t, s]) => ({ t, v: s, c: '#4f7fd9' })), { f: v => fmt(v, 3), lw: 60, bw: 260, max: 1 })); };
+    const draw = i => { const w = keys[i]; box.innerHTML = ''; box.append(barRows(Wd.neigh[w].map(([t, s]) => ({ t: cpW(t), v: s, c: '#4f7fd9' })), { f: v => fmt(v, 3), lw: cpEN ? 110 : 60, bw: cpEN ? 210 : 260, max: 1 })); };
     draw(0);
     ins.append(at('1-1', null, h('div', { class: 'calc', style: { gap: '24px', flexWrap: 'nowrap', alignItems: 'flex-start' } },
-      h('div', { class: 'vstack', style: { gap: '6px' } }, h('div', { class: 'calc', style: { gap: '8px' } }, h('span', { class: 'lbl' }, '和谁最像（余弦相似度）'), seg(keys, draw, 0)), box),
+      h('div', { class: 'vstack', style: { gap: '6px' } }, h('div', { class: 'calc', style: { gap: '8px' } }, h('span', { class: 'lbl' }, '和谁最像（余弦相似度）'), seg(keys.map(cpW), draw, 0)), box),
       ipNote('余弦 = 两个单位向量的点积，越接近 1 方向越一致。「猫」最近的是「喵」「小猫」，其次是「狗」：同一类事物聚在一起。这些是 bge-small-zh 对单个词编码后的真实向量（本书的 Qwen 模型没有保存完整词表），性质相同。', '360px'))));
   }
   {
     const box = h('div'), T_ = Wd.tests;
     const draw = i => {
       const t = T_[i], hit = t.res[0][0] === t.t;
-      const v = (w, s) => h('div', { class: 'citem' }, h('div', { class: 'cn' }, `${s}${w}`), vslab(wv(w), { w: 120, hgt: 14, maxC: 96, scale: .2 }));
+      const v = (w, s) => h('div', { class: 'citem' }, h('div', { class: 'cn' }, `${s}${cpW(w)}`), vslab(wv(w), { w: 120, hgt: 14, maxC: 96, scale: .2 }));
       box.innerHTML = '';
       box.append(h('div', { class: 'vstack', style: { gap: '8px' } },
-        h('div', { class: 'calc', style: { gap: '4px', flexWrap: 'nowrap' } }, v(t.a, ''), cpPlus('−'), v(t.b, ''), cpPlus('+'), v(t.c, ''), cpPlus('≈'), h('span', { class: 'tok', style: { fontSize: '14px', background: hit ? '#e6f2e7' : '#fbe9e9' } }, `${t.res[0][0]}　${hit ? '✓' : '✗（期望「' + t.t + '」）'}`)),
-        barRows(t.res.map(([w, s]) => ({ t: w, v: s, c: w === t.t ? '#2b8a3e' : '#b9c2cb', hi: w === t.t })), { f: v => fmt(v, 3), lw: 70, bw: 260, max: 1 })));
+        h('div', { class: 'calc', style: { gap: '4px', flexWrap: 'nowrap' } }, v(t.a, ''), cpPlus('−'), v(t.b, ''), cpPlus('+'), v(t.c, ''), cpPlus('≈'), h('span', { class: 'tok', style: { fontSize: '14px', background: hit ? '#e6f2e7' : '#fbe9e9' } }, `${cpW(t.res[0][0])}　${hit ? '✓' : '✗（期望「' + cpW(t.t) + '」）'}`)),
+        barRows(t.res.map(([w, s]) => ({ t: cpW(w), v: s, c: w === t.t ? '#2b8a3e' : '#b9c2cb', hi: w === t.t })), { f: v => fmt(v, 3), lw: cpEN ? 120 : 70, bw: cpEN ? 210 : 260, max: 1 })));
     };
-    const names = T_.map(t => `${t.a}−${t.b}+${t.c}`);
+    const names = T_.map(t => cpEN ? `${t.a}−${t.b}+${t.c}  (${cpGL[t.a]} − ${cpGL[t.b]} + ${cpGL[t.c]})` : `${t.a}−${t.b}+${t.c}`);
     const sel = h('select', { style: { font: '13px var(--sans)', padding: '3px 6px' }, onchange: e => draw(+e.target.value) }, ...names.map((n, i) => h('option', { value: i }, n)));
     draw(0);
     const hit = T_.filter(t => t.res[0][0] === t.t).length;
@@ -4769,15 +4803,27 @@ FIG.cpEmbed = (st, fig) => {
   }
   {
     const P = Wd.pca, all = P.flatMap(p => [p.pm, p.pf]), xs = all.map(a => a[0]), ys = all.map(a => a[1]);
-    const W = 420, H = 260, pad = 30, x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    const X = x => pad + (x - x0) / (x1 - x0) * (W - 2 * pad), Y = y => H - pad - (y - y0) / (y1 - y0) * (H - 2 * pad);
+    const W = cpEN ? 520 : 420, H = 260, pad = 30, x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const X = x => (cpEN ? 110 : pad) + (x - x0) / (x1 - x0) * (W - 2 * pad - (cpEN ? 160 : 0)), Y = y => H - pad - (y - y0) / (y1 - y0) * (H - 2 * pad);
     const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', W); svg.setAttribute('height', H);
     const add = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.append(e); return e; };
     svg.innerHTML = '<defs><marker id="cpah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c26a12"/></marker></defs>';
     add('rect', { x: 0, y: 0, width: W, height: H, fill: '#fbfaf7', stroke: '#e4e1d8' });
     P.forEach(p => { add('line', { x1: X(p.pm[0]), y1: Y(p.pm[1]), x2: X(p.pf[0]), y2: Y(p.pf[1]), stroke: '#c26a12', 'stroke-width': 1.6, 'marker-end': 'url(#cpah)', 'stroke-opacity': .75 });
       add('circle', { cx: X(p.pm[0]), cy: Y(p.pm[1]), r: 3.5, fill: '#2f62a8' }); add('circle', { cx: X(p.pf[0]), cy: Y(p.pf[1]), r: 3.5, fill: '#c0392b' });
-      add('text', { x: X(p.pm[0]) + 5, y: Y(p.pm[1]) - 5, 'font-size': 12, fill: '#2f62a8' }, p.m); add('text', { x: X(p.pf[0]) + 5, y: Y(p.pf[1]) - 5, 'font-size': 12, fill: '#c0392b' }, p.f); });
+      if (!cpEN) { add('text', { x: X(p.pm[0]) + 5, y: Y(p.pm[1]) - 5, 'font-size': 12, fill: '#2f62a8' }, p.m); add('text', { x: X(p.pf[0]) + 5, y: Y(p.pf[1]) - 5, 'font-size': 12, fill: '#c0392b' }, p.f); } });
+    if (cpEN) {   // 英文标签更长：每个标签试四个位置，取第一个不和已放标签、点重叠的
+      const boxes = P.flatMap(p => [p.pm, p.pf].map(a => [X(a[0]) - 4, Y(a[1]) - 4, X(a[0]) + 4, Y(a[1]) + 4]));
+      const est = t => [...t].reduce((s, c) => s + (c.charCodeAt(0) > 255 ? 12 : 6.6), 0);
+      const lab = (a, txt, fill, left) => {
+        const x = X(a[0]), y = Y(a[1]), w = est(txt), R = [5, -5], L = [-5 - w, -5], RB = [5, 15], LB = [-5 - w, 15];
+        const cands = left ? [L, R, LB, RB] : [R, L, RB, LB], box = ([dx, dy]) => [x + dx, y + dy - 11, x + dx + w, y + dy + 2];
+        const ok = c => { const b = box(c); return b[0] > 2 && b[2] < W - 2 && !boxes.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]); };
+        const c = cands.find(ok) || cands[0]; boxes.push(box(c));
+        add('text', { x: x + c[0], y: y + c[1], 'font-size': 12, fill }, txt);
+      };
+      P.forEach(p => { lab(p.pf, cpW(p.f), '#c0392b', true); lab(p.pm, cpW(p.m), '#2f62a8', false); });
+    }
     ins.append(at('3-3', null, h('div', { class: 'calc', style: { gap: '24px', flexWrap: 'nowrap', alignItems: 'flex-start' } }, svg,
       ipNote('把 8 对「男—女」词的 512 维向量用主成分分析投到二维（真实计算）。箭头从男性词指向对应的女性词，大多朝同一个方向（向左）、长度相近：这就是上一步类比能成立的原因。「a − b + c」等于把 c 沿着「b → a」的那条箭头平移。', '340px'))));
   }
@@ -4937,7 +4983,7 @@ FIG.cpMlp = (st, fig) => {
     const xs = [...Array(81).keys()].map(i => -4 + i * .1), sg = z => 1 / (1 + Math.exp(-z));
     const gelu = z => .5 * z * (1 + Math.tanh(Math.sqrt(2 / Math.PI) * (z + .044715 * z ** 3)));
     ins.append(at('1-1', null, h('div', { class: 'calc', style: { gap: '24px', flexWrap: 'nowrap', alignItems: 'flex-start' } },
-      ipPlot({ w: 320, h: 180, xr: [-4, 4], yr: [-1, 4], xt: [-4, 0, 4], yt: [0, 2, 4], xl: 'z', series: [{ x: xs, y: xs.map(z => Math.max(0, z)), c: '#bbb', label: 'ReLU', lx: 70, ldy: -4 }, { x: xs, y: xs.map(gelu), c: '#4f7fd9', label: 'GELU', lx: 76, ldy: 14 }, { x: xs, y: xs.map(z => z * sg(z)), c: '#c26a12', label: 'SiLU', lx: 60, ldy: 16 }] }),
+      ipPlot({ w: 320, h: 180, xr: [-4, 4], yr: [-1, 4], xt: [-4, 0, 4], yt: [0, 2, 4], xl: 'z', series: [{ x: xs, y: xs.map(z => Math.max(0, z)), c: '#bbb', label: 'ReLU', lx: 70, ldy: -4 }, { x: xs, y: xs.map(gelu), c: '#4f7fd9', label: 'GELU', lx: 72, ldy: 14 }, { x: xs, y: xs.map(z => z * sg(z)), c: '#c26a12', label: 'SiLU', lx: 60, ldy: 16 }] }),
       ipNote('SiLU 处处光滑，负半轴有一个很浅的负区（最小约 −0.28），不会像 ReLU 那样一刀切成 0、让一部分神经元永远没有梯度。门控（GLU）让「放多少」由输入决定，同样的参数量下效果更好，LLaMA、Qwen 等都用 SwiGLU。', '330px'))));
   }
   ins.append(at('2-2', null, h('div', { class: 'calc', style: { gap: '24px', flexWrap: 'nowrap', alignItems: 'flex-start' } },

@@ -1,0 +1,474 @@
+{
+ "2e660873": {
+  "zh": "∞（溢出）",
+  "en": "∞ (overflow)"
+ },
+ "7245fc2c": {
+  "zh": "0（下溢）",
+  "en": "0 (underflow)"
+ },
+ "db5614c5": {
+  "zh": "取微批",
+  "en": "Micro-batch"
+ },
+ "6e5326ca": {
+  "zh": "b 条序列",
+  "en": "b sequences"
+ },
+ "81e53a1e": {
+  "zh": "损失 ÷ k",
+  "en": "Loss ÷ k"
+ },
+ "a5f3afee": {
+  "zh": "BF16 梯度",
+  "en": "BF16 grads"
+ },
+ "6dd66c3f": {
+  "zh": "累积 ×k",
+  "en": "Accumulate ×k"
+ },
+ "a08d593b": {
+  "zh": "前 k−1 次不通信",
+  "en": "no comms for first k−1"
+ },
+ "dd1c26b5": {
+  "zh": "梯度同步",
+  "en": "Grad sync"
+ },
+ "f06f360f": {
+  "zh": "裁剪",
+  "en": "Clip"
+ },
+ "a7fb1d11": {
+  "zh": "全局范数",
+  "en": "global norm"
+ },
+ "b32765da": {
+  "zh": "优化器步",
+  "en": "Optimizer step"
+ },
+ "cae078a3": {
+  "zh": "转回 BF16",
+  "en": "Cast to BF16"
+ },
+ "31b4403d": {
+  "zh": "清零梯度",
+  "en": "Zero grads"
+ },
+ "48a9c6f2": {
+  "zh": "主权重、优化器状态",
+  "en": "master weights, optimizer states"
+ },
+ "1ebca1f1": {
+  "zh": "前向反向、权重副本、梯度",
+  "en": "forward/backward, weight copy, grads"
+ },
+ "65e33b36": {
+  "zh": "老一代卡的混合精度，需损失缩放",
+  "en": "mixed precision on older GPUs; needs loss scaling"
+ },
+ "2ae5509e": {
+  "zh": "前向矩阵乘的输入",
+  "en": "inputs of forward matmuls"
+ },
+ "32f94500": {
+  "zh": "反向的梯度",
+  "en": "gradients in backward"
+ },
+ "9d2601c8": {
+  "zh": "格式",
+  "en": "Format"
+ },
+ "269be395": {
+  "zh": "位（符号 / 指数 / 尾数）",
+  "en": "Bits (sign / exp / mantissa)"
+ },
+ "792b841e": {
+  "zh": "指数 / 尾数",
+  "en": "Exp / mant."
+ },
+ "01821997": {
+  "zh": "最大值",
+  "en": "Max"
+ },
+ "65abf69f": {
+  "zh": "最小正规数",
+  "en": "Min normal"
+ },
+ "0ddfa357": {
+  "zh": "相对精度",
+  "en": "Rel. precision"
+ },
+ "c2150834": {
+  "zh": "${W0} 存成",
+  "en": "${W0} stored as"
+ },
+ "9cec0121": {
+  "zh": "用在哪",
+  "en": "Used for"
+ },
+ "e511db7c": {
+  "zh": "第几步",
+  "en": "Step"
+ },
+ "4945364f": {
+  "zh": "FP32 主权重",
+  "en": "FP32 master"
+ },
+ "0ec7ae85": {
+  "zh": "它的 BF16 副本",
+  "en": "its BF16 copy"
+ },
+ "e2443989": {
+  "zh": "只用 BF16 更新",
+  "en": "BF16-only update"
+ },
+ "596039aa": {
+  "zh": "每步 Adam 的更新约等于学习率：Δw = −3×10⁻⁵。0.0137 附近 BF16 相邻两个数相差 2⁻¹⁴ = ${sci(ulp, 2)}，更新不到半格，<b>加上去又舍回原值</b>：只用 BF16 的那一列 300 步纹丝不动。FP32 主权重的格子细得多（${sci(2 ** (Math.floor(Math.log2(W0)) - 23), 1)}），每一步都记下来；前向用的 BF16 副本从主权重转换而来，攒够半格就跳一次。所以混合精度要多存 4 字节的 FP32 主权重。",
+  "en": "Each Adam step updates by about the learning rate: Δw = −3×10⁻⁵. Near 0.0137, adjacent BF16 numbers differ by 2⁻¹⁴ = ${sci(ulp, 2)}; the update is under half a step, so <b>adding it rounds right back to the original</b>: the BF16-only column does not budge in 300 steps. The FP32 master weight has a much finer grid (${sci(2 ** (Math.floor(Math.log2(W0)) - 23), 1)}) and records every step; the BF16 copy used for the forward pass is converted from the master and jumps once enough half-steps accumulate. That is why mixed precision stores an extra 4-byte FP32 master weight."
+ },
+ "b14d366e": {
+  "zh": "真实梯度",
+  "en": "True gradient"
+ },
+ "b58ee3ba": {
+  "zh": "直接存 FP16",
+  "en": "Stored as FP16"
+ },
+ "9b65c576": {
+  "zh": "× ${SC} 后存 FP16",
+  "en": "× ${SC}, then FP16"
+ },
+ "62faa9f3": {
+  "zh": "除回 FP32",
+  "en": "Divided back in FP32"
+ },
+ "ca6240e6": {
+  "zh": "直接存 BF16",
+  "en": "Stored as BF16"
+ },
+ "ee3e4cca": {
+  "zh": "FP16 最小只能表示 2⁻²⁴ ≈ 6×10⁻⁸，更小的梯度直接变 0，接近它的也只剩一两位有效数字。办法是先把损失乘一个大数 S 再反传，梯度整体放大 S 倍落进 FP16 的范围，更新前再除回去。S 太大时大梯度会溢出成 ∞：<b>动态损失缩放</b>检测到 ∞ 就跳过这一步、S 减半，连续若干步（常用 2000）没溢出再翻倍。BF16 的指数位和 FP32 一样，范围够用，不需要这一套。",
+  "en": "FP16 can represent nothing below 2⁻²⁴ ≈ 6×10⁻⁸: smaller gradients become 0, and those near it keep only one or two significant digits. The fix is to multiply the loss by a large number S before backprop, so all gradients scale up by S into FP16's range, and divide back before the update. With S too large, big gradients overflow to ∞: <b>dynamic loss scaling</b> skips the step and halves S when it detects ∞, and doubles S after a run of steps without overflow (commonly 2000). BF16 has as many exponent bits as FP32, enough range, so it needs none of this."
+ },
+ "e88ab5ba": {
+  "zh": "同步",
+  "en": "sync"
+ },
+ "d9db02d0": {
+  "zh": "更新",
+  "en": "update"
+ },
+ "737d4d54": {
+  "zh": "每个微批都同步",
+  "en": "Sync every time"
+ },
+ "9fbc433f": {
+  "zh": "前 k−1 个不同步",
+  "en": "Skip first k−1"
+ },
+ "67f4d1bd": {
+  "zh": "全局批 = 微批 2 条 × 累积 4 步 × 数据并行 8 卡 = 64 条序列 × 4096 = 262,144 个 token",
+  "en": "Global batch = micro-batch 2 × accumulation 4 × data parallel 8 GPUs = 64 sequences × 4096 = 262,144 tokens"
+ },
+ "7830e944": {
+  "zh": "显存只够放 2 条序列时，连跑 4 个微批、把梯度加在一起再更新一次，等价于一次用 8 条。前 3 个微批的梯度只在本卡累加：DDP 用 <code>no_sync()</code>、DeepSpeed 自动按 <code>gradient_accumulation_steps</code> 处理，通信量降到四分之一。每个微批的损失要除以 k 才是平均；序列长短不一时，更准确的做法是先数清整个全局批的有效 token 数，再按它归一化，否则短序列里的 token 权重偏大。",
+  "en": "When memory fits only 2 sequences, run 4 micro-batches in a row, sum their gradients and update once: equivalent to using 8 at once. The first 3 micro-batches accumulate gradients locally only: DDP uses <code>no_sync()</code>, DeepSpeed handles it automatically via <code>gradient_accumulation_steps</code>, and communication drops to a quarter. Each micro-batch's loss must be divided by k to get the mean; with sequences of varying length, it is more accurate to count the valid tokens of the whole global batch first and normalize by that, otherwise tokens in short sequences get too much weight."
+ },
+ "9419fd04": {
+  "zh": "卡",
+  "en": "GPU"
+ },
+ "6422c97f": {
+  "zh": "本卡分片范数",
+  "en": "Local shard norm"
+ },
+ "249fa232": {
+  "zh": "平方",
+  "en": "Square"
+ },
+ "b0c2ccb9": {
+  "zh": "正确：全局系数",
+  "en": "Right: global factor"
+ },
+ "e6e72e58": {
+  "zh": "错误：各自裁剪",
+  "en": "Wrong: clip locally"
+ },
+ "f1512706": {
+  "zh": "裁剪要用整个模型梯度的范数。ZeRO-2/3、FSDP、张量并行下每张卡只有一部分梯度：先各自算平方和，all-reduce 求和后开方得到 ‖g‖ = ${fmt(gn, 3)}，超过上限 1.0，所有分片统一乘 ${fmt(coef, 3)}。如果各卡按自己的分片裁剪，系数各不相同，梯度方向被改变，数据并行时各副本还会逐渐不一致。框架的 <code>clip_grad_norm_</code>、DeepSpeed 的 <code>gradient_clipping</code> 都已处理好；自己写训练循环时最容易在这里出错。",
+  "en": "Clipping must use the norm of the whole model's gradient. Under ZeRO-2/3, FSDP and tensor parallelism each GPU holds only part of the gradient: each computes its sum of squares, an all-reduce sums them, and the square root gives ‖g‖ = ${fmt(gn, 3)}, above the limit 1.0, so every shard is multiplied by the same ${fmt(coef, 3)}. If each GPU clipped by its own shard, the factors would differ, the gradient direction would change, and under data parallelism the replicas would gradually diverge. The frameworks' <code>clip_grad_norm_</code> and DeepSpeed's <code>gradient_clipping</code> already handle this; it is the easiest place to go wrong in a hand-written training loop."
+ },
+ "8cdf0e03": {
+  "zh": "一次参数更新背后的完整流程。后面五步分别看其中的关键环节：用什么精度、为什么要 FP32 主权重、FP16 为什么要损失缩放、梯度累积怎样省通信、裁剪为什么必须用全局范数。",
+  "en": "The complete flow behind one parameter update. The next five steps each look at a key piece: what precision to use, why FP32 master weights, why FP16 needs loss scaling, how gradient accumulation saves communication, and why clipping must use the global norm."
+ },
+ "28da57a7": {
+  "zh": "单机 8 卡",
+  "en": "1 node, 8 GPUs"
+ },
+ "96f05e53": {
+  "zh": "8 机 64 卡：全分片",
+  "en": "8 nodes, 64 GPUs: full shard"
+ },
+ "dac92bc7": {
+  "zh": "8 机 64 卡：HSDP",
+  "en": "8 nodes, 64 GPUs: HSDP"
+ },
+ "b0961e17": {
+  "zh": "布局",
+  "en": "Layout"
+ },
+ "d793ac40": {
+  "zh": "每卡每微批",
+  "en": "Tokens per GPU per micro-batch"
+ },
+ "34421c3a": {
+  "zh": "机间通信",
+  "en": "inter-node"
+ },
+ "27849e9d": {
+  "zh": "计算",
+  "en": "compute"
+ },
+ "7fc94c92": {
+  "zh": "机内通信",
+  "en": "intra-node"
+ },
+ "f97cb6b6": {
+  "zh": "通信",
+  "en": "comms"
+ },
+ "09ab1269": {
+  "zh": "前向",
+  "en": "Forward"
+ },
+ "d036db74": {
+  "zh": "反向",
+  "en": "Backward"
+ },
+ "1971b1d9": {
+  "zh": "all-gather 参数",
+  "en": "all-gather params"
+ },
+ "ed056c1b": {
+  "zh": "reduce-scatter 梯度",
+  "en": "reduce-scatter grads"
+ },
+ "92a70858": {
+  "zh": "机间 all-reduce 梯度分片",
+  "en": "inter-node all-reduce of grad shards"
+ },
+ "91f85405": {
+  "zh": "| 一步结束",
+  "en": "| end of step"
+ },
+ "46bd0ea5": {
+  "zh": "不预取：先收集这一层的参数，再算　一步 ${ms(off.end)}，计算只占 ${pct(off.comp / off.end, 0)}",
+  "en": "No prefetch: gather this layer's params, then compute　step ${ms(off.end)}, compute only ${pct(off.comp / off.end, 0)}"
+ },
+ "e9a8d60e": {
+  "zh": "预取 + 重叠：算第 i 层时就去收集第 i+1 层　一步 ${ms(on.end)}，计算占 ${pct(on.comp / on.end, 0)}",
+  "en": "Prefetch + overlap: gather layer i+1 while computing layer i　step ${ms(on.end)}, compute ${pct(on.comp / on.end, 0)}"
+ },
+ "769d2540": {
+  "zh": "每层 ${nf(Pl / 1e6)}M 参数：前向 ${ms(F)}、反向 ${ms(B)}；all-gather / reduce-scatter 各 ${ms(AG)}${AR ? `，机间 all-reduce ${ms(AR)}` : ''}　·　每卡模型状态 ${gbf(mem)}",
+  "en": "${nf(Pl / 1e6)}M params per layer: forward ${ms(F)}, backward ${ms(B)}; all-gather / reduce-scatter ${ms(AG)} each${AR ? `, inter-node all-reduce ${ms(AR)}` : ''}　·　model states per GPU ${gbf(mem)}"
+ },
+ "4455d095": {
+  "zh": "机内 NVLink 很快，收集一层参数的时间远小于算这一层，预取后通信几乎完全藏在计算后面。",
+  "en": "Intra-node NVLink is fast: gathering a layer's parameters takes far less time than computing it, so with prefetching communication hides almost entirely behind computation."
+ },
+ "ad5018ee": {
+  "zh": "64 卡全分片：每层的收集都要走 50 GB/s 的机间网卡，比计算还慢，预取也藏不住，通信成了瓶颈。加大每卡的 token 数（计算变多）能缓解。",
+  "en": "Full sharding over 64 GPUs: every layer's gather goes over the 50 GB/s inter-node NIC, slower than the computation, so even prefetching cannot hide it and communication becomes the bottleneck. More tokens per GPU (more compute) helps."
+ },
+ "e9633789": {
+  "zh": "HSDP：机内 8 卡分片（走 NVLink），8 台机器之间复制，只在反向时对 1/8 的梯度分片做一次机间 all-reduce。每卡多存一些状态（按 8 卡分而不是 64 卡），换来通信基本藏住。",
+  "en": "HSDP: shard over the 8 GPUs within a node (over NVLink) and replicate across the 8 machines, with only one inter-node all-reduce of the 1/8 gradient shard during backward. Each GPU stores somewhat more state (split 8 ways, not 64), and in exchange communication is mostly hidden."
+ },
+ "cb03452f": {
+  "zh": "Q＼KV",
+  "en": "Q＼KV"
+ },
+ "64ac3361": {
+  "zh": " 块",
+  "en": " blocks"
+ },
+ "4f7e607c": {
+  "zh": "最慢的卡 ${fmt(Math.max(...w), 1)} 块，平均 ${fmt(w.reduce((a, b) => a + b) / N, 1)} 块：效率 ${pct(w.reduce((a, b) => a + b) / N / Math.max(...w), 0)}",
+  "en": "Slowest GPU ${fmt(Math.max(...w), 1)} blocks, mean ${fmt(w.reduce((a, b) => a + b) / N, 1)}: efficiency ${pct(w.reduce((a, b) => a + b) / N / Math.max(...w), 0)}"
+ },
+ "e3c1def9": {
+  "zh": "Ring 第几步",
+  "en": "Ring step"
+ },
+ "92bcbf71": {
+  "zh": "合计",
+  "en": "Total"
+ },
+ "a5725dea": {
+  "zh": "${label}：每张卡总共算的块数",
+  "en": "${label}: total blocks per GPU"
+ },
+ "11ab98b2": {
+  "zh": "${label}：这一步每张卡算的块数",
+  "en": "${label}: blocks per GPU this step"
+ },
+ "3ccbf144": {
+  "zh": "下三角每格是一块 Q × K<sup>T</sup>（对角块只算一半，记 0.5）。",
+  "en": "Each cell of the lower triangle is one Q × K<sup>T</sup> block (diagonal blocks count half, 0.5)."
+ },
+ "3eda0104": {
+  "zh": "第 ${ring + 1} 步：每张卡用自己的 Q 和手里的 K、V 块算（●），然后把 K、V 发给下一张卡。${ring === 0 ? '第 1 步用的是自己的 K、V。' : ''}发送与计算重叠，和 FlashAttention 一样用在线 softmax 把各步的结果合起来。",
+  "en": "Step ${ring + 1}: each GPU computes with its own Q and the K, V block it holds (●), then sends K, V to the next GPU. ${ring === 0 ? 'Step 1 uses its own K, V. ' : ''}Sending overlaps with computing, and as in FlashAttention, online softmax merges the results of all steps."
+ },
+ "ad9e4386": {
+  "zh": "t块",
+  "en": "t"
+ },
+ "920fc6a3": {
+  "zh": "按序列切：每卡 1/4 的 token、全部 8 个头",
+  "en": "Split by sequence: 1/4 of the tokens, all 8 heads per GPU"
+ },
+ "9d5e60c1": {
+  "zh": "按头切：每卡全部 token、2 个头",
+  "en": "Split by heads: all tokens, 2 heads per GPU"
+ },
+ "62acf9af": {
+  "zh": "DeepSpeed-Ulysses：投影出 Q、K、V 后做一次 all-to-all，从「每卡一段 token、所有头」换成「每卡所有 token、几个头」，各卡对完整序列算自己那几个头的注意力（可直接用 FlashAttention），再 all-to-all 换回来。每卡通信量约 4 · s · h / N，序列长度和卡数同比增加时保持不变；但并行度不能超过头数，GQA 下受 KV 头数限制（Qwen3-8B 只有 8 个 KV 头）。",
+  "en": "DeepSpeed-Ulysses: after projecting Q, K, V, one all-to-all switches from “a chunk of tokens, all heads per GPU” to “all tokens, a few heads per GPU”; each GPU computes attention for its heads over the full sequence (FlashAttention can be used directly), and another all-to-all switches back. Per-GPU traffic is about 4 · s · h / N, constant when sequence length and GPU count grow together; but the degree cannot exceed the head count, and under GQA it is capped by the KV heads (Qwen3-8B has only 8 KV heads)."
+ },
+ "b7eba257": {
+  "zh": "Qwen3-8B，128K token：每层激活 34 · s · h = ${gbf(per)}；36 层全部重计算后仍要 2 · s · h · L + 一层 = ${gbf(full)}，加上模型状态已逼近 80 GB",
+  "en": "Qwen3-8B, 128K tokens: activations per layer 34 · s · h = ${gbf(per)}; even with full recomputation over 36 layers, 2 · s · h · L + one layer = ${gbf(full)} remain, which with model states approaches 80 GB"
+ },
+ "b71607a8": {
+  "zh": "张量并行只能把激活切到机内 8 卡，而且头数有限；长序列时激活随长度线性增长、注意力计算随长度平方增长，单卡放不下也算不完。上下文并行（CP）把序列切成几段分到不同的卡上：除注意力外的层都逐 token 独立，各算各的；只有注意力需要看到别的段的 K、V。",
+  "en": "Tensor parallelism can split activations only over the 8 GPUs of a node, and heads are limited; with long sequences activations grow linearly and attention compute quadratically with length, so one GPU can neither hold nor finish it. Context parallelism (CP) cuts the sequence into chunks on different GPUs: all layers except attention are independent per token and compute locally; only attention needs the K, V of other chunks."
+ },
+ "5c22f5f3": {
+  "zh": "连续切法",
+  "en": "Contiguous split"
+ },
+ "b75e2bad": {
+  "zh": "连续切法：每张卡总共算的块数",
+  "en": "Contiguous split: total blocks per GPU"
+ },
+ "4d40921a": {
+  "zh": "因果掩码下，后面的 token 要看的前文更多。按顺序切成 4 段，GPU 3 拿到最后两段，要算 14 块；GPU 0 只算 2 块，大部分时间在等。",
+  "en": "Under the causal mask, later tokens attend to more context. Cut sequentially into 4 parts, GPU 3 gets the last two chunks and computes 14 blocks; GPU 0 computes only 2 and mostly waits."
+ },
+ "68ff52ef": {
+  "zh": "zigzag 切法",
+  "en": "zigzag split"
+ },
+ "98fd0cbd": {
+  "zh": "模型",
+  "en": "Model"
+ },
+ "e14ae599": {
+  "zh": "卡数",
+  "en": "GPUs"
+ },
+ "d8a4d7d6": {
+  "zh": " 卡",
+  "en": " GPUs"
+ },
+ "6e39d997": {
+  "zh": "序列",
+  "en": "Seq"
+ },
+ "4c258208": {
+  "zh": "激活",
+  "en": "Activations"
+ },
+ "385155d2": {
+  "zh": "选择性重计算",
+  "en": "Selective recompute"
+ },
+ "cabcde73": {
+  "zh": "全部重计算",
+  "en": "Full recompute"
+ },
+ "ecc54455": {
+  "zh": "每卡显存",
+  "en": "Memory per GPU"
+ },
+ "1b9bb0d4": {
+  "zh": "80 GB（H100）",
+  "en": "80 GB (H100)"
+ },
+ "b97d00b5": {
+  "zh": "141 GB（H200）",
+  "en": "141 GB (H200)"
+ },
+ "6c088d3c": {
+  "zh": "每步 all-reduce 一次梯度",
+  "en": "one gradient all-reduce per step"
+ },
+ "7389e9cb": {
+  "zh": "同 DDP；梯度累积时也只在最后通信",
+  "en": "same as DDP; with accumulation, comms only at the end"
+ },
+ "f5e84d27": {
+  "zh": "单步同 DDP；梯度累积时每个微批都要 reduce-scatter",
+  "en": "per step same as DDP; with accumulation, reduce-scatter every micro-batch"
+ },
+ "3c4af4f2": {
+  "zh": "约 1.5 倍 DDP，每层临时收集参数",
+  "en": "about 1.5× DDP; params gathered per layer on the fly"
+ },
+ "9160a411": {
+  "zh": "ZeRO-3 + CPU 卸载",
+  "en": "ZeRO-3 + CPU offload"
+ },
+ "dcf2d551": {
+  "zh": "优化器在 CPU 上算，慢；每卡另需内存 ",
+  "en": "optimizer runs on CPU, slow; host memory per GPU "
+ },
+ "338c5771": {
+  "zh": "TP 8 + 分布式优化器（DP ${dpT}）",
+  "en": "TP 8 + distributed optimizer (DP ${dpT})"
+ },
+ "f70281e4": {
+  "zh": "每层 4 次机内 all-reduce；激活随序列并行 ÷ 8",
+  "en": "4 intra-node all-reduces per layer; activations ÷ 8 with sequence parallel"
+ },
+ "7d7df477": {
+  "zh": "流水线气泡；1F1B 下激活并不随 PP 减少",
+  "en": "pipeline bubbles; under 1F1B activations do not shrink with PP"
+ },
+ "0fee25f0": {
+  "zh": "方案",
+  "en": "Scheme"
+ },
+ "8987a625": {
+  "zh": "框架 / 开关",
+  "en": "Framework / switch"
+ },
+ "d6b15260": {
+  "zh": "每卡显存（红线：${MEM[mem] / 1e9} GB × 85%）",
+  "en": "Memory per GPU (red line: ${MEM[mem] / 1e9} GB × 85%)"
+ },
+ "076169dc": {
+  "zh": "通信与代价",
+  "en": "Comms and cost"
+ },
+ "cfd194b1": {
+  "zh": "卡数不够，不适用",
+  "en": "not enough GPUs; n/a"
+ },
+ "c7448bdb": {
+  "zh": "推荐：<b>${R.n}</b>　·　激活 ${gbf(act)}（${ri ? '全部重计算' : '选择性重计算'}，微批 1 条）",
+  "en": "Recommended: <b>${R.n}</b>　·　activations ${gbf(act)} (${ri ? 'full recompute' : 'selective recompute'}, micro-batch 1)"
+ },
+ "d061a491": {
+  "zh": "这些方案都放不下：换全部重计算、加卡、或再加上下文并行（图 30.2）切序列。",
+  "en": "None of these fit: switch to full recomputation, add GPUs, or add context parallelism (Figure 30.2) to split the sequence."
+ },
+ "1be8e8e8": {
+  "zh": "选择顺序：能用 DDP 就用 DDP（最快、最简单）；放不下先切优化器状态（ZeRO-1，通信不变），再切梯度（ZeRO-2：梯度只存一份分片，累积时每个微批都得 reduce-scatter）；还不够切参数（ZeRO-3 / FSDP），卡多跨机时用 HSDP；模型大到单层都很重、或要更长序列时上 Megatron 的张量 + 流水线并行；CPU 卸载只在卡太少时兜底。估算只计模型状态和激活，实际还要留出通信缓冲、临时显存和碎片，所以按 85% 判断。",
+  "en": "Order of choice: use DDP if it fits (fastest, simplest); if not, shard optimizer states first (ZeRO-1, same communication), then gradients (ZeRO-2: only one gradient shard is stored, so accumulation must reduce-scatter every micro-batch); if still not enough, shard parameters (ZeRO-3 / FSDP), using HSDP across many machines; when even a single layer is heavy or longer sequences are needed, move to Megatron's tensor + pipeline parallelism; CPU offload is only a fallback with too few GPUs. The estimate counts only model states and activations; communication buffers, temporary memory and fragmentation need headroom too, hence the 85% threshold."
+ }
+}

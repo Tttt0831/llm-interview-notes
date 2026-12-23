@@ -1,0 +1,261 @@
+<section class="ch" id="c6" data-toc="6|Vision encoders: CLIP → SigLIP" data-tag="经典">
+<header><div class="chno">Chapter 6 <span class="badge classic">Classic</span><span class="badge must">Core</span></div>
+<h3 class="title">Why is the ViT not trained from scratch but initialized from image-text contrastive models like CLIP or SigLIP?</h3></header>
+<p class="lead">In Chapter 5 the ViT's middle-layer features already “understand semantics”: at layer 11, eyes, nose, ears and background are well separated. That ability comes from image-text contrastive pre-training. The ViT of Qwen3-VL 2B is initialized from SigLIP2-Large.</p>
+
+<figure class="anim" data-fig="contrast">
+<div class="stage"></div>
+<ol class="cap">
+<li data-t="Similarity matrix"><p>An image encoder and a text encoder each turn their input into a vector; after normalization, every pair is dotted. A batch of N images and N texts gives an N×N similarity matrix whose diagonal holds the matching pairs.</p></li>
+<li data-t="CLIP: row softmax"><p>CLIP (2021) treats each row as an N-way classification: which text goes with this image? Softmax plus cross-entropy makes the diagonal cell most likely.</p></li>
+<li data-t="CLIP: column softmax"><p>Every column gets the same: which image goes with this text? The two directions' losses are averaged. CLIP was trained on 400M image-text pairs and gave the first vision encoder capable of zero-shot classification.</p></li>
+<li data-t="SigLIP: per-cell sigmoid"><p>SigLIP (2023) turns each cell into an independent binary classification: matching pairs positive, all others negative. No row-wise normalization is needed, so batches can be huge and the computation can be chunked. It does better at the same compute and has been the mainstream initialization for open VLM vision towers since 2024.</p></li>
+</ol>
+<figcaption><b>Figure 6.1</b> Two contrastive losses. Similarities are illustrative; the images are the cat and dog photos from earlier and a close-up of the cat's eye.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Both contrastive losses on one batch</summary>
+<div class="in">
+<p>A batch of N image-text pairs in the same order. I and T have N rows each; scale is positive.</p>
+<pre tabindex="0"><code>I = normalize(image_encoder(images), dim=-1)
+T = normalize(text_encoder(texts), dim=-1)
+S = scale * (I @ T.T)
+target = arange(N)
+clip = (cross_entropy(S, target) +
+        cross_entropy(S.T, target)) / 2
+
+sign = 2 * eye(N) - 1              <span class="c"># +1 for pairs, -1 otherwise</span>
+siglip = -logsigmoid(sign * (S + bias)).sum() / N</code></pre>
+<p class="check"><b>Check</b>With N = 3 there are 3 positive and 6 negative pairs. CLIP competes within rows and within columns; SigLIP classifies every cell on its own.</p>
+</div>
+</details>
+
+<table class="t">
+<tr><th>Vision encoder</th><th>Training signal</th><th>Properties</th><th>Typical users</th></tr>
+<tr><td>CLIP ViT-L/14</td><td>Image-text contrastive, softmax</td><td>Foundational; good semantic alignment; fixed 224/336 resolution</td><td>LLaVA-1.5</td></tr>
+<tr><td>SigLIP / SigLIP2</td><td>Image-text contrastive, sigmoid; SigLIP2 adds captioning, self-distillation and variable resolution</td><td>Better at equal size; supports native aspect ratio</td><td>Qwen3-VL, Gemma 3, PaliGemma, LLaVA-OneVision</td></tr>
+<tr><td>InternViT</td><td>Contrastive first, then joint training with the language model</td><td>Up to 6B parameters; tiles the image</td><td>InternVL series</td></tr>
+<tr><td>DINOv2 / v3</td><td>Image-only self-supervision, no text</td><td>Strong spatial detail and localization, but semantics not aligned with language</td><td>Often concatenated with SigLIP; common in robot VLAs</td></tr>
+</table>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Why does CLIP's loss depend on large batches?</dt><dd>The softmax denominator contains all negatives in the batch. The larger the batch, the more and harder the negatives, and the more discriminative the features. CLIP used batches of 32K, which requires gathering features across all GPUs.</dd>
+<dt>What issue must SigLIP's sigmoid loss handle?</dt><dd>Extreme imbalance between positives and negatives (N positives, N²−N negatives). SigLIP uses a learnable bias (initialized to −10) so that initial predictions are close to “all negative”, avoiding being swamped by negatives early in training.</dd>
+<dt>Why do VLMs take the ViT's last or second-to-last layer rather than CLIP's pooled vector?</dt><dd>A pooled vector is a single vector and discards spatial information. A VLM needs per-patch features to answer detailed questions, so it takes the per-patch feature map. LLaVA uses CLIP's second-to-last layer; Qwen3-VL uses the last layer plus some middle layers (DeepStack).</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c7" data-toc="7|Resolution & token budget" data-tag="必会">
+<header><div class="chno">Chapter 7 <span class="badge must">Core</span></div>
+<h3 class="title">Doubling the image size to read small text costs four times as much. Why, and how do models save?</h3></header>
+<p class="lead">Every 32×32 pixels become 1 visual token. Seeing detail requires high resolution, but the token count grows with the square of the side length, and ViT attention grows with the square of the patch count.</p>
+
+<figure class="anim" data-fig="tokenBudget"><div class="stage"></div><ol class="cap"><li></li></ol>
+<figcaption><b>Figure 7.1</b> Qwen3-VL's token budget. Doubling the side length gives 4× the visual tokens and 16× the ViT attention compute.</figcaption></figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Estimating the context a photo occupies</summary>
+<div class="in">
+<p>H and W are the resized pixel dimensions, both multiples of 32. Two boundary tokens per photo.</p>
+<pre tabindex="0"><code>def budget(H, W, text_len, reserve):
+    patches = (H // 16) * (W // 16)
+    visual = patches // 4
+    total = text_len + visual + 2 + reserve
+    return visual, total
+
+visual, total = budget(512, 512, 100, 128)
+assert (visual, total) == (256, 486)</code></pre>
+<p class="check"><b>Check</b>reserve is room for the answer. At 1024×1024 the visual part grows to 1024 while the text and answer budget stays the same.</p>
+</div>
+</details>
+
+<table class="t">
+<tr><th>Approach</th><th>How</th><th>Cost</th><th>Examples</th></tr>
+<tr><td>Fixed resize</td><td>Every image resized to 336×336, a fixed 576 tokens</td><td>Small text unreadable; long images squashed</td><td>LLaVA-1.5 (2023, classic)</td></tr>
+<tr><td>Tiling</td><td>Cut into several 448×448 tiles by aspect ratio, plus a thumbnail</td><td>Seams between tiles; tokens grow with the tile count</td><td>LLaVA-NeXT, InternVL (pixel shuffle, 256 tokens per tile)</td></tr>
+<tr><td>Native dynamic resolution</td><td>Keep the aspect ratio, resize to multiples of 32, patchify directly; the ViT handles any grid with 2D RoPE</td><td>Needs an attention implementation for variable-length sequences</td><td>Qwen2-VL onward, Qwen3-VL, Qwen3.5</td></tr>
+</table>
+<p>In practice the budget is set with <code>min_pixels</code> and <code>max_pixels</code>: raise the cap for documents, tables and small text; lower it for ordinary image QA to save latency. Video multiplies by the number of frames, so the 2-frames-into-1 temporal compression and the frame-sampling strategy matter just as much.</p>
+
+<h4>Telling the language model about space: M-RoPE</h4>
+<p>As Chapter 5 showed, every visual token has three coordinates (t, h, w). RoPE's 64 frequency pairs must be shared among these three axes, and how they are shared determines how well the model resolves time and space.</p>
+<figure class="anim" data-fig="mrope"><div class="stage"></div><ol class="cap"><li></li></ol>
+<figcaption><b>Figure 7.2</b> How RoPE's 64 frequency pairs are assigned to t, h and w. Both schemes appear in the transformers implementations of Qwen2-VL and Qwen3-VL (mrope_section and mrope_interleaved).</figcaption></figure>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>With dynamic resolution, images in a batch differ in size. How are they batched?</dt><dd>All images' patches are concatenated into one long sequence, cu_seqlens records each image's boundaries, and attention is computed only within each image (variable-length FlashAttention). Qwen2.5-VL goes further and uses global attention in only a few layers, with 8×8 windows elsewhere.</dd>
+<dt>Why do text position IDs after an image “jump back” to small values?</dt><dd>In M-RoPE an image spans only max(h, w) positions, not 256. A large image therefore does not push the following text far away, saving position space in long contexts.</dd>
+<dt>Is InternVL's pixel shuffle the same as Qwen's 2×2 merge?</dt><dd>Same effect: both concatenate 2×2 neighboring features along the channel dim, cutting the token count to 1/4, then project with an MLP. Just different names.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c8" data-toc="8|Evolution of Qwen-VL" data-tag="必会">
+<header><div class="chno">Chapter 8 <span class="badge must">Core</span></div>
+<h3 class="title">From Qwen-VL to Qwen3.5: which module changed in each generation, and what problem did it solve?</h3></header>
+<p class="lead">For each generation, look at only three things: how the image becomes tokens, how the tokens enter the language model, and how position is encoded.</p>
+
+<figure class="anim" data-fig="qwenEvo"><div class="stage"></div><ol class="cap">
+<li data-t="Qwen-VL · 2023.08"><p>The starting point. The image is resized to a fixed 448×448, ViT-bigG outputs 1024 patch features, and a single cross-attention layer compresses them into 256 vectors: the queries are 256 trained parameters, the keys and values are the patch features. The computation is exactly Chapter 1's; below, one query is computed in full, then ×256. This “query-based resampling” (like the Perceiver Resampler and Q-Former) keeps the token count fixed; the cost is that large images and small text are all squeezed into 256 vectors, and the queries must learn the spatial relations between patches by themselves.</p></li>
+<li data-t="Qwen2-VL · 2024.09"><p>Two big changes. The ViT replaces the fixed position table with 2D RoPE, so it accepts any resolution and the token count follows the image size; the connector changes from query resampling to 2×2 merge + MLP, so each visual token corresponds to a fixed 4 patches and the spatial structure is preserved. On the language side, M-RoPE gives visual tokens (t, h, w) coordinates.</p></li>
+<li data-t="Qwen2.5-VL · 2025.02"><p>Dynamic resolution brings a new problem: with many patches, the ViT's global attention grows quadratically. Qwen2.5-VL computes attention within 8×8 windows in 28 of its 32 layers and keeps 4 global layers. Click “global layer” to compare how far the same patch can see. Video time coordinates are aligned to absolute time instead of frame index.</p></li>
+<li data-t="Qwen3-VL · 2025.09"><p>The ViT is initialized from SigLIP2, and patches go from 14 to 16 pixels. The connector gains DeepStack: besides the ViT's last layer, features from layers 5, 11 and 17 each pass through their own merger and are added at the visual positions of the language model's layers 0, 1 and 2, without lengthening the sequence. Below are the four real features of the visual token this book follows. Position encoding becomes interleaved M-RoPE (Chapter 7).</p></li>
+<li data-t="Qwen3.5 · 2026"><p>The change lands in the language backbone: 3 of every 4 layers become Gated DeltaNet linear attention, with 1 full-attention layer kept. Linear attention replaces the ever-growing KV cache with a fixed-size state, which saves the most when there are many visual tokens (especially video). The vision tower keeps Qwen3-VL's structure but <b>drops DeepStack</b>. The official release gives no reason; one plausible explanation is that after joint vision-language training from scratch, a design compensating for the information loss of a “bolted-on” vision tower is no longer needed.</p></li>
+</ol>
+<figcaption><b>Figure 8.1</b> Five generations of Qwen vision models on one skeleton; click to switch. Pink boxes mark modules changed from the previous generation (for the first generation, the connector explained below). Cuboids show shape only; token counts are for the same 512×512 cat photo. Below is each generation's key mechanism; the Qwen-VL and Qwen3-VL panels use real ViT features.</figcaption></figure>
+
+<p>The first generation's connector is a frequent interview question: what exactly are the “256 learnable queries”? Simply a [256, 4096] parameter matrix, trained like any other weight and identical for every image at inference; image information enters only through the keys and values. The figure below takes it apart following the official implementation.</p>
+
+<figure class="anim" data-fig="qvlResampler"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Learnable queries"><p>256 vectors of 4096 dims. They are model parameters, not computed from the image; every image uses the same set.</p></li>
+<li data-t="Position encoding"><p>The queries get a LayerNorm, then a fixed 16 × 16 2D sinusoidal position encoding is added, so each query corresponds to a grid position. Click the buttons to see where different queries' position similarity falls.</p></li>
+<li data-t="Keys & values"><p>ViT-bigG's 1024 patch features are projected to 4096 dims and layer-normed, serving as both keys and values; the keys also get a position encoding interpolated to 32 × 32, the values do not.</p></li>
+<li data-t="Cross-attention"><p>One 32-head attention layer: each of the 256 queries scores the 1024 patches, applies softmax and takes a weighted sum, giving 256 output rows.</p></li>
+<li data-t="Reading by content"><p>Beyond position, queries also read the image by content similarity. With real ViT features, see the weight distribution one query reads out (the query is approximated by a region-average feature).</p></li>
+<li data-t="Output"><p>The output passes through LayerNorm and a 4096 × 4096 projection to become 256 visual tokens. The whole connector has about 92M parameters; the queries are only about 1M.</p></li>
+</ol>
+<figcaption><b>Figure 8.2</b> Qwen-VL's cross-attention connector (Resampler). Structure and shapes follow the official implementation; position encodings and parameter counts are computed exactly; the position-similarity maps omit the W projection and use an illustrative temperature; the step-5 query is approximated by a region-average feature.</figcaption>
+</figure>
+
+<p>The last generation changes the language backbone: how does Gated DeltaNet replace the KV cache with a fixed-size state? Again we take it apart, computing a 2-dim example by hand.</p>
+
+<figure class="anim" data-fig="qwenDelta"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Baseline"><p>Softmax attention reads all past k, v at every step; the cache grows linearly with length.</p></li>
+<li data-t="Linear attention"><p>Without softmax, o = Σ(q·k<sub>i</sub>)v<sub>i</sub> = (Σ v<sub>i</sub>k<sub>i</sub><sup>T</sup>) q: all history accumulates into one fixed-size matrix S, read by multiplying with q.</p></li>
+<li data-t="Memory interference"><p>Only adding, never subtracting, lets similar keys contaminate each other: reading with k<sub>1</sub> no longer returns v<sub>1</sub>. Use real k, v to see how bad the interference is.</p></li>
+<li data-t="Delta rule"><p>Before writing, read the old value at this address and write only the difference. Reading again afterwards gives exactly the new value; old memories are partly overwritten.</p></li>
+<li data-t="Gating"><p>Multiply the whole state by a decay α decided by the current token, so it can forget wholesale when needed. That is Gated DeltaNet.</p></li>
+<li data-t="3:1 hybrid"><p>One in every 4 layers keeps full attention for exact retrieval; the other 3 use a constant-size state.</p></li>
+</ol>
+<figcaption><b>Figure 8.3</b> Deriving Gated DeltaNet. The 2-dim numbers are a hand-worked example; the store-and-read experiment borrows real k, v from head 13 of layer 20 of this model (a softmax attention layer, not Qwen3.5 parameters) and is computed live in the browser.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Decay first, then write the memory's error back</summary>
+<div class="in">
+<p>The state is a [key dim, value dim] matrix. In this single-head example k is normalized, α controls forgetting and β controls writing.</p>
+<pre tabindex="0"><code>S = zeros(d_key, d_value)
+for q, k, v, alpha, beta in stream:
+    S = alpha * S
+    old = k @ S
+    error = v - old
+    S = S + beta * outer(k, error)
+    output = q @ S
+    emit(output)</code></pre>
+<p class="check"><b>Check</b>With q = k and β = 1, reading after the write should return v. If k is orthogonal to another key, this write does not change that key's (decayed) readout.</p>
+</div>
+</details>
+
+<p>Taken together, the five generations follow one thread: “how to have many visual tokens cheaply”. First a fixed 256 (compression), then tokens by resolution (keep detail), then saving compute inside the ViT (windows), taking more layers into the language model (DeepStack), and finally saving cache in the language backbone (linear attention). The table is the quick reference.</p>
+
+<table class="t">
+<tr><th>Generation</th><th>Previous bottleneck</th><th>This generation's change</th><th>Where</th></tr>
+<tr><td>Qwen-VL<br><span class="note">2023.08</span></td><td>— (starting point)</td><td>ViT-bigG + a single cross-attention layer: 256 learnable queries compress any number of patches into 256 vectors</td><td>Connector</td></tr>
+<tr><td>Qwen2-VL<br><span class="note">2024.09</span></td><td>Fixed 448 resolution loses detail in small text and long images; query compression loses spatial structure</td><td>Native dynamic resolution (2D RoPE in the ViT); connector becomes 2×2 merge + MLP; M-RoPE on the language side</td><td>ViT, connector, position encoding</td></tr>
+<tr><td>Qwen2.5-VL<br><span class="note">2025.02</span></td><td>ViT global attention too expensive at high resolution</td><td>Most ViT layers use 8×8 window attention, only 4 global; ViT switches to RMSNorm + SwiGLU; video time positions aligned to absolute time</td><td>ViT, video positions</td></tr>
+<tr><td>Qwen3-VL<br><span class="note">2025.09</span></td><td>Using only the ViT's last layer loses shallow detail; segmented M-RoPE suits long video poorly</td><td>ViT initialized from SigLIP2 (2D RoPE + interpolated absolute positions); DeepStack injects ViT layers 5/11/17 into the first 3 language layers; interleaved M-RoPE; text timestamps for video</td><td>ViT, connector, position encoding</td></tr>
+<tr><td>Qwen3.5<br><span class="note">2026</span></td><td>Full attention's compute and KV cache too large for long contexts</td><td>Natively multimodal, jointly trained from scratch; language model alternates 3 Gated DeltaNet linear-attention layers with 1 full-attention layer; vision tower keeps Qwen3-VL's structure but <b>drops DeepStack</b></td><td>Language backbone</td></tr>
+</table>
+<p class="note">The Qwen3.5 row follows the official qwen3_5 implementation in transformers and the Qwen3.5-2B config: layer_types cycles “3 × linear_attention + 1 × full_attention”, and the vision model deletes the deepstack modules at initialization.</p>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Why were Q-Former / Resampler connectors gradually replaced by MLP connectors?</dt><dd>LLaVA's experiments showed that a simple MLP projection does just as well given enough data, while keeping each patch's spatial information and training more stably. Query compression loses a lot in high-resolution and OCR settings. The mainstream today is “merge + MLP”, with the merge controlling the token count.</dd>
+<dt>Does Qwen2.5-VL's window attention lose global information?</dt><dd>4 of the 32 layers keep global attention (layers 7, 15, 23, 31), through which information propagates across windows. Window attention is linear in the number of patches, so it saves a lot at high resolution.</dd>
+<dt>How is DeepStack different from simply concatenating several ViT layers?</dt><dd>Concatenation increases each visual token's width or the number of tokens; DeepStack adds features from different ViT layers to the residual stream of different language layers, so sequence length and width stay the same and the only extra cost is three mergers.</dd>
+<dt>What does Qwen3.5's switch to linear attention mean for multimodality?</dt><dd>Visual tokens are numerous (video especially), and full attention's compute and KV cache grow with length. Gated DeltaNet replaces the growing KV cache with a fixed-size state, while one full-attention layer in every 4 keeps retrieval exact.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c9" data-toc="9|Training: alignment & SFT" data-tag="必会">
+<header><div class="chno">Chapter 9 <span class="badge must">Core</span></div>
+<h3 class="title">The language model never saw visual vectors. How did it learn to read them? How do gradients flow back to the image?</h3></header>
+<p class="lead">The loss is the same as in Chapter 3, counted only on the answer. The difference is that training stages decide “which parameters may move”.</p>
+
+<table class="t">
+<tr><th>Stage (Qwen3-VL)</th><th>Trainable</th><th>Frozen</th><th>Data</th><th>Purpose</th></tr>
+<tr><td>S0 vision-language alignment</td><td>merger</td><td>ViT, language model</td><td class="num">≈ 67B tokens</td><td>Teach the merger to map visual features into the language model's input space</td></tr>
+<tr><td>S1 multimodal pre-training</td><td colspan="2">All parameters</td><td class="num">≈ 1T tokens, 8K length</td><td>Large-scale learning on interleaved image-text, OCR, grounding, video</td></tr>
+<tr><td>S2 long-context pre-training</td><td colspan="2">All parameters</td><td class="num">≈ 1T tokens, 32K</td><td>Long documents, long videos</td></tr>
+<tr><td>S3 ultra-long context</td><td colspan="2">All parameters</td><td class="num">100B tokens, 256K</td><td>Extend to 256K context</td></tr>
+<tr><td>Post-training</td><td colspan="2">SFT → strong-to-weak distillation → RL</td><td class="num">—</td><td>Instruction following, reasoning (Part III)</td></tr>
+</table>
+<p class="note">Based on Sections 3.1 and 4 of the Qwen3-VL technical report. The classic two-stage LLaVA recipe (train only the projector, then instruction-tune all or part of the parameters) is the prototype of S0 and post-training.</p>
+
+<h4>Gradients back to the image: which visual tokens did the language model read the answer from?</h4>
+<p>Take the gradient of the answer's loss with respect to the input vectors of the 256 visual tokens, multiply element-wise by the vectors themselves and sum (gradient × input): this estimates each position's contribution to the answer. During training the same gradient continues through the merger; in stage S0 only the merger is updated. A gradient is only a local linear estimate, so we verify with an occlusion experiment: replace some visual tokens with the mean of this image's 256 visual tokens (the three DeepStack features likewise), run forward again, and see how the answer's probability changes.</p>
+<figure class="anim" data-fig="saliency"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Gradient × input"><p>The darker the color, the more a visual token supports the answer; pink boxes mark the top 10. They are largely the same tokens that the last position's attention concentrated on in Chapter 5, scattered over the cheeks, top of the head, chin and background, not on the eyes or mouth. For the cat photo the answer probability is 99.8%, so the gradient is nearly saturated and tiny, but the relative sizes are still readable.</p></li>
+<li data-t="Occlusion"><p>For the dog photo the answer is uncertain to begin with (「汪」 woof 58%, 「呜」 whimper 31%), so occlusion shows clear effects: removing the 10 highest-gradient tokens drops 「汪」 to 38%; removing 10 random ones barely changes it; keeping only those 10 (the other 246 replaced by the mean) raises it to 91%; keeping only the central 8×8 face leaves just 15%. However the cat photo is occluded, it stays above 99.5%. Note that the mean vector itself mixes in information from the whole image, so this experiment can only compare occlusion patterns with each other; it cannot say the replaced positions “carry no information”.</p></li>
+</ol>
+<figcaption><b>Figure 9.1</b> Real gradients and occlusion results for Qwen3-VL-2B. The region humans find important (the face) is not necessarily where the model reads its information from: after the ViT's global attention, information gathers on a few tokens.</figcaption></figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Occluding visual tokens by gradient contribution</summary>
+<div class="in">
+<p>Fix the question, target token and other inputs; change only this set of visual vectors. The gradient is of the target token's log-probability.</p>
+<pre tabindex="0"><code>x = visual.detach().requires_grad_(True)     <span class="c"># [256, 2048]</span>
+score = log_softmax(next_logits(x), dim=-1)[target]
+g = grad(score, x)
+importance = (g * x).sum(dim=-1)
+selected = topk_indices(importance, 10)
+masked = x.detach().clone()
+masked[selected] = x.detach().mean(dim=0)
+before = exp(score.detach())
+after = softmax(next_logits(masked), dim=-1)[target]</code></pre>
+<p class="check"><b>Check</b>Do the same replacement on 10 random positions and compare the change in probability. The mean vector still contains whole-image information, so occlusion results must be interpreted together with the replacement method.</p>
+</div>
+</details>
+
+<p>Besides the loss, multimodal training needs two more lines watched: whether language ability degrades, and whether the model actually uses the image.</p>
+
+<figure class="anim" data-fig="vlmDiag"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Normal"><p>S0 trains only the merger: loss drops fast and then flattens; S1 (all parameters) continues a slow decline; text-only ability is essentially preserved; removing the image clearly raises the loss.</p></li>
+<li data-t="Forgetting language"><p>Multimodal loss falls normally while text-only evals keep declining.</p></li>
+<li data-t="Not looking"><p>Loss falls, yet removing the image barely matters: the model guesses answers from the text.</p></li>
+<li data-t="Alignment stalls"><p>Loss barely drops in S0, and S1 starts from a high point too.</p></li>
+</ol>
+<figcaption><b>Figure 9.2</b> VLM training curves: normal and common anomalies. Curves are synthesized from typical shapes and illustrative only; “image ablation gap” = loss without the image minus loss with it.</figcaption>
+</figure>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Why freeze the ViT and the language model in the first stage?</dt><dd>A freshly initialized merger outputs random vectors; unfreezing the language model at that point lets random visual inputs produce large gradients that damage its language ability. Train only the merger first to align visual features with a distribution the language model knows, then unfreeze everything.</dd>
+<dt>Does multimodal training hurt language ability? How is that mitigated?</dt><dd>Yes, text-only ability commonly declines. Remedies include mixing text-only data into multimodal data, controlling the learning rate, and distilling on text-only data in post-training. The Qwen3-VL report uses text-only strong-to-weak distillation specifically to preserve language ability.</dd>
+<dt>Should the ViT be trained too?</dt><dd>Early LLaVA froze the ViT; the mainstream now unfreezes it during pre-training with a smaller learning rate, so visual features adapt to fine-grained tasks such as OCR and grounding. Fine-tuning with little data still often freezes the ViT to avoid overfitting.</dd>
+<dt>Can attention heatmaps explain “where the model looked”?</dt><dd>Only as a reference. Here the last position's total attention on the whole image is only about 1%–20% per layer, concentrated on a few tokens. Gradients and occlusion are more reliable but have their own premises: gradients are local linear approximations that saturate when the probability is near 1 (almost zero at 99.8% for the cat); occlusion conclusions depend on what you replace with (zeros, the mean vector or a blurred image). Naming these limitations in an interview is more convincing than showing a heatmap.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c10" data-toc="10|Other mainstream designs" data-tag="了解">
+<header><div class="chno">Chapter 10 <span class="badge know">Optional</span></div>
+<h3 class="title">How many ways are there to feed visual information into a language model?</h3></header>
+<table class="t">
+<tr><th>Design</th><th>Where visual information enters</th><th>Examples</th><th>Status</th></tr>
+<tr><td>Input-layer splicing (this book)</td><td>Visual tokens go straight into the input sequence and self-attend with the text</td><td>LLaVA, Qwen2-VL onward, InternVL, Gemma 3</td><td>Mainstream</td></tr>
+<tr><td>Input splicing + multi-layer injection</td><td>As above, plus ViT middle-layer features added to the first few language layers</td><td>Qwen3-VL (DeepStack)</td><td>Enhancement</td></tr>
+<tr><td>Query compression</td><td>A fixed number of queries read the image first; their outputs go into the input sequence</td><td>BLIP-2 (Q-Former, 32 queries), Qwen-VL (256)</td><td>Classic, now rare</td></tr>
+<tr><td>Cross-attention layers</td><td>Gated cross-attention layers inserted in the language model; text reads the image, which takes no sequence length</td><td>Flamingo, Llama 3.2 Vision</td><td>Classic, partly kept</td></tr>
+<tr><td>Native multimodal</td><td>Image-text mixed from pre-training on, instead of “a language model first, vision bolted on”</td><td>Qwen3.5, Gemini series</td><td>New trend</td></tr>
+</table>
+
+<details class="code">
+<summary><span>Pseudocode</span>Visual splicing vs cross-attention</summary>
+<div class="in">
+<p>Assume a single image whose visual vectors are already projected to the language model's width. Insert it before text position cut.</p>
+<pre tabindex="0"><code>text = embed(ids)                        <span class="c"># [T, D]</span>
+image = projector(vision(photo))         <span class="c"># [M, D]</span>
+
+joint = concat([text[:cut], image, text[cut:]], dim=0)
+out_a = causal_block(joint)              <span class="c"># [T+M, D]</span>
+
+h = causal_block(text)
+delta = cross_attention(q=h, k=image, v=image)
+out_b = h + tanh(gate) * delta           <span class="c"># [T, D]</span></code></pre>
+<p class="check"><b>Check</b>The number of output rows tells the two apart. The second keeps T query positions but still has to store the image's keys and values separately.</p>
+</div>
+</details>
+<p>In an interview, any two models can be compared along four axes: “vision encoder (Chapter 6) → token-count control (Chapter 7) → connection method (this chapter) → training stages (Chapter 9)”.</p>
+</section>

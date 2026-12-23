@@ -131,7 +131,7 @@ FIG.rag = (st, fig) => {
   const qname = ['用户原话', '模型改写后', '换种说法'];
   const E = new Float32Array(R.dvec.flat());
   const bg = s => { s = s.replace(/[\s，。、；：？！（）“”]/g, ''); return Array.from({ length: s.length - 1 }, (_, i) => s.slice(i, i + 2)); };
-  const DB = D.map(d => bg(d.t)), avg = DB.reduce((a, d) => a + d.length, 0) / N;
+  const DB = D.map(d => bg(d.t_zh || d.t)), avg = DB.reduce((a, d) => a + d.length, 0) / N;
   const bm25 = q => { const qs = [...new Set(bg(q))]; return DB.map(d => qs.reduce((s, t) => { const n = DB.filter(x => x.includes(t)).length, f = d.filter(x => x === t).length; if (!f) return s; return s + Math.log((N - n + .5) / (n + .5) + 1) * f * 2.5 / (f + 1.5 * (.25 + .75 * d.length / avg)); }, 0)); };
   const rank = (v, keepZero) => { const r = Array(N).fill(null); v.map((x, i) => [x, i]).filter(x => keepZero || x[0] > 0).sort((a, b) => b[0] - a[0]).forEach(([, i], k) => r[i] = k + 1); return r; };
   let qi = 0;
@@ -139,13 +139,13 @@ FIG.rag = (st, fig) => {
   const head = h('div', { class: 'fhead' }, seg(qname, i => { qi = i; render(); fig.go(fig.k); }), h('span', { class: 'note' }, '向量、余弦相似度均为本机 bge-small-zh-v1.5 的真实计算；词项检索与融合在浏览器里实时计算'));
   st.append(head, body);
   function render() {
-    const q = R.queries[QS[qi]], sim = q.sim, bm = bm25(q.q), rd = rank(sim, true), rb = rank(bm), rrf = rd.map((r, i) => 1 / (60 + r) + (rb[i] ? 1 / (60 + rb[i]) : 0)), rr = rank(rrf, true);
+    const q = R.queries[QS[qi]], sim = q.sim, bm = bm25(q.q_zh || q.q), rd = rank(sim, true), rb = rank(bm), rrf = rd.map((r, i) => 1 / (60 + r) + (rb[i] ? 1 / (60 + rb[i]) : 0)), rr = rank(rrf, true);
     const best = sim.indexOf(Math.max(...sim)), vi = D.findIndex(d => d.k === '疫苗');
     const RH = 17, keys = D.map(d => d.k);
     const sc = (v, f, r, mx) => ({ rows: v.map((x, i) => ({ t: f(x) + (r && r[i] ? ` #${r[i]}` : ''), fill: css(seqc(Math.max(0, Math.min(1, mx(x))) * .8)), dark: mx(x) > .7, b: r && r[i] === 1 })) });
     body.innerHTML = '';
     const rowA = h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0' } },
-      h('div', { class: 'citem' }, h('div', { class: 'cn' }, '知识库 8 段'), tokCube(D.map(d => d.t.slice(0, 9) + '…'), { w: 150, rh: RH, lrows: keys, fill: '#fbfaf7' })),
+      h('div', { class: 'citem' }, h('div', { class: 'cn' }, '知识库 8 段'), tokCube(D.map(d => d.t.slice(0, d.t_zh ? 20 : 9) + '…'), { w: 150, rh: RH, lrows: keys, fill: '#fbfaf7' })),
       link('bge 编码器', '4 层 BERT · 取 [CLS]', { kind: 'enc', stack: true }),
       cubeItem('文档向量 [8, 512]', { w: 110, hgt: N * RH, d: 12, tex: texURL(E, N, 512, { maxC: 128 }), dims: { w: '512' } }, '每行模长 = 1'),
       at('2', null, link('余弦 = 点积', '', { kind: 'attn' })),
@@ -170,7 +170,7 @@ FIG.rag = (st, fig) => {
         h('span', { class: 'note', style: { maxWidth: '260px' } }, '先把一对算完整，再对 8 段各做一次。实际库有百万段时用近似最近邻（HNSW、IVF）只算一小部分。'))));
     }
     ins.append(at('3-3', null, h('span', { class: 'note', style: { maxWidth: '900px' } }, qi === 0 ? `用户原话的第 1 名是「${D[best].k}」（${fmt(sim[best], 3)}），真正回答「第二针」的「疫苗」段排第 ${rd[vi]}（${fmt(sim[vi], 3)}）。两段都在讲疫苗时间，向量很接近。所以要取前 k 段而不是只取 1 段，或者再用重排模型细看。切到「模型改写后」看去掉品种名、换成「接种时间表」的效果。` : qi === 1 ? `改写后「疫苗」段排第 ${rd[vi]}（${fmt(sim[vi], 3)}）。这就是图 15.1 里模型自己写的查询：把口语问题改写成文档的说法，往往比换检索模型更有效。` : `「小狗」「打针」「隔」在文档里都没有原词，稠密检索仍把「疫苗」排第 ${rd[vi]}：编码器学过「小狗≈幼犬」「打针≈接种」。`)));
-    const bmTop = rb.indexOf(1), bmRows = (() => { if (bmTop < 0) return []; const qs = [...new Set(bg(q.q))], d = DB[bmTop];
+    const bmTop = rb.indexOf(1), bmRows = (() => { if (bmTop < 0) return []; const qs = [...new Set(bg(q.q_zh || q.q))], d = DB[bmTop];
       return qs.map(t => { const nn = DB.filter(x => x.includes(t)).length, f = d.filter(x => x === t).length; if (!f) return null; const idf = Math.log((N - nn + .5) / (nn + .5) + 1), tf = f * 2.5 / (f + 1.5 * (.25 + .75 * d.length / avg)); return { t, nn, f, idf, tf, s: idf * tf }; }).filter(Boolean).sort((x, y) => y.s - x.s); })();
     ins.append(at('4-4', null, h('div', { class: 'vstack', style: { gap: '6px' } },
       h('span', { class: 'big-eq', style: { fontSize: '13px' }, html: 'BM25(q, d) = Σ<sub>词 t</sub> IDF(t) · f·(k<sub>1</sub> + 1) / (f + k<sub>1</sub>·(1 − b + b·|d| / 平均长度))　　IDF(t) = ln((N − n + 0.5) / (n + 0.5) + 1)　　k<sub>1</sub> = 1.5，b = 0.75' }),

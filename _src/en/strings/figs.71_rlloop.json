@@ -1,0 +1,154 @@
+{
+ "fefbc179": {
+  "zh": "是狗",
+  "en": "dog"
+ },
+ "2bfb63a8": {
+  "zh": "是猫",
+  "en": "cat"
+ },
+ "2d47ddf5": {
+  "zh": "看不清",
+  "en": "unsure"
+ },
+ "16116b02": {
+  "zh": "呜",
+  "en": "呜"
+ },
+ "fbbafec9": {
+  "zh": "喵",
+  "en": "喵"
+ },
+ "b7090bb0": {
+  "zh": "① 采样轨迹",
+  "en": "① Sample"
+ },
+ "63e147ef": {
+  "zh": "② 判题给奖励",
+  "en": "② Grade"
+ },
+ "4da10bfc": {
+  "zh": "③ 算优势",
+  "en": "③ Advantage"
+ },
+ "84f02a51": {
+  "zh": "④ 梯度回传",
+  "en": "④ Backprop"
+ },
+ "f3f8a1c9": {
+  "zh": "⑤ 更新参数",
+  "en": "⑤ Update"
+ },
+ "56c6b836": {
+  "zh": "第 1 步：判断",
+  "en": "Step 1: identify"
+ },
+ "4c456ced": {
+  "zh": "第 2 步：回答",
+  "en": "Step 2: answer"
+ },
+ "eec7e351": {
+  "zh": "判题器",
+  "en": "Grader"
+ },
+ "ef95c25b": {
+  "zh": "重来",
+  "en": "Restart"
+ },
+ "9aadfb45": {
+  "zh": "慢",
+  "en": "Slow"
+ },
+ "0869071c": {
+  "zh": "中",
+  "en": "Medium"
+ },
+ "e6e99d0e": {
+  "zh": "快",
+  "en": "Fast"
+ },
+ "1ddc7a27": {
+  "zh": "「图里动物的叫声是什么？先说是什么动物，再答叫声。」",
+  "en": "“What sound does the animal make? Say what animal it is first, then the sound.”"
+ },
+ "c93d31f6": {
+  "zh": "答「汪」得 1 分",
+  "en": "「汪」 (woof) scores 1"
+ },
+ "fe26d556": {
+  "zh": "L = −<sup>1</sup>⁄<sub>G</sub> Σ<sub>i</sub> A<sub>i</sub> Σ<sub>t</sub> log π<sub>θ</sub>(a<sub>t</sub> | 前缀)",
+  "en": "L = −<sup>1</sup>⁄<sub>G</sub> Σ<sub>i</sub> A<sub>i</sub> Σ<sub>t</sub> log π<sub>θ</sub>(a<sub>t</sub> | prefix)"
+ },
+ "84db34bb": {
+  "zh": "汪",
+  "en": "汪"
+ },
+ "1c508a1c": {
+  "zh": "轨迹",
+  "en": "Trajectory"
+ },
+ "3ffa9e0c": {
+  "zh": "μ = 组内平均奖励 = ${fmt(traj.mu, 2)}",
+  "en": "μ = group mean reward = ${fmt(traj.mu, 2)}"
+ },
+ "5f2122ae": {
+  "zh": "期望奖励 E[r]：${pct(hist[hist.length - 1], 1)}",
+  "en": "Expected reward E[r]: ${pct(hist[hist.length - 1], 1)}"
+ },
+ "e188ebca": {
+  "zh": "起点",
+  "en": "start"
+ },
+ "560c9fb4": {
+  "zh": "按当前概率逐步抽样：先在第 1 步的三个分叉里抽一个，再在它下面的三个回答里抽一个。一条轨迹的 log π 是两步 log 概率之和。",
+  "en": "Sample step by step with the current probabilities: first pick one of the three forks at step 1, then one of the three answers below it. A trajectory's log π is the sum of the two steps' log-probabilities. (汪 woof · 呜 whimper · 喵 meow)"
+ },
+ "67eee43b": {
+  "zh": "判题器只看最后的回答：「汪」得 1 分，其余 0 分。奖励只在轨迹走完时才有，中间那一步「是狗 / 看不清」本身不得分。",
+  "en": "The grader looks only at the final answer: 「汪」 (woof) scores 1, anything else 0. Reward arrives only when the trajectory ends; the middle step “dog / unsure” earns nothing by itself."
+ },
+ "92070e29": {
+  "zh": "优势 = 奖励 − 这组的平均奖励。比平均好的轨迹 A > 0（绿），差的 A < 0（红），同分的 A = 0 没有梯度。",
+  "en": "Advantage = reward − the group's mean reward. Trajectories better than average get A > 0 (green), worse ones A < 0 (red); ties have A = 0 and no gradient."
+ },
+ "7a105bda": {
+  "zh": "损失对每一步的 logits 求导：∂(−L)/∂z = A ·(e<sub>a</sub> − p)。同一条轨迹的 A 原样传给它的每一个 token：答对了，「是狗」「看不清」这一步也一起被加分。",
+  "en": "Differentiate the loss w.r.t. each step's logits: ∂(−L)/∂z = A ·(e<sub>a</sub> − p). A trajectory's A is passed unchanged to every one of its tokens: when the answer is right, the “dog” or “unsure” step gets credit too."
+ },
+ "8608f16f": {
+  "zh": "沿梯度走一步（学习率 2）：A > 0 的分支变粗、A < 0 的变细。没被抽到的分支 logits 不动，但同一分叉下概率之和为 1，它也会被挤小。",
+  "en": "One step along the gradient (learning rate 2): branches with A > 0 thicken, those with A < 0 thin. Unsampled branches keep their logits, but probabilities under a fork sum to 1, so they get squeezed too."
+ },
+ "d5086026": {
+  "zh": "（准备）",
+  "en": " (ready)"
+ },
+ "7f51c537": {
+  "zh": "第 ${round} 轮",
+  "en": "Round ${round}"
+ },
+ "79d3e109": {
+  "zh": "整组 ${traj.T[0].r ? '全对' : '全错'}：A 全为 0，这一轮没有梯度",
+  "en": "Whole group ${traj.T[0].r ? 'right' : 'wrong'}: A all 0, no gradient this round"
+ },
+ "1a789b8f": {
+  "zh": "❚❚ 暂停",
+  "en": "❚❚ Pause"
+ },
+ "adf092d1": {
+  "zh": "↻ 再来一遍",
+  "en": "↻ Again"
+ },
+ "f58c535a": {
+  "zh": "▶ 继续",
+  "en": "▶ Resume"
+ },
+ "1f851928": {
+  "zh": "训练 ${MAXR} 轮：期望奖励从 ${pct(hist[0], 1)} 升到 ${pct(hist[hist.length - 1], 1)}。「是狗」和「是狗 → 汪」两条分支一起变粗：奖励只在最后给，却通过同一个优势把功劳分给了路径上的每一步。",
+  "en": "${MAXR} rounds of training: expected reward from ${pct(hist[0], 1)} to ${pct(hist[hist.length - 1], 1)}. The “dog” and “dog → 汪” branches thicken together: the reward comes only at the end, yet one shared advantage credits every step on the path."
+ },
+ "1ead2ef1": {
+  "zh": "图进入视野后自动开始：每一轮依次是采样、判题、算优势、梯度回传、更新。",
+  "en": "Starts automatically when the figure scrolls into view: each round is sample, grade, advantage, backprop, update."
+ }
+}

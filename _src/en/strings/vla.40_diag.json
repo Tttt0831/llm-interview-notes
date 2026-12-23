@@ -1,0 +1,82 @@
+{
+ "107c32e2": {
+  "zh": "流匹配训练 loss",
+  "en": "Flow-matching training loss"
+ },
+ "a5be4096": {
+  "zh": "验证集动作误差（归一化 MSE）",
+  "en": "Validation action error (normalized MSE)"
+ },
+ "77f9b9d9": {
+  "zh": "闭环成功率",
+  "en": "Closed-loop success rate"
+ },
+ "d29d11ec": {
+  "zh": "训练过的任务",
+  "en": "trained tasks"
+ },
+ "10f3e3da": {
+  "zh": "新指令",
+  "en": "new instructions"
+ },
+ "bddc7f85": {
+  "zh": "流匹配 loss 抖动很大，降到一个明显大于 0 的平台；验证集动作误差稳定下降；成功率滞后于 loss，在某一段快速上升；新指令的成功率低于训练过的任务。",
+  "en": "The flow-matching loss jitters a lot and falls to a plateau clearly above 0; validation action error decreases steadily; success rate lags behind the loss and rises quickly over some stretch; success on new instructions is below trained tasks."
+ },
+ "072706b4": {
+  "zh": "每一步随机抽时间 t 和噪声，不同 t 的难度差别很大，所以 loss 抖动且降不到 0（第 4 章）。动作误差只衡量离示范多近，闭环执行时误差会不会累积还要看成功率，所以两者不完全同步。",
+  "en": "Each step draws a random time t and noise, and difficulty varies a lot with t, so the loss jitters and never reaches 0 (Chapter 4). Action error only measures closeness to the demonstrations; whether errors accumulate in closed-loop execution shows only in the success rate, so the two are not fully in sync."
+ },
+ "06dff63f": {
+  "zh": "用闭环成功率（仿真或真机）选检查点，而不是 loss；分开统计训练过的任务与新指令、新物体；看失败录像归类原因。",
+  "en": "Select checkpoints by closed-loop success rate (sim or real), not by loss; report trained tasks separately from new instructions and new objects; review failure videos and classify the causes."
+ },
+ "0b6caba0": {
+  "zh": "loss 和验证集动作误差都很好，闭环成功率却很低。",
+  "en": "Loss and validation action error both look good, but closed-loop success is very low."
+ },
+ "864f0eb0": {
+  "zh": "协变量偏移：示范里都是成功的状态，执行时一旦偏离就进入没见过的状态，误差越积越大；相机位置、光照、物体与采集时不同；控制频率、动作块的执行步数与训练时不一致。",
+  "en": "Covariate shift: demonstrations contain only successful states, so once execution drifts it enters unseen states and errors snowball; camera placement, lighting and objects differ from data collection; control frequency and the executed chunk length differ from training."
+ },
+ "134d6fe1": {
+  "zh": "采集纠错数据（人工介入后接管、π*0.6 的 RECAP）；多场景采集与数据增强；对齐部署与训练的相机、频率和执行步数（第 7 章）；在闭环里用 RL 继续训练（第 8 章）。",
+  "en": "Collect correction data (human takeover after intervention, π*0.6's RECAP); collect in many scenes and use data augmentation; align cameras, frequency and executed length between deployment and training (Chapter 7); keep training with RL in the closed loop (Chapter 8)."
+ },
+ "bd47ded9": {
+  "zh": "训练指标正常甚至更好，部署时机械臂完全不对：朝相反方向动、几乎不动，或一下冲到关节极限。",
+  "en": "Training metrics are normal or even better, but the deployed arm is completely wrong: it moves in the opposite direction, barely moves, or slams into joint limits."
+ },
+ "a1d30f81": {
+  "zh": "动作约定不一致：增量与绝对目标、关节角与末端位姿、弧度与角度；归一化统计量没带到部署端，或用了另一台机器人的统计量（第 1 章）；动作维度的顺序或补零位置不同。",
+  "en": "Inconsistent action conventions: delta vs. absolute targets, joint angles vs. end-effector pose, radians vs. degrees; normalization statistics not carried to deployment, or another robot's statistics used (Chapter 1); a different order of action dims or different padding positions."
+ },
+ "e70a122c": {
+  "zh": "把一条训练数据原样回放到机器人上，应能复现示范；部署端打印反归一化前后的动作；把动作约定和统计量写进模型配置，一起发布。",
+  "en": "Replay one training episode on the robot as is; it should reproduce the demonstration. Print actions before and after denormalization at deployment. Write the action convention and statistics into the model config and release them together."
+ },
+ "82ea30e9": {
+  "zh": "训练 loss 很低，验证集动作误差先降后升，成功率在中途达到最高后下降。",
+  "en": "Training loss is very low, validation action error falls then rises, and success rate peaks midway and then declines."
+ },
+ "c92aca0f": {
+  "zh": "示范条数太少，模型开始背具体轨迹，对起始位置、物体摆放的小变化不再鲁棒。",
+  "en": "Too few demonstrations: the model starts memorizing specific trajectories and is no longer robust to small changes in start position or object placement."
+ },
+ "2216f0ef": {
+  "zh": "按成功率早停；增加示范的多样性；数据增强；从预训练好的 VLA 出发，只做少量步数的微调。",
+  "en": "Early-stop on success rate; increase demonstration diversity; augment data; start from a pretrained VLA and fine-tune for only a few steps."
+ },
+ "6ba23015": {
+  "zh": "训练过的任务成功率在涨，新指令的成功率先涨后降：模型越来越听不懂没见过的说法。",
+  "en": "Success on trained tasks keeps rising, while success on new instructions rises and then falls: the model understands unfamiliar phrasings less and less."
+ },
+ "a83ed830": {
+  "zh": "动作数据上的梯度传回 VLM 骨干，覆盖了它从网页数据里学到的语言与常识。π0.5 的知识隔离就是为了解决这个问题（第 6 章）。",
+  "en": "Gradients from action data flow back into the VLM backbone and overwrite the language and common sense it learned from web data. π0.5's knowledge insulation exists to solve this (Chapter 6)."
+ },
+ "4a324dfb": {
+  "zh": "知识隔离：动作专家的梯度不传回骨干；联合训练网页图文与机器人数据；降低骨干的学习率或冻结部分层。",
+  "en": "Knowledge insulation: the action expert's gradients do not flow back into the backbone; co-train on web image-text and robot data; lower the backbone's learning rate or freeze some layers."
+ }
+}

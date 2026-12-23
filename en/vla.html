@@ -1,0 +1,1786 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%238a2b1f%22/%3E%3Cpath fill=%22%23fbfaf6%22 d=%22M5 8q5-1 10 2v15q-5-3-10-2zm22 0q-5-1-10 2v15q5-3 10-2z%22/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VLA Notes · Vision-Language-Action Models</title>
+<style>/* 大模型主线讲义 · 版式 */
+:root{
+  --paper:#fbfaf6; --card:#fff; --ink:#1c2228; --sub:#4a5560; --dim:#7b8590; --line:#e3e0d8; --line2:#cfcbc0;
+  --accent:#8a2b1f;            /* 章节强调：深朱红 */
+  --text:#2f62a8; --text-bg:#e6eefa;   /* 文字 token */
+  --vis:#c26a12;  --vis-bg:#fbeedd;    /* 视觉 token */
+  --q:#2b8a3e; --k:#1c6fd6; --v:#7a3fd6;
+  --track:#d6336c;             /* 正在跟踪的那个元素 */
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif;
+  --sans:"Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif;
+  --mono:"Cascadia Code",Consolas,"JetBrains Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--paper);color:var(--ink);font:15.5px/1.78 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+code,.m{font-family:var(--mono);font-size:.92em}
+.m{white-space:nowrap}
+sub,sup{line-height:0}
+
+/* ---------- 顶栏与目录 ---------- */
+.top{position:sticky;top:0;z-index:20;height:52px;display:flex;align-items:center;gap:18px;padding:0 24px;background:#fbfaf6ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top .brand{font:700 17px var(--serif);color:var(--ink);text-decoration:none;letter-spacing:.04em}
+.top .brand b{color:var(--accent)}
+.top .books{display:flex;align-items:center;gap:2px;margin-left:auto;font-size:14px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.top .books .sep{width:1px;height:18px;background:var(--line2);margin:0 8px;flex:none}
+.top .books a{padding:4px 10px;border-radius:4px;color:var(--sub);text-decoration:none}
+.top .books a.on{color:var(--ink);background:#efece4;font-weight:600}
+.top .menu{display:none;border:1px solid var(--line2);background:none;border-radius:4px;padding:2px 8px;font-size:16px}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1440px;margin:0 auto}
+aside.toc{position:sticky;top:52px;height:calc(100vh - 52px);overflow:auto;padding:26px 14px 40px 24px;border-right:1px solid var(--line);font-size:14px}
+.toc .part{margin:18px 0 6px;font:700 12.5px var(--sans);letter-spacing:.12em;color:var(--dim)}
+.toc .part:first-child{margin-top:0}
+.toc a{display:flex;gap:8px;align-items:baseline;padding:5px 8px;border-radius:4px;color:var(--sub);text-decoration:none;line-height:1.45}
+.toc a .n{font:600 12px var(--mono);color:var(--dim);min-width:18px}
+.toc a:hover{background:#f0ede5}
+.toc a.on{background:#f3e9e4;color:var(--accent);font-weight:600}
+.toc a.on .n{color:var(--accent)}
+.toc a.todo{opacity:.55}
+.toc .tag{margin-left:auto;font-size:11px;color:var(--dim);white-space:nowrap}
+.toc .legend{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--dim);line-height:1.9}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+
+main{padding:34px 48px 80px;min-width:0}
+.cover{max-width:880px;margin:0 0 30px}
+.cover .eyebrow{font:600 13px var(--sans);letter-spacing:.18em;color:var(--accent)}
+.cover h1{font:700 36px/1.35 var(--serif);margin:8px 0 12px;letter-spacing:.01em}
+.cover p{color:var(--sub);margin:0 0 10px;max-width:780px}
+.roadmap{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin:22px 0 8px;border:1px solid var(--line2);border-radius:6px;overflow:hidden;background:var(--line)}
+.roadmap>*{padding:12px 14px;font-size:13.5px;line-height:1.6;background:var(--card);color:inherit;text-decoration:none}
+.roadmap.r3{grid-template-columns:repeat(3,1fr)}
+a.rm{display:block;transition:background .15s}a.rm:hover{background:#f5efe6}a.rm b::after{content:' →';color:var(--accent);font-weight:400}
+.roadmap b{display:block;font:700 15px var(--serif);margin-bottom:2px}
+.roadmap .later{color:var(--dim)}
+.roadmap .later b{color:var(--dim)}
+
+/* ---------- 部分与章节 ---------- */
+.partHead{margin:64px 0 6px;padding-top:28px;border-top:2px solid var(--ink);max-width:1100px}
+.partHead .pn{font:700 13px var(--sans);letter-spacing:.2em;color:var(--accent)}
+.partHead h2{font:700 30px/1.4 var(--serif);margin:4px 0 6px}
+.partHead p{color:var(--sub);margin:0;max-width:820px}
+section.ch{max-width:1100px;margin:46px 0 0;padding-top:8px}
+.ch>header .chno{font:600 13px var(--sans);color:var(--dim);letter-spacing:.06em;display:flex;gap:10px;align-items:center}
+.badge{font:600 11.5px var(--sans);padding:1px 7px;border-radius:3px;letter-spacing:.04em}
+.badge.must{background:#8a2b1f;color:#fff}
+.badge.classic{background:#e9e4d6;color:#5b4b2a}
+.badge.know{background:#eceff2;color:#56616b}
+.badge.start{background:#1c2228;color:#fff}
+.ch h3.title{font:700 25px/1.45 var(--serif);margin:6px 0 10px}
+.ch p{margin:0 0 12px;max-width:860px}
+.ch h4{font:700 17px var(--serif);margin:28px 0 8px}
+.lead{font-size:16px;color:var(--sub)}
+.note{font-size:13.5px;color:var(--dim)}
+.box{border-left:3px solid var(--accent);background:#fff;padding:12px 18px;margin:16px 0;max-width:860px;font-size:15px}
+.box b.h{display:block;font:700 14px var(--sans);color:var(--accent);margin-bottom:2px;letter-spacing:.06em}
+.box ul{margin:4px 0 0;padding-left:20px}
+.box li{margin:3px 0}
+table.t{border-collapse:collapse;margin:12px 0 18px;font-size:14px;background:#fff;max-width:100%}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 12px;text-align:left;vertical-align:top}
+table.t th{background:#f4f1ea;font-weight:600}
+table.t td.num{font-family:var(--mono);text-align:right}
+.tt{color:var(--text);font-weight:600}.vt{color:var(--vis);font-weight:600}
+.qc{color:var(--q);font-weight:600}.kc{color:var(--k);font-weight:600}.vc{color:var(--v);font-weight:600}
+.trk{color:var(--track);font-weight:600}
+
+details.qa,details.code{max-width:860px;margin:12px 0;border:1px solid var(--line);border-radius:6px;background:#fff}
+details>summary{cursor:pointer;padding:9px 16px;font:600 14px var(--sans);color:var(--sub);list-style:none;display:flex;gap:8px;align-items:center}
+details>summary::before{content:"+";font:700 15px var(--mono);color:var(--accent);width:12px}
+details[open]>summary::before{content:"−"}
+details .in{padding:2px 18px 14px;font-size:14.5px}
+details.qa dt{font-weight:700;margin-top:10px}
+details.qa dt::before{content:"问　";color:var(--accent)}
+details.qa dd{margin:4px 0 6px 2em;color:var(--sub)}
+pre{margin:0;font:13px/1.65 var(--mono);background:#f7f5f0;border-radius:4px;padding:12px 14px;overflow:auto;color:#2b2b2b}
+pre .c{color:#8a8a80}
+pre .hl{background:#fde8ef;display:inline-block;width:100%}
+details.code>summary{color:var(--ink);line-height:1.55;overflow-wrap:anywhere}
+details.code>summary span{flex:none;font:600 12px var(--sans);color:var(--accent);background:#f5eae5;border-radius:3px;padding:2px 6px}
+details.code[open]{border-color:var(--line2)}
+details.code .in{overflow-wrap:anywhere}
+details.code pre{font-size:14px;line-height:1.7;tab-size:4}
+details.code pre code{font:inherit}
+details.code pre .c{color:#64685f}
+details.code .check{margin:10px 0 0;color:var(--sub)}
+details.code .check b{color:var(--accent);margin-right:8px}
+@media(max-width:600px){
+  details.code>summary{gap:7px;padding:10px}
+  details.code .in{padding:2px 10px 12px}
+  details.code pre{padding:10px;font-size:13px}
+}
+@media print{details.code pre{white-space:pre-wrap;overflow-wrap:anywhere}}
+
+/* ---------- 动画图 ---------- */
+figure.anim{margin:18px 0 26px;border:1px solid var(--line2);border-radius:8px;background:var(--card);overflow:hidden;position:relative}
+figure.anim:fullscreen{overflow:auto;background:#fff;padding:20px}
+.stage{position:relative;padding:22px 24px 18px;min-height:120px;overflow-x:auto}
+.stage .wires{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.ctrl{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--line);background:#faf9f5;flex-wrap:wrap}
+.ctrl button{font:600 13px var(--sans);border:1px solid var(--line2);background:#fff;border-radius:4px;padding:3px 10px;cursor:pointer;color:var(--ink)}
+.ctrl button.play{background:var(--ink);color:#fff;border-color:var(--ink);min-width:66px}
+.ctrl button:disabled{opacity:.35;cursor:default}
+.ctrl .chips{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.ctrl .chip{font:500 12.5px var(--sans);padding:2px 9px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--dim);cursor:pointer;white-space:nowrap}
+.ctrl .chip i{font-style:normal;font-family:var(--mono);margin-right:4px;font-size:11.5px}
+.ctrl .chip.done{color:var(--sub);border-color:var(--line2)}
+.ctrl .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.ctrl .big{margin-left:auto}
+.capbox{padding:12px 20px 14px;border-top:1px solid var(--line);min-height:84px;font-size:15px;background:#fff}
+.capbox .ct{font:700 15.5px var(--serif);margin-bottom:3px}
+.capbox .ct span{font:600 12px var(--mono);color:var(--accent);margin-right:8px}
+.capbox p{margin:0 0 4px;max-width:none}
+.capbox .eq{font:14px var(--mono);color:var(--ink);background:#f7f5f0;display:inline-block;padding:2px 10px;border-radius:3px;margin-top:4px}
+ol.cap{display:none}
+figure.anim>figcaption{padding:8px 20px 10px;font-size:13px;color:var(--dim);border-top:1px solid var(--line);background:#faf9f5}
+figure.anim>figcaption b{color:var(--sub);margin-right:6px}
+
+/* 步进显隐：保留布局，避免跳动 */
+.stage [data-s]{transition:opacity .13s ease,transform .13s ease,filter .13s}
+.stage [data-s].off{opacity:0;visibility:hidden;transform:translateY(4px)}
+.stage [data-s].off.nx{transform:translateX(-6px)}
+.stage.dimpast [data-s].past{opacity:.62}
+.stage [data-f]{transition:box-shadow .1s,outline-color .1s,background .1s}
+.stage .hl{outline:2.5px solid var(--track);outline-offset:2px;border-radius:3px;opacity:1!important}
+.stage svg .hl{outline:none;stroke:var(--track)!important;stroke-width:2.5px!important}
+
+/* 跨图通用元件 */
+.tok{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:30px;padding:0 8px;border-radius:4px;font:600 15px var(--sans);background:var(--text-bg);color:var(--text);white-space:nowrap}
+.tok.vis{background:var(--vis-bg);color:var(--vis)}
+.tok.sp{background:#eee;color:#555;font:600 12px var(--mono)}
+.id{font:13px var(--mono);color:var(--sub)}
+.shape{font:12px var(--mono);color:var(--dim);white-space:nowrap}
+.lbl{font:600 13px var(--sans);color:var(--sub);white-space:nowrap}
+.lbl.q{color:var(--q)}.lbl.k{color:var(--k)}.lbl.v{color:var(--v)}
+canvas.strip{display:block;height:16px;border-radius:2px;image-rendering:pixelated;background:#f2f2f2}
+canvas.tile{display:block;image-rendering:pixelated;border-radius:2px}
+.num{font:13px var(--mono);font-variant-numeric:tabular-nums}
+.op{font:600 18px var(--mono);color:var(--dim);padding:0 6px}
+.blk{border:1.5px solid var(--line2);border-radius:6px;padding:8px 12px;background:#fff;text-align:center}
+.blk .bt{font:700 14px var(--serif)}
+.blk .bs{font:12px var(--mono);color:var(--dim)}
+.bar{height:14px;background:var(--accent);border-radius:2px;transition:width .15s}
+.tip{position:fixed;z-index:50;pointer-events:none;background:#1c2228;color:#fff;font:12px/1.5 var(--mono);padding:4px 8px;border-radius:4px;white-space:nowrap;display:none}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:5px;overflow:hidden;vertical-align:middle}
+.seg button{border:0;background:#fff;padding:3px 12px;font:600 13px var(--sans);cursor:pointer;color:var(--sub)}
+.seg button.on{background:var(--ink);color:#fff}
+.colorbar{display:inline-flex;align-items:center;gap:6px;font:11.5px var(--mono);color:var(--dim)}
+.colorbar i{display:inline-block;width:90px;height:9px;border-radius:2px;background:linear-gradient(90deg,#2166ac,#67a9cf,#f7f7f7,#ef8a62,#b2182b)}
+
+@media(max-width:980px){
+  .layout{grid-template-columns:1fr}
+  aside.toc{display:none;position:fixed;top:52px;left:0;width:280px;z-index:30;background:var(--paper);box-shadow:4px 0 20px #0002}
+  aside.toc.open{display:block}
+  .top .menu{display:block}
+  main{padding:24px 16px 60px}
+  .roadmap{grid-template-columns:1fr 1fr}
+  .stage{padding:16px 12px}
+}
+@media print{.top,aside.toc,.ctrl{display:none}.layout{display:block}}
+
+/* ---------- 图内通用布局 ---------- */
+.fhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.sent{font:600 17px var(--serif)}
+.sent .ask{display:inline-block;min-width:44px;text-align:center;border-bottom:2px solid var(--accent);color:var(--accent);margin-left:4px}
+.grid{display:grid;align-items:center;column-gap:10px;row-gap:5px}
+.grid .th{font:600 12.5px var(--sans);color:var(--sub);text-align:left;white-space:nowrap;align-self:end;padding-bottom:2px}
+.grid .th small{display:block;font:11px var(--mono);color:var(--dim)}
+.cell{display:flex;align-items:center;gap:6px;min-height:26px}
+.cell.c{justify-content:center}
+.rowline{grid-column:1/-1;height:1px;background:var(--line)}
+.insets{display:grid;margin-top:16px;border-top:1px dashed var(--line2);padding-top:14px}
+.insets>*{grid-area:1/1}
+/* A5 的投影图可横向滑动，下面的讲解按当前屏宽换行。 */
+#cp-attn .stage .wires{width:100%;height:100%}
+#cp-attn .insets{grid-template-columns:minmax(0,1fr)}
+@media(max-width:1200px){
+  #cp-attn .insets>.off{display:none}
+}
+.calc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
+.calc .lab{font:600 13px var(--sans);min-width:78px;color:var(--sub)}
+.vstack{display:flex;flex-direction:column;gap:4px}
+.mat{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px solid #9aa3ab;border-radius:3px;background:repeating-linear-gradient(90deg,#f3f1ec 0 3px,#fff 3px 6px);font:12px var(--mono);color:var(--sub);text-align:center}
+.mat b{font:700 14px var(--serif);color:var(--ink)}
+.wbar{height:14px;border-radius:2px;background:var(--accent);min-width:1px;transition:width .15s}
+.wcell{display:flex;align-items:center;gap:6px;width:100%}
+.wcell .num{min-width:42px}
+.pbars{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;max-width:420px}
+.pbars .tk{font:600 15px var(--sans);text-align:right}
+.pbars .bar{background:var(--accent)}
+.big-eq{font:15px var(--mono);background:#f7f5f0;padding:6px 12px;border-radius:4px;display:inline-block}
+.ell{font:600 14px var(--mono);color:var(--dim);text-align:center}
+.tag2{font:600 11px var(--sans);padding:0 6px;border-radius:3px;background:#f3e9e4;color:var(--accent);margin-left:4px;white-space:nowrap}
+.dl-rows>*{transition-delay:var(--dl,0s)!important}
+
+/* 图 5.1 全局数据流 */
+.vflow{display:grid;grid-template-columns:repeat(8,auto);gap:10px 18px;align-items:start;justify-content:space-between;padding-bottom:4px}
+.vstage{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:96px}
+.vstage .vt{font:600 12.5px var(--sans);color:var(--sub);white-space:nowrap}
+.vstage.hl{outline:none!important}
+.vstage.hl .vt{color:var(--track)}
+.vstage.hl>:nth-child(2){outline:2.5px solid var(--track);outline-offset:3px;border-radius:2px}
+.vstage:nth-child(9){grid-column:6;grid-row:2}
+.tok.gen{background:#f3e9e4;color:var(--accent)}
+.tok.ans{background:#f3e9e4;color:var(--accent);outline:1.5px solid var(--accent)}
+
+input[type=range]{accent-color:var(--accent)}
+/* 立方体张量示意 */
+.cflow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 4px}
+.citem{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 4px 2px;border-radius:4px}
+.citem .cn{font:600 12.5px var(--sans);color:var(--sub);white-space:nowrap}
+.citem .cnote{font:11.5px var(--sans);color:var(--dim);white-space:nowrap}
+.oparrow{display:flex;flex-direction:column;align-items:center;min-width:44px;padding:0 2px;color:var(--dim)}
+.oparrow span{font:12px var(--sans);white-space:nowrap;line-height:1.3;min-height:16px;color:var(--sub)}
+.oparrow i{display:block;width:100%;min-width:34px;height:10px;background:linear-gradient(currentColor,currentColor) 0 50%/calc(100% - 7px) 1.5px no-repeat;position:relative}
+.oparrow i::after{content:"";position:absolute;right:0;top:0;border-left:8px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.cnum{font:13px var(--sans);color:var(--sub);background:#f6f4ef;border-radius:4px;padding:6px 10px;line-height:1.7}
+.t.compact th,.t.compact td{padding:2px 10px;font-size:12.5px;line-height:1.5}
+
+/* 网络模块 */
+.clink{display:flex;align-items:center;flex:none}
+.car{display:block;width:16px;height:10px;flex:none;position:relative;color:#8a949e;background:linear-gradient(currentColor,currentColor) 0 50%/calc(100% - 6px) 1.5px no-repeat}
+.car::after{content:"";position:absolute;right:0;top:0;border-left:7px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.net{--bd:#8a96a3;--bg:#fff;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 10px;min-width:58px;border:1.5px solid var(--bd);border-radius:6px;background:var(--bg);text-align:center;line-height:1.25;position:relative;flex:none}
+.net b{font:600 12.5px var(--sans);color:var(--ink);white-space:nowrap}
+.net span{font:11px var(--mono);color:var(--dim);white-space:nowrap}
+.net.k-lin{--bd:#7f8b97;--bg:#f4f6f8;background:repeating-linear-gradient(90deg,#eaeef2 0 3px,#fff 3px 6px)}
+.net.k-norm{--bd:#9488c0;--bg:#f6f4fb;border-style:dashed}
+.net.k-attn{--bd:#bf7a69;--bg:#fbefec}
+.net.k-mlp{--bd:#c49a5a;--bg:#fbf4e8}
+.net.k-enc{--bd:#5b84b1;--bg:#eaf1fa}
+.net.k-llm{--bd:#5f8f62;--bg:#eef5ee}
+.net.k-emb{--bd:#2f62a8;--bg:#eef3fb}
+.net.k-op{--bd:#9aa3ab;border-radius:14px;padding:4px 10px;min-width:0}
+/* 叠放的几层：用阴影画在主块的右上后方 */
+.net.golink{cursor:pointer}.net.golink b{text-decoration:underline dotted #8a96a3;text-underline-offset:3px}.net.golink:hover{outline:2px solid #8a2b1f66;outline-offset:2px}
+.net.stk{margin:8px 8px 0 0;box-shadow:4px -4px 0 -1.5px var(--bg),4px -4px 0 0 var(--bd),8px -8px 0 -1.5px var(--bg),8px -8px 0 0 var(--bd)}
+.tokcol{display:flex;flex-direction:column}
+.tokcol .tr{display:flex;align-items:center;gap:6px;height:var(--rh,22px)}
+.tokcol .tr .tok{padding:0 6px;font-size:13px;line-height:20px}
+.vcol{display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:3px;overflow:hidden;background:#fff}
+.vcol .vr{display:flex;align-items:center;gap:6px;height:var(--rh,22px);padding:0 8px;font:12px var(--mono);color:var(--sub);border-top:1px solid #f0ede6}
+.vcol .vr:first-child{border-top:none}
+.vcol .vr.on{background:#fde8ef;color:var(--ink);font-weight:700}
+.vcol .vr .t{font:12px var(--sans);color:var(--dim);width:34px;text-align:right}
+/* 第三部分：奖励模型、价值模型、判题程序 */
+.net.k-rm{--bd:#b8860b;--bg:#fdf6e3}
+.net.k-val{--bd:#7a3fd6;--bg:#f4effc}
+.net.k-ref{--bd:#8a96a3;--bg:#f1f3f5;border-style:dashed}
+.net.k-code{--bd:#555;--bg:#fff;border-style:dotted;border-radius:3px}
+.net.k-code b{font-family:var(--mono);font-weight:600}
+.u-tag{display:inline-block;font:600 10.5px var(--sans);padding:0 5px;border-radius:3px;margin-left:4px;vertical-align:1px}
+.u-tag.train{background:#fde8ef;color:#b0245a}.u-tag.frz{background:#e9edf1;color:#5b6670}
+.gridt{display:grid;align-items:center;gap:4px 10px;font-size:13.5px}
+.gridt .h{font:600 12px var(--sans);color:var(--sub);white-space:nowrap}
+.gridt .num{text-align:right}
+/* 第四部分：对话记录、JSON 消息 */
+.tx{display:grid;grid-template-columns:70px minmax(0,1fr);gap:4px 8px;align-items:start;flex:1;min-width:0}
+.tx .role{font:600 11.5px var(--sans);padding:3px 4px;border-radius:3px;text-align:center;margin-top:2px}
+.tx .role.sys{background:#eceff3;color:#5b6670}.tx .role.usr{background:var(--text-bg);color:var(--text)}
+.tx .role.ast{background:#eef5ee;color:#2f6b33}.tx .role.tool{background:#fdf6e3;color:#8a6d0b}
+.tx pre,pre.json{margin:0;font:11.5px/1.5 var(--mono);white-space:pre-wrap;word-break:break-word;background:#fbfaf7;border:1px solid var(--line);border-radius:3px;padding:3px 8px;max-width:760px}
+.tx pre.gen{background:#f3f8f3;border-color:#cfe0cf}
+pre .sp{color:#b0245a;font-weight:600}
+.vlab{display:flex;flex-direction:column;align-items:center;gap:0;margin:2px 0}
+.mcp-host{border:1.5px solid var(--line2);border-radius:8px;padding:10px 14px 12px;background:#fcfbf8;display:flex;flex-direction:column;align-items:center}
+.mcp-host .mh{font:600 12.5px var(--sans);color:var(--sub);margin-bottom:8px}
+/* 时序图 */
+.seqd{display:grid;grid-template-columns:repeat(4,1fr);row-gap:4px;max-width:1020px;position:relative}
+.seqd .lane{grid-row:1/2;text-align:center;font:600 13px var(--sans);color:var(--sub);background:linear-gradient(#c9ced3,#c9ced3) 50% 24px/1.5px calc(100% - 24px) no-repeat;z-index:0}
+.seqd .lane b{display:inline-block;background:#f4f1ea;border:1px solid var(--line2);border-radius:4px;padding:2px 10px}
+.seqd .msg{position:relative;height:30px;z-index:1;--in:12.5%}
+.seqd .msg::before{content:"";position:absolute;left:var(--in);right:var(--in);top:22px;border-top:1.6px solid #5b6670}
+.seqd .msg::after{content:"";position:absolute;right:var(--in);top:17.5px;border-left:9px solid #5b6670;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.seqd .msg.back::after{right:auto;left:var(--in);border-left:0;border-right:9px solid #5b6670}
+.seqd .msg span{position:absolute;left:var(--in);right:var(--in);top:1px;text-align:center;font-size:12.5px;white-space:nowrap}
+.seqd .msg.lost::before{border-top:1.6px dashed #d6336c}.seqd .msg.lost::after{opacity:.35}
+.seqd .msg.lost span::after{content:"　✗ 丢失";color:#d6336c;font-weight:600}
+.seqd .snote{justify-self:center;align-self:center;font-size:12px;background:#fff;border:1px solid var(--line2);border-radius:4px;padding:2px 8px;z-index:1;max-width:96%}
+.seqd .snote.bad{border-color:#d6336c;color:#b0245a}.seqd .snote.ok{border-color:#5f8f62;color:#2f6b33}
+.seqd code{font:12px var(--mono);background:#f4f1ea;padding:0 3px;border-radius:2px}
+pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-settings:"calt" 0,"liga" 0}
+
+/* 逐步切换的同位叠放：子元素都放在同一格 */
+.gstack{display:grid}.gstack>*{grid-area:1/1}
+
+/* 主线分页：页末的上一部分 / 下一部分 */
+.pager{display:flex;justify-content:space-between;gap:16px;max-width:1100px;margin:56px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.pager a{font:600 15px var(--serif);color:var(--accent);text-decoration:none;padding:10px 14px;border:1px solid var(--line2);border-radius:6px;background:var(--card)}
+.pager a:hover{background:#f5efe6}
+
+/* 训练曲线诊断：现象 / 原因 / 怎么办 */
+.diag{display:grid;grid-template-columns:1fr 1.25fr 1.25fr;gap:10px;margin-top:10px;max-width:1000px}
+.diag>div{background:#f4f8f2;border-left:3px solid #2b8a3e;padding:8px 12px;font-size:13.5px;line-height:1.65;color:var(--sub)}
+.diag.bad>div{background:#fbf3f0;border-left-color:#c0392b}
+.diag b{display:block;font:700 13px var(--sans);color:var(--ink);margin-bottom:2px}
+
+/* 开源站点：反馈链接、赞赏与评论区 */
+.chno .fb{float:right;font:500 12.5px var(--sans);color:var(--sub);text-decoration:none;border:1px solid var(--line2);border-radius:4px;padding:1px 8px;margin-top:2px}
+.chno .fb:hover{color:var(--accent);border-color:var(--accent)}
+.support{max-width:1100px;margin:64px 0 0;padding-top:20px;border-top:1px solid var(--line)}
+.support-box{display:flex;gap:28px;align-items:center;background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:18px 22px}
+.support-text{flex:1;font-size:15px;line-height:1.75;color:var(--sub)}
+.support-text h3{margin:0 0 6px;font:700 18px var(--serif);color:var(--ink)}
+.support-text p{margin:4px 0}
+.support-box img{width:180px;height:180px;border-radius:6px;flex:none}
+.giscus-wrap{margin-top:24px}
+@media (max-width:760px){.support-box{flex-direction:column;align-items:flex-start}}
+/* 试验台 */
+.lab-btn{font:600 13px var(--sans);border:1px solid var(--line2);background:#fff;border-radius:5px;padding:4px 12px;cursor:pointer;color:var(--ink)}
+.lab-btn.go{background:var(--accent);border-color:var(--accent);color:#fff}
+.lab-btn:disabled{opacity:.4;cursor:not-allowed}
+.lab-top{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.lab-pal{width:150px;flex:none;display:flex;flex-direction:column;gap:7px;align-items:flex-start;padding:10px;border:1.5px dashed var(--line2);border-radius:8px;background:#fcfbf8;min-height:200px}
+.lab-board{flex:1 1 420px;min-width:0;padding:12px;border:1.5px dashed var(--line2);border-radius:8px;background:#fff;display:flex;justify-content:center}
+.lab-pal.over,.lab-board.over{border-color:var(--accent);background:#fbf4f1}
+.lab-side{width:310px;flex:none;display:flex;flex-direction:column;gap:6px}
+.lab-tip{font-size:12.5px;line-height:1.55}
+.lab-err{font-size:13px;line-height:1.55;color:#b03a2e;background:#fbefec;border-left:3px solid #c0392b;padding:6px 10px;border-radius:3px}
+.lab-card{cursor:grab;user-select:none}
+.lab-card:active{cursor:grabbing}
+.lab-card.on{box-shadow:0 1px 3px #0002}
+.lab-card.on:hover{outline:2px solid #c0392b88;outline-offset:2px}
+.lab-pal .lab-card:hover{outline:2px solid #8a2b1f66;outline-offset:2px}
+.lab-slot{display:inline-flex;align-items:center;justify-content:center;min-width:76px;height:34px;padding:0 10px;border:1.5px dashed #c9c4b8;border-radius:6px;font:12px var(--sans);color:#b0a99b;background:#faf9f6;flex:none}
+.lab-col{display:flex;flex-direction:column;align-items:center;gap:3px}
+.lab-two{display:flex;gap:22px;align-items:flex-start}
+.lab-row{display:flex;align-items:center;justify-content:center;gap:6px}
+.lab-arr{color:var(--dim);font:14px var(--sans)}
+.lab-down{color:var(--dim);font:13px var(--sans);line-height:1.1}
+.lab-io{font:600 12.5px var(--sans);color:var(--sub);background:#f4f2ec;border-radius:4px;padding:3px 10px;white-space:nowrap}
+.lab-layer{border:1.5px solid var(--line2);border-radius:8px;padding:6px 12px 8px;display:flex;flex-direction:column;gap:5px;align-items:center;background:#fdfcfa}
+.lab-ln{font:600 11.5px var(--sans);color:var(--dim);align-self:flex-start}
+.lab-photo{width:52px;height:52px;object-fit:cover;border-radius:4px}
+.lab-thumb{width:32px;height:32px;border-radius:3px;image-rendering:pixelated}
+.lab-cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(480px,1fr));gap:12px;margin-top:14px}
+.lab-pane{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:#fff;min-width:0}
+.lab-pane.wide{grid-column:1/-1}
+.lab-pane .lbl{white-space:normal;display:block;margin-bottom:6px}
+.lab-ba{display:flex;gap:10px;align-items:flex-start;overflow-x:auto}
+.lab-wait{display:flex;align-items:center;justify-content:center;min-width:120px;min-height:80px;border:1.5px dashed var(--line2);border-radius:4px;font-size:12px;color:var(--dim)}
+.lab-heat{display:grid;gap:1px;font-size:10px}
+.lab-heat .hd{text-align:center;color:var(--dim);font:10.5px var(--mono)}
+.lab-heat .rl{text-align:right;padding-right:3px;font:600 11px var(--sans);color:var(--sub);align-self:center}
+.lab-heat .cell{text-align:center;padding:3px 0;border-radius:2px;font:9.5px var(--mono);font-variant-ligatures:none;overflow:hidden}
+.lab-keys{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--sub)}
+.lab-key{display:inline-flex;align-items:center;gap:4px}
+.lab-key i{display:inline-block;width:18px;height:0}
+.lab-gen{font:14px var(--serif);padding:2px 8px;border-radius:3px;white-space:nowrap;letter-spacing:.06em}
+.lab-gen b{font-weight:700;color:var(--ink)}
+.lab-gen.ok{background:#e6f2e7}.lab-gen.bad{background:#fbe9e9}
+.lab-ans{display:grid;grid-template-columns:36px 54px 54px 16px;gap:4px 6px;align-items:center;font-size:12px}
+.lab-ans .hd{font:600 11px var(--mono);color:var(--dim)}
+@media(max-width:980px){.lab-side{width:100%}.lab-pal{width:100%;flex-direction:row;flex-wrap:wrap;min-height:0}.lab-cmp{grid-template-columns:1fr}}
+.rlc{font:600 12px var(--sans);padding:2px 9px;border-radius:10px;border:1px solid var(--line2);color:var(--dim);background:#fff;transition:background .1s}
+.rlc.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.rlt{display:grid;grid-template-columns:12px 1fr 46px 20px 66px;gap:3px 6px;font-size:12.5px;align-items:center}
+.rlt .hd{font:600 11px var(--sans);color:var(--dim)}
+.gpb{display:inline-flex;align-items:center;justify-content:center;height:20px;border-radius:3px;color:#fff;font:600 11px var(--sans)}
+
+/* ---------- 版本号、语言切换、更新看板 ---------- */
+.top .ver{margin-left:-8px;padding:1px 7px;border:1px solid var(--line2);border-radius:10px;font:600 11.5px var(--mono);color:var(--accent);text-decoration:none;background:var(--card);flex:none}
+.top .ver:hover{border-color:var(--accent)}
+.top .books a.lang{font-weight:600;color:var(--accent)}
+.board{max-width:880px;margin:6px 0 34px;border:1px solid var(--line2);border-radius:8px;background:var(--card);padding:14px 20px 12px}
+.board-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.board-t{font:700 17px var(--serif)}
+.board-v{font:700 15px var(--mono);color:var(--accent)}
+.board-d{font-size:13px;color:var(--dim)}
+.board-head a{margin-left:auto;font-size:13px;text-decoration:none}
+.board-list{list-style:none;margin:0;padding:0}
+.board-list>li{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.board-list>li:last-child{border-bottom:0}
+.board .bv b{display:block;font:700 13.5px var(--mono);color:var(--sub)}
+.board .bv span{font-size:12px;color:var(--dim)}
+.board li.cur .bv b{color:var(--accent)}
+.board-list ul{margin:0;padding-left:18px;font-size:14px;line-height:1.7;color:var(--sub)}
+.board li.cur ul{color:var(--ink)}
+.board-more{border-top:1px dashed var(--line);padding-top:6px}
+.board-more summary{cursor:pointer;font-size:13px;color:var(--dim);list-style:none}
+.board-more summary::before{content:"+ "}
+.board-more[open] summary::before{content:"− "}
+@media(max-width:600px){.board-list>li{grid-template-columns:1fr;gap:2px}}
+
+/* ---------- 英文版 ---------- */
+html[lang=en]{--serif:Georgia,"Times New Roman","Noto Serif SC",serif;--sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,"Noto Sans SC","Microsoft YaHei",sans-serif}
+html[lang=en] body{font-size:15.5px;line-height:1.7}
+html[lang=en] details.qa dt::before{content:"Q\00a0\00a0"}
+html[lang=en] .partHead .pn,html[lang=en] .toc .part,html[lang=en] .cover .eyebrow{letter-spacing:.08em}
+</style>
+</head>
+<body>
+<div class="top">
+  <button class="menu" aria-label="Contents">☰</button>
+  <a class="brand" href="#top"><b>VLA</b> Notes</a><a class="ver" href="index.html#updates" title="Version 2.0 · updated 2026-12-23 · see what is new">v2.0</a>
+  <nav class="books"><a href="index.html">LLM</a><a href="vlm.html">VLM</a><a href="rl.html">RL</a><a href="agent.html">Agent</a><a href="improve.html">Improvements</a><a href="infra.html">Infra</a><a href="components.html">Components</a><a href="lab.html">Lab</a><span class="sep"></span><a class="on" href="#top">VLA</a><a href="videogen.html">VideoGen</a><span class="sep"></span><a class="lang" href="../vla.html" hreflang="zh-CN" title="切换到中文版" onclick="this.href=this.href.split('#')[0]+location.hash">中文</a></nav>
+</div>
+<div class="layout" id="top">
+<aside class="toc">
+<a href="#c1"><span class="n">1</span>One inference: observation to action chunk<span class="tag">Start</span></a>
+<a href="#c2"><span class="n">2</span>Action chunks and generative policies<span class="tag">Core</span></a>
+<a href="#c3"><span class="n">3</span>Representing actions: binning and FAST<span class="tag">Core</span></a>
+<a href="#c4"><span class="n">4</span>Flow matching: noise to action<span class="tag">Core</span></a>
+<a href="#c5"><span class="n">5</span>π0's action expert and attention mask<span class="tag">Core</span></a>
+<a href="#c6"><span class="n">6</span>From RT-2 to π*0.6<span class="tag">Core</span></a>
+<a href="#c7"><span class="n">7</span>Deployment: latency and real-time chunking<span class="tag">Core</span></a>
+<a href="#c8"><span class="n">8</span>RL for VLAs<span class="tag">Advanced</span></a>
+<div class="legend">
+  <div><span class="sw" style="background:#2f62c8"></span>Blue cup　<span class="sw" style="background:#c9b38a"></span>Coaster</div>
+  <div><span class="sw" style="background:none;outline:2px solid var(--track)"></span>Tensor or module of the current step</div>
+  <div>Cuboid = tensor (shape only)<br>Rounded box = network module</div>
+  <div style="margin-top:8px">Step with the buttons under a figure or the ← → keys; space plays</div>
+</div>
+
+</aside>
+<main>
+<div class="cover">
+  <div class="eyebrow">INTERVIEW PREP &amp; STUDY · WINTER 2026 · STANDALONE VOLUME</div>
+  <h1>Put the blue cup on the coaster: VLA from observation to action</h1>
+  <p>The main handbook explains how language and vision-language models compute the next token from images and text. A VLA attaches one more output to the same backbone: not words, but how a robot arm should move over the next stretch of time. The whole book uses a single task, “put the blue cup on the coaster”, and follows Physical Intelligence's open-source π0 / π0.5 (openpi), with tensor shapes matching the official implementation.</p>
+  <p>No robot model was run locally. The tabletop scene and demonstration trajectories are generated in the browser; the DCT compression, flow-matching integration, and latency and chunk-stitching calculations are real math, not illustrative animations. Illustrative values are labeled as such in the captions.</p>
+  <div class="roadmap">
+    <div><b>1–2　Policies and action chunks</b>What one inference computes; why generate a whole chunk at once, and why plain regression fails</div>
+    <div><b>3–5　Representing and generating actions</b>Binning and FAST; flow matching; π0's action expert and attention mask</div>
+    <div><b>6　Evolution</b>RT-2 → OpenVLA → π0 → π0-FAST → π0.5 → π*0.6, compared side by side</div>
+    <div><b>7–8　Deployment and RL</b>Latency and real-time chunking; three ways to do RL on a flow-matching policy</div>
+  </div>
+</div>
+
+<section class="ch" id="c1" data-toc="1|One inference: observation to action chunk" data-tag="起点">
+<header><div class="chno">Chapter 1 <span class="badge start">Start</span><span class="badge must">Core</span></div>
+<h3 class="title">Seeing the blue cup on the table, what exactly does one π0 inference compute?</h3></header>
+<p class="lead">VLA = vision-language model + action output. The inputs are several camera views, an instruction and the robot's own joint readings; the output is the action for each of the next 50 control steps. The upper part of the figure is the global data flow (cuboids are tensors, shape only; rounded boxes are networks), and the lower part shows the details of the current step.</p>
+
+<figure class="anim" data-fig="vlaFlow"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Observation"><p>One observation contains 3 images (the main view and two wrist cameras), the instruction “put the blue cup on the coaster”, and the proprioceptive state (joint angles, gripper opening). State and action dimensions differ across robots, so both are zero-padded to 32.</p></li>
+<li data-t="Prefix"><p>Each image is 224×224; SigLIP cuts it into 16×16 = 256 tokens, 768 for the 3 images. Together with the instruction they go into PaliGemma (a SigLIP + Gemma 2B VLM). This part is called the prefix; its K and V at every layer are computed once and cached.</p></li>
+<li data-t="Noise"><p>The action chunk starts as pure Gaussian noise of shape [50, 32]. Each row is the action for one future control step. The flow-matching time t (starting at 1) is mixed in as well.</p></li>
+<li data-t="Action expert"><p>The action expert is a separate, smaller set of weights (≈ 300M parameters) with as many layers as PaliGemma. In each layer, the state and action tokens read the prefix's K, V and each other, and output a velocity v of the same shape.</p></li>
+<li data-t="Integration"><p>Step 0.1 along −v, 10 times: t goes from 1 to 0 and the noise becomes a smooth action chunk. Drag the slider to see the intermediate states.</p></li>
+<li data-t="Execute"><p>Map the normalized actions back to real units, execute the first part (here 25 steps), then observe and infer again. For a 50 Hz robot one chunk covers 1 second.</p></li>
+</ol>
+<figcaption><b>Figure 1.1</b>The complete data flow of one π0 inference. Shapes follow the π0 paper and openpi; the content of the action chunk is an example trajectory generated in the browser.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Generating 50 action steps from one observation</summary>
+<div class="in">
+<p>Following the π0 example, the batch dimension is omitted. Images and instruction are fixed during this inference, so the per-layer prefix cache is computed first.</p>
+<pre tabindex="0"><code>prefix = encode_prefix(images, instruction)
+cache = prefill(prefix)
+state = pad_to_32(normalize_state(obs))
+actions = randn(50, 32)
+for step in range(10):
+    t = 1 - step / 10
+    v = action_expert(cache, state, actions, t)
+    actions = actions - 0.1 * v
+plan = denormalize_action(actions[:, :action_dim])</code></pre>
+<p class="check"><b>Check</b>The loop runs 10 times and updates all 50 rows together each time. Finally the padded action dimensions are cut off, giving a candidate action chunk of shape [50, action_dim].</p>
+</div>
+</details>
+
+<div class="box"><b class="h">Numbers to remember</b>
+<ul>
+<li>3 cameras × 256 = 768 image tokens; the instruction takes at most 48 tokens (π0.5 raises this to 200 because the state is also written as text).</li>
+<li>Action chunk [50, 32]; 10 integration steps; backbone width 2048, action expert width 1024, both 18 layers.</li>
+<li>Actions and states are normalized by the 1%/99% quantiles (or mean and variance) of the training data, and deployment maps them back with the same statistics: a new robot needs new statistics.</li>
+</ul></div>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Are actions joint angles or end-effector poses? Absolute or delta?</dt><dd>It depends on the dataset. The π0 family commonly uses joint angles (deltas relative to the current state, or absolute targets), with the gripper as a separate dimension. Deltas are insensitive to absolute position errors, but errors accumulate; absolute targets are more stable but more sensitive to calibration. Training and deployment must use the same convention.</dd>
+<dt>Why input the proprioceptive state? Isn't the arm visible in the images?</dt><dd>Cameras cannot see every joint angle, especially under occlusion and from wrist-camera viewpoints. The state is a precise, low-dimensional signal that matters for details like the moment of grasping and contact force. But it also invites shortcuts (replaying along the state trajectory), so some works add noise to the state or randomly drop it.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c2" data-toc="2|Action chunks and generative policies" data-tag="必会">
+<header><div class="chno">Chapter 2 <span class="badge must">Core</span></div>
+<h3 class="title">Why generate a whole chunk at once? Why not regress the next action directly?</h3></header>
+<p class="lead">Demonstrations of the same scene often contain several reasonable ways to act. Regressing with mean squared error learns their average, which may be an action nobody performed, one that even hits an obstacle.</p>
+
+<figure class="anim" data-fig="bimodal"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Demos"><p>There is an obstacle in the middle. Of 10 demonstrations, half go around the top and half around the bottom; both are correct.</p></li>
+<li data-t="Regression"><p>The optimum of mean squared error is the conditional mean: at every moment it averages the upper and lower groups, passing right through the middle of the obstacle.</p></li>
+<li data-t="Generation"><p>Diffusion and flow matching learn the whole distribution, so each sample lands on one mode; generating the whole chunk together keeps it self-consistent. ACT does the same with a CVAE latent variable.</p></li>
+</ol>
+<figcaption><b>Figure 2.1</b>Regression versus generation under multimodal demonstrations. The demonstrations are generated randomly in the browser; the regression result is their pointwise average.</figcaption>
+</figure>
+
+<p>Action chunks also solve another problem: when predicting step by step, each small error carries the robot into states never seen in the demonstrations, and the errors snowball (compounding error). Predicting a chunk and executing only part of it before observing again trades off between coherent motion and timely feedback.</p>
+
+<figure class="anim" data-fig="chunkExec"><div class="stage"></div>
+<ol class="cap">
+<li data-t="One chunk"><p>Each inference predicts 8 steps and executes only the first 4.</p></li>
+<li data-t="Replanning"><p>After 4 steps, infer again from a new observation; the remaining 4 steps of the old chunk are discarded. Fewer executed steps give more timely feedback, but more frequent inference and more discontinuity between chunks.</p></li>
+<li data-t="Temporal ensembling"><p>ACT infers at every step, so several chunks predict the same moment; their predictions are averaged with exponential weights for smoother actions. The cost is a model call at every step.</p></li>
+</ol>
+<figcaption><b>Figure 2.2</b>How action chunks are executed. A π0 chunk has 50 steps, and usually about 25 are executed before re-inferring.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Dropping the second half of the old chunk when replanning</summary>
+<div class="in">
+<p>Demonstrated with a simulator. Each prediction covers 8 steps, only the first 4 are used, and the next round reads a fresh observation.</p>
+<pre tabindex="0"><code>obs = sim.reset()
+for cycle in range(max_cycles):
+    plan = policy(obs, horizon=8)
+    for action in plan[:4]:
+        obs, done = sim.step(action)
+        if done:
+            break
+    if done:
+        break</code></pre>
+<p class="check"><b>Check</b>If the task does not end early, executing 12 steps takes 3 inferences. The first action of the second round comes from a new observation, and the 4 unexecuted steps of the old chunk are simply discarded.</p>
+</div>
+</details>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>How do you choose the chunk length?</dt><dd>By control frequency and task rhythm: a chunk should cover a meaningful motion segment (such as one grasp approach), commonly 0.5–2 seconds. Too short brings back the problems of step-by-step prediction; too long reacts slowly to surprises, and distant actions are hard to predict anyway. The executed length is usually about half the chunk, adjusted for inference latency (Chapter 7).</dd>
+<dt>How do ACT and Diffusion Policy differ?</dt><dd>ACT (2023) uses a Transformer + CVAE and outputs the whole chunk in one forward pass, trained with L1 loss plus KL; Diffusion Policy (2023) applies DDPM/DDIM denoising to the whole action chunk, which expresses multimodal distributions better but needs many iterations at inference. Both are direct ancestors of VLA action heads.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c3" data-toc="3|Representing actions: binning and FAST" data-tag="必会">
+<header><div class="chno">Chapter 3 <span class="badge must">Core</span></div>
+<h3 class="title">How do you make a language model “say” a motion?</h3></header>
+<p class="lead">The most direct way: turn actions into tokens too, and do next-token prediction just like text. The key is how to cut them: bin each dimension at each step (RT-2, OpenVLA), or compress the whole trajectory as a signal (FAST). Below, both are computed live on the same [50, 7] action chunk.</p>
+
+<figure class="anim" data-fig="fast"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Action chunk"><p>50 steps × 7 dims (3 translations, 3 rotations, gripper), normalized to [−1, 1]. The trajectory is smooth, and adjacent steps differ very little.</p></li>
+<li data-t="Binning"><p>Each number goes into one of 256 bins on its own: 350 tokens. The error is tiny; the problem is that adjacent tokens are nearly identical, so the next token is too easy to guess and the training signal is weak.</p></li>
+<li data-t="DCT"><p>Apply a discrete cosine transform along time for each dimension. The energy of a smooth curve concentrates in the lowest few frequencies.</p></li>
+<li data-t="Quantize"><p>Multiply the coefficients by γ and round: the vast majority of high-frequency coefficients become 0. Switch γ to see the trade-off between the number of nonzeros and the reconstruction error.</p></li>
+<li data-t="Flatten and BPE"><p>Flatten from low to high frequency, then merge common combinations with BPE. The sequence drops from 350 to a few dozen tokens, and the process is invertible.</p></li>
+</ol>
+<figcaption><b>Figure 3.1</b>Two ways to tokenize actions. DCT, quantization and reconstruction error are all computed live in the browser on an example trajectory; the BPE part is illustrative only.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Compressing an action chunk along the time axis</summary>
+<div class="in">
+<p>A has shape [50, 7], and each column is one trajectory. Assume γ &gt; 0 and a BPE already trained on integer coefficient sequences.</p>
+<pre tabindex="0"><code>C = dct(A, axis=0, norm="ortho")
+quantized = round(gamma * C).astype(int)
+tokens = bpe.encode(quantized.flatten().tolist())
+
+values = bpe.decode(tokens)
+assert len(values) == 50 * 7
+C_hat = array(values).reshape(50, 7) / gamma
+A_hat = idct(C_hat, axis=0, norm="ortho")
+mse = mean((A_hat - A)**2)</code></pre>
+<p class="check"><b>Check</b>BPE decoding should restore the integer sequence exactly. The action reconstruction error comes from rounding the coefficients. Changing the DCT axis to 1 would mix different joints together.</p>
+</div>
+</details>
+
+<table class="t">
+<tr><th>Approach</th><th>Output for one chunk</th><th>Where the cost is</th><th>Examples</th></tr>
+<tr><td>Per-dimension binning</td><td>H × D tokens (e.g. 350)</td><td>Long sequences, low information density; slow autoregressive decoding</td><td>RT-2, OpenVLA</td></tr>
+<tr><td>FAST</td><td>A few dozen tokens, variable length</td><td>Needs encoding and decoding; a decoding error can produce invalid coefficients</td><td>π0-FAST, π0.5 pretraining</td></tr>
+<tr><td>Continuous action head</td><td>One [H, D] float tensor</td><td>Diffusion / flow matching need several iterations; a regression head only gives the mean</td><td>π0, GR00T, SmolVLA</td></tr>
+</table>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Why study discretization instead of just using continuous actions?</dt><dd>Discrete tokens make VLA training exactly like VLM training (cross-entropy, the same infrastructure), make co-training with web data easy, and allow log-probability-based RL such as GRPO directly. π0.5 takes both: the backbone learns with FAST tokens, and the action expert produces continuous actions with flow matching.</dd>
+<dt>How do you choose FAST's γ?</dt><dd>Look at reconstruction error and token count on a validation set: the error should be below the precision the robot can execute, and fewer tokens are better. The paper's default is γ = 10. Action statistics differ across robots, so FAST+ trains a universal BPE vocabulary on a large number of trajectories.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c4" data-toc="4|Flow matching: noise to action" data-tag="必会">
+<header><div class="chno">Chapter 4 <span class="badge must">Core</span></div>
+<h3 class="title">From noise to action: why does inference “subtract” the velocity?</h3></header>
+<p class="lead">Flow matching draws straight lines between noise and data and trains a network to predict the direction of those lines; at inference it starts from noise and follows the learned direction back to the data. This chapter keeps the convention of the openpi code: t = 1 is noise, t = 0 is the action.</p>
+
+<figure class="anim" data-fig="flow"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Training"><p>Look at a single number in the action chunk, A = 2. Draw noise ε = −1 and time t = 0.5, build x<sub>t</sub> = 0.5, and the target velocity is u = ε − A = −3. The loss is the squared difference between the network output and −3.</p></li>
+<li data-t="Inference"><p>Start from x<sub>1</sub> = −1 with step −0.5; two steps return to 2. Because Δt is negative, the update moves against the velocity.</p></li>
+<li data-t="1 step only"><p>A 2-D action has two valid ways to go. With only 1 integration step, every particle lands at the midpoint between the two modes, exactly like regression: at t = 1 the network sees pure noise, and the best velocity it can give points only to the data mean.</p></li>
+<li data-t="10 steps"><p>After 10 steps the particles split into two groups, each landing on one mode. Switch between 1 / 2 / 10 steps to compare. This is why flow matching can express multiple modes, and why the step count cannot be too small.</p></li>
+</ol>
+<figcaption><b>Figure 4.1</b>Flow matching by hand and with particles. The 2-D velocity field is the exact analytic solution for a two-mode Gaussian mixture, equivalent to a perfectly trained network.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Checking the sign of the velocity with one number</summary>
+<div class="in">
+<p>Training defines the velocity going from action to noise; sampling returns from noise along a decreasing time grid.</p>
+<pre tabindex="0"><code>A, noise, t = 2.0, -1.0, 0.5
+x_t = (1 - t) * A + t * noise
+target = noise - A
+loss = (predict(x_t, t) - target)**2
+
+x = noise
+for dt in [-0.5, -0.5]:
+    x = x + dt * target              <span class="c"># assume a perfect prediction</span>
+assert x == 2.0</code></pre>
+<p class="check"><b>Check</b>This line has velocity −3; multiplied by the negative step, each update adds 1.5. Real sampling has no A at hand and must re-estimate the velocity with the network at every step.</p>
+</div>
+</details>
+
+<p>The loss of a flow-matching policy never reaches 0, and by itself it does not tell you whether the robot works well. The figure below compares several common situations and which curves to watch.</p>
+
+<figure class="anim" data-fig="vlaDiag"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Normal"><p>The loss jitters and settles on a plateau above 0; action error decreases steadily; success rate rises with a lag; new instructions stay below trained tasks.</p></li>
+<li data-t="Good offline, bad on robot"><p>Loss and action error both look good, but closed-loop success is very low.</p></li>
+<li data-t="Low loss, zero success"><p>Training metrics are normal, but the arm does not move as intended at all.</p></li>
+<li data-t="Overfitting demos"><p>Action error falls then rises; success rate peaks midway and then declines.</p></li>
+<li data-t="Forgetting language"><p>Trained tasks keep improving, while success on new instructions rises and then falls.</p></li>
+</ol>
+<figcaption><b>Figure 4.2</b>VLA training curves: normal and common anomalies. The curves are synthesized from typical shapes, for illustration only; the gray dashed line is the normal curve.</figcaption>
+</figure>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>How does flow matching differ from diffusion (DDPM)?</dt><dd>Both connect data and noise through a family of intermediate distributions. DDPM uses a curved variance-preserving path and predicts noise, and sampling often takes dozens of steps; flow matching (rectified flow) uses straight paths and predicts velocity, so the paths are straighter and a few steps give good results. Under Gaussian noise the two can be converted into each other; the main differences are the path and the parameterization.</dd>
+<dt>Can the integration be cut to 1 step?</dt><dd>Cutting directly to 1 step degenerates to the mean (step 3 of this figure). Getting to 1–2 steps needs distillation (consistency models, shortcut models, etc.) so the network learns to “jump to the end” directly. π0 uses 10 steps, which costs little because the action expert is small and the prefix is cached (Chapter 5).</dd>
+<dt>Why sample the time t biased toward the noise end?</dt><dd>The conditional distribution of actions is often very concentrated (given an observation, few actions are feasible), so denoising near the data end is easy; the hard part is deciding from noise which mode to head for. π0 uses Beta(1.5, 1) so that t falls more often on the noisy side.</dd>
+</dl></div></details>
+</section>
+<section class="ch" id="c5" data-toc="5|π0's action expert and attention mask" data-tag="必会">
+<header><div class="chno">Chapter 5 <span class="badge must">Core</span></div>
+<h3 class="title">Why isn't the same image re-encoded at every integration step?</h3></header>
+<p class="lead">π0 has two sets of weights: PaliGemma handles the images and instruction, and the action expert handles state and actions. They share one attention per layer, and who can see whom is decided by a block-wise attention mask. This mask determines how fast inference is.</p>
+
+<figure class="anim" data-fig="pi0mask"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Prefix"><p>Images and instruction form the prefix, bidirectionally visible inside and unable to see anything after it.</p></li>
+<li data-t="State"><p>The state can see the prefix and itself.</p></li>
+<li data-t="Actions"><p>Action tokens can see everything, and see each other bidirectionally.</p></li>
+<li data-t="Cache"><p>Neither the prefix nor the state reads the actions, so their K and V stay fixed during integration and only the 51 suffix tokens are recomputed.</p></li>
+</ol>
+<figcaption><b>Figure 5.1</b>π0's block-wise attention mask (rows attend to columns; colored means allowed). Compute is roughly estimated as “2 × parameters × tokens”, counting matrix multiplications only.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Building the attention mask from three block ids</summary>
+<div class="in">
+<p>The prefix is block 0, the state block 1, the actions block 2. Rows of the matrix are queries and columns are keys. Padding positions are not included here.</p>
+<pre tabindex="0"><code>blocks = [0] * prefix_len + [1] + [2] * 50
+g = tensor(blocks)
+allowed = g[:, None] &gt;= g[None, :]
+scores = Q @ K.T / sqrt(d)
+scores = scores.masked_fill(~allowed, -inf)
+out = softmax(scores, dim=-1) @ V</code></pre>
+<p class="check"><b>Check</b>Prefix rows can see only the prefix. The last 50 rows should all see each other, because the whole action chunk is denoised together. A per-token lower-triangular mask would break this bidirectional interaction.</p>
+</div>
+</details>
+
+<p>How the time t enters the action expert differs between π0 and π0.5: π0 concatenates a sinusoidal embedding of t with each noisy action and passes them through an MLP; π0.5 switches to adaptive RMSNorm (t generates the scale and shift of each layer's normalization), as in the image diffusion model DiT. π0.5 also discretizes the proprioceptive state into text tokens placed in the prefix.</p>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Why does the action expert get its own weights instead of reusing the VLM's layers?</dt><dd>Actions and text have completely different statistics; sharing weights would let action training damage the VLM's existing knowledge, and every integration step would have to run the 2B model. A separate small expert protects the backbone and makes the 10 integration steps cheap. This “several weight sets in one layer, shared attention” structure resembles MoE, except tokens are assigned by type rather than by a router.</dd>
+<dt>Switching to another VLA (SmolVLA, GR00T), which intermediate results can still be reused?</dt><dd>Look at where actions first enter the computation. π0 shares attention layer by layer, so the prefix K/V can be reused; SmolVLA's action expert alternates cross-attention (reading VLM features) and self-attention, and uses only the first half of the VLM's layers; GR00T N1 lets the VLM finish first and feeds its features to a separate DiT action module. The more a design “finishes the VLM before handing off to the action module”, the easier caching and asynchrony become.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c6" data-toc="6|From RT-2 to π*0.6" data-tag="必会">
+<header><div class="chno">Chapter 6 <span class="badge must">Core</span></div>
+<h3 class="title">Which module did each VLA generation change, and what problem did it solve?</h3></header>
+<p class="lead">All generations are drawn on one skeleton: observation → vision encoder → VLM backbone → action interface → action. Click to switch; the pink boxes mark what changed from the previous generation.</p>
+
+<figure class="anim" data-fig="vlaEvo"><div class="stage"></div>
+<ol class="cap">
+<li data-t="RT-2 · 2023.07"><p>The first to fine-tune a large VLM directly into a robot policy: actions are written as numeric text and trained together with web data, transferring web knowledge to the robot (for example “put the object on the photo of Taylor Swift”).</p></li>
+<li data-t="OpenVLA · 2024.06"><p>An open-source 7B model trained on 970K trajectories from Open X-Embodiment; the vision side fuses DINOv2 and SigLIP.</p></li>
+<li data-t="π0 · 2024.10"><p>A flow-matching action expert that outputs 50-step continuous action chunks; control frequency reaches 50 Hz.</p></li>
+<li data-t="π0-FAST · 2025.01"><p>A parallel discrete route: autoregression over FAST tokens, fast to train, slow at inference.</p></li>
+<li data-t="π0.5 · 2025.04"><p>State the subtask first, then output actions; co-training on heterogeneous data; knowledge insulation protects the backbone. The goal is open-world generalization.</p></li>
+<li data-t="π*0.6 · 2025.11"><p>RECAP: keeps learning from autonomous execution and human corrections, using a value function and advantage conditioning.</p></li>
+</ol>
+<figcaption><b>Figure 6.1</b>A comparative view of VLA evolution. Parameter counts and data sizes are taken from each paper's public description.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>How one demonstration supervises two action interfaces</summary>
+<div class="in">
+<p>The same observation obs and demonstrated actions A are used to compare the two training paths. In real training, keep only the branch of the chosen model.</p>
+<pre tabindex="0"><code>ids = fast_encode(A)
+inp = [BOS] + ids
+labels = ids + [EOS]
+scores = token_policy(obs, inp)
+loss_token = cross_entropy(scores, labels)
+
+noise = randn_like(A)
+t = sample_time()
+noisy = (1 - t) * A + t * noise
+v = flow_policy(obs, noisy, t)
+loss_flow = mean((v - (noise - A))**2)</code></pre>
+<p class="check"><b>Check</b>The first model outputs a set of vocabulary scores at each position. The second outputs a velocity with the same shape as the action chunk. The supervision target changes accordingly between the two paths.</p>
+</div>
+</details>
+
+<table class="t">
+<tr><th>Other approaches</th><th>Key structure</th><th>How to classify it in an interview</th></tr>
+<tr><td>ACT (2023)</td><td>ResNet + Transformer, CVAE outputs action chunks, temporal ensembling</td><td>A strong single-task imitation-learning baseline; the origin of action chunks</td></tr>
+<tr><td>Diffusion Policy (2023)</td><td>DDPM denoising over action sequences, 1D U-Net or Transformer</td><td>The origin of generative action heads</td></tr>
+<tr><td>Octo (2024)</td><td>Transformer trained from scratch + diffusion head, open source</td><td>A generalist policy without a pretrained VLM</td></tr>
+<tr><td>GR00T N1 (2025)</td><td>VLM (System 2) + flow-matching DiT action module (System 1), aimed at humanoids</td><td>The representative of “VLM finishes first, then hands off to the action module”</td></tr>
+<tr><td>SmolVLA (2025)</td><td>≈ 450M parameters, skips the second half of the VLM's layers, action expert alternating cross/self-attention, asynchronous inference</td><td>Small model, deployable on consumer GPUs</td></tr>
+</table>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>What are the main reasons VLAs generalize poorly?</dt><dd>Robot data is orders of magnitude smaller than web data and lacks diversity in scenes, objects and lighting; action spaces differ across robots, making data hard to merge; demonstration quality varies. Remedies: co-train with web data to keep semantic ability (π0.5), unify action representations across robots, increase scene diversity rather than just trajectory count, and keep learning from deployment experience with RL (π*0.6).</dd>
+<dt>What does π0.5's “state the subtask first” buy you?</dt><dd>It decomposes long-horizon tasks into short skills the model knows well. Subtask text can be learned from web and human-annotated data, so semantic generalization comes from the VLM, while low-level actions only need to generalize over short skills. At inference the same model generates text first and then actions, with no separate planner.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c7" data-toc="7|Deployment: latency and real-time chunking" data-tag="必会">
+<header><div class="chno">Chapter 7 <span class="badge must">Core</span></div>
+<h3 class="title">Can a 50 Hz arm wait for a 120 ms model?</h3></header>
+<p class="lead">Yes, provided you convert inference latency into control steps, start the next inference early, and join the old and new chunks smoothly at the seam.</p>
+
+<figure class="anim" data-fig="rtc"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Clock"><p>50 Hz means an action every 20 ms; a 50-step chunk covers 1 second.</p></li>
+<li data-t="Latency"><p>A 120 ms inference equals 6 control steps. Inference starts at step 19 and the result arrives at step 25, so the first 6 steps of the new chunk are already stale.</p></li>
+<li data-t="Hard switch"><p>The new chunk is sampled independently and does not match the old one at the seam, so the switch causes a jump.</p></li>
+<li data-t="Real-time chunking"><p>When generating the new chunk, the already committed actions are treated as known conditions (inpainting), and the overlap gradually transitions to the new chunk. The seam is continuous and the latency is hidden inside execution.</p></li>
+</ol>
+<figcaption><b>Figure 7.1</b>Stitching action chunks. The curves are a 1-D example; RTC's guidance effect is approximated by a weighted blend.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Aligning old and new action chunks by timestamp</summary>
+<div class="in">
+<p>Only the simulated timeline is computed. Assume the old chunk starts at step 0, and the new chunk starts from the observation at step 19 and is available at step 25.</p>
+<pre tabindex="0"><code>hz, latency_ms = 50, 120
+delay = ceil(latency_ms * hz / 1000)
+start = 19
+ready = start + delay
+old_overlap = old_plan[ready:]
+fresh = new_plan[delay:]
+n = min(len(old_overlap), len(fresh), 8)
+w = linspace(0, 1, n)[:, None]
+blend = (1 - w) * old_overlap[:n] + w * fresh[:n]</code></pre>
+<p class="check"><b>Check</b>Row 6 of the new chunk and row 25 of the old chunk correspond to the same moment, both indexed from 0. The linear blend only demonstrates the seam; real latency must be recomputed from timestamps.</p>
+</div>
+</details>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>What if inference time jitters (120 ms on average, occasionally 280 ms)?</dt><dd>Leave margin for the worst case: 280 ms needs 14 steps, and the executed length must exceed that, or the queue runs dry and the robot stalls. You can also run inference asynchronously in a separate process (SmolVLA's asynchronous inference), monitor the remaining queue length, and trigger the next inference early when it drops below a threshold.</dd>
+<dt>How do you reduce inference latency?</dt><dd>Prefix K/V caching (Chapter 5); fewer integration steps or distillation; fewer image tokens (fewer cameras, lower resolution); quantization and compilation; running the VLM and the action module at different rates (natural for hierarchical designs like GR00T).</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c8" data-toc="8|RL for VLAs" data-tag="进阶">
+<header><div class="chno">Chapter 8 <span class="badge">Advanced</span></div>
+<h3 class="title">Can you do RL on a flow-matching VLA when the log probability can't be computed?</h3></header>
+<p class="lead">Imitation learning is capped by the quality of the demonstrations. For a robot to improve from its own successes and failures, it needs RL. PPO and GRPO in the main handbook both need log π(a | o), which is expensive for a flow-matching policy. There are currently three kinds of workaround.</p>
+
+<figure class="anim" data-fig="vlaRL"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Problem"><p>A deterministic integration process has no ready-made action probability.</p></li>
+<li data-t="Turn into an SDE"><p>Add noise at each integration step: every step is a known Gaussian, so the log probability of the whole chain can be summed step by step.</p></li>
+<li data-t="Advantage conditioning"><p>Skip the log probability: use a value function to label data as “good / bad” and condition on the label (π*0.6's RECAP).</p></li>
+<li data-t="Learn in noise space"><p>Freeze the VLA and learn only which initial noise to start from (DSRL).</p></li>
+</ol>
+<figcaption><b>Figure 8.1</b>Three ways to do RL on a flow-matching policy. The one-step SDE log probability is a hand-computed example.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Turning trajectory returns into advantage conditions</summary>
+<div class="in">
+<p>A full simulated trajectory demonstrates the core idea of advantage conditioning. V is a trained, frozen value estimate, and the example builds labels from the discounted return of the whole episode.</p>
+<pre tabindex="0"><code>G = 0.0
+examples = []
+for obs, action, reward in reversed(episode):
+    G = reward + gamma * G
+    adv = G - V(obs)
+    good = adv &gt; threshold
+    examples.append((obs, good, action))
+
+loss = mean([imitation_loss(o, flag, a) for o, flag, a in examples])</code></pre>
+<p class="check"><b>Check</b>With the same return of 0.8, if the states' expected values are 0.6 and 0.9, the advantages are +0.2 and −0.1. With a threshold of 0 they get different labels.</p>
+</div>
+</details>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Where do rewards come from when doing RL on robots?</dt><dd>In simulation, from task-completion checks; on real robots, commonly from success detection (human labels, or a trained success classifier / VLM judge), human intervention signals (a takeover means something went wrong), and a value function's estimate of how far the task is from completion. Sparse success rewards plus a value function are harder to game than hand-designed dense rewards.</dd>
+<dt>How do you do RL on a discrete-token VLA?</dt><dd>As in Chapter 13 of the main handbook: run several trajectories of the same task in parallel, compute group-relative advantages from success or failure, and apply GRPO to the action tokens (e.g. SimpleVLA-RL). Simulation parallelism determines efficiency.</dd>
+</dl></div></details>
+</section>
+
+<section class="support" id="support"><div class="support-box"><div class="support-text"><h3>Found it useful?</h3><p>These notes are open source and free. If they helped you prepare for an interview or finally understand a mechanism, you are welcome to leave a tip via WeChat (any amount) to support future updates.</p><p>Found an error, or something not explained clearly? Please click “Feedback” next to a chapter title to open an issue, or leave a comment below when reading online.</p><p>A ⭐ on <a href="https://github.com/Tttt0831/llm-interview-notes" target="_blank" rel="noopener">GitHub</a> also helps others find it.</p></div><img src="../assets/donate-wechat.png" alt="WeChat tip code" width="180" height="180" loading="lazy"></div><div class="giscus-wrap"><template><script src="https://giscus.app/client.js" data-repo="Tttt0831/llm-interview-notes" data-repo-id="R_kgDOWcxusw" data-category="Announcements" data-category-id="DIC_kwDOWcxus84DOEL8" data-mapping="pathname" data-strict="1" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="light" data-lang="en" crossorigin="anonymous" async></script></template></div></section><footer class="note" style="margin-top:60px;border-top:1px solid var(--line);padding-top:14px;max-width:1100px">
+Sources for structures and shapes: the π0 paper (2024), π0-FAST / FAST (2025), π0.5 and knowledge insulation (2025), π*0.6 / RECAP (2025), the openpi open-source implementation; the original RT-2, OpenVLA, ACT, Diffusion Policy and RTC papers. Scenes and trajectories are examples generated in the browser and do not represent measured performance of any model.
+</footer>
+
+</main>
+</div>
+<script>window.__DATA__={"t":{},"img":{},"n":{}};window.__SITE__={"repo": "https://github.com/Tttt0831/llm-interview-notes", "lang": "en"};</script>
+<script>'use strict';
+/* ========== 基础工具 ========== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'style' && typeof v === 'object') Object.assign(e.style, v);
+    else if (k === 'html') e.innerHTML = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c instanceof Node ? c : document.createTextNode(c));
+  return e;
+}
+const fmt = (x, d = 2) => (Math.abs(x) < 1e-9 ? 0 : x).toFixed(d);
+const pct = (x, d = 1) => (x * 100).toFixed(d) + '%';
+
+/* ========== 数据解码 ========== */
+const DATA = window.__DATA__ || {};
+const _cache = {};
+function T(key) {           // 返回 {sh, a: Float32Array}
+  if (_cache[key]) return _cache[key];
+  const d = DATA.t[key];
+  if (!d) throw new Error('Missing tensor ' + key);
+  const s = atob(d.b), n = s.length, a = new Float32Array(n);
+  if (d.k) for (let i = 0; i < n; i++) a[i] = d.c * Math.sinh(((s.charCodeAt(i) << 24) >> 24) / 127 * d.k);
+  else for (let i = 0; i < n; i++) a[i] = ((s.charCodeAt(i) << 24) >> 24) * d.sc;
+  return (_cache[key] = { sh: d.sh, a, ds: d.ds });
+}
+function row(key, r) { const t = T(key), w = t.sh[t.sh.length - 1]; return t.a.subarray(r * w, (r + 1) * w); }
+
+/* ========== 颜色 ========== */
+// 发散色：蓝(负)—白—红(正)，与论文常用 RdBu 一致
+const RDBU = [[33,102,172],[103,169,207],[209,229,240],[247,247,247],[253,219,199],[239,138,98],[178,24,43]];
+function div(v, s) {
+  let t = Math.max(-1, Math.min(1, v / (s || 1)));
+  t = (t + 1) / 2 * (RDBU.length - 1);
+  const i = Math.min(RDBU.length - 2, Math.floor(t)), f = t - i, a = RDBU[i], b = RDBU[i + 1];
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+}
+// 顺序色：白—深色，用于注意力权重、概率
+function seqc(v, base = [138, 43, 31]) {
+  const t = Math.max(0, Math.min(1, v));
+  return [255 + (base[0] - 255) * t, 255 + (base[1] - 255) * t, 255 + (base[2] - 255) * t];
+}
+const css = c => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
+
+/* ========== 张量可视化 ========== */
+const tip = h('div', { class: 'tip' });
+document.addEventListener('DOMContentLoaded', () => document.body.append(tip));
+function showTip(e, html) { tip.innerHTML = html; tip.style.display = 'block'; tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; }
+function hideTip() { tip.style.display = 'none'; }
+
+// 一行向量 → 彩色条。每个格子就是一维的数值，悬停可看具体数。
+function strip(v, o = {}) {
+  const n = v.length, s = o.scale || maxAbs(v) || 1;
+  const c = h('canvas', { class: 'strip ' + (o.cls || ''), width: n, height: 1 });
+  c.style.width = (o.w || 256) + 'px'; c.style.height = (o.hgt || 16) + 'px';
+  if (n > (o.w || 256) * 1.5) c.style.imageRendering = 'auto';
+  const g = c.getContext('2d'), im = g.createImageData(n, 1);
+  for (let i = 0; i < n; i++) {
+    const col = o.rgb ? o.rgb(v[i], i) : div(v[i], s);
+    im.data[i * 4] = col[0]; im.data[i * 4 + 1] = col[1]; im.data[i * 4 + 2] = col[2]; im.data[i * 4 + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  if (!o.notip) {
+    c.addEventListener('mousemove', e => {
+      const r = c.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / r.width * n)));
+      const lo = Math.max(0, i - 2), hi = Math.min(n, i + 3), parts = [];
+      for (let j = lo; j < hi; j++) parts.push((j === i ? '<b>' : '') + fmt(v[j], 3) + (j === i ? '</b>' : ''));
+      showTip(e, `${o.name || 'vector'} · dim ${i} of ${n}<br>… ${parts.join(', ')} …`);
+    });
+    c.addEventListener('mouseleave', hideTip);
+  }
+  return c;
+}
+function maxAbs(v) { let m = 0; for (const x of v) m = Math.max(m, Math.abs(x)); return m; }
+// 用分位数定颜色范围，避免少数离群维度把其他维度压成白色
+function qscale(v, q = .985) { const a = Array.from(v, Math.abs).sort((x, y) => x - y); return a[Math.floor(q * (a.length - 1))] || 1; }
+
+// 矩阵 → 热力图块
+function tile(m, rows, cols, o = {}) {
+  const c = h('canvas', { class: 'tile ' + (o.cls || ''), width: cols, height: rows });
+  if (o.w) c.style.width = o.w + 'px';
+  if (o.hgt) c.style.height = o.hgt + 'px';
+  if (o.smooth) c.style.imageRendering = 'auto';
+  const g = c.getContext('2d'), im = g.createImageData(cols, rows), s = o.scale || qscale(m);
+  for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
+    const i = r * cols + k, col = o.rgb ? o.rgb(m[i], r, k) : div(m[i], s);
+    im.data[i * 4] = col[0]; im.data[i * 4 + 1] = col[1]; im.data[i * 4 + 2] = col[2]; im.data[i * 4 + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  if (o.onhover) {
+    c.addEventListener('mousemove', e => { const r = c.getBoundingClientRect(); o.onhover(e, Math.floor((e.clientY - r.top) / r.height * rows), Math.floor((e.clientX - r.left) / r.width * cols)); });
+    c.addEventListener('mouseleave', hideTip);
+  }
+  return c;
+}
+function img(src, o = {}) { return h('img', { src: DATA.img[src] || src, alt: o.alt || '', class: o.cls, style: o.style, draggable: 'false' }); }
+
+/* ========== 动画图引擎 ==========
+   元素属性约定：
+   data-s="3"     第 3 步出现并一直保留
+   data-s="2-4"   只在第 2–4 步可见
+   data-f="3,5"   第 3、5 步加跟踪框（框画在元素本身上，所以不会偏）
+   步骤从 0 开始，对应 <ol class="cap"> 里的第几个 <li>。                       */
+const FIG = {};
+class Fig {
+  constructor(el) {
+    this.el = el; this.k = -1; this.wires = []; this.hooks = {}; this.timer = null;
+    this.stage = $('.stage', el);
+    this.caps = $$('ol.cap>li', el);
+    this.n = this.caps.length;
+    const b = FIG[el.dataset.fig];
+    if (b) this.hooks = b(this.stage, this) || {};
+    this.controls();
+    if (this.n <= 1) { $('.ctrl', el).style.display = 'none'; if (!this.caps[0] || !this.caps[0].innerHTML.trim()) this.cap.style.display = 'none'; }
+    this.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    this.svg.setAttribute('class', 'wires');
+    this.stage.append(this.svg);
+    this.go(0, true);
+    new ResizeObserver(() => this.drawWires()).observe(this.stage);
+  }
+  controls() {
+    const c = h('div', { class: 'ctrl' });
+    this.bPlay = h('button', { class: 'play', onclick: () => this.toggle() }, '▶ Play');
+    this.bPrev = h('button', { onclick: () => this.go(this.k - 1), title: 'Previous (←)' }, '←');
+    this.bNext = h('button', { onclick: () => this.go(this.k + 1), title: 'Next (→)' }, '→');
+    this.chips = this.caps.map((li, i) => h('span', { class: 'chip', onclick: () => { this.stop(); this.go(i); } }, h('i', null, i + 1), li.dataset.t || ''));
+    c.append(this.bPlay, this.bPrev, this.bNext, h('div', { class: 'chips' }, this.chips),
+      h('button', { class: 'big', onclick: () => this.el.requestFullscreen?.(), title: 'Full screen' }, 'Full screen'));
+    this.cap = h('div', { class: 'capbox' });
+    this.stage.after(c, this.cap);
+    this.el.tabIndex = 0;
+    this.el.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { this.stop(); this.go(this.k + 1); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { this.stop(); this.go(this.k - 1); e.preventDefault(); }
+      if (e.key === ' ') { this.toggle(); e.preventDefault(); }
+    });
+  }
+  toggle() { this.timer ? this.stop() : this.play(); }
+  play() {
+    if (this.k >= this.n - 1) this.go(0);
+    this.bPlay.textContent = '❚❚ Pause';
+    const tick = () => {
+      const d = +(this.caps[this.k].dataset.d || 1500);
+      this.timer = setTimeout(() => { if (this.k < this.n - 1) { this.go(this.k + 1); tick(); } else this.stop(); }, d);
+    };
+    tick();
+  }
+  stop() { clearTimeout(this.timer); this.timer = null; this.bPlay.textContent = this.k >= this.n - 1 ? '↻ Replay' : '▶ Play'; }
+  go(k, first) {
+    k = Math.max(0, Math.min(this.n - 1, k));
+    const prev = this.k; this.k = k;
+    for (const e of $$('[data-s]', this.stage)) {
+      const [a, b] = e.dataset.s.split('-').map(Number), on = k >= a && (isNaN(b) || k <= b);
+      e.classList.toggle('off', !on);
+      e.classList.toggle('past', on && a < k);
+      e.classList.toggle('cur', on && a === k);
+    }
+    for (const e of $$('[data-f]', this.stage)) e.classList.toggle('hl', e.dataset.f.split(',').map(Number).includes(k));
+    this.chips.forEach((c, i) => { c.classList.toggle('on', i === k); c.classList.toggle('done', i < k); });
+    this.bPrev.disabled = k === 0; this.bNext.disabled = k === this.n - 1;
+    const li = this.caps[k];
+    this.cap.innerHTML = `<div class="ct"><span>${k + 1} / ${this.n}</span>${li.dataset.t || ''}</div>` + li.innerHTML;
+    this.hooks.fill?.(this.cap);
+    this.hooks.step?.(k, prev, !!first);
+    this.drawWires();
+    if (!this.timer) this.bPlay.textContent = k >= this.n - 1 ? '↻ Replay' : '▶ Play';
+  }
+  // 两个元素之间画连线：o.s 控制出现的步骤，o.from/o.to 取 'r','l','b','t' 边
+  wire(a, b, o = {}) { this.wires.push({ a, b, o }); }
+  drawWires() {
+    const svg = this.svg, st = this.stage;
+    svg.innerHTML = '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>';
+    svg.setAttribute('width', st.scrollWidth); svg.setAttribute('height', st.scrollHeight);
+    const R = st.getBoundingClientRect();
+    for (const { a, b, o } of this.wires) {
+      if (o.s != null) { const [x, y] = String(o.s).split('-').map(Number); if (this.k < x || (!isNaN(y) && this.k > y)) continue; }
+      if (!a.isConnected || !b.isConnected || a.closest('.off') || b.closest('.off')) continue;
+      const A = a.getBoundingClientRect(), B = b.getBoundingClientRect();
+      const pt = (r, side) => {
+        const x0 = r.left - R.left + st.scrollLeft, y0 = r.top - R.top + st.scrollTop;
+        return side === 'l' ? [x0, y0 + r.height / 2] : side === 't' ? [x0 + r.width / 2, y0] : side === 'b' ? [x0 + r.width / 2, y0 + r.height] : [x0 + r.width, y0 + r.height / 2];
+      };
+      const fs = o.from || 'r', ts = o.to || 'l', p = pt(A, fs), q = pt(B, ts);
+      const gap = 4, dir = s => s === 'r' ? [1, 0] : s === 'l' ? [-1, 0] : s === 'b' ? [0, 1] : [0, -1];
+      const d1 = dir(fs), d2 = dir(ts);
+      p[0] += d1[0] * gap; p[1] += d1[1] * gap; q[0] += d2[0] * gap; q[1] += d2[1] * gap;
+      const L = Math.max(24, Math.hypot(q[0] - p[0], q[1] - p[1]) * .4);
+      const path = document.createElementNS(svg.namespaceURI, 'path');
+      path.setAttribute('d', `M${p[0]},${p[1]} C${p[0] + d1[0] * L},${p[1] + d1[1] * L} ${q[0] + d2[0] * L},${q[1] + d2[1] * L} ${q[0]},${q[1]}`);
+      path.setAttribute('fill', 'none'); path.setAttribute('stroke', o.color || '#9aa3ab'); path.setAttribute('stroke-width', o.wd || 1.6);
+      if (o.dash) path.setAttribute('stroke-dasharray', '4 4');
+      if (!o.noarrow) path.setAttribute('marker-end', 'url(#ah)');
+      svg.append(path);
+      if (o.label) {
+        const t = document.createElementNS(svg.namespaceURI, 'text');
+        t.setAttribute('x', (p[0] + q[0]) / 2 + (o.lx || 0)); t.setAttribute('y', (p[1] + q[1]) / 2 - 6 + (o.ly || 0));
+        t.setAttribute('text-anchor', 'middle'); t.setAttribute('font-size', '12'); t.setAttribute('fill', o.color || '#7b8590');
+        t.textContent = o.label; svg.append(t);
+      }
+    }
+  }
+}
+
+/* ========== 页面：目录高亮、移动端菜单 ========== */
+function initPage() {
+  for (const el of $$('figure.anim')) {
+    try { el._fig = new Fig(el); }
+    catch (err) { console.error(err); el.querySelector('.stage').append(h('pre', null, 'Figure failed to load: ' + err.message)); }
+  }
+  const links = $$('aside.toc a[href^="#"]');
+  const targets = links.map(a => $(a.getAttribute('href'))).filter(Boolean);
+  const io = new IntersectionObserver(es => {
+    for (const e of es) if (e.isIntersecting) {
+      links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+    }
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  targets.forEach(t => io.observe(t));
+  $('.top .menu')?.addEventListener('click', () => $('aside.toc').classList.toggle('open'));
+  $$('aside.toc a').forEach(a => a.addEventListener('click', () => $('aside.toc').classList.remove('open')));
+  document.fonts?.ready.then(() => $$('figure.anim').forEach(f => f._fig?.drawWires()));
+}
+document.addEventListener('DOMContentLoaded', initPage);
+
+/* ========== 反馈：每章标题行右侧「反馈本章」，打开预填好的 GitHub Issue（_src/site.json 填了 repo 才显示） ========== */
+document.addEventListener('DOMContentLoaded', () => {
+  // 只在线加载评论，避免把本机文件路径发给 giscus。首页两个入口共用同一条讨论。
+  const comments = document.querySelector('.giscus-wrap template');
+  if (comments && ['http:', 'https:'].includes(location.protocol)) {
+    if (location.pathname.endsWith('/index.html')) {
+      history.replaceState(history.state, '', './' + location.search + location.hash);
+    }
+    comments.replaceWith(document.importNode(comments.content, true));
+  }
+  const S = window.__SITE__ || {};
+  if (!S.repo) return;
+  const page = location.protocol.startsWith('http') ? location.href.split('#')[0] : document.title;
+  const repo = S.repo.endsWith('/') ? S.repo.slice(0, -1) : S.repo;
+  for (const sec of $$('section.ch')) {
+    const hd = $('header .chno', sec), t = $('h3.title', sec);
+    if (!hd || !t) continue;
+    const [n, name] = (sec.dataset.toc || '|').split('|');
+    const title = /^\d+$/.test(n) ? `[Feedback] Ch. ${n} ${name || ''}` : `[Feedback] Appendix ${n} ${name || ''}`;
+    const body = `Page: ${page}#${sec.id}\nChapter: ${t.textContent.trim()}\n\nWhat is wrong (figure number and step help):\n\n`;
+    const url = `${repo}/issues/new?template=feedback.md&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+    hd.append(h('a', { class: 'fb', href: url, target: '_blank', rel: 'noopener' }, 'Feedback ↗'));
+  }
+});
+</script>
+<script>/* ===== 图解公共组件 ===== */
+const ND = k => DATA.n[k];
+function seg(labels, onpick, init = 0) {
+  const bs = labels.map((l, i) => h('button', { class: i === init ? 'on' : '', onclick: () => { bs.forEach((b, j) => b.classList.toggle('on', i === j)); onpick(i); } }, l));
+  return h('span', { class: 'seg' }, bs);
+}
+function tokText(t) { return t == null ? '' : t.replace(/\n/g, '↵'); }
+function tokEl(t, o = {}) {
+  const sp = /^<\|.*\|>$/.test(t || '');
+  return h('span', { class: 'tok' + (sp ? ' sp' : '') + (o.vis ? ' vis' : '') + (o.cls ? ' ' + o.cls : ''), title: o.title, ...(o.attrs || {}) }, tokText(t));
+}
+// 取张量某一行画成色条；scale 默认用整个张量的显示色阶，保证同一列各行可比
+function S(key, r, o = {}) {
+  const t = T(key);
+  const v = t.sh.length === 1 ? t.a : row(key, r);
+  return strip(v, Object.assign({ scale: t.ds, name: o.name || key }, o));
+}
+function vecNorm(v) { let s = 0; for (const x of v) s += x * x; return Math.sqrt(s); }
+function pbars(top, n = 6, o = {}) {
+  const g = h('div', { class: 'pbars' });
+  const mx = top[0].p;
+  top.slice(0, n).forEach((d, i) => g.append(
+    h('span', { class: 'tk' }, tokText(d.t)),
+    h('div', null, h('div', { class: 'bar', style: { width: Math.max(1, d.p / (o.max || mx) * 100) + '%', background: i === 0 ? 'var(--accent)' : '#c9b8b2' } })),
+    h('span', { class: 'num' }, pct(d.p, d.p < .01 ? 2 : 1))));
+  return g;
+}
+function at(s, f, ...kids) { return h('div', { 'data-s': s, ...(f != null ? { 'data-f': f } : {}) }, ...kids); }
+function cell(s, f, ...kids) { return h('div', { class: 'cell', 'data-s': s, ...(f != null ? { 'data-f': f } : {}) }, ...kids); }
+function mat(label, shape, w = 60, hgt = 60, extra) { return h('div', { class: 'mat', style: { width: w + 'px', height: hgt + 'px' } }, h('b', { html: label }), h('span', null, shape), extra); }
+function arrow(t = '→') { return h('span', { class: 'op' }, t); }
+
+/* ===== 立方体张量示意 =====
+   正面 = 行 × 列（行通常是 token），往右上方的深度 = 第三维（头数、通道数）。
+   o.w / o.hgt / o.d：正面宽、高与深度（像素，只表示大小关系，不按比例）
+   o.fill：颜色；o.tex：正面贴图（DATA.img 的键或 dataURL）
+   o.dims {w, h, d}：三条边上的维度标注
+   o.mark [a, b]：被跟踪的行（0–1 的比例），画成粉色横带并延伸到侧面
+   o.slices：深度方向分几层；o.hi：高亮其中第几层（0 = 最前）
+   o.stack：从前到后每一层的 {fill, tex}，如照片的 R、G、B 三个通道 */
+function cube(o = {}) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const W = o.w || 72, H = o.hgt || 36, D = o.d ?? 6, dx = D * .8, dy = D * .6, dm = o.dims || {};
+  const cw = 6.4;
+  const tw = t => [...String(t)].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 12.5 : 6.8), 0);
+  const padL = o.padL ?? (o.lrows ? 8 + Math.max(...o.lrows.map(tw)) : dm.h != null ? 8 + cw * String(dm.h).length : 2), padT = o.padT ?? dy + 3, padB = o.padB ?? (dm.w != null ? 16 : 2);
+  const padR = dx + (dm.d != null ? 6 + cw * String(dm.d).length : 2);
+  const SW = Math.ceil(padL + W + padR), SH = Math.ceil(padT + H + padB), x0 = padL, y0 = padT;
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('width', SW); svg.setAttribute('height', SH); svg.setAttribute('viewBox', `0 0 ${SW} ${SH}`);
+  svg.style.display = 'block'; svg.style.overflow = 'visible';
+  // CSS 变量写进 style（属性里不一定生效）
+  const add = (tag, a, txt) => { const e = document.createElementNS(NS, tag); for (const k in a) if (a[k] != null) { if (String(a[k]).startsWith('var(')) e.style.setProperty(k, a[k]); else e.setAttribute(k, a[k]); } if (txt != null) e.textContent = txt; svg.append(e); return e; };
+  const poly = (pts, a) => add('polygon', Object.assign({ points: pts.map(p => p.join(',')).join(' ') }, a));
+  const fill = o.fill || '#9aa7b4';
+  const front = (x, y, f, tex) => {
+    if (tex) { add('image', { href: DATA.img[tex] || tex, x, y, width: W, height: H, preserveAspectRatio: 'none', style: 'image-rendering:pixelated' }); add('rect', { x, y, width: W, height: H, fill: 'none', stroke: '#0003', 'stroke-width': 1 }); }
+    else add('rect', { x, y, width: W, height: H, fill: f, stroke: '#0002', 'stroke-width': 1 });
+  };
+  const faces = (x, y, ddx, ddy, f) => {
+    const top = [[x, y], [x + ddx, y - ddy], [x + W + ddx, y - ddy], [x + W, y]], side = [[x + W, y], [x + W + ddx, y - ddy], [x + W + ddx, y + H - ddy], [x + W, y + H]];
+    poly(top, { fill: f, stroke: '#0002' }); poly(top, { fill: '#fff', 'fill-opacity': .45 });
+    poly(side, { fill: f, stroke: '#0002' }); poly(side, { fill: '#000', 'fill-opacity': .16 });
+  };
+  if (o.stack) {                                   // 一层层叠放的卡片，从最后一层画起
+    const K = o.stack.length;
+    for (let k = K - 1; k >= 0; k--) {
+      const x = x0 + k * dx / K, y = y0 - k * dy / K, s = o.stack[k];
+      faces(x, y, dx / K, dy / K, s.fill || fill); front(x, y, s.fill || fill, s.tex);
+    }
+  } else {
+    faces(x0, y0, dx, dy, fill); front(x0, y0, fill, o.tex);
+    const n = o.slices || 0;
+    for (let k = 1; k < n; k++) {
+      const ox = k / n * dx, oy = k / n * dy;
+      add('line', { x1: x0 + ox, y1: y0 - oy, x2: x0 + W + ox, y2: y0 - oy, stroke: '#fff', 'stroke-opacity': .7, 'stroke-width': .8 });
+      add('line', { x1: x0 + W + ox, y1: y0 - oy, x2: x0 + W + ox, y2: y0 + H - oy, stroke: '#fff', 'stroke-opacity': .5, 'stroke-width': .8 });
+    }
+    if (o.hi != null && n) {                       // 高亮一层：顶面和侧面上的那一条
+      const a = o.hi / n, b = (o.hi + 1) / n, st = { fill: 'var(--track)', 'fill-opacity': .55, stroke: 'var(--track)', 'stroke-width': 1.2 };
+      poly([[x0 + a * dx, y0 - a * dy], [x0 + b * dx, y0 - b * dy], [x0 + W + b * dx, y0 - b * dy], [x0 + W + a * dx, y0 - a * dy]], st);
+      poly([[x0 + W + a * dx, y0 - a * dy], [x0 + W + b * dx, y0 - b * dy], [x0 + W + b * dx, y0 + H - b * dy], [x0 + W + a * dx, y0 + H - a * dy]], st);
+    }
+  }
+  if (o.rows) {                                    // 正面逐行写数：o.rows = [{t, fill, dark, b}]
+    const n = o.rows.length, rh = H / n;
+    o.rows.forEach((r, i) => {
+      const y = y0 + i * rh;
+      if (r.fill) add('rect', { x: x0, y, width: W, height: rh, fill: r.fill });
+      if (i) add('line', { x1: x0, y1: y, x2: x0 + W, y2: y, stroke: '#ffffff', 'stroke-opacity': .8, 'stroke-width': 1 });
+      if (r.t != null) add('text', { x: x0 + W / 2, y: y + rh / 2 + 4, 'text-anchor': 'middle', 'font-family': 'Cascadia Code,Consolas,monospace', 'font-size': 11, 'font-weight': r.b ? 700 : 400, fill: r.dark ? '#fff' : '#222' }, r.t);
+    });
+    add('rect', { x: x0, y: y0, width: W, height: H, fill: 'none', stroke: '#0003', 'stroke-width': 1 });
+  }
+  if (o.lrows) o.lrows.forEach((t, i, A) => add('text', { x: x0 - 6, y: y0 + (i + .5) * H / A.length + 4, 'text-anchor': 'end', 'font-size': 12.5, fill: '#333' }, t));
+  if (o.ticks) for (const [f, col] of o.ticks) {   // 细刻度线：如嵌入表里被取走的那几行
+    const y = y0 + f * H;
+    add('line', { x1: x0 - 3, y1: y, x2: x0 + W, y2: y, stroke: col || 'var(--text)', 'stroke-width': 1.6 });
+    add('line', { x1: x0 + W, y1: y, x2: x0 + W + dx, y2: y - dy, stroke: col || 'var(--text)', 'stroke-width': 1.2 });
+  }
+  if (o.mark) {                                    // 被跟踪的行
+    const [a, b] = o.mark, ya = y0 + a * H, yb = y0 + Math.max(b * H, a * H + 2);
+    add('rect', { x: x0, y: ya, width: W, height: yb - ya, fill: 'var(--track)', 'fill-opacity': .3, stroke: 'var(--track)', 'stroke-width': 1.4 });
+    poly([[x0 + W, ya], [x0 + W + dx, ya - dy], [x0 + W + dx, yb - dy], [x0 + W, yb]], { fill: 'var(--track)', 'fill-opacity': .3, stroke: 'var(--track)', 'stroke-width': 1 });
+  }
+  const T_ = { 'font-family': 'Cascadia Code,Consolas,monospace', 'font-size': 11, fill: '#5b6670' };
+  if (dm.h != null) add('text', Object.assign({ x: x0 - 5, y: y0 + H / 2 + 4, 'text-anchor': 'end' }, T_), dm.h);
+  if (dm.w != null) add('text', Object.assign({ x: x0 + W / 2, y: y0 + H + 13, 'text-anchor': 'middle' }, T_), dm.w);
+  if (dm.d != null) add('text', Object.assign({ x: x0 + W + dx + 4, y: y0 - dy + 9 }, T_), dm.d);
+  if (o.title) svg.append(Object.assign(document.createElementNS(NS, 'title'), { textContent: o.title }));
+  return svg;
+}
+// 带名字的立方体：名字在上，可选的小注在下
+function cubeItem(name, opts, note, attrs = {}) {
+  return h('div', Object.assign({ class: 'citem' }, attrs), h('div', { class: 'cn', html: name }), cube(opts), note ? h('div', { class: 'cnote', html: note }) : null);
+}
+// 带运算名的箭头
+function opArrow(label, attrs = {}) {
+  return h('div', Object.assign({ class: 'oparrow' }, attrs), h('span', { html: label || '' }), h('i'));
+}
+// 把真实矩阵等距抽样成小贴图（不做平均，避免数值被抹平）
+function texURL(m, R, C, o = {}) {
+  const r = Math.min(R, o.maxR || 32), c = Math.min(C, o.maxC || 96);
+  const cv = document.createElement('canvas'); cv.width = c; cv.height = r;
+  const g = cv.getContext('2d'), im = g.createImageData(c, r), s = o.scale || qscale(m);
+  for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) {
+    const k = Math.floor(i * R / r) * C + Math.floor(j * C / c), col = o.rgb ? o.rgb(m[k], k % C) : div(m[k], s);
+    im.data.set([col[0], col[1], col[2], 255], (i * c + j) * 4);
+  }
+  g.putImageData(im, 0, 0);
+  return cv.toDataURL();
+}
+
+// 一个向量画成长方体：正面一行贴真实数值的颜色（红正蓝负），有厚度，维度标在下边。
+// 只示意形状，宽度不随维度线性增长（最宽 150px），避免「完整张量太大」
+function vslab(vec, o = {}) {
+  const n = vec.length, w = Math.min(o.w || 110, 150);
+  return cube(Object.assign({ w, hgt: o.hgt || 16, d: o.d ?? 10, tex: texURL(vec, 1, n, { maxC: o.maxC || 64, scale: o.scale, rgb: o.rgb }), dims: { w: o.dimw || String(n) } }, o.cube || {}));
+}
+// 按色带生成贴图：bands = [[起, 止, 颜色]]，总行数 L
+function texBands(bands, L, cols = 8) {
+  const cv = document.createElement('canvas'); cv.width = cols; cv.height = L;
+  const g = cv.getContext('2d');
+  for (const [a, b, c] of bands) { g.fillStyle = c; g.fillRect(0, a, cols, b - a); }
+  return cv.toDataURL();
+}
+// 异步把照片的一块裁成贴图，贴到立方体正面
+function cropInto(svg, src, x, y, w, hh) {
+  const im = new Image();
+  im.onload = () => {
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
+    cv.getContext('2d').drawImage(im, x, y, w, hh, 0, 0, w, hh);
+    const e = svg.querySelector('image'); if (e) e.setAttribute('href', cv.toDataURL());
+  };
+  im.src = DATA.img[src] || src;
+  return svg;
+}
+
+/* ===== 网络模块 =====
+   kind：lin 权重矩阵 · norm 归一化 · attn 注意力 · mlp 前馈 · enc 视觉编码器 · llm 语言模型 · emb 查表 · op 简单运算
+   stack：画成几层叠放，表示同样的层重复多次 */
+// 数据流图里的网络方块按名字自动链接到附录「组件图鉴」对应的一节（components.html#cp-…）
+const COMP_LINKS = [
+  [/在线|dit|vae|策略|奖励|价值|参考模型|路由|草稿|目标模型|主模型|mtp|子层|反归一化|online|policy|reward|value|critic|reference|router|draft|target model|main model|sublayer|denorm/i, null],
+  [/^(第 .*层|Layer \d.*)$/, 'cp-resid', 'Layer structure & residual'],
+  [/切块|patch/i, 'cp-patch', 'Patch embedding'],
+  [/merger|连接器|projector|connector/i, 'cp-merger', 'Connector'],
+  [/交叉注意力|cross/i, 'cp-cross', 'Cross-attention'],
+  [/vit|siglip|视觉编码器|图像编码器|dinov2|vision encoder|image encoder/i, 'cp-vit', 'ViT vision encoder'],
+  [/rmsnorm|layernorm|归一化|norm/i, 'cp-norm', 'Normalization'],
+  [/rope/i, 'cp-rope', 'Positional encoding: RoPE'],
+  [/注意力|attention|attn|w<sub>[qkvo]<\/sub>/i, 'cp-attn', 'Self-attention'],
+  [/swiglu|mlp|前馈|ffn|feed-forward|silu|w<sub>(gate|up|down)/i, 'cp-mlp', 'Feed-forward layer'],
+  [/嵌入|embedding|embed|查表|lookup/i, 'cp-embed', 'Token embedding'],
+  [/× ?e<sup>t|lm head/i, 'cp-head', 'Output head'],
+  [/softmax/i, 'cp-head', 'Output head & softmax'],
+  [/分词|tokenizer/i, 'cp-token', 'Tokenizer'],
+];
+// 只按方块的名字匹配（小字说明里常提到别的组件，容易误链）；Qwen-VL 的「交叉注意力」连接器靠小字里的「可学习查询」识别
+function compOf(name, sub) {
+  const s = (name || '').trim();
+  if (/可学习查询|learnable quer/.test(sub || '')) return ['cp-merger', 'Connector'];
+  for (const [re, id, t] of COMP_LINKS) if (re.test(s)) return id ? [id, t] : null;
+  return null;
+}
+function net(name, sub, o = {}) {
+  const cp = o.nolink ? null : compOf(name, sub), a = Object.assign({}, o.attrs || {});
+  if (cp) { a['data-comp'] = cp[0]; if (!a.title && !o.title) a.title = `Click for component notes: ${cp[1]}`; }
+  return h('div', Object.assign({ class: `net k-${o.kind || 'lin'}${o.stack ? ' stk' : ''}${cp ? ' golink' : ''}`, title: o.title }, a),
+    h('b', { html: name }), sub ? h('span', { html: sub }) : null);
+}
+if (!window.__compClick) {
+  window.__compClick = true;
+  document.addEventListener('click', e => {
+    const n = e.target.closest && e.target.closest('.net[data-comp]');
+    if (!n) return;
+    const here = /components\.html$/.test(location.pathname);
+    location.href = (here ? '' : 'components.html') + '#' + n.dataset.comp;
+  });
+}
+function car() { return h('i', { class: 'car' }); }
+// 箭头 → 网络 → 箭头，作为一个整体出现
+function link(name, sub, o = {}) {
+  return h('div', Object.assign({ class: 'clink' }, o.attrs || {}), car(), net(name, sub, o), car());
+}
+
+/* ===== 通用：带数的立方体、折线图、竖向色带 ===== */
+// 概率向量画成立方体：每行一个候选，正面写概率
+function probCube(t, p, o = {}) {
+  return cube(Object.assign({ w: o.w || 58, hgt: t.length * (o.rh || 15), d: o.d ?? 12, lrows: o.nolab ? null : t, padL: o.nolab ? 2 : undefined,
+    rows: p.map((x, i) => ({ t: pct(x, 1), fill: css(seqc(Math.sqrt(x) * .85)), dark: x > .2, b: o.hi === i })) }, o.cube || {}));
+}
+// 数值向量：红正蓝负，正面写数
+function numCube(v, o = {}) {
+  const s = o.scale || Math.max(1e-9, ...v.map(Math.abs));
+  return cube(Object.assign({ w: o.w || 50, hgt: v.length * (o.rh || 15), d: o.d ?? 10, lrows: o.lrows,
+    rows: v.map(x => ({ t: o.f ? o.f(x) : fmt(x, o.dp ?? 3), fill: css(div(x, s)), dark: Math.abs(x) / s > .7 })) }, o.cube || {}));
+}
+// token 列：每行一个回答
+function tokCube(toks, o = {}) {
+  return cube(Object.assign({ w: o.w || 44, hgt: toks.length * (o.rh || 15), d: o.d ?? 10, lrows: o.lrows,
+    rows: toks.map(t => ({ t, fill: o.fill || '#e6eefa' })) }, o.cube || {}));
+}
+// 简单折线图
+function lineChart(o) {
+  const NS = 'http://www.w3.org/2000/svg', W = o.w || 520, H = o.h || 190, L = 44, Rp = o.rr || 44, T0 = 12, B = 30;
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', W); svg.setAttribute('height', H);
+  const add = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.append(e); return e; };
+  const n = o.n, X = i => L + i / (n - 1) * (W - L - Rp), Y = (v, s) => T0 + (1 - (v - s.lo) / (s.hi - s.lo)) * (H - T0 - B);
+  add('line', { x1: L, y1: H - B, x2: W - Rp, y2: H - B, stroke: '#9aa3ab' });
+  for (const s of o.series) {
+    if (s.axis !== false) {
+      const right = s.axis === 'r', x = right ? W - Rp : L;
+      add('line', { x1: x, y1: T0, x2: x, y2: H - B, stroke: s.color, 'stroke-opacity': .5 });
+      for (const v of s.ticks || [s.lo, s.hi]) add('text', { x: right ? x + 4 : x - 4, y: Y(v, s) + 4, 'text-anchor': right ? 'start' : 'end', 'font-size': 11, fill: s.color }, s.tf ? s.tf(v) : v);
+    }
+    add('polyline', { points: s.y.map((v, i) => `${X(i)},${Y(v, s)}`).join(' '), fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-dasharray': s.dash || '' });
+    if (s.label) add('text', { x: X(s.lx ?? n - 1) + (s.ldx || 0), y: Y(s.y[s.lx ?? n - 1], s) - 7 + (s.ldy || 0), 'text-anchor': 'end', 'font-size': 12, 'font-weight': 600, fill: s.color }, s.label);
+    for (const i of s.dots || []) add('circle', { cx: X(i), cy: Y(s.y[i], s), r: 3.5, fill: '#fff', stroke: s.color, 'stroke-width': 1.6 });
+  }
+  for (let i = 0; i < n; i += o.xstep || 5) add('text', { x: X(i), y: H - B + 15, 'text-anchor': 'middle', 'font-size': 11, fill: '#7b8590' }, o.xf ? o.xf(i) : i);
+  for (const [i, t] of o.xmarks || []) { add('line', { x1: X(i), y1: T0, x2: X(i), y2: H - B, stroke: '#d6336c', 'stroke-dasharray': '3 3' }); add('text', { x: X(i) - 4, y: T0 + 12, 'text-anchor': 'end', 'font-size': 11.5, fill: '#d6336c' }, t); }
+  if (o.xlabel) add('text', { x: (L + W - Rp) / 2, y: H - 2, 'text-anchor': 'middle', 'font-size': 12, fill: '#5b6670' }, o.xlabel);
+  return svg;
+}
+
+function texVBands(segs, total, H = 4) {
+  const W = 400, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'); let x = 0;
+  for (const [n, c] of segs) { g.fillStyle = c; g.fillRect(Math.round(x / total * W), 0, Math.ceil(n / total * W), H); x += n; }
+  return cv.toDataURL();
+}
+
+/* ===== 训练曲线诊断 =====
+   每一步是一种情形：第 0 步是正常曲线，其余是常见异常（异常时用灰色虚线叠出正常曲线作对比）。
+   曲线按各现象的典型形态合成，只作示意。 */
+const CG = {
+  rng(seed) { return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; },
+  xs: n => [...Array(n).keys()],
+  // 平滑后的高斯噪声
+  noise(n, s, seed, k = .5) { const r = CG.rng(seed); let e = 0; return Array.from({ length: n }, () => { const g = Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r()); e = k * e + (1 - k) * g; return e * s / Math.sqrt((1 - k) / (1 + k)); }); },
+  f: (n, fn) => Array.from({ length: n }, (_, t) => fn(t)),
+  add: (...A) => A[0].map((_, i) => A.reduce((s, a) => s + (typeof a === 'number' ? a : a[i]), 0)),
+  clip: (a, lo, hi) => a.map(v => v == null ? v : Math.max(lo, Math.min(hi, v))),
+  cut: (a, at) => a.map((v, i) => i > at ? null : v),
+};
+function cPlot(o) {
+  const NS = 'http://www.w3.org/2000/svg', W = o.w || 240, H = o.h || 150, L = o.padL || 40, R = 10, T = 10, B = 24;
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', W); svg.setAttribute('height', H);
+  const add = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.append(e); return e; };
+  const [x0, x1] = o.xr, [y0, y1] = o.yr, X = x => L + (x - x0) / (x1 - x0) * (W - L - R), Y = y => T + (1 - (Math.max(y0, Math.min(y1, y)) - y0) / (y1 - y0)) * (H - T - B);
+  add('line', { x1: L, y1: H - B, x2: W - R, y2: H - B, stroke: '#9aa3ab' }); add('line', { x1: L, y1: T, x2: L, y2: H - B, stroke: '#9aa3ab' });
+  for (const v of o.yt || [y0, y1]) add('text', { x: L - 4, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 10.5, fill: '#7b8590' }, o.ytf ? o.ytf(v) : v);
+  for (const v of o.xt || [x0, x1]) add('text', { x: X(v), y: H - B + 13, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#7b8590' }, o.xtf ? o.xtf(v) : v);
+  for (const [y, t] of o.hl || []) { add('line', { x1: L, y1: Y(y), x2: W - R, y2: Y(y), stroke: '#d6336c', 'stroke-dasharray': '3 3' }); if (t) add('text', { x: W - R - 2, y: Y(y) - 3, 'text-anchor': 'end', 'font-size': 10, fill: '#d6336c' }, t); }
+  for (const [x, t] of o.vl || []) { add('line', { x1: X(x), y1: T, x2: X(x), y2: H - B, stroke: '#9aa3ab', 'stroke-dasharray': '2 3' }); if (t) add('text', { x: X(x) + 3, y: T + 9, 'font-size': 10, fill: '#7b8590' }, t); }
+  for (const s of o.series || []) {
+    let d = '', pen = false;
+    s.y.forEach((v, i) => { if (v == null || !isFinite(v)) { pen = false; return; } d += (pen ? 'L' : 'M') + X(i) + ',' + Y(v) + ' '; pen = true; });
+    add('path', { d, fill: 'none', stroke: s.c, 'stroke-width': s.w || 1.8, 'stroke-dasharray': s.dash || '', 'stroke-linejoin': 'round' });
+    if (s.label) { let i = s.lx ?? s.y.length - 1; while (i > 0 && s.y[i] == null) i--; add('text', { x: X(i) + (s.ldx || -2), y: Y(s.y[i]) + (s.ldy || -5), 'text-anchor': 'end', 'font-size': 10.5, 'font-weight': 600, fill: s.c }, s.label); }
+  }
+  for (const [x, y, t, c] of o.marks || []) { add('circle', { cx: X(x), cy: Y(y), r: 3.5, fill: '#fff', stroke: c || '#d6336c', 'stroke-width': 1.6 }); if (t) add('text', { x: X(x) + (x > (x0 + x1) / 2 ? -6 : 6), y: Y(y) - 6, 'text-anchor': x > (x0 + x1) / 2 ? 'end' : 'start', 'font-size': 10.5, 'font-weight': 600, fill: c || '#d6336c' }, t); }
+  return svg;
+}
+// D = { N, xl, panels: [{t, lo, hi, ticks, f, hl}], cases: [{curves: {面板序号: [{y, c, label}]}, yr: {面板序号: [lo, hi]}, marks: {面板序号: [[x, y, 文字]]}, vl, nobase, sym, cause, fix}] }
+function diagFig(st, fig, D) {
+  const box = h('div');
+  const draw = k => {
+    const C = D.cases[k], B0 = D.cases[0];
+    box.innerHTML = '';
+    const panels = D.panels.map((p, j) => {
+      const yr = (C.yr && C.yr[j]) || [p.lo, p.hi], series = [];
+      if (k && !C.nobase && B0.curves[j]) series.push(...B0.curves[j].map(s => ({ y: s.y, c: '#c9c9c9', dash: '4 3', w: 1.4 })));
+      series.push(...(C.curves[j] || []));
+      return h('div', { class: 'vstack', style: { gap: '2px' } }, h('span', { class: 'lbl', html: p.t }),
+        cPlot({ w: D.pw || 236, h: D.ph || 150, xr: [0, D.N - 1], yr, yt: (C.yt && C.yt[j]) || p.ticks, ytf: p.f, xt: [0, Math.round((D.N - 1) / 2), D.N - 1], xtf: D.xtf,
+          series, hl: p.hl, vl: C.vl || D.vl, marks: (C.marks && C.marks[j]) || [] }));
+    });
+    const labs = k ? ['Symptom', 'Likely causes', 'What to do'] : ['What normal looks like', 'Why it looks like this', 'What to watch'];
+    box.append(h('div', { class: 'calc', style: { gap: '14px', flexWrap: 'nowrap', alignItems: 'flex-start' } }, ...panels),
+      h('div', { class: 'diag' + (k ? ' bad' : '') }, ...[C.sym, C.cause, C.fix].map((s, i) => h('div', null, h('b', null, labs[i]), h('span', { html: s })))));
+  };
+  draw(0);
+  if (D.note) st.append(h('div', { class: 'note', style: { marginBottom: '8px' }, html: D.note }));
+  st.append(box);
+  return { step: k => draw(k) };
+}
+/* ===== VLA 讲义：公共场景与工具 =====
+   贯穿任务：「把蓝杯放到杯垫上」。桌面俯视图在浏览器里画出（单位 cm），
+   所有轨迹、量化、流匹配积分都在浏览器里实时计算。 */
+const VS = { W: 60, H: 40, cup: [18, 24], pad: [46, 14], start: [8, 8], ob: [26, 13, 8, 14] };   // ob: 障碍 [x, y, w, h]
+function scene(px, o = {}) {
+  const H = Math.round(px * VS.H / VS.W), s = px / VS.W;
+  const cv = h('canvas', { width: px * 2, height: H * 2, style: { width: px + 'px', height: H + 'px', borderRadius: '4px', display: 'block' } });
+  const g = cv.getContext('2d'); g.scale(2 * s, 2 * s);
+  g.fillStyle = '#efe7d6'; g.fillRect(0, 0, VS.W, VS.H);
+  g.strokeStyle = '#e2d7c0'; g.lineWidth = .15; for (let x = 5; x < VS.W; x += 5) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, VS.H); g.stroke(); } for (let y = 5; y < VS.H; y += 5) { g.beginPath(); g.moveTo(0, y); g.lineTo(VS.W, y); g.stroke(); }
+  const circ = (c, r, f, st) => { g.beginPath(); g.arc(c[0], c[1], r, 0, 7); g.fillStyle = f; g.fill(); if (st) { g.strokeStyle = st; g.lineWidth = .5; g.stroke(); } };
+  const pad = o.pad || VS.pad;
+  circ(pad, 5.5, '#c9b38a', '#a8915f');
+  if (o.obstacle) { g.fillStyle = '#8a8f96'; g.fillRect(...VS.ob); }
+  const cup = o.cup || VS.cup; circ(cup, 3.6, '#2f62c8', '#1d3f8a'); circ(cup, 2.6, '#6d97e6');
+  for (const t of o.trajs || []) {
+    g.strokeStyle = t.c || '#d6336c'; g.lineWidth = t.w || .55; g.setLineDash(t.dash ? [1, .8] : []); g.globalAlpha = t.a ?? 1;
+    g.beginPath(); t.p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
+    if (t.dots) for (const [x, y] of t.p) circ([x, y], t.dots, t.c || '#d6336c');
+    g.globalAlpha = 1; g.setLineDash([]);
+  }
+  for (const p of o.pts || []) circ([p[0], p[1]], p[2] || .5, p[3] || '#d6336c');
+  const gr = o.grip || VS.start;
+  g.fillStyle = '#3a3f45'; g.fillRect(gr[0] - 2.4, gr[1] - .6, 1.1, 3); g.fillRect(gr[0] + 1.3, gr[1] - .6, 1.1, 3); g.fillRect(gr[0] - 2.4, gr[1] - 1.4, 4.8, .9);
+  if (o.label !== false) { g.fillStyle = '#5b6670'; g.font = '2px sans-serif'; g.fillText('cup', cup[0] - 2, cup[1] + 6.2); g.fillText('coaster', pad[0] - 2, pad[1] + 8); }
+  return cv;
+}
+// 平滑的示范轨迹：起点 → 杯子（抓取）→ 杯垫，返回 [H, 2]
+function demoTraj(H = 50) {
+  const P = [VS.start, [VS.cup[0], VS.cup[1] - 1], VS.pad], out = [];
+  for (let i = 0; i < H; i++) {
+    const u = i / (H - 1), k = u < .45 ? 0 : 1, v = k ? (u - .45) / .55 : u / .45, e = v * v * (3 - 2 * v);
+    out.push([P[k][0] + (P[k + 1][0] - P[k][0]) * e, P[k][1] + (P[k + 1][1] - P[k][1]) * e]);
+  }
+  return out;
+}
+const gauss = r => { let u = 0, v = 0; while (!u) u = r(); v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+function rngV(seed) { return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* 图 1.1　π0 的一次推理：三路相机 + 指令 + 本体状态 → 50 步动作块 */
+FIG.vlaFlow = (st, fig) => {
+  const H = 50, D = 32, traj = demoTraj(H), r = rngV(3);
+  // 归一化后的目标动作块（前 2 维是末端 x、y 的增量，第 7 维是夹爪，其余为填充的 0）
+  const A = new Float32Array(H * D);
+  for (let i = 0; i < H; i++) {
+    const p = traj[i], q = traj[Math.max(0, i - 1)];
+    A[i * D] = Math.max(-1, Math.min(1, (p[0] - q[0]) / .9)); A[i * D + 1] = Math.max(-1, Math.min(1, (p[1] - q[1]) / .9)); A[i * D + 2] = Math.sin(i / H * Math.PI) * .6;
+    A[i * D + 6] = i < 22 ? 1 : -1; for (let j = 3; j < 6; j++) A[i * D + j] = Math.sin(i / 7 + j) * .15;
+  }
+  const E = Float32Array.from({ length: H * D }, () => gauss(r));
+  const mix = t => A.map((a, i) => t * E[i] + (1 - t) * a);       // openpi：x_t = t·ε + (1−t)·A
+  const tex = m => texURL(m, H, D, { scale: 1.6 });
+  const cams = h('div', { class: 'vstack', style: { gap: '3px' } }, scene(92, { label: false }), h('div', { class: 'cflow', style: { gap: '3px' } }, scene(44, { label: false }), scene(44, { label: false })));
+  const rowA = h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0' } },
+    h('div', { class: 'citem', 'data-f': '0' }, h('div', { class: 'cn' }, '3 cameras'), cams, h('div', { class: 'cnote' }, '224×224 each')),
+    link('SigLIP', '400M · 14-px patches', { kind: 'enc', stack: true }),
+    cubeItem('Image tokens', { w: 46, hgt: 66, d: 12, fill: '#c9d9ef', dims: { h: '768', w: '2048' } }, '3 × 256', { 'data-s': '1', 'data-f': '1' }),
+    h('div', { class: 'citem', 'data-s': '1' }, h('div', { class: 'cn' }, '+ instruction'), h('span', { class: 'tok', style: { fontSize: '13px' } }, 'put the blue cup on the coaster'), h('div', { class: 'cnote' }, '≤ 48 tokens')),
+    at('1', null, link('PaliGemma', 'Gemma 2B · 18 layers', { kind: 'llm', stack: true, attrs: { 'data-f': '1' } })),
+    cubeItem('Prefix K/V cache', { w: 50, hgt: 66, d: 18, fill: '#d6e4d6', dims: { h: '816', d: '18 layers' } }, 'computed once', { 'data-s': '1', 'data-f': '3' }));
+  const rowB = h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0', marginTop: '8px' } },
+    h('div', { class: 'citem', 'data-s': '2', 'data-f': '2' }, h('div', { class: 'cn', html: 'Noise x<sub>1</sub> ~ N(0, I)' }), cube({ w: 44, hgt: 70, d: 10, tex: tex(E), dims: { h: '50', w: '32' } })),
+    at('2', null, link('+ time t', 'MLP into each row', { kind: 'mlp' })),
+    at('3', null, link('Action expert', '300M · width 1024', { kind: 'llm', stack: true, attrs: { 'data-f': '3' } })),
+    h('div', { class: 'citem', 'data-s': '3', 'data-f': '3' }, h('div', { class: 'cn' }, 'Velocity v'), cube({ w: 44, hgt: 70, d: 10, tex: tex(E.map((e, i) => e - A[i])), dims: { h: '50', w: '32' } })),
+    at('4', null, link('x ← x − 0.1·v', '× 10 steps', { kind: 'op', attrs: { 'data-f': '4' } })),
+    h('div', { class: 'citem', 'data-s': '4', 'data-f': '4' }, h('div', { class: 'cn', html: 'Action chunk x<sub>0</sub>' }), cube({ w: 44, hgt: 70, d: 10, tex: tex(A), dims: { h: '50', w: '32' } }), h('div', { class: 'cnote' }, '7 dims used · rest 0')),
+    at('5', null, link('Denormalize', 'run first 25 steps', { kind: 'op' })),
+    h('div', { class: 'citem', 'data-s': '5' }, h('div', { class: 'cn' }, 'Robot arm'), scene(96, { label: false, trajs: [{ p: traj.slice(0, 25), dots: .45 }, { p: traj.slice(24), dash: 1, a: .6 }], grip: traj[24] })));
+  const ins = h('div', { class: 'insets' });
+  ins.append(at('0-0', null, h('div', { class: 'calc', style: { gap: '20px' } }, scene(260, { trajs: [] }),
+    h('div', { class: 'vstack', style: { maxWidth: '520px', gap: '6px' } },
+      h('span', { class: 'big-eq', style: { fontSize: '13.5px' }, html: 'o<sub>t</sub> = ( 3 images, instruction, proprioceptive state q<sub>t</sub> )' }),
+      h('span', { class: 'note' }, 'The proprioceptive state is readings such as joint angles and gripper opening; its dimension differs across robots, so it is zero-padded to 32. Actions likewise: here the first 2 dims are the end-effector displacement on the table, dim 7 is the gripper, and the rest are 0.')))));
+  ins.append(at('1-1', null, h('span', { class: 'note', style: { maxWidth: '900px' } }, 'Prefix = 768 image tokens + at most 48 text tokens, fed into PaliGemma (just a VLM, with the same structure as Part II of the main handbook). The prefix reads only the prefix, never the actions after it, so each layer\'s K and V can be computed once and cached.')));
+  ins.append(at('2-2', null, h('span', { class: 'note', style: { maxWidth: '900px' } }, 'The action chunk starts from pure noise: 50 rows (the next 50 control steps) × 32 dims. The flow-matching time t goes from 1 (noise) to 0 (action), and every row mixes in the embedding of the same t. This follows the convention of the openpi code.')));
+  {
+    const sl = h('input', { type: 'range', min: 0, max: 10, value: 10, style: { width: '240px' } }), lab = h('span', { class: 'num' }), pic = h('div');
+    const upd = () => { const k = +sl.value, t = k / 10; lab.textContent = `t = ${fmt(t, 1)} (after step ${10 - k})`; pic.innerHTML = ''; pic.append(cube({ w: 90, hgt: 120, d: 12, tex: tex(mix(t)), dims: { h: '50', w: '32' } })); };
+    sl.addEventListener('input', upd); upd();
+    ins.append(at('3-4', null, h('div', { class: 'calc', style: { gap: '24px' } }, h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, 'Drag to see the action chunk during integration'), sl, lab), pic,
+      h('span', { class: 'note', style: { maxWidth: '460px' } }, 'Each step: the action expert reads the prefix cache and the current x, outputs a velocity v of the same shape, then steps 0.1 along −v. After 10 steps the noise becomes a smooth action chunk. The network is assumed fully trained here, so v equals ε − A exactly and the intermediate states are linear blends of noise and action.'))));
+  }
+  ins.append(at('5-5', null, h('div', { class: 'vstack', style: { gap: '6px' } },
+    h('span', { class: 'big-eq', style: { fontSize: '13.5px' }, html: 'Training normalizes by quantiles: x̂ = 2(x − q<sub>1%</sub>)/(q<sub>99%</sub> − q<sub>1%</sub>) − 1　→　deployment reverses it: x = (x̂ + 1)(q<sub>99%</sub> − q<sub>1%</sub>)/2 + q<sub>1%</sub>' }),
+    h('span', { class: 'note', style: { maxWidth: '900px' } }, 'Execute only the first part (here 25 steps), then observe and infer again: the chunk keeps motion coherent, and replanning after part of it keeps feedback timely (Chapter 2).'))));
+  st.append(h('div', { class: 'vstack', style: { gap: '4px' } }, rowA, rowB), ins);
+};
+
+/* 图 2.1　示范有两种走法：回归取平均会撞上障碍，生成式策略只选一种 */
+FIG.bimodal = (st, fig) => {
+  const r = rngV(11), N = 10, T = 30;
+  const base = [[8, 20], [52, 20]];
+  const mk = (side, j) => { const off = gauss(r) * 1.2, amp = 11 + gauss(r) * 1.5; return Array.from({ length: T }, (_, i) => { const u = i / (T - 1); return [base[0][0] + (base[1][0] - base[0][0]) * u, 20 + off * Math.sin(Math.PI * u) + side * amp * Math.sin(Math.PI * u)]; }); };
+  const demos = Array.from({ length: N }, (_, j) => mk(j % 2 ? 1 : -1, j));
+  const mean = Array.from({ length: T }, (_, i) => [demos.reduce((a, d) => a + d[i][0], 0) / N, demos.reduce((a, d) => a + d[i][1], 0) / N]);
+  const sc = o => scene(300, Object.assign({ obstacle: true, cup: base[0], pad: base[1], grip: [base[0][0], 15], label: false }, o));
+  const ins = h('div', { class: 'insets' });
+  st.append(h('div', { class: 'calc', style: { gap: '22px', alignItems: 'flex-start' } },
+    h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, '10 demos: half go over the top, half under the bottom'), sc({ trajs: demos.map((d, j) => ({ p: d, c: j % 2 ? '#2b8a3e' : '#7a3fd6', a: .7, w: .4 })) })),
+    at('1', null, h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, 'MSE regression learns the conditional mean'), sc({ trajs: [...demos.map(d => ({ p: d, c: '#bbb', a: .5, w: .3 })), { p: mean, c: '#d6336c', w: .8 }] }))),
+    at('2', null, h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, 'A generative policy lands on one path per sample'), sc({ trajs: [...demos.map(d => ({ p: d, c: '#bbb', a: .5, w: .3 })), { p: demos[2], c: '#d6336c', w: .8 }, { p: demos[5], c: '#d6336c', w: .8, dash: 1 }] })))));
+  st.append(ins);
+  ins.append(at('1-1', null, h('span', { class: 'big-eq', style: { fontSize: '13.5px' } }, `The MSE optimum is E[a | o]: at the midpoint, the average of the two groups is y = ${fmt(mean[T >> 1][1], 1)} cm, right through the obstacle (y from 13 to 27)`)));
+  ins.append(at('2-2', null, h('span', { class: 'note', style: { maxWidth: '900px' } }, 'Diffusion or flow matching learns the whole distribution p(a | o): sampling draws noise first and denoises step by step, landing on one mode. An action chunk is generated as a whole, so one chunk never goes over the top in its first half and under the bottom in its second.')));
+};
+
+/* 图 2.2　动作块的执行：预测 H 步，执行 k 步，再重新看 */
+FIG.chunkExec = (st, fig) => {
+  const H = 8, CW = 34, steps = 16;
+  const g = h('div', { style: { position: 'relative', height: '170px', width: (steps + 2) * CW + 'px', margin: '8px 0' } });
+  const box = (row, c0, n, col, lab, s, exec) => {
+    const e = h('div', { 'data-s': s, style: { position: 'absolute', left: c0 * CW + 70 + 'px', top: row * 34 + 'px', width: n * CW - 2 + 'px', height: '26px', display: 'flex' } });
+    for (let i = 0; i < n; i++) e.append(h('div', { style: { flex: 1, margin: '0 1px', borderRadius: '2px', background: i < exec ? col : '#fff', border: `1.5px solid ${col}`, font: '11px var(--mono)', color: i < exec ? '#fff' : col, display: 'grid', placeItems: 'center' } }, `a${c0 + i}`));
+    g.append(h('span', { 'data-s': s, class: 'lbl', style: { position: 'absolute', left: 0, top: row * 34 + 5 + 'px' } }, lab), e);
+  };
+  box(0, 0, H, '#5b84b1', 'Inference 1', '0', 4);
+  box(1, 4, H, '#2b8a3e', 'Inference 2', '1', 4);
+  box(2, 8, H, '#c26a12', 'Inference 3', '1', 4);
+  const axis = h('div', { style: { position: 'absolute', left: '70px', top: '112px', width: steps * CW + 'px', borderTop: '1.5px solid #9aa3ab' } });
+  g.append(axis);
+  for (let i = 0; i <= steps; i += 2) g.append(h('span', { class: 'num', style: { position: 'absolute', left: 70 + i * CW - 4 + 'px', top: '116px', fontSize: '11px', color: 'var(--dim)' } }, i));
+  g.append(h('span', { class: 'note', style: { position: 'absolute', left: '70px', top: '134px' } }, 'Control steps (filled = executed, hollow = predicted but replaced by the next chunk)'));
+  const ens = h('div', { 'data-s': '2', class: 'calc', style: { gap: '18px' } });
+  {
+    const m = .1, w = Array.from({ length: 4 }, (_, i) => Math.exp(-m * i)), z = w.reduce((a, b) => a + b);
+    ens.append(h('span', { class: 'big-eq', style: { fontSize: '13.5px' }, html: `ACT temporal ensembling: 4 chunks predict the same moment, weighted by w<sub>i</sub> = exp(−${m}·i), where i = 0 is the oldest chunk` }),
+      h('span', { class: 'num' }, w.map(x => fmt(x / z, 3)).join(' / ')));
+  }
+  st.append(g, ens);
+};
+/* 图 3.1　动作怎样变成 token：逐维分箱 vs FAST（DCT + 量化 + BPE），全部在浏览器里实时计算 */
+function dct(x) { const N = x.length; return Array.from({ length: N }, (_, k) => { let s = 0; for (let n = 0; n < N; n++) s += x[n] * Math.cos(Math.PI * (n + .5) * k / N); return s * Math.sqrt((k ? 2 : 1) / N); }); }
+function idct(C) { const N = C.length; return Array.from({ length: N }, (_, n) => C.reduce((s, c, k) => s + c * Math.sqrt((k ? 2 : 1) / N) * Math.cos(Math.PI * (n + .5) * k / N), 0)); }
+FIG.fast = (st, fig) => {
+  const H = 50, D = 7, tr = demoTraj(H);
+  // 7 维动作（已归一化到 [−1, 1]）：x、y、z 位移，三个转角，夹爪
+  const X = Array.from({ length: D }, (_, d) => Array.from({ length: H }, (_, i) => {
+    const u = i / (H - 1);
+    return [(tr[i][0] - 30) / 25, (tr[i][1] - 18) / 12, .6 * Math.sin(Math.PI * u) - .2, .25 * Math.sin(2 * Math.PI * u), -.15 + .3 * u, .1 * Math.cos(3 * u), i < 22 ? .9 : -.9][d];
+  }));
+  const C = X.map(dct);
+  let gam = 10;
+  const box = h('div');
+  const mat = (cols, sc) => { const m = new Float32Array(H * D); cols.forEach((c, d) => c.forEach((v, i) => m[i * D + d] = v)); return texURL(m, H, D, { scale: sc }); };
+  const plot = (series, w = 300, hh = 120) => {
+    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', w); svg.setAttribute('height', hh);
+    const add = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); svg.append(e); return e; };
+    add('line', { x1: 0, y1: hh / 2, x2: w, y2: hh / 2, stroke: '#ddd' });
+    for (const s of series) add('polyline', { points: s.y.map((v, i) => `${i / (s.y.length - 1) * (w - 4) + 2},${hh / 2 - v * hh * .45}`).join(' '), fill: 'none', stroke: s.c, 'stroke-width': s.w || 1.6, 'stroke-dasharray': s.dash || '' });
+    return svg;
+  };
+  function draw(k) {
+    const Q = C.map(c => c.map(v => Math.round(gam * v))), nz = Q.flat().filter(v => v).length;
+    const R = Q.map(q => idct(q.map(v => v / gam))), err = Math.max(...R.flatMap((r, d) => r.map((v, i) => Math.abs(v - X[d][i]))));
+    const bins = X.map(c => c.map(v => Math.min(255, Math.floor((v + 1) / 2 * 256)))), binR = bins.map(c => c.map(b => (b + .5) / 256 * 2 - 1));
+    const binErr = Math.max(...binR.flatMap((r, d) => r.map((v, i) => Math.abs(v - X[d][i]))));
+    box.innerHTML = '';
+    const left = h('div', { class: 'citem' }, h('div', { class: 'cn' }, 'Action chunk [50, 7]'), cube({ w: 56, hgt: 100, d: 10, tex: mat(X, 1), dims: { h: '50', w: '7' } }));
+    if (k === 0) box.append(h('div', { class: 'calc', style: { gap: '24px' } }, left,
+      h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, 'x displacement (red), z displacement (blue), gripper (gray) over 50 control steps'), plot([{ y: X[0], c: '#c0392b' }, { y: X[2], c: '#2f62a8' }, { y: X[6], c: '#9aa3ab' }])),
+      h('span', { class: 'note', style: { maxWidth: '300px' } }, 'Each dim is normalized to [−1, 1] by quantiles. The curves are smooth: adjacent steps have nearly the same values.')));
+    if (k === 1) box.append(h('div', { class: 'calc', style: { gap: '24px' } }, left,
+      h('div', { class: 'vstack', style: { gap: '6px', maxWidth: '640px' } },
+        h('span', { class: 'big-eq', style: { fontSize: '13.5px' } }, `Step 0 x = ${fmt(X[0][0], 4)}　→　bin ⌊(x + 1)/2 × 256⌋ = ${bins[0][0]}　→　restored ${fmt(binR[0][0], 4)}`),
+        h('span', { class: 'big-eq', style: { fontSize: '13.5px' } }, `Tokens = 50 steps × 7 dims = 350; max reconstruction error ${fmt(binErr, 4)} (half a bin width = 1/256)`),
+        h('span', { class: 'note' }, `The error is not the problem; the information per token is. In the x dim, ${pct(bins[0].slice(1).filter((b, i) => b === bins[0][i]).length / (H - 1), 0)} of adjacent steps share the same bin. The next token can almost always be guessed from the previous one, so the autoregressive training loss drops quickly while the model learns little. The higher the control frequency, the worse this gets.`))));
+    if (k === 2) {
+      const en = Array.from({ length: H }, (_, i) => C.reduce((a, c) => a + c[i] ** 2, 0)), tot = en.reduce((a, b) => a + b), cum5 = en.slice(0, 5).reduce((a, b) => a + b) / tot;
+      box.append(h('div', { class: 'calc', style: { gap: '18px' } }, left, link('DCT', 'each dim along time', { kind: 'op' }),
+        h('div', { class: 'citem' }, h('div', { class: 'cn' }, 'Coefficients [50, 7]'), cube({ w: 56, hgt: 100, d: 10, tex: mat(C, 1.2), dims: { h: 'freq 0–49', w: '7' } })),
+        h('div', { class: 'vstack', style: { maxWidth: '360px' } }, h('span', { class: 'lbl' }, 'Energy per frequency (7 dims summed)'), plot([{ y: en.map(e => e / en[0] * 2 - 1), c: '#8a2b1f' }], 300, 90),
+          h('span', { class: 'note' }, `The first 5 frequencies hold ${pct(cum5, 1)} of the energy. A smooth curve needs only a few low-frequency cosines.`))));
+    }
+    if (k === 3) box.append(h('div', { class: 'calc', style: { gap: '18px' } },
+      h('div', { class: 'citem' }, h('div', { class: 'cn' }, `round(${gam} × coef)`), cube({ w: 56, hgt: 100, d: 10, rows: null, tex: mat(Q, gam), dims: { h: '50', w: '7' } })),
+      h('div', { class: 'vstack', style: { gap: '6px', maxWidth: '520px' } },
+        h('div', null, seg(['γ = 4', 'γ = 10', 'γ = 30'], i => { gam = [4, 10, 30][i]; draw(3); }, [4, 10, 30].indexOf(gam))),
+        h('span', { class: 'big-eq', style: { fontSize: '13.5px' } }, `Nonzero coefficients ${nz} / 350　　max inverse-DCT reconstruction error ${fmt(err, 3)}`),
+        h('span', { class: 'note' }, `First 6 integers of the x dim: [${Q[0].slice(0, 6).join(', ')}], and nearly all zeros after that. A larger γ keeps more detail and more tokens; FAST defaults to γ = 10.`)),
+      h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, 'x dim: original (red) and reconstructed (black dashed)'), plot([{ y: X[0], c: '#c0392b', w: 2.4 }, { y: R[0], c: '#222', dash: '4 3' }], 260, 110))));
+    if (k === 4) {
+      const flat = []; for (let i = 0; i < H; i++) for (let d = 0; d < D; d++) flat.push(Q[d][i]);
+      const last = flat.reduce((a, v, i) => v ? i : a, 0);
+      box.append(h('div', { class: 'vstack', style: { gap: '6px' } },
+        h('span', { class: 'lbl' }, 'Flatten from low to high frequency: first the 0th coefficient of all 7 dims, then the 1st…'),
+        h('pre', { class: 'json', style: { maxWidth: '980px' } }, flat.slice(0, 70).join(' ') + ' …'),
+        h('span', { class: 'note', style: { maxWidth: '900px' } }, `Of the 350 integers, the last nonzero value is at position ${last}, and everything after it is 0. BPE (the tokenization method of Chapter 1 in the main handbook) then merges common integer combinations and runs of zeros into vocabulary tokens, shrinking the sequence from 350 to a few dozen, with length varying with the complexity of the motion. Decoding reverses it: BPE restores the integers → divide by γ → inverse DCT.`)));
+    }
+  }
+  st.append(box);
+  return { step: k => draw(k) };
+};
+
+/* 图 4.1　流匹配：先手算一个数，再看一群粒子怎样从噪声走到两种动作 */
+FIG.flow = (st, fig) => {
+  const A = 2, eps = -1, t0 = .5;
+  const ins = h('div', { class: 'insets', style: { borderTop: 0, marginTop: 0, paddingTop: 0 } });
+  const eq = s => h('span', { class: 'big-eq', style: { fontSize: '14px' }, html: s.replace(/x_t/g, 'x<sub>t</sub>').replace(/v_θ/g, 'v<sub>θ</sub>').replace(/x₀\.₅/g, 'x<sub>0.5</sub>').replace(/x₁/g, 'x<sub>1</sub>').replace(/x₀/g, 'x<sub>0</sub>') });
+  ins.append(at('0-0', null, h('div', { class: 'vstack', style: { gap: '6px' } },
+    eq(`Training sample: demonstrated action A = ${A}, noise ε = ${eps}, time t = ${t0}`),
+    eq(`x_t = t·ε + (1 − t)·A = ${t0} × (${eps}) + ${1 - t0} × ${A} = ${fmt(t0 * eps + (1 - t0) * A, 1)}`),
+    eq(`Target velocity u = dx_t/dt = ε − A = ${eps} − ${A} = ${eps - A}　　loss L = ‖v_θ(x_t, t, o) − u‖²`),
+    h('span', { class: 'note', style: { maxWidth: '900px' } }, 'Training solves no equations: draw a random t, connect noise and the real action with a straight line, and have the network predict the slope of that line. π0 samples t from Beta(1.5, 1), favoring the noisier end.'))));
+  ins.append(at('1-1', null, h('div', { class: 'vstack', style: { gap: '6px' } },
+    eq(`Inference: start from x₁ = ε = ${eps}, step Δt = −0.5`),
+    eq(`x₀.₅ = x₁ + Δt·v = ${eps} + (−0.5) × (${eps - A}) = ${fmt(eps + .5 * (A - eps), 1)}`),
+    eq(`x₀ = x₀.₅ + Δt·v = ${fmt(eps + .5 * (A - eps), 1)} + (−0.5) × (${eps - A}) = ${A}`),
+    h('span', { class: 'note', style: { maxWidth: '900px' } }, 'Time goes from 1 to 0, so Δt is negative and the velocity is “subtracted”. Here the network is assumed perfectly accurate, and two steps return to A. But a real network does not know which A an ε belongs to: the same x_t can come from many (ε, A) pairs, so it can only learn the average velocity.'))));
+  // 二维：两种走法（上绕 / 下绕）的混合分布，用精确的边缘速度场积分
+  const MU = [[1, .8], [1, -.8]], S2 = .12 ** 2, NP = 360, r = rngV(5);
+  const E0 = Array.from({ length: NP }, () => [gauss(r), gauss(r)]);
+  const vel = (x, t) => {
+    const s2 = (1 - t) ** 2 * S2 + t * t;
+    const w = MU.map(m => Math.exp(-((x[0] - (1 - t) * m[0]) ** 2 + (x[1] - (1 - t) * m[1]) ** 2) / (2 * s2))), z = w[0] + w[1] || 1;
+    let v = [0, 0];
+    MU.forEach((m, k) => { for (let j = 0; j < 2; j++) { const dlt = x[j] - (1 - t) * m[j], Ee = t / s2 * dlt, Ea = m[j] + (1 - t) * S2 / s2 * dlt; v[j] += w[k] / z * (Ee - Ea); } });
+    return v;
+  };
+  const run = K => { const out = [E0.map(p => p.slice())]; let P = E0.map(p => p.slice()); for (let k = 0; k < K; k++) { const t = 1 - k / K, dt = -1 / K; P = P.map(p => { const v = vel(p, t); return [p[0] + dt * v[0], p[1] + dt * v[1]]; }); out.push(P); } return out; };
+  const S = 210, R = 2.6;
+  const plot = (P, lab, col) => {
+    const cv = h('canvas', { width: S * 2, height: S * 2, style: { width: S + 'px', height: S + 'px', border: '1px solid var(--line)', borderRadius: '3px', background: '#fff' } });
+    const g = cv.getContext('2d'); g.scale(2, 2);
+    const X = v => (v + R) / (2 * R) * S, Y = v => (R - v) / (2 * R) * S;
+    g.strokeStyle = '#eee'; g.beginPath(); g.moveTo(X(0), 0); g.lineTo(X(0), S); g.moveTo(0, Y(0)); g.lineTo(S, Y(0)); g.stroke();
+    MU.forEach(m => { g.strokeStyle = '#2b8a3e'; g.lineWidth = 1.2; g.beginPath(); g.arc(X(m[0]), Y(m[1]), 9, 0, 7); g.stroke(); });
+    P.forEach((p, i) => { g.fillStyle = col(i); g.globalAlpha = .7; g.beginPath(); g.arc(X(p[0]), Y(p[1]), 1.6, 0, 7); g.fill(); });
+    return h('div', { class: 'vstack', style: { alignItems: 'center' } }, cv, h('span', { class: 'note' }, lab));
+  };
+  const box = h('div');
+  const draw = K => {
+    const tr = run(K), fin = tr[K], col = i => fin[i][1] > 0 ? '#7a3fd6' : '#c26a12';
+    const mid = tr[Math.max(1, Math.round(K / 2))];
+    box.innerHTML = '';
+    box.append(h('div', { class: 'calc', style: { gap: '14px', flexWrap: 'nowrap' } },
+      plot(tr[0], 't = 1: noise', col), h('span', { class: 'big-eq' }, '→'), plot(mid, K > 1 ? `t = ${fmt(1 - Math.round(K / 2) / K, 1)}` : 't = 0', col), h('span', { class: 'big-eq' }, '→'), plot(fin, `t = 0: after ${K} steps`, col),
+      h('span', { class: 'note', style: { maxWidth: '250px' } }, K === 1 ? 'Only 1 step: every particle lands at the midpoint (1, 0) between the two modes, exactly like MSE regression (Chapter 2). At t = 1 the network sees pure noise, so the best velocity can only point to the data mean.' : `${K} steps: the particles split into two groups, each landing on one mode (green circles), colored by endpoint. Early steps decide which mode to go to; later steps only refine.`)));
+  };
+  const sg = seg(['1 step', '2 steps', '10 steps'], i => draw([1, 2, 10][i]), 2);
+  ins.append(at('2-3', null, h('div', { class: 'vstack', style: { gap: '8px' } }, h('div', { class: 'calc', style: { gap: '12px' } }, sg, h('span', { class: 'note' }, 'Two valid paths for a 2-D action: over the top (1, 0.8) and under the bottom (1, −0.8). The velocity field is computed with the exact analytic formula for a two-mode mixture, equivalent to a perfectly trained network.')), box)));
+  draw(10);
+  st.append(ins);
+  return { step: k => { if (k >= 2) { const K = k === 2 ? 1 : 10; draw(K); sg.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', [1, 2, 10][i] === K)); } } };
+};
+
+/* 图 5.1　π0 的注意力掩码：前缀不看动作，所以 10 次积分只重算后缀 */
+FIG.pi0mask = (st, fig) => {
+  const T = [['img 1', 'p'], ['img 2', 'p'], ['img 3', 'p'], ['instr.', 'p'], ['state', 's'], ['a₁', 'a'], ['a₂', 'a'], ['…', 'a'], ['a₅₀', 'a']];
+  const n = T.length, C = 30, blk = { p: 0, s: 1, a: 2 };
+  const can = (i, j) => blk[T[j][1]] <= blk[T[i][1]];
+  const g = h('div', { style: { display: 'grid', gridTemplateColumns: `52px repeat(${n}, ${C}px)`, gap: '2px' } });
+  g.append(h('span'), ...T.map(t => h('span', { class: 'lbl', style: { textAlign: 'center', fontSize: '11.5px' } }, t[0])));
+  const col = { p: '#5f8f62', s: '#c26a12', a: '#7a3fd6' };
+  T.forEach((ti, i) => {
+    const s = String(blk[ti[1]]);
+    g.append(h('span', { class: 'lbl', 'data-s': s, style: { fontSize: '11.5px', textAlign: 'right', paddingRight: '4px', lineHeight: C + 'px' } }, ti[0]));
+    T.forEach((tj, j) => g.append(h('div', { 'data-s': s, style: { height: C + 'px', borderRadius: '2px', background: can(i, j) ? col[ti[1]] : '#f1f1ef', opacity: can(i, j) ? .85 : 1 } })));
+  });
+  const nets = h('div', { class: 'vstack', style: { gap: '8px', alignItems: 'flex-start' } },
+    h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0' } }, net('PaliGemma weights', 'width 2048 · prefix', { kind: 'llm', stack: true, attrs: { 'data-f': '0' } })),
+    h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0' } }, net('Action expert weights', 'width 1024 · state and actions', { kind: 'llm', stack: true, attrs: { 'data-f': '1,2' } })),
+    h('span', { class: 'note', style: { maxWidth: '300px' } }, 'Two weight sets, both 18 layers. In each layer each set computes its own Q, K, V, then they are concatenated for one attention (shared attention), with the mask on the left deciding who sees whom.'));
+  const ins = h('div', { class: 'insets' });
+  const prefT = 2 * 2.0e9 * 816, vit = 2 * .4e9 * 768, suf = 2 * .3e9 * 51;
+  ins.append(at('0-0', null, h('span', { class: 'note' }, 'The prefix (3 × 256 image tokens + instruction) uses bidirectional attention inside, as in VLM pretraining. It cannot see the state and actions after it.')));
+  ins.append(at('1-1', null, h('span', { class: 'note' }, 'The state token can see the prefix and itself. Making it a separate block keeps its K and V unchanged during integration too.')));
+  ins.append(at('2-2', null, h('span', { class: 'note' }, 'The 50 action tokens can see everything and see each other bidirectionally: the whole chunk is denoised together, not generated one by one.')));
+  ins.append(at('3-3', null, h('div', { class: 'vstack', style: { gap: '6px' } },
+    h('span', { class: 'big-eq', style: { fontSize: '13.5px' } }, `Prefix (incl. SigLIP) ≈ 2 × 2.0B × 816 + 2 × 0.4B × 768 ≈ ${fmt((prefT + vit) / 1e12, 1)} TFLOPs, computed once`),
+    h('span', { class: 'big-eq', style: { fontSize: '13.5px' } }, `Suffix ≈ 2 × 0.3B × 51 ≈ ${fmt(suf / 1e9, 0)} GFLOPs, × 10 steps = ${fmt(suf * 10 / 1e12, 2)} TFLOPs`),
+    h('span', { class: 'note', style: { maxWidth: '900px' } }, `A rough count of matrix multiplications only. With the cache, the 10 integration steps take just ${pct(suf * 10 / (prefT + vit + suf * 10), 0)} of the total compute; recomputing the prefix at every step would raise the total to about ${fmt((prefT + vit + suf) * 10 / 1e12, 0)} TFLOPs. The mask is designed to decouple “images and instruction” from the “action draft”.`))));
+  st.append(h('div', { class: 'calc', style: { gap: '30px', alignItems: 'flex-start', flexWrap: 'nowrap' } }, g, nets), ins);
+};
+/* 图 6.1　从 RT-2 到 π*0.6：同一条骨架，点选看每一代改了哪里 */
+FIG.vlaEvo = (st, fig) => {
+  const B = { vis: ['ViT', ''], llm: ['VLM backbone', ''], head: ['Action interface', ''], act: { h: '1', w: '7' }, data: '' };
+  const G = [
+    { vis: ['ViT', 'built into PaLI-X / PaLM-E'], llm: ['VLM · 55B / 12B', 'co-fine-tuned on web + robot data'], head: ['Text tokens', '256 bins per dim · 8 numbers'], act: { h: '1', w: '8' }, data: 'RT-1 data, 130K episodes', ch: ['llm', 'head'] },
+    { vis: ['DINOv2 + SigLIP', 'two feature streams concatenated'], llm: ['Llama 2 · 7B', 'open source'], head: ['Text tokens', '256 bins per dim · 7 numbers'], act: { h: '1', w: '7' }, data: 'Open X-Embodiment, 970K episodes', ch: ['vis', 'data'] },
+    { vis: ['SigLIP', '3 cameras'], llm: ['PaliGemma · 3B', '+ action expert 300M'], head: ['Flow matching', '50 continuous steps · 10 integrations'], act: { h: '50', w: '32' }, data: '7 robot types · ≈ 10K hours', ch: ['llm', 'head', 'data'] },
+    { vis: ['SigLIP', '3 cameras'], llm: ['PaliGemma · 3B', 'no action expert'], head: ['FAST token', 'DCT + BPE · autoregressive'], act: { h: '50', w: '32' }, data: 'same as π0', ch: ['head'] },
+    { vis: ['SigLIP', '3 cameras'], llm: ['PaliGemma · 3B', 'outputs subtask text first'], head: ['Flow matching + knowledge insulation', 'VLM learns FAST; action grads stop'], act: { h: '50', w: '32' }, data: '+ web data, subtask labels, mobile robots in many scenes', ch: ['llm', 'head', 'data'] },
+    { vis: ['SigLIP', ''], llm: ['π0.6 base', '+ advantage-conditioning text'], head: ['Flow matching', 'condition: “advantage positive”'], act: { h: '50', w: '32' }, data: '+ autonomous experience + human corrections', ch: ['llm', 'data'] },
+  ];
+  const wrap = h('div', { class: 'gstack' });
+  const panels = [
+    () => h('div', { class: 'vstack', style: { gap: '6px' } }, h('span', { class: 'lbl' }, 'An RT-2 action is just a string of numbers'),
+      h('div', { class: 'calc', style: { gap: '6px' } }, ...[['1', 'term.'], ['128', 'Δx'], ['91', 'Δy'], ['241', 'Δz'], ['5', 'Δroll'], ['101', 'Δpitch'], ['127', 'Δyaw'], ['217', 'grip']].map(([v, l]) => h('div', { class: 'vstack', style: { alignItems: 'center' } }, h('span', { class: 'tok', style: { fontFamily: 'var(--mono)' } }, v), h('span', { class: 'note', style: { fontSize: '11.5px' } }, l)))),
+      h('span', { class: 'note', style: { maxWidth: '900px' } }, 'Each number is the bin index (0–255) of one dim, output with number tokens already in the model\'s vocabulary. Bin 128 restores to (128 + 0.5)/256 × 2 − 1 = 0.004 (normalized units). The upside is fully reusing VLM training; the cost is one step at a time, so the 55B model only runs at 1–3 Hz.')),
+    () => h('span', { class: 'note', style: { maxWidth: '900px' } }, 'The first widely used open-source VLA. Actions are still 7 discrete tokens (range set by each dim\'s 1%–99% quantiles, mapped to the 256 least-used tokens of the vocabulary). The vision side concatenates DINOv2 (spatial detail) and SigLIP (semantics) features, which helps localization a lot. The later OpenVLA-OFT switches to parallel decoding, action chunking and continuous regression, over an order of magnitude faster.'),
+    () => h('span', { class: 'note', style: { maxWidth: '900px' } }, 'Two key changes: actions become continuous 50-step chunks generated by flow matching (Chapter 4), and they are handled by a separate small set of weights (the action expert) that shares attention with the VLM at every layer (Chapter 5). This allows control at 50 Hz and dexterous tasks such as folding laundry.'),
+    () => h('span', { class: 'note', style: { maxWidth: '900px' } }, 'A parallel discrete route: FAST (Chapter 3) compresses the action chunk into a few dozen tokens, and the whole model only does next-token prediction, training exactly like a VLM; the paper reports about 5× faster training. The cost is autoregressively decoding dozens of tokens at inference, slower than 10 parallel integration steps.'),
+    () => h('div', { class: 'vstack', style: { gap: '6px' } },
+      h('div', { class: 'calc', style: { gap: '6px', flexWrap: 'nowrap' } }, h('span', { class: 'tok' }, 'tidy the table'), car(), net('Same model', 'text first', { kind: 'llm' }), car(), h('span', { class: 'tok', style: { background: '#eef5ee', color: '#2f6b33' } }, 'pick up the blue cup'), car(), net('Action expert', 'Flow matching', { kind: 'llm' }), car(), h('span', { class: 'tok', style: { background: '#f4effc', color: '#7a3fd6' } }, '50 action steps')),
+      h('span', { class: 'note', style: { maxWidth: '900px' } }, 'The same model first states the next subtask, then generates actions for it. Training mixes in web image-text data, subtask labels and many different scenes, aiming to work in homes it has never seen. Knowledge insulation: the VLM backbone trains with a next-token loss on FAST tokens and the action expert with flow matching, but the action expert\'s gradients do not flow back into the VLM, so its language ability is not damaged.')),
+    () => h('span', { class: 'note', style: { maxWidth: '900px' } }, 'RECAP: first train a value function that estimates how far the task is from completion and compute each experience segment\'s advantage; during training write “advantage positive / negative” into the prompt, so both good and bad experience are usable; at deployment always write “advantage positive”. This keeps improving from the robot\'s own failures and human corrections without computing log probabilities of the flow-matching policy (Chapter 8).'),
+  ];
+  G.forEach((g0, k) => {
+    const g = Object.assign({}, B, g0), f = key => g.ch.includes(key) ? String(k) : null;
+    const sk = h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0', justifyContent: 'center' } },
+      h('div', { class: 'citem' }, h('div', { class: 'cn' }, 'Observation + instruction'), scene(84, { label: false })),
+      car(), net(g.vis[0], g.vis[1], { kind: 'enc', attrs: { 'data-f': f('vis') } }), car(),
+      net(g.llm[0], g.llm[1], { kind: 'llm', stack: true, attrs: { 'data-f': f('llm') } }), car(),
+      net(g.head[0], g.head[1], { kind: g.head[0].includes('Flow matching') ? 'mlp' : 'emb', attrs: { 'data-f': f('head') } }), car(),
+      cubeItem('Action', { w: g.act.h === '1' ? 30 : 34, hgt: g.act.h === '1' ? 12 : 50, d: 8, fill: '#c9b8e8', dims: { h: g.act.h, w: g.act.w } }));
+    const data = h('div', { class: 'calc', style: { justifyContent: 'center', gap: '8px', marginTop: '4px' } }, h('span', { class: 'lbl' }, 'Training data'), h('span', { class: 'note', 'data-f': f('data'), style: { padding: '1px 8px', borderRadius: '4px' } }, g.data));
+    const el = at(`${k}-${k}`, null, h('div', { class: 'vstack', style: { gap: '8px' } }, sk, data, h('div', { class: 'insets', style: { marginTop: '6px' } }, h('div', null, panels[k]()))));
+    el.style.gridArea = '1/1'; wrap.append(el);
+  });
+  st.append(wrap);
+};
+
+/* 图 7.1　部署：推理延迟 vs 控制周期，以及新旧动作块怎样接上 */
+FIG.rtc = (st, fig) => {
+  const dt = 20, H = 50, lat = 120, d = Math.ceil(lat / dt), s0 = 25 - d, NS = 'http://www.w3.org/2000/svg';
+  const sm = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
+  const A = Array.from({ length: H }, (_, i) => 1.0 * sm(i / 40));                     // 旧块：伸向 1.0
+  const Braw = Array.from({ length: H }, (_, j) => { const i = s0 + j; return .78 + (1.3 - .78) * sm(j / 32) + .06 * Math.sin(j / 4); });  // 新观测：目标挪到 1.3
+  const w = i => i < 25 ? 1 : i < H ? Math.exp(-(i - 25) / 6) : 0;                          // 已执行 = 1，重叠区指数衰减
+  const Brtc = Braw.map((b, j) => { const i = s0 + j, wi = w(i); return wi * (i < H ? A[i] : b) + (1 - wi) * b; });
+  const W = 640, Hh = 200, L = 40, X = i => L + i / 75 * (W - L - 10), Y = v => 14 + (1.45 - v) / 1.55 * (Hh - 44);
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', W); svg.setAttribute('height', Hh);
+  const add = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.append(e); return e; };
+  const line = (pts, a) => add('polyline', Object.assign({ points: pts.map(([i, v]) => `${X(i)},${Y(v)}`).join(' '), fill: 'none', 'stroke-width': 2 }, a));
+  const lay = s => { const gEl = document.createElementNS(NS, 'g'); gEl.setAttribute('data-s', s); svg.append(gEl); return gEl; };
+  add('line', { x1: L, y1: Hh - 30, x2: W - 10, y2: Hh - 30, stroke: '#9aa3ab' });
+  for (let i = 0; i <= 75; i += 25) add('text', { x: X(i), y: Hh - 14, 'text-anchor': i === 75 ? 'end' : 'middle', 'font-size': 11, fill: '#7b8590' }, `${i * dt} ms`);
+  add('rect', { x: X(s0), y: 10, width: X(25) - X(s0), height: Hh - 40, fill: '#fde8ef' }).setAttribute('data-s', '1');
+  add('text', { x: (X(s0) + X(25)) / 2, y: 22, 'text-anchor': 'middle', 'font-size': 11, fill: '#b0245a' }, `inference ${lat} ms`).setAttribute('data-s', '1');
+  line(A.map((v, i) => [i, v]), { stroke: '#5b84b1' });
+  add('text', { x: X(49) + 4, y: Y(A[49]) + 4, 'font-size': 11.5, fill: '#5b84b1' }, 'old chunk A');
+  const gN = lay('2-2'), gR = lay('3');
+  const put = (gEl, pts, a) => { const e = document.createElementNS(NS, 'polyline'); e.setAttribute('points', pts.map(([i, v]) => `${X(i)},${Y(v)}`).join(' ')); e.setAttribute('fill', 'none'); e.setAttribute('stroke-width', 2); for (const k in a) e.setAttribute(k, a[k]); gEl.append(e); };
+  put(gN, Braw.map((b, j) => [s0 + j, b]), { stroke: '#c26a12', 'stroke-dasharray': '5 4' });
+  put(gN, [[25, A[25]], [25, Braw[25 - s0]]], { stroke: '#d6336c', 'stroke-width': 3 });
+  put(gR, Brtc.map((b, j) => [s0 + j, b]), { stroke: '#2b8a3e' });
+  st.append(svg);
+  const ins = h('div', { class: 'insets' });
+  const eq = s => h('span', { class: 'big-eq', style: { fontSize: '13.5px' } }, s);
+  ins.append(at('0-0', null, h('div', { class: 'vstack' }, eq(`50 Hz → ${dt} ms per step; a ${H}-step chunk covers ${H * dt} ms`), h('span', { class: 'note' }, 'Execution rate (actions per second) and inference rate (model calls per second) are different things. Action chunks decouple them.'))));
+  ins.append(at('1-1', null, h('div', { class: 'vstack' }, eq(`Inference latency ${lat} ms → d = ⌈${lat} / ${dt}⌉ = ${d} steps`), h('span', { class: 'note' }, `The observation is taken at step ${s0} and inference starts; the new chunk arrives at step 25, so the moments of its first ${d} actions have already passed and they must be skipped.`))));
+  ins.append(at('2-2', null, h('div', { class: 'vstack' }, eq(`Hard switch: at step 25 the action jumps from A = ${fmt(A[25], 2)} to B = ${fmt(Braw[25 - s0], 2)}`), h('span', { class: 'note' }, 'The new chunk is sampled independently and has no reason to line up with the old one at the seam (it may even have chosen the other path). The jump makes the arm jitter or stop abruptly.'))));
+  ins.append(at('3-3', null, h('div', { class: 'vstack' }, eq('Real-time chunking (RTC): the executed part is frozen as A, the overlap weight decays exponentially, and after that B alone decides'),
+    h('span', { class: 'note', style: { maxWidth: '900px' } }, 'RTC treats generating the new chunk as inpainting: every integration step uses guidance to pull the start of the new chunk toward the committed actions, like image inpainting. The green line approximates its effect with a weighted blend. The arm never has to wait for inference to finish, so the latency is fully hidden inside execution.'))));
+  st.append(ins);
+};
+
+/* 图 8.1　对流匹配 VLA 做强化学习：三种绕开「算不出 log 概率」的办法 */
+FIG.vlaRL = (st, fig) => {
+  const xk = .5, v = -3, dtt = -.1, sig = .5, sd = sig * Math.sqrt(Math.abs(dtt)), mu = xk + dtt * v, xs = .85;
+  const lp = -.5 * ((xs - mu) / sd) ** 2 - Math.log(sd * Math.sqrt(2 * Math.PI));
+  const P = [
+    { t: 'Problem', body: () => h('div', { class: 'vstack', style: { gap: '6px' } },
+      h('span', { class: 'big-eq', style: { fontSize: '13.5px' }, html: 'PPO / GRPO need log π(a | o); flow matching is a deterministic ODE: x<sub>0</sub> = ε + Σ Δt·v' }),
+      h('span', { class: 'note', style: { maxWidth: '900px' } }, 'The same ε always yields the same action. The action\'s probability density must be computed by change of variables, which requires integrating the divergence of the velocity field along the path, and is expensive. Discrete-token VLAs (OpenVLA, π0-FAST) do not have this problem and can use the GRPO of Chapter 13 in the main handbook directly.')) },
+    { t: 'Turn into an SDE', body: () => h('div', { class: 'vstack', style: { gap: '6px' } },
+      h('span', { class: 'big-eq', style: { fontSize: '13.5px' } }, `Add noise at each step: x' = x + Δt·v + σ·√|Δt|·ξ　→　x' ~ N(μ, (σ√|Δt|)²)`),
+      h('span', { class: 'big-eq', style: { fontSize: '13.5px' } }, `x = ${xk}, v = ${v}, Δt = ${dtt}: μ = ${fmt(mu, 2)}, std = ${fmt(sd, 3)}; sampled x' = ${xs}　→　log p = ${fmt(lp, 3)}`),
+      h('span', { class: 'note', style: { maxWidth: '900px' } }, 'Each step is a Gaussian with known mean and variance, so the log probability of the whole denoising chain = the sum over 10 steps, and the PPO ratio can be computed directly. The drift term needs a score-related correction so that the distribution at each t matches the original ODE (as in Flow-GRPO and πRL).')) },
+    { t: 'Advantage conditioning', body: () => h('div', { class: 'vstack', style: { gap: '6px' } },
+      h('div', { class: 'calc', style: { gap: '0', flexWrap: 'nowrap' } }, net('Experience', 'autonomous + corrections', { kind: 'op' }), car(), net('Value function', 'steps left to finish', { kind: 'val' }), car(), net('Advantage', 'A > 0 ?', { kind: 'op' }), car(), net('Into the prompt', '“advantage: +/−”', { kind: 'emb' }), car(), net('train flow matching as usual', '', { kind: 'llm' })),
+      h('span', { class: 'note', style: { maxWidth: '900px' } }, 'π*0.6\'s RECAP: leave the training loss unchanged and only tag each data segment with a “good / bad” text condition, using only “good” at deployment. This is the same idea as classifier-free guidance in image generation: the conditional model learns both distributions, and inference picks the one you want.')) },
+    { t: 'Learn in noise space', body: () => h('div', { class: 'vstack', style: { gap: '6px' } },
+      h('div', { class: 'calc', style: { gap: '0', flexWrap: 'nowrap' } }, net('Observation o', '', { kind: 'op' }), car(), net('Small policy π<sub>w</sub>(ε | o)', 'trainable · outputs initial noise', { kind: 'mlp' }), car(), net('Frozen VLA', 'ε → integrate → action', { kind: 'llm', stack: true }), car(), net('Environment', 'Reward', { kind: 'op' })),
+      h('span', { class: 'note', style: { maxWidth: '900px' } }, 'DSRL: the VLA is fully frozen, and the initial noise ε is treated as a new action space; ordinary RL (such as SAC) trains a small network that only outputs ε. No gradients touch the large model and sample efficiency is high; the ceiling is limited to actions the original policy can generate.')) },
+  ];
+  const wrap = h('div', { class: 'gstack' });
+  P.forEach((p, k) => { const e = at(`${k}-${k}`, null, p.body()); e.style.gridArea = '1/1'; wrap.append(e); });
+  st.append(wrap);
+};
+/* 图 4.2　VLA 训练曲线：正常与常见异常（曲线按典型形态合成，只作示意） */
+FIG.vlaDiag = (st, fig) => {
+  const N = 200, f = fn => CG.f(N, fn), nz = (s, seed, k) => CG.noise(N, s, seed, k), A = CG.add, sg = (t, c, w) => 1 / (1 + Math.exp(-(t - c) / w));
+  const C = (y, c, label, o = {}) => Object.assign({ y, c, label }, o);
+  const loss = CG.clip(A(f(t => .18 + .8 * Math.exp(-t / 25)), nz(.05, 1, .3)), 0, 2), mse = A(f(t => .08 + .4 * Math.exp(-t / 30)), nz(.005, 2));
+  const sS = A(f(t => .8 * sg(t, 60, 18)), nz(.015, 3, .7)), sN = A(f(t => .5 * sg(t, 80, 20)), nz(.015, 4, .7));
+  const P = [{ t: 'Flow-matching training loss', lo: 0, hi: 1.2, ticks: [0, .5, 1] }, { t: 'Validation action error (normalized MSE)', lo: 0, hi: .6, ticks: [0, .3, .6] }, { t: 'Closed-loop success rate', lo: 0, hi: 1, ticks: [0, .5, 1], f: v => Math.round(v * 100) + '%' }];
+  const set = (a, b, s, n) => ({ 0: [C(a, '#4f7fd9')], 1: [C(b, '#7a3fd6')], 2: [C(s, '#2b8a3e', 'trained tasks'), C(n, '#c26a12', 'new instructions', { ldy: 14 })] });
+  return diagFig(st, fig, { N, panels: P, xtf: v => v ? Math.round(v * 150 / 1000) + 'k' : '0',
+    cases: [
+      { curves: set(loss, mse, sS, sN),
+        sym: 'The flow-matching loss jitters a lot and falls to a plateau clearly above 0; validation action error decreases steadily; success rate lags behind the loss and rises quickly over some stretch; success on new instructions is below trained tasks.',
+        cause: 'Each step draws a random time t and noise, and difficulty varies a lot with t, so the loss jitters and never reaches 0 (Chapter 4). Action error only measures closeness to the demonstrations; whether errors accumulate in closed-loop execution shows only in the success rate, so the two are not fully in sync.',
+        fix: 'Select checkpoints by closed-loop success rate (sim or real), not by loss; report trained tasks separately from new instructions and new objects; review failure videos and classify the causes.' },
+      { curves: set(loss, mse, A(f(t => .2 * sg(t, 60, 18)), nz(.012, 5, .7)), A(f(t => .1 * sg(t, 80, 20)), nz(.01, 6, .7))),
+        sym: 'Loss and validation action error both look good, but closed-loop success is very low.',
+        cause: 'Covariate shift: demonstrations contain only successful states, so once execution drifts it enters unseen states and errors snowball; camera placement, lighting and objects differ from data collection; control frequency and the executed chunk length differ from training.',
+        fix: 'Collect correction data (human takeover after intervention, π*0.6\'s RECAP); collect in many scenes and use data augmentation; align cameras, frequency and executed length between deployment and training (Chapter 7); keep training with RL in the closed loop (Chapter 8).' },
+      { curves: set(A(loss, -.03), A(mse, -.01), A(f(() => .01), nz(.005, 7)), A(f(() => .005), nz(.003, 8))),
+        sym: 'Training metrics are normal or even better, but the deployed arm is completely wrong: it moves in the opposite direction, barely moves, or slams into joint limits.',
+        cause: 'Inconsistent action conventions: delta vs. absolute targets, joint angles vs. end-effector pose, radians vs. degrees; normalization statistics not carried to deployment, or another robot\'s statistics used (Chapter 1); a different order of action dims or different padding positions.',
+        fix: 'Replay one training episode on the robot as is; it should reproduce the demonstration. Print actions before and after denormalization at deployment. Write the action convention and statistics into the model config and release them together.' },
+      { curves: set(CG.clip(A(f(t => .05 + .9 * Math.exp(-t / 20)), nz(.02, 9, .3)), 0, 2), A(f(t => .15 + .3 * Math.exp(-t / 15) + (t > 60 ? .0014 * (t - 60) : 0)), nz(.005, 10)),
+          A(f(t => .55 * sg(t, 45, 12) - (t > 90 ? .0018 * (t - 90) : 0)), nz(.012, 11, .7)), A(f(t => .2 * sg(t, 60, 15) - (t > 90 ? .001 * (t - 90) : 0)), nz(.01, 12, .7))),
+        sym: 'Training loss is very low, validation action error falls then rises, and success rate peaks midway and then declines.',
+        cause: 'Too few demonstrations: the model starts memorizing specific trajectories and is no longer robust to small changes in start position or object placement.',
+        fix: 'Early-stop on success rate; increase demonstration diversity; augment data; start from a pretrained VLA and fine-tune for only a few steps.' },
+      { curves: set(loss, mse, sS, A(f(t => .5 * sg(t, 60, 18) - (t > 100 ? .004 * (t - 100) : 0)), nz(.012, 13, .7))),
+        sym: 'Success on trained tasks keeps rising, while success on new instructions rises and then falls: the model understands unfamiliar phrasings less and less.',
+        cause: 'Gradients from action data flow back into the VLM backbone and overwrite the language and common sense it learned from web data. π0.5\'s knowledge insulation exists to solve this (Chapter 6).',
+        fix: 'Knowledge insulation: the action expert\'s gradients do not flow back into the backbone; co-train on web image-text and robot data; lower the backbone\'s learning rate or freeze some layers.' },
+    ] });
+};
+</script>
+</body>
+</html>

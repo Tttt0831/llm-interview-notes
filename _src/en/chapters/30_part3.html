@@ -1,0 +1,134 @@
+<div class="partHead" id="p3" data-name="Ⅲ　RL Post-Training">
+  <div class="pn">PART III</div>
+  <h2>RL post-training: let the model answer, then update by how good it was</h2>
+  <p>For the dog photo at the end of Part II, Qwen3-VL-2B answers 「汪」 (woof) with only 57.9%, while 「呜」 (whimper) takes 30.8%. This part keeps using that question: let the model answer a few times, score the answers by correctness or human preference, then turn the scores into gradients. In the figures below the starting probabilities are the model's real outputs; so that every step can be computed by hand in the browser, updates treat only these 11 candidates' logits as parameters.</p>
+</div>
+
+<section class="ch" id="c11" data-toc="11|From SFT to policy gradient" data-tag="起点">
+<header><div class="chno">Chapter 11 <span class="badge start">Start</span><span class="badge must">Core</span></div>
+<h3 class="title">Without a “gradient of the correct answer”, how do you make the model right more often?</h3></header>
+<p class="lead">SFT learns from demonstrations: whichever token is the target, push its probability up. RL uses a different signal: the model writes several answers itself, a grader only says right or wrong, and “how much better than average” becomes the weight.</p>
+
+<figure class="anim" data-fig="pgLoop"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Start"><p>Treat the model as a policy π<sub>θ</sub>: the input is the image and question, the action is the token it outputs. Each cuboid row is one candidate answer's real probability (top 10, the rest merged into “other”). The goal is to increase the expected reward J = Σ π(a)·r(a); with right/wrong rewards only, J is simply the probability of answering correctly, 57.9%.</p></li>
+<li data-t="Sample"><p>Let the model answer 8 times. For reproducibility we use stratified sampling: cut [0, 1) into intervals by probability, and each of 8 evenly spaced lines picks the candidate whose interval it falls in. We get 5× 「汪」 (woof), 2× 「呜」 (whimper) and 1× 「不」 (no). Each answer's log-probability is recorded at sampling time; PPO needs it (Chapter 12).</p></li>
+<li data-t="Score"><p>The grader is a piece of code: an answer equal to 「汪」 gets 1, anything else 0. It is not differentiable and need not be. Rewards that can be checked automatically are called <b>verifiable rewards</b> (RLVR); checking the final answer of a math problem or running unit tests on code belongs here.</p></li>
+<li data-t="Advantage"><p>The mean of the 8 rewards, μ = 0.625, is the baseline, and the advantage is A = r − μ: +0.375 for right, −0.625 for wrong. The advantage measures “how much better than this question's average”. Subtracting the baseline leaves the gradient's expectation unchanged, only reducing variance, and it actively pushes wrong answers down.</p></li>
+<li data-t="Gradient"><p>Compute one sample in full first. The gradient of log softmax w.r.t. the logits is e<sub>a</sub> − p: 1 − 0.579 = 0.421 on the sampled row, −p on the others. Times this sample's advantage 0.375 gives its contribution. Do all 8 and average to get g. Because ΣA = 0, all the −p terms cancel, and g is nonzero only on sampled candidates: 汪 +0.234, 呜 −0.156, 不 −0.078. Compare SFT: its gradient is always e<sub>target</sub> − p; policy gradient replaces the “target” with the model's own sample and multiplies by the advantage.</p></li>
+<li data-t="Update"><p>One step along g (learning rate 1): 汪 57.9% → 66.1%, 呜 30.8% → 23.8%. 「吠」 (bark) was not sampled, so its logit is unchanged, but the denominator grows and its probability dips from 2.5% to 2.2%. In real training g keeps backpropagating into all network parameters; here only these 11 logits are updated so it can be computed by hand.</p></li>
+<li data-t="Many rounds"><p>Repeat “sample → score → update”. The curve uses true random sampling (fixed seed): P(汪) keeps rising and the entropy keeps falling. Dots mark rounds where all 8 answers were 「汪」: A is all 0, so that round has no gradient. The more certain the model, the less it can learn and the harder it is to explore other answers; Chapter 13 returns to both problems.</p></li>
+</ol>
+<figcaption><b>Figure 11.1</b> One round of policy gradient (REINFORCE + mean baseline). Starting probabilities are Qwen3-VL-2B's real outputs on the dog photo; updates treat the 11 logits as parameters, and gradients and probabilities are computed live in the browser.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Turning rewards into one policy update</summary>
+<div class="in">
+<p>Sample a batch of single-token answers for one image; reward scores each answer 0 or 1. The chosen tokens' log-probabilities are recomputed so they can backprop.</p>
+<pre tabindex="0"><code>actions = sample(policy, image, count=8)
+r = tensor([reward(a) for a in actions])
+adv = r - r.mean()
+logp = log_softmax(policy(image), dim=-1)
+loss = -(adv.detach() * logp[actions]).mean()
+optimizer.zero_grad()
+loss.backward()
+optimizer.step()</code></pre>
+<p class="check"><b>Check</b>If 5 of the 8 answers are right, right answers get weight +0.375 and wrong ones −0.625. Check the sign: minimizing the loss should encourage the right token.</p>
+</div>
+</details>
+
+<p>Figure 11.1 breaks one round down to every number. Real training turns this loop thousands of times, and answers are longer than one token: an answer is a sequence of tokens sampled one by one (a <b>trajectory</b>), and the reward comes only after the whole thing is written. The figure below joins “sample trajectories → grade and reward → compute advantages → backprop → update” into one continuously running animation. The policy is a small two-step tree: first decide which animal it is, then answer the sound. The logits at each fork are the parameters θ, and branch thickness is probability.</p>
+
+<figure class="anim" data-fig="rlLoop"><div class="stage"></div>
+<ol class="cap"><li data-t=""></li></ol>
+<figcaption><b>Figure 11.2</b> Policy gradient as a continuous animation: 4 trajectories per round, learning rate 2, up to 30 rounds. The tree's initial probabilities are illustrative; sampling (fixed seed), rewards, advantages, each fork's gradient A·(e<sub>a</sub> − p) and the updates are real computations, and the expected reward at the bottom right is computed exactly from the current probabilities.</figcaption>
+</figure>
+
+<p>Watch a few rounds and three things stand out. First, the reward sits only on the leaves, yet the gradient flows back along the whole path: when “dog → woof” scores, the first step “dog” is reinforced too. This is “distributing the last token's reward to every earlier step” (GAE in Chapter 12 and GRPO in Chapter 13 do it in different ways). Second, “can't tell → woof” sometimes scores and gets reinforced too, but it is right only about a third of the time, worse than “dog” on average, so over time “dog” keeps getting thicker: policy gradient averages out luck through lots of sampling. Third, rounds where all 4 are right or all wrong have A all 0 and waste a round of sampling; all-right rounds become more common later on, which is exactly Chapter 13's “dead group” problem.</p>
+
+<div class="box"><b class="h">In one sentence</b>
+Policy gradient = SFT on answers the model <b>sampled itself</b>, each weighted by its advantage: ∇J ≈ (1/G) Σ A<sub>i</sub> · ∇ log π<sub>θ</sub>(a<sub>i</sub>). PPO and GRPO only change “how A is estimated” and “how many times a batch can be used”.</div>
+
+<table class="t">
+<tr><th>Method</th><th>Data needed</th><th>Training signal</th><th>Online sampling</th><th>Models loaded</th></tr>
+<tr><td>SFT</td><td>Demonstrations</td><td>Every demo token: e<sub>target</sub> − p</td><td>No</td><td>Policy</td></tr>
+<tr><td>RLVR + GRPO</td><td>Questions + a grader</td><td>Own answers × group-relative advantage</td><td>Yes</td><td>Policy, reference</td></tr>
+<tr><td>RLHF (PPO)</td><td>Preference pairs → reward model</td><td>Own answers × GAE advantage</td><td>Yes</td><td>Policy, reference, reward, value</td></tr>
+<tr><td>DPO</td><td>Preference pairs</td><td>Difference of chosen vs rejected log-ratios</td><td>No (can be made online)</td><td>Policy, reference</td></tr>
+</table>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>This question has a correct answer. Why not just SFT toward 「汪」?</dt><dd>For this question SFT would indeed be enough; it is used here so everything can be computed by hand. RL pays off in three cases: there are no high-quality demonstrations (only right/wrong can be judged); the correct answer can be written many ways and you do not want to pin one down; the reasoning must be explored by the model itself, and a demonstrator's line of thought may not suit it. Also, RL data comes from the model's own distribution, so the prefixes it sees in training match those at inference.</dd>
+<dt>Why does subtracting a baseline leave the gradient's expectation unchanged?</dt><dd>E<sub>a~π</sub>[b · ∇log π(a)] = b · Σ<sub>a</sub> π(a) ∇log π(a) = b · ∇Σ<sub>a</sub> π(a) = b · ∇1 = 0. As long as the baseline does not depend on the current answer's action, subtracting it only affects variance. A group mean strictly includes the sample itself; RLOO uses the mean “excluding itself” instead.</dd>
+<dt>What sampling temperature is used during RL training?</dt><dd>Usually temperature 1 with no vocabulary truncation, so the sampling distribution is π<sub>θ</sub> itself; otherwise log π<sub>old</sub> does not match the actual sampling distribution and the importance ratio is biased. If more exploration is needed, sample more answers rather than changing the temperature.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c12" data-toc="12|RLHF & PPO" data-tag="必会">
+<header><div class="chno">Chapter 12 <span class="badge must">Core</span></div>
+<h3 class="title">Why does classic RLHF load four models at once? What does PPO's clipping guard against?</h3></header>
+<p class="lead">The pipeline established by InstructGPT (2022): SFT → train a reward model on preference pairs → PPO. Chapter 11's single-token answer has no “intermediate steps”, so here we switch to the sentence really generated in Chapter 4, 「喵喵喵”，」 (“meow meow meow”,), and see how a score given only at the end of the sentence is distributed to every token.</p>
+
+<figure class="anim" data-fig="rlhf"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Generate"><p>The policy generates an answer to the prompt and records each token's log π<sub>old</sub>. π<sub>old</sub> is not another model, just a snapshot of the policy at sampling time; the policy will be updated several times afterward, while π<sub>old</sub> stays fixed as the denominator for comparison.</p></li>
+<li data-t="Reference"><p>The reference model is the model before RL started, frozen throughout. Each token's reward first has β·(log π<sub>old</sub> − log π<sub>ref</sub>) subtracted: the further the policy drifts from the original model, the bigger the penalty. The reward model is reliable only near the original model's output distribution; drift too far and it is easily exploited.</p></li>
+<li data-t="Reward model"><p>The reward model reads the whole sequence and gives a score of 0.8 (illustrative). It cannot score an answer before it is finished, so this score is added only to the last token: per-token reward = KL penalty + a score that “has a value only in the last cell”. The first three tokens have only small negative values.</p></li>
+<li data-t="Value model"><p>The value model (critic) predicts, for every prefix, “how much will eventually be earned from here on”. It is as large as the policy, must also be trained, and is usually initialized from the reward model.</p></li>
+<li data-t="GAE"><p>Each step's “surprise” δ<sub>t</sub> = r<sub>t</sub> + V<sub>t+1</sub> − V<sub>t</sub> is accumulated from the back: A<sub>t</sub> = δ<sub>t</sub> + γλA<sub>t+1</sub>. Compare the two sets of bars on the right: the reward sits almost entirely in the last cell, yet the advantage is spread over every token; that is how the end-of-sentence score reaches earlier tokens. The return R<sub>t</sub> = A<sub>t</sub> + V<sub>t</sub> is the value model's training target.</p></li>
+<li data-t="Update"><p>The policy is updated with the PPO clipped loss (Figure 12.2) and the value model with (V − R)². A batch of answers is usually cut into a few minibatches and reused for 1–4 epochs.</p></li>
+</ol>
+<figcaption><b>Figure 12.1</b> The four models one answer passes through in RLHF. Pre-training probabilities are real; the post-update policy, reward score and values are illustrative, and GAE is computed by hand with γ = 1, λ = 0.95.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>GAE, backward from the last token</summary>
+<div class="in">
+<p>r already includes each step's reward and KL penalty. V comes from the value model at sampling time, with one extra slot V[T] for the terminal estimate.</p>
+<pre tabindex="0"><code>gamma, lam = 1.0, 0.95
+V[T] = 0 if terminated else bootstrap_value
+adv = zeros(T)
+carry = 0
+for t in reversed(range(T)):
+    delta = r[t] + gamma * V[t+1] - V[t]
+    carry = delta + gamma * lam * carry
+    adv[t] = carry
+value_target = stop_gradient(adv + V[:T])</code></pre>
+<p class="check"><b>Check</b>With two-step rewards [0, 1] and all values zero you get [0.95, 1]. Reset the accumulator when crossing into another answer.</p>
+</div>
+</details>
+
+<p>The same batch is used for several updates, and by the second update the policy has changed, so the gradient is no longer an unbiased policy gradient. PPO corrects this with the importance ratio ρ = π<sub>θ</sub>/π<sub>old</sub>, and then confines ρ to [1 − ε, 1 + ε].</p>
+
+<figure class="anim" data-fig="ppoClip"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Ratio"><p>ρ = exp(log π<sub>θ</sub> − log π<sub>old</sub>). On the first update ρ = 1; here assume one update has happened and a token's probability went from 0.60 to 0.66, so ρ = 1.1. Inside [0.8, 1.2] clipping does nothing and the objective is just ρA.</p></li>
+<li data-t="A > 0"><p>This token was better than expected. Once ρ exceeds 1.2, min picks the clipped term, J becomes constant and the gradient is 0: this batch has already pushed it up by 20%, so it pushes no further.</p></li>
+<li data-t="A < 0"><p>Worse than expected. Below ρ = 0.8 it likewise stops pushing down. Together, the two clips confine the change from each batch to a “trust region”.</p></li>
+<li data-t="Wrong direction"><p>A &lt; 0 but ρ = 1.4: the bad token's probability went up. Now the unclipped ρA = −0.21 is smaller, min picks it, and the gradient pushes it back as usual; the penalty is uncapped. When ρ is very large this term can become huge, so some implementations add a lower bound (dual-clip, e.g., no lower than 3A).</p></li>
+</ol>
+<figcaption><b>Figure 12.2</b> PPO's clipped objective J = min(ρA, clip(ρ, 1 − ε, 1 + ε)A), ε = 0.2. The dashed line is the unclipped ρA, the red line the actual objective, the shading the trust region. Drag ρ and flip the sign of A.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>How positive and negative advantages are clipped</summary>
+<div class="in">
+<p>Policy loss only. logp and old_logp are the log-probabilities of the same sampled tokens under the new and old policies.</p>
+<pre tabindex="0"><code>ratio = exp(logp - old_logp.detach())
+A = advantage.detach()
+direct = ratio * A
+bounded = clamp(ratio, 0.8, 1.2) * A
+objective = minimum(direct, bounded)
+loss = -objective[answer_mask].mean()</code></pre>
+<p class="check"><b>Check</b>With ratio 1.5 you get 1.2 when A = 1 and −1.5 when A = −1. Multiplying by the advantage before taking the minimum is what handles the sign flip.</p>
+</div>
+</details>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>What do π<sub>old</sub>, π<sub>ref</sub> and the critic each do?</dt><dd>π<sub>old</sub> is the policy snapshot at sampling time, the denominator of the importance ratio, refreshed after each round of sampling; π<sub>ref</sub> is the model before RL, frozen throughout, used only for the KL term to prevent drift; the critic estimates each prefix's value for GAE and is trained alongside the policy.</dd>
+<dt>KL in the reward vs KL in the loss: what is the difference?</dt><dd>PPO-RLHF adds −β·KL to each token's reward, which through GAE affects earlier tokens' advantages; GRPO adds β·KL directly to the loss, constraining only each position's own distribution. The latter is simpler and is not amplified by value-model errors.</dd>
+<dt>What is reward hacking?</dt><dd>The policy finds a loophole in the reward model: longer or more polite answers score higher, or a math answer lists several candidates to get lucky. The symptom is training reward rising steadily while human evals or a held-out set decline. Countermeasures: the KL constraint, reward-model ensembles, length penalties and regular human audits of the top-scoring samples.</dd>
+<dt>When generation is truncated at the max length, what is the final V?</dt><dd>When the answer really ends (an end token was emitted), the value afterwards is 0; when truncated by the length limit, the answer is not actually finished and should bootstrap from V(last prefix) instead of 0. Confusing the two biases the value estimates systematically.</dd>
+</dl></div></details>
+</section>

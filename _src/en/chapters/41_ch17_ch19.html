@@ -1,0 +1,153 @@
+<section class="ch" id="c17" data-toc="17|Retrieval-augmented generation" data-tag="必会">
+<header><div class="chno">Chapter 17 <span class="badge must">Core</span></div>
+<h3 class="title">Asked “when is the second shot”, why does the rabies-vaccine passage rank first?</h3></header>
+<p class="lead">The model's parameters do not contain this clinic's rules, and it may misremember vaccine schedules. Retrieval-augmented generation (RAG) first finds evidence in a knowledge base, then has the model answer from the evidence. The vectors and similarities below are real computations by a local bge-small-zh-v1.5 over an 8-passage example knowledge base (general-knowledge examples, not medical advice). Passages and queries are shown in English translation; all scores are computed on the Chinese originals.</p>
+
+<figure class="anim" data-fig="rag"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Index"><p>Each passage goes through the encoder (a 4-layer BERT); the output at the [CLS] position is normalized into a 512-dim unit vector. The 8 passages stack into an [8, 512] matrix.</p></li>
+<li data-t="Encode query"><p>The query uses the same encoder, prefixed with the retrieval instruction bge requires. This is the “two-tower” setup: document vectors are computed in advance, and a query is encoded once.</p></li>
+<li data-t="Score"><p>Multiply q with each passage vector dimension by dimension and sum. Both are unit vectors, so the dot product is the cosine similarity.</p></li>
+<li data-t="Rank"><p>Take the top k by score. Compare the three phrasings: for the user's original words, the top hit is not the passage that should be returned.</p></li>
+<li data-t="Lexical search"><p>BM25 scores by shared words, with rare words weighted heavily. It and dense retrieval each have blind spots.</p></li>
+<li data-t="Fusion"><p>RRF fuses the two rankings by rank alone, so the scores need not be on the same scale.</p></li>
+<li data-t="Into context"><p>Put the passages into &lt;tool_response&gt; with numbers, and cite them one by one in the answer.</p></li>
+</ol>
+<figcaption><b>Figure 17.1</b> The complete computation of one retrieval. Switch between three phrasings at the top: the user's original words, the query rewritten by the model, and a phrasing sharing no words with the documents.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Merging the vector and BM25 rankings with RRF</summary>
+<div class="in">
+<p>Every row of the document matrix D is L2-normalized. Both rankings return document IDs; the keyword ranking keeps only passages with hits.</p>
+<pre tabindex="0"><code>q = normalize(encode(query))
+dense = argsort_descending(D @ q)
+sparse = bm25_rank(query, positive_only=True)
+fused = defaultdict(float)
+for ranking in [dense, sparse]:
+    for rank, doc_id in enumerate(ranking, start=1):
+        fused[doc_id] += 1 / (60 + rank)
+best = sorted(fused, key=fused.get, reverse=True)[:2]
+context = [(i, documents[i]) for i in best]</code></pre>
+<p class="check"><b>Check</b>A passage ranked 1st and 2nd in the two lists gets a fused score of about 0.03252, shown ×1000 as 32.5 in the figure.</p>
+</div>
+</details>
+
+<table class="t">
+<tr><th>Stage</th><th>Common practice</th><th>Check first when debugging</th></tr>
+<tr><td>Chunking</td><td>Split by paragraph or heading, 300–800 tokens, 10%–20% overlap between neighbors; keep the heading path as metadata</td><td>Is the answer split across two chunks?</td></tr>
+<tr><td>Recall</td><td>Hybrid dense + BM25, a few dozen each, fused with RRF</td><td>Is the right passage in the top 50 (recall)?</td></tr>
+<tr><td>Rerank</td><td>A cross-encoder scores the top 20–50 one by one; keep the top 3–5</td><td>Does the right passage reach the top 5?</td></tr>
+<tr><td>Generation</td><td>Require per-sentence citations; say “I don't know” when evidence is insufficient</td><td>Does the cited passage actually support the sentence?</td></tr>
+</table>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Why does the model still answer wrong when the right passage was retrieved?</dt><dd>Common causes: the right passage sits among many similar ones and is overlooked (“lost in the middle” in long contexts); passages conflict and the model picks the wrong one; a key condition was split into another chunk. Check the ranking first, then the chunking, and only then suspect generation.</dd>
+<dt>What trade-off does ColBERT make between two-tower and cross-encoder?</dt><dd>A two-tower model stores one vector per passage: fast but coarse; a cross-encoder interacts word by word: accurate but must run the query with every passage through the model each time. ColBERT stores one vector per token and at query time sums token-level max similarities (late interaction): documents can still be encoded offline and accuracy approaches a cross-encoder, at the cost of much more storage.</dd>
+<dt>When should you use agentic retrieval instead of a single retrieval?</dt><dd>When the question contains several sub-questions, when the next query depends on the first result (multi-hop), or when the first result is clearly insufficient. Figure 15.1 does two retrievals: first the schedule, then the booking rules. The cost is more turns and latency.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c18" data-toc="18|Context, memory & orchestration" data-tag="必会">
+<header><div class="chno">Chapter 18 <span class="badge must">Core</span></div>
+<h3 class="title">As the conversation grows, what should the model remember? When is it worth turning the loop into a graph?</h3></header>
+<p class="lead">The model itself has no memory; each turn it sees only the current context. “Memory” is the runtime deciding what goes into that finite window.</p>
+
+<figure class="anim" data-fig="ctx"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Composition"><p>Turn 1: system prompt and tool definitions 1,600, long-term memory summary 300, image 258 (256 visual tokens plus 2 special tokens), dialogue and tool results about 520, with 1,200 reserved for the answer. The window is 8K for this demo.</p></li>
+<li data-t="Growth"><p>Each turn adds about 520 tokens of dialogue and tool results. By turn 9 the remaining space can no longer hold the answer. Drag the slider to see each turn.</p></li>
+<li data-t="Compression"><p>Keep only the last 3 turns verbatim and compress earlier dialogue into a summary of about 400 tokens. Old tool results can simply be dropped and retrieved again when needed. Compression is lossy: explicitly keep the user's decisions and corrections (e.g., “sorry, I meant Sunday”).</p></li>
+<li data-t="Long-term memory"><p>Cross-session information (the pet's breed, the last vaccination date) is written to external storage, and at the start of the next session the relevant few items are retrieved into the “long-term memory summary”. Check the source before writing: what the user said directly can be remembered; content from retrieval results must not be treated as the user's preferences.</p></li>
+</ol>
+<figcaption><b>Figure 18.1</b> The context budget. The cuboid is the whole window, colors are the tokens each part uses. Values are illustrative.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Keeping whole dialogue turns within a token budget</summary>
+<div class="in">
+<p>Reserve room for the output first, then fit the system message, tool definitions and current request. History is stored in whole turns; a turn includes its tool calls and their results.</p>
+<pre tabindex="0"><code>limit = context_window - max_output
+history_kept = []
+def cost(turns):
+    return count_tokens(render(system, tools, turns, request))
+
+if cost([]) &gt; limit:
+    raise ContextTooLong()
+for turn in reversed(history):
+    candidate = [turn] + history_kept
+    if cost(candidate) &gt; limit:
+        break
+    history_kept = candidate</code></pre>
+<p class="check"><b>Check</b>Take turns from the most recent backward and stop when one does not fit. Count with the actual chat template so role markers, tool definitions and separators are not missed.</p>
+</div>
+</details>
+
+<p>Once the flow has branches, parallelism or waits for human confirmation, a while loop gets hard to manage. Write each step as a node and each transition as an edge and you have a state graph (the approach of frameworks like LangGraph). Below, the same pet assistant adds one mechanism at a time.</p>
+
+<figure class="anim" data-fig="graph"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Fixed flow"><p>Understand → retrieve → answer, with a hard-coded path.</p></li>
+<li data-t="Conditional branch"><p>If the evidence is insufficient, rewrite the query and search again: the next step is decided by the model, which is what makes it an agent.</p></li>
+<li data-t="Parallel"><p>Two sub-questions are retrieved in parallel and the results merged by a reducer.</p></li>
+<li data-t="Pause & resume"><p>Interrupt before a write, save the state to a checkpoint, and resume from it after the user confirms.</p></li>
+</ol>
+<figcaption><b>Figure 18.2</b> From workflow to agent: each step adds only the mechanism the current problem needs.</figcaption>
+</figure>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Do you need multiple agents?</dt><dd>First ask whether one agent with better tools would do. Multiple agents suit subtasks that are independent, parallelizable and each need lots of context (e.g., researching several directions in parallel), with a coordinator summarizing. The costs: token use multiplies, information is lost as it passes between agents, and errors are harder to trace.</dd>
+<dt>How do LangChain, LangGraph and MCP fit in one picture?</dt><dd>MCP handles “where tools come from and how they are called”; LangGraph handles “how steps flow and how state is saved”; LangChain provides unified interfaces to components such as models and retrieval. They live at different layers and can be used together.</dd>
+<dt>How does prompt caching relate to context management?</dt><dd>The cache hits only if the prefix is unchanged. So put stable content (system prompt, tool definitions) first and changing content later, and avoid touching the prefix when compressing. Rewriting early content often invalidates the cache, raising latency and cost.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c19" data-toc="19|Writes & evaluation" data-tag="必会">
+<header><div class="chno">Chapter 19 <span class="badge must">Core</span></div>
+<h3 class="title">Why did a retry after a timeout create a second booking? If the final answer is right, is the process fine?</h3></header>
+<p class="lead">A wrong read can be redone; a wrong write stays in the real world. A write must keep three things apart: whether the user agreed, whether the service executed, and whether the caller got the receipt.</p>
+
+<figure class="anim" data-fig="idem"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Confirm"><p>The model drafts a booking; the runtime shows the user the specifics and gets an explicit “confirm”. The confirmation is bound to this draft, not to a vague “OK”.</p></li>
+<li data-t="Submit"><p>Before submitting, generate an idempotency key K8 and store it with the draft in a checkpoint. The server writes booking T42 and records that K8 maps to T42.</p></li>
+<li data-t="Timeout"><p>The server finished the write, but the receipt was lost on the network. The runtime does not know whether it succeeded: the state is UNKNOWN and must not be treated as failure.</p></li>
+<li data-t="Retry"><p>Retry with the same K8. The server sees the key was already processed and returns T42. There is still only one booking.</p></li>
+<li data-t="Contrast"><p>Without an idempotency key, the retry is a new request. Such bugs rarely show up in tests but are guaranteed to happen in production.</p></li>
+</ol>
+<figcaption><b>Figure 19.1</b> Timeline of a booking write. The idempotency key gives “at-least-once” retries an “exactly-once” effect.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Reusing the same booking after a timeout</summary>
+<div class="in">
+<p>Server-side pseudocode. The caller persists the request key before the first send and retries with the same key and draft.</p>
+<pre tabindex="0"><code>def reserve(user, key, draft, confirmation):
+    authorize(user, draft)
+    with transaction():
+        lock_key(user.id, key)
+        old = lookup(user.id, key)
+        if old:
+            if old.draft != draft:
+                raise Conflict()
+            return old.receipt
+        verify_confirmation(confirmation, user, draft)
+        receipt = insert_booking(draft)
+        save(user.id, key, draft, receipt)
+        return receipt</code></pre>
+<p class="check"><b>Check</b>Assume the booking and the receipt share one transaction, with a unique constraint on (user, request key). If external systems are also called, downstream must be able to deduplicate by the same request too.</p>
+</div>
+</details>
+
+<p>Evaluating an agent cannot look only at the final sentence. Break a test case down: is the retrieved evidence right, are the tool calls and arguments right, is the final answer right, and is the external state (the booking in the database) right. Each case must also run several times, since every step of an agent is random.</p>
+
+<figure class="anim" data-fig="passk"><div class="stage"></div><ol class="cap"><li></li></ol>
+<figcaption><b>Figure 19.2</b> With the same single-run success rate, the two metrics lead to completely different conclusions. Drag the slider to change the single-run success rate.</figcaption>
+</figure>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Should every failed write be retried?</dt><dd>Depends on the error type: argument errors (4xx) will not be fixed by retrying and should go back to the model to correct or to the user; rate limits and server errors can be retried with backoff, but only with an idempotency key; unknown outcomes (timeouts) should first check whether the action executed before deciding to resend.</dd>
+<dt>Can another LLM alone serve as the judge?</dt><dd>For a first pass, not on its own. LLM judges have position bias, length bias and a preference for their own style. Whatever code can check (exactly one booking in the database, the cited passage contains this number) should be checked by code; for subjective parts, calibrate the LLM judge against human labels.</dd>
+<dt>An agent in production is slow. How do you investigate?</dt><dd>First reconstruct a complete timeline (trace): input tokens, output tokens and latency of every model call, and latency of every tool call. Common bottlenecks are too many turns, rereading a long context every turn (cache misses), and running tools sequentially that could run in parallel.</dd>
+</dl></div></details>
+</section>

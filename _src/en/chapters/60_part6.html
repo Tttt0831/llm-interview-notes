@@ -1,0 +1,165 @@
+<div class="partHead" id="p6" data-name="Ⅵ　Training & Inference Systems">
+  <div class="pn">PART VI</div>
+  <h2>Training and inference systems (Infra): how a model trains and runs on many GPUs</h2>
+  <p>Every chapter so far assumed “it fits on one GPU”. A real model cannot fit even its parameters plus optimizer on one GPU, and training uses tens to tens of thousands of GPUs. This part first accounts for where memory goes, then looks at four ways to split the work: data parallelism (including ZeRO), tensor parallelism, pipeline parallelism and expert parallelism, and how they are laid out on machines. It then maps these splits, along with mixed precision, gradient accumulation, recomputation and communication overlap, onto concrete switches in DeepSpeed, FSDP and Megatron, and finally turns to system problems specific to RL training. All numbers are still computed from the public configurations of this book's model and its siblings. Inference-side systems (paged cache, continuous batching, quantization, speculative decoding) are in Chapters 26 and 27.</p>
+</div>
+
+<section class="ch" id="c28" data-toc="28|Memory budget and mixed precision" data-tag="必会">
+<header><div class="chno">Chapter 28 <span class="badge start">Start</span><span class="badge must">Core</span></div>
+<h3 class="title">Why does training a 2B model need over 30 GB of memory?</h3></header>
+<p class="lead">Inference only needs room for the weights; training also needs gradients, optimizer states and the activations saved during the forward pass. With mixed precision each parameter takes a fixed 16 bytes, while activations grow with sequence length. The figure below adds them up item by item; you can switch the model size, sequence length and how activations are handled.</p>
+
+<figure class="anim" data-fig="memBudget"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Parameters"><p>BF16 weights, 2 bytes per parameter. The language part of this book's model has about 1.72B parameters: 3.4 GB.</p></li>
+<li data-t="Gradients"><p>Backprop computes one gradient per parameter, also in BF16: another 2 bytes.</p></li>
+<li data-t="Optimizer states"><p>FP32 master weights plus Adam's m and v: 12 bytes per parameter, 6 times the weights themselves. 16 bytes per parameter in total.</p></li>
+<li data-t="Activations"><p>Intermediate results of the forward pass are kept for the backward pass and grow with sequence length; the attention scores grow with its square, and FlashAttention does not store them.</p></li>
+<li data-t="Recomputation"><p>Store only each layer's input and recompute the layer during backward: activations shrink sharply at about one third more compute.</p></li>
+</ol>
+<figcaption><b>Figure 28.1</b> What training memory consists of. 16 bytes per parameter assumes mixed precision + Adam; activations follow the estimate in the Megatron paper (standard GPT architecture, batch size 1) and are only an order-of-magnitude reference for SwiGLU and GQA.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Convert a parameter count into training memory</summary>
+<div class="in">
+<p>Estimated as in the figure: BF16 weights and gradients, FP32 master weights and Adam's two moments. Decimal GB here.</p>
+<pre tabindex="0"><code>n = 1.72e9
+weights = 2 * n
+grads = 2 * n
+master = 4 * n
+moments = 2 * 4 * n
+persistent = weights + grads + master + moments
+print(persistent / 1e9)              <span class="c"># 27.52</span></code></pre>
+<p class="check"><b>Check</b>This is the bill for model states. Peak training memory must also cover activations, temporary workspace and communication buffers. Changing the sequence length leaves the 27.52 GB unchanged.</p>
+</div>
+</details>
+
+
+<p>Beyond the memory budget, one parameter update involves several error-prone pieces: what precision the forward and backward passes use, why the update must happen in FP32, how gradient accumulation builds a large batch when memory is short, and how gradient clipping works across GPUs. The figure below walks through one training step from start to finish; the tables and rounding are computed live in the browser for each floating-point format.</p>
+
+<figure class="anim" data-fig="trainStep"><div class="stage"></div>
+<ol class="cap">
+<li data-t="One step"><p>Take a micro-batch → forward → backward, repeated k times to accumulate gradients; then synchronize gradients, clip, take the optimizer step on the FP32 master weights, and cast back to BF16 for the next forward pass.</p></li>
+<li data-t="Float formats"><p>BF16 has as many exponent bits as FP32: same range, lower precision. FP16 is slightly more precise but has a small range. The two FP8 formats are used for forward and backward respectively. Orange numbers are no longer the original value once stored.</p></li>
+<li data-t="FP32 master"><p>The same weight updated 300 times in three ways: updates smaller than half a step are simply rounded away in BF16.</p></li>
+<li data-t="Loss scaling"><p>FP16's range is so small that small gradients underflow to 0; scaling the loss up and dividing back is a required step of FP16 mixed precision.</p></li>
+<li data-t="Grad accumulation"><p>When memory fits only a small batch, run several micro-batches in a row before one update; the first micro-batches skip gradient synchronization.</p></li>
+<li data-t="Global-norm clipping"><p>When gradients are spread over several GPUs, the norm must be aggregated before clipping.</p></li>
+</ol>
+<figcaption><b>Figure 28.2</b> What one training step consists of. Values, rounding and clipping factors for each format are computed live in the browser; BF16, FP16 and FP8 are simulated with IEEE-style round-to-nearest.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Training loop with mixed precision + gradient accumulation + global clipping (PyTorch DDP)</summary>
+<div class="in">
+<p>Under autocast the parameters themselves stay in FP32 (they are the master weights) and are cast to BF16 on the fly for matrix multiplications. no_sync must wrap the backward call, or gradients are still synchronized on every micro-batch.</p>
+<pre tabindex="0"><code>for batch in loader:
+    micro = batch.chunk(k)                          <span class="c"># gradient accumulation: k micro-batches</span>
+    for i, mb in enumerate(micro):
+        ctx = model.no_sync() if i &lt; k - 1 else nullcontext()
+        with ctx:
+            with torch.autocast("cuda", dtype=torch.bfloat16):
+                loss = model(mb).loss / k            <span class="c"># divide by k to get the mean</span>
+            loss.backward()                          <span class="c"># all-reduce only on the last micro-batch</span>
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    optimizer.step()                                 <span class="c"># FP32 params + Adam's m, v</span>
+    optimizer.zero_grad(set_to_none=True)
+    scheduler.step()</code></pre>
+<p class="check"><b>Check</b>With FP16, add <code>scaler = torch.amp.GradScaler()</code>: <code>scaler.scale(loss).backward()</code>, <code>scaler.unscale_(optimizer)</code> before clipping, and finally <code>scaler.step(optimizer); scaler.update()</code>. Clipping must come after unscale, or the threshold applies to the scaled-up gradients.</p>
+</div>
+</details>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Why BF16 rather than FP16?</dt><dd>BF16 has as many exponent bits as FP32 (8), so the same range: gradients rarely overflow or underflow, and no loss scaling is needed as with FP16. The cost is a mantissa of only 7 bits and lower precision, so updates still happen on FP32 master weights.</dd>
+<dt>Where does FP8 training save?</dt><dd>Matrix-multiplication inputs in FP8 double the compute throughput and halve activations and communication. The difficulty is the tiny range, which needs fine-grained scaling: DeepSeek-V3 takes one scale per 1 × 128 block of activations and per 128 × 128 block of weights, and accumulates in higher precision. Master weights and optimizer states remain FP32 or BF16.</dd>
+<dt>Out of memory: what do you change first?</dt><dd>First enable FlashAttention and selective recomputation (nearly free), then shard optimizer states and gradients with ZeRO (next chapter); if that is not enough, shard the parameters too (ZeRO-3) or use tensor or pipeline parallelism. A smaller batch only saves activations, not the 16 bytes per parameter.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c29" data-toc="29|Data parallelism and ZeRO" data-tag="必会">
+<header><div class="chno">Chapter 29 <span class="badge must">Core</span></div>
+<h3 class="title">Training on 8 GPUs: how are gradients combined? Must every GPU hold a full model?</h3></header>
+<p class="lead">Data parallelism is the simplest: every GPU holds a full model and eats different data, and gradients are averaged after the backward pass. The averaging step is called all-reduce; below we first work through ring all-reduce step by step with 4 GPUs and 4 numbers.</p>
+
+<figure class="anim" data-fig="ringAllReduce"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Data parallel"><p>Each of 4 GPUs computes a gradient (cut into 4 chunks). The goal is for every GPU to get the sum of all 4.</p></li>
+<li data-t="reduce-scatter"><p>At each step every GPU sends one chunk to its right neighbor, which adds it in. After 3 steps each GPU has one chunk of the complete sum. Click the buttons to see each step.</p></li>
+<li data-t="all-gather"><p>Three more steps pass the complete chunks along (overwriting). After 3 steps every GPU has the full sum.</p></li>
+<li data-t="Cost"><p>Each GPU sends only about 2× the gradient size, almost independent of the GPU count.</p></li>
+<li data-t="Overlap with backward"><p>Gradients are all-reduced in buckets, so communication for later layers overlaps with computation for earlier ones.</p></li>
+</ol>
+<figcaption><b>Figure 29.1</b> Ring all-reduce. The 4 numbers stand for a full gradient cut into 4 chunks; each step is simulated live in the browser. Bandwidth is estimated from H100 NVLink and 400 Gb/s NICs.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Recover the global mean gradient with two collectives</summary>
+<div class="in">
+<p>Every GPU runs the same code. Each GPU has the same number of samples; local_grad is this GPU's mean gradient, with a length divisible by the GPU count.</p>
+<pre tabindex="0"><code>parts = split_equal(local_grad, world_size)
+mine = reduce_scatter(parts, op="sum")
+mine = mine / world_size
+shards = all_gather(mine)
+global_grad = concat(shards, dim=0)</code></pre>
+<p class="check"><b>Check</b>With 4 GPUs, after the first step each GPU holds only a quarter of the global sum. The second step reassembles all chunks by rank; the result should equal a direct all-reduce sum divided by 4.</p>
+</div>
+</details>
+
+<p>Data parallelism saves no memory at all: every GPU stores 16Ψ bytes. ZeRO's idea is that these states are identical on every GPU, so storing N copies is waste; each GPU need store only 1/N.</p>
+
+<figure class="anim" data-fig="zero"><div class="stage"></div>
+<ol class="cap">
+<li data-t="DDP"><p>Every GPU stores the full parameters, gradients and optimizer states.</p></li>
+<li data-t="ZeRO-1"><p>Shard the optimizer states: each GPU updates only 1/N of the parameters. Communication is unchanged.</p></li>
+<li data-t="ZeRO-2"><p>Shard the gradients too: reduce-scatter replaces all-reduce, and each GPU receives only the gradient shard it owns. Communication is unchanged.</p></li>
+<li data-t="ZeRO-3 / FSDP"><p>Shard the parameters as well: all-gather a layer on demand and free it after use. Communication grows by half, and memory falls linearly with the GPU count.</p></li>
+</ol>
+<figcaption><b>Figure 29.2</b> Memory and communication of DDP and the three ZeRO stages. Per-GPU memory counts only parameters, gradients and optimizer states, at 16 bytes per parameter.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Check item by item what each GPU stores under ZeRO</summary>
+<div class="in">
+<p>Split the 16 bytes per parameter into weights 2, gradients 2, optimizer and master weights 12. Assume n data-parallel GPUs with even sharding.</p>
+<pre tabindex="0"><code>def bytes_per_rank(params, n, stage):
+    opt = 12 / n if stage &gt;= 1 else 12
+    grad = 2 / n if stage &gt;= 2 else 2
+    weight = 2 / n if stage &gt;= 3 else 2
+    return params * (opt + grad + weight)</code></pre>
+<p class="check"><b>Check</b>With n = 8, from DDP to ZeRO-3 the bytes per parameter per GPU are 16, 5.5, 3.75 and 2. The peak from temporarily gathering a full layer is not counted.</p>
+</div>
+</details>
+
+
+<p>ZeRO-3 / FSDP communication happens layer by layer: when the forward pass reaches layer i it first all-gathers that layer's full parameters and frees them after computing; the backward pass gathers them again and reduce-scatters the gradients back to their shards right after computing them. Frameworks hide this communication behind computation as much as possible and offer several layouts to match machine topology. The figure below lays out one step's timeline layer by layer using H100 peak compute and link bandwidth.</p>
+
+<figure class="anim" data-fig="fsdpOverlap"><div class="stage"></div>
+<ol class="cap"><li data-t=""><p>Switch the model, layout and tokens per GPU. Both timelines use the same scale: the top one gathers, then computes; the bottom one gathers the next layer while computing this one. The red line marks the end of a step.</p></li></ol>
+<figcaption><b>Figure 29.3</b> Timeline of one FSDP / ZeRO-3 step. Compute is estimated at 50% of the H100's 989 TFLOPS BF16 peak, with per-layer compute 2 × params × tokens (doubled for backward), ignoring attention's quadratic term; intra-node at NVLink 450 GB/s, inter-node at a 400 Gb/s NIC per GPU; HSDP shards within a node and replicates across nodes.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>FSDP2: per-layer sharding, mixed precision, HSDP</summary>
+<div class="in">
+<p>The API from PyTorch 2.6 on. Each Transformer layer gets its own <code>fully_shard</code>, gathered when used and freed after; passing a 2-D device mesh gives HSDP.</p>
+<pre tabindex="0"><code>from torch.distributed.device_mesh import init_device_mesh
+from torch.distributed.fsdp import fully_shard, MixedPrecisionPolicy
+
+mesh = init_device_mesh("cuda", (8, 8), mesh_dim_names=("replicate", "shard"))
+mp = MixedPrecisionPolicy(param_dtype=torch.bfloat16, reduce_dtype=torch.float32)
+for layer in model.layers:
+    fully_shard(layer, mesh=mesh, mp_policy=mp)      <span class="c"># one communication unit per layer</span>
+fully_shard(model, mesh=mesh, mp_policy=mp)          <span class="c"># embeddings, LM head and other leftovers</span>
+optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4)</code></pre>
+<p class="check"><b>Check</b>A 1-D mesh <code>init_device_mesh("cuda", (64,))</code> gives full sharding over 64 GPUs. <code>reshard_after_forward=False</code> keeps parameters after the forward pass, saving one all-gather in backward, with memory between ZeRO-2 and ZeRO-3. The corresponding DeepSpeed switches are <code>overlap_comm</code>, <code>stage3_prefetch_bucket_size</code>, and ZeRO++'s <code>zero_hpz_partition_size</code> (secondary intra-node sharding).</p>
+</div>
+</details>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>ZeRO-3 and tensor parallelism both split parameters across GPUs. What is the difference?</dt><dd>ZeRO-3 splits “storage”: the full layer is gathered before computing, and each GPU still computes the whole layer, just on different data. Tensor parallelism splits “computation”: each GPU computes only part of a layer, and results must be combined. ZeRO-3's communication scales with parameters, tensor parallelism's with activations; the former suits the cross-node data-parallel dimension, the latter needs fast intra-node interconnect.</dd>
+<dt>How big should an FSDP “unit” be?</dt><dd>Usually one Transformer layer per unit. Too large (e.g., the whole model as one unit) and gathering must temporarily hold all parameters, defeating ZeRO-3; too small and each communication carries little data, many times over, leaving bandwidth unused and launch overhead dominant. DeepSpeed controls the same thing with bucket sizes (<code>reduce_bucket_size</code>, <code>stage3_prefetch_bucket_size</code>).</dd>
+<dt>What does ZeRO++ improve?</dt><dd>Cross-node communication: hpZ keeps a full copy of the parameter shards within each machine so the backward all-gather stays intra-node (the same idea as HSDP); qwZ quantizes the weights in the forward all-gather to int8; qgZ quantizes the gradient reduce-scatter to int4. Together they cut cross-node traffic to about a quarter.</dd>
+<dt>How is the global batch size computed?</dt><dd>Global batch = per-GPU micro-batch × gradient accumulation steps × data-parallel degree. Keeping the global batch fixed while adding GPUs means fewer accumulation steps; when the global batch changes, the learning rate usually needs retuning too.</dd>
+</dl></div></details>
+</section>

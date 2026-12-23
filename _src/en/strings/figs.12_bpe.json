@@ -1,0 +1,118 @@
+{
+ "a565c080": {
+  "zh": "一只小狗",
+  "en": "一只小狗"
+ },
+ "eeaac193": {
+  "zh": "小狗叫",
+  "en": "小狗叫"
+ },
+ "cd621217": {
+  "zh": "叫声",
+  "en": "叫声"
+ },
+ "cdd16ce3": {
+  "zh": "一只",
+  "en": "一只"
+ },
+ "3e5be3b8": {
+  "zh": "小猫",
+  "en": "小猫"
+ },
+ "77054ff2": {
+  "zh": "的叫声",
+  "en": "的叫声"
+ },
+ "30160a21": {
+  "zh": "是",
+  "en": "是"
+ },
+ "c5bd189a": {
+  "zh": "训练语料（短语 × 出现次数），先拆成单字",
+  "en": "Training corpus (phrase × count), split into characters"
+ },
+ "a898b418": {
+  "zh": "起点词表 = 所有单字：一 只 小 狗 叫 声 猫 的 是",
+  "en": "Initial vocabulary = all characters: 一 只 小 狗 叫 声 猫 的 是"
+ },
+ "04f33e07": {
+  "zh": "BPE（字节对编码）从最小的单位出发，反复把「最常一起出现的两个单位」合成一个新单位，直到词表达到预定大小。真实的 Qwen 分词器从 UTF-8 字节出发（「猫」= 3 个字节 E7 8C AB），所以任何文字都能切，不会出现词表外的字；这里为了好读，从单字出发。",
+  "en": "BPE (byte-pair encoding) starts from the smallest units and repeatedly merges “the two units that most often occur together” into a new unit, until the vocabulary reaches a target size. The real Qwen tokenizer starts from UTF-8 bytes (「猫」 = 3 bytes E7 8C AB), so it can split any text and never meets an out-of-vocabulary character; here we start from characters for readability. (Glosses: 一只 a · 小 little · 狗 dog · 猫 cat · 叫 bark · 叫声 call · 的 's · 是 is.)"
+ },
+ "d1ee8401": {
+  "zh": "数相邻对（按次数加权）",
+  "en": "Count adjacent pairs (weighted by count)"
+ },
+ "cf1db62a": {
+  "zh": "「小 + 狗」：一只小狗 × 6 + 小狗叫 × 4 = ${steps[1].pick[1]}，最多",
+  "en": "「小 + 狗」: 一只小狗 × 6 + 小狗叫 × 4 = ${steps[1].pick[1]}, the most"
+ },
+ "310d9b03": {
+  "zh": "每个短语内部的相邻两个单位算一对，乘上这个短语出现的次数。只在短语内部数，不跨过空格或标点（预切分）。",
+  "en": "Each pair of adjacent units inside a phrase counts once, times that phrase's count. Pairs are counted only within phrases, never across spaces or punctuation (pre-tokenization)."
+ },
+ "50a53678": {
+  "zh": "合并 ${m} 次后的语料",
+  "en": "Corpus after ${m} merges"
+ },
+ "80ff24b1": {
+  "zh": "合并表（按学到的顺序）",
+  "en": "Merge table (in learned order)"
+ },
+ "0e16c89e": {
+  "zh": "下一轮的相邻对",
+  "en": "Adjacent pairs for the next round"
+ },
+ "f03c2556": {
+  "zh": "合并 1 次",
+  "en": "1 merge"
+ },
+ "e5b0d41c": {
+  "zh": "2 次",
+  "en": "2"
+ },
+ "04b7aad9": {
+  "zh": "3 次",
+  "en": "3"
+ },
+ "b6350c68": {
+  "zh": "4 次",
+  "en": "4"
+ },
+ "79143054": {
+  "zh": "5 次",
+  "en": "5"
+ },
+ "da7886bf": {
+  "zh": "点按钮看每合并一次，语料和计数怎样变化",
+  "en": "Click to see how the corpus and counts change with each merge"
+ },
+ "0de70ca9": {
+  "zh": "合并后重新数相邻对，再合并最多的一对，如此重复。新单位还能继续和别的单位合并，所以常见的长片段（「一只小狗」）最终也会变成一个 token。并列时取先出现的那一对。Qwen 的词表做了约 15 万次合并。",
+  "en": "After a merge, recount adjacent pairs and merge the most frequent again. New units can merge further, so common long fragments (「一只小狗」, a puppy) eventually become one token too. Ties go to the pair seen first. Qwen's vocabulary comes from about 150K merges."
+ },
+ "b946d968": {
+  "zh": "一只小猫的叫声是",
+  "en": "一只小猫的叫声是"
+ },
+ "e76c81f1": {
+  "zh": "用前 ${m} 条合并",
+  "en": "First ${m} merges"
+ },
+ "3f10f032": {
+  "zh": "切新句子时，按学到的顺序依次套用合并规则，能合就合。「小猫」只出现过 3 次，排不进前 5 条合并，所以被切成「小」「猫」两块；「小狗」最常见，第一个就被合并。",
+  "en": "To split a new sentence, apply the merge rules in learned order, merging wherever possible. 「小猫」 (kitten) occurs only 3 times and does not make the top 5 merges, so it is split into 「小」 and 「猫」; 「小狗」 is the most common and is merged first."
+ },
+ "cf529153": {
+  "zh": "Qwen 的真实切分",
+  "en": "Qwen's real split"
+ },
+ "74204aee": {
+  "zh": "词表 151,936 个 token：约 15 万个 BPE 合并结果 + 256 个字节 + 对话用的特殊 token",
+  "en": "Vocabulary of 151,936 tokens: ~150K BPE merges + 256 bytes + special tokens for chat"
+ },
+ "4a33566e": {
+  "zh": "与上面的小例子一致：「小猫」没有成为一个 token，「一只」「叫声」是。这完全由训练分词器时语料里的频率决定，和语义无关；同一个词在不同上下文（开头、前面有空格）也可能切得不同。token 数直接决定计费和上下文能装多少内容。",
+  "en": "Consistent with the toy example: 「小猫」 did not become a token, while 「一只」 and 「叫声」 did. This is decided entirely by corpus frequency when the tokenizer was trained, not by meaning; the same word can also split differently in different contexts (sentence start, leading space). The token count directly determines billing and how much fits in the context."
+ }
+}

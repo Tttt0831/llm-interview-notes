@@ -1,0 +1,259 @@
+<section class="ch" id="c23" data-toc="23|Mixture of Experts (MoE)" data-tag="必会">
+<header><div class="chno">Chapter 23 <span class="badge must">Core</span></div>
+<h3 class="title">Ten times the parameters at the same compute?</h3></header>
+<p class="lead">In a dense model every token passes through all parameters. MoE replaces each layer's FFN with a set of experts plus a router that picks a few experts per token: the total parameter count is large (large knowledge capacity), while each token uses only a small part (small compute). The hard part is training: the router easily pushes all tokens to a few experts.</p>
+
+<figure class="anim" data-fig="moe"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Dense FFN"><p>Each layer's FFN in this model has 37.7M parameters, all used by every token.</p></li>
+<li data-t="Routing"><p>The router (a linear layer plus softmax) scores each token's preference over 8 experts and takes the top 2. Inputs are the real hidden states of the 7 tokens; router weights are random, as at the start of training.</p></li>
+<li data-t="Weighted sum"><p>Each of the 2 selected experts computes its output, and the outputs are summed with normalized gate weights. The router gets gradients through the gate weights.</p></li>
+<li data-t="Load balancing"><p>Count the tokens each expert receives. The classic approach adds an auxiliary loss that pushes probability away from overloaded experts.</p></li>
+<li data-t="Aux-loss-free"><p>DeepSeek-V3 gives each expert a bias used only for selection, nudged up or down each step by load, with no extra loss. The figure is a simulation.</p></li>
+</ol>
+<figcaption><b>Figure 23.1</b> MoE routing and load balancing. Hidden states are this model's real tensors; router weights and the training process in step 5 are simulated.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Top-2 routing with a load bias</summary>
+<div class="in">
+<p>Computed with the simplified router of the figure. bias only changes the selection order; mixing the expert outputs still uses the original probabilities.</p>
+<pre tabindex="0"><code>load = zeros(num_experts)
+outputs = []
+for x in tokens:
+    p = softmax(x @ router, dim=-1)
+    ids = topk_indices(p + bias, 2)
+    w = p[ids] / p[ids].sum()
+    y = sum(w[j] * experts[e](x) for j, e in enumerate(ids))
+    outputs.append(y)
+    load[ids] += 1
+bias += step_size * sign(load.mean() - load)</code></pre>
+<p class="check"><b>Check</b>512 tokens each pick 2 experts: 1024 dispatches in total. The average load over 8 experts is 128; experts above average get their bias lowered.</p>
+</div>
+</details>
+
+<table class="t">
+<tr><th>Model</th><th>Total / active params</th><th>Experts</th><th>Notes</th></tr>
+<tr><td>Mixtral 8×7B (2023)</td><td>47B / 13B</td><td>top-2 of 8</td><td>Where open-source MoE started; coarse-grained experts</td></tr>
+<tr><td>DeepSeek-V3 (2024)</td><td>671B / 37B</td><td>1 shared + top-8 of 256</td><td>Fine-grained experts, shared expert, aux-loss-free balancing, MLA, MTP</td></tr>
+<tr><td>Qwen3-235B-A22B (2025)</td><td>235B / 22B</td><td>top-8 of 128</td><td>No shared expert; balancing loss over the global batch</td></tr>
+<tr><td>Kimi K2 (2025)</td><td>1T / 32B</td><td>1 shared + top-8 of 384</td><td>DeepSeek-V3 architecture with more experts</td></tr>
+</table>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>What do fine-grained experts and shared experts each solve?</dt><dd>Fine-grained: split one large expert into several small ones and select more of them, giving more combinations and letting each expert specialize. Shared expert: every token passes through it, so it holds common knowledge and the routed experts need not each relearn it. Both come from DeepSeekMoE.</dd>
+<dt>Is MoE inference always faster than a dense model with the same parameter count?</dt><dd>Compute is lower, but all experts' weights must sit in memory, so memory scales with total parameters; in small-batch decoding each step reads the selected experts' weights, so memory traffic is not necessarily saved. Large-scale deployment relies on expert parallelism (experts spread over GPUs, tokens sent via all-to-all), and communication and load balancing are the main engineering challenges.</dd>
+<dt>Is Wan2.2's MoE the same as this MoE?</dt><dd>No. Here experts are chosen per token in every layer; Wan2.2 (VideoGen Notes, Chapter 6) switches between whole networks by denoising timestep.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c24" data-toc="24|Looped Transformers" data-tag="了解">
+<header><div class="chno">Chapter 24 <span class="badge know">Optional</span></div>
+<h3 class="title">Reuse the same layers over and over: does that buy deeper reasoning?</h3></header>
+<p class="lead">MoE works on “width”: many parameters, each token using only a part. Looped Transformers (looped / recurrent-depth Transformers) work on “depth”: store only a few layers' parameters and run the same block several times at inference. Unrolled, it computes as much as a deeper ordinary model with far fewer parameters; more importantly, the loop count can be raised at inference to think a few more steps in latent space without generating more tokens.</p>
+
+<figure class="anim" data-fig="loopXf"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Standard stack"><p>An ordinary Transformer: each layer has its own parameters, so depth, parameter count and per-token compute are tied together.</p></li>
+<li data-t="Loop"><p>The prelude P encodes the input into e, the recurrent block R runs r times, and the coda C reads out the result. R's parameters are shared across iterations.</p></li>
+<li data-t="Input injection"><p>Every iteration concatenates e back in. This is one of the key differences between modern looped models such as Huginn and Ouro and the early Universal Transformer.</p></li>
+<li data-t="Multi-hop"><p>Each iteration is like one more hop. Pick a loop count: with too few, the readout is an intermediate answer; with enough, it settles at a fixed point.</p></li>
+<li data-t="Adaptive depth"><p>Tokens differ in difficulty. The Universal Transformer halts per position with ACT, MoR uses a router to assign loop counts per token, and Ouro learns an exit gate.</p></li>
+<li data-t="Training"><p>Random loop counts let the model adapt to many depths; truncated backprop keeps memory from growing with the loop count.</p></li>
+</ol>
+<figcaption><b>Figure 24.1</b> Looped Transformers. The multi-hop lookup in step 4 is a real attention computation (one-hot entity vectors, hand-set keys and values); per-token loop counts in step 5 and training settings in step 6 are illustrative; Huginn's numbers come from its paper.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Prelude → recurrent block × r → coda, with truncated backprop</summary>
+<div class="in">
+<p>Following Huginn's structure. prelude, recur and coda are each a few ordinary Transformer layers; adapter maps [s ; e] from 2d back to d.</p>
+<pre tabindex="0"><code>def forward(x, r, k=8):
+    e = prelude(embed(x))                       <span class="c"># [B, T, d]</span>
+    s = torch.randn_like(e) * sigma             <span class="c"># initial state: random noise</span>
+    with torch.no_grad():                       <span class="c"># first r - k iterations: no backprop, no stored activations</span>
+        for _ in range(max(r - k, 0)):
+            s = recur(adapter(torch.cat([s, e], -1)))
+    for _ in range(min(r, k)):                  <span class="c"># only the last k iterations are backpropagated</span>
+        s = recur(adapter(torch.cat([s, e], -1)))
+    return head(coda(s))
+
+r = sample_recurrence(mean=32)                  <span class="c"># drawn at random per batch</span>
+loss = cross_entropy(forward(x, r), y)</code></pre>
+<p class="check"><b>Check</b>Huginn has a 2-layer prelude, a 4-layer recurrent block and a 2-layer coda. Training averages 32 iterations, equivalent to 2 + 4 × 32 + 2 = 132 layers unrolled, with only 3.5B parameters. Raising r at inference increases compute but not parameters.</p>
+</div>
+</details>
+
+<p>Looped models have an easily overlooked KV-cache cost: every iteration acts as a new layer and stores its own K and V. With 32 iterations, the cache is roughly 32 times that of an ordinary model with the same parameters. MoR caches only for tokens still computing (step 5 in the figure), or lets later iterations reuse the first iteration's K and V; Huginn's authors report that sharing a few cache slots across iterations at inference costs little.</p>
+
+<table class="t">
+<tr><th>Work</th><th>Sharing</th><th>How depth is set</th><th>Scale and findings</th></tr>
+<tr><td>Universal Transformer (2018)</td><td>One block looped</td><td>ACT: each position decides when to halt</td><td>Clearly beats ordinary Transformers on algorithmic tasks; the foundational work</td></tr>
+<tr><td>ALBERT (2019)</td><td>12 layers share one set of parameters</td><td>Fixed</td><td>With factorized embeddings, parameters drop from BERT-base's 108M to 12M at the same compute; the goal is only fewer parameters</td></tr>
+<tr><td>Relaxed Recursive Transformers (2024)</td><td>Shared block initialized from a trained model, with per-layer LoRA to “relax” sharing</td><td>Fixed, early exit possible</td><td>Turns Gemma 2B into a ~1B looped model that beats ordinary models of the same size and approaches the original</td></tr>
+<tr><td>Huginn (2025)</td><td>Prelude + recurrent block + coda, input injection</td><td>Random in training, any value at inference</td><td>3.5B, 800B tokens; authors report reasoning scores keep improving with more iterations, up to compute equivalent to a 50B model</td></tr>
+<tr><td>MoR (2025)</td><td>Shared block</td><td>Router assigns loop counts per token</td><td>135M–1.7B; lower perplexity and higher throughput at equal training compute</td></tr>
+<tr><td>Ouro (2025)</td><td>Whole layer stack looped 4 times</td><td>Learned exit gate (entropy-regularized)</td><td>1.4B and 2.6B, 7.7T tokens; authors report parity with 4B and 8B ordinary models respectively</td></tr>
+</table>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>What does a looped model save, and what not?</dt><dd>It saves parameters: weights in memory, storage and distribution scale with the number of distinct layers. It does not save compute: unrolled, every iteration is a full layer, so FLOPs scale with unrolled depth; the KV cache grows with unrolled depth, and latency rises linearly with the loop count. So it suits settings where parameters (memory, bandwidth) are scarce and compute is spare, such as on-device.</dd>
+<dt>Looping and chain of thought (CoT) both “compute a few more steps”. How do they differ?</dt><dd>CoT writes intermediate steps as tokens, each step passing through the whole model; it is readable and trainable with RL, but slow to generate and consumes context. Looping iterates in latent space, producing no tokens and using no context, but the intermediate process is hard to interpret. Ouro's authors argue that looped reasoning traces are more consistent with final answers; an independent analysis (Lu et al., 2025) found Huginn gains little on GSM8K from extra iterations, far less than explicit CoT. The two can be combined.</dd>
+<dt>Why does looping help reasoning but not store more knowledge?</dt><dd>In Ouro's experiments, each parameter stores about 2 bits of knowledge with or without looping: knowledge capacity is set by parameter count. But multi-hop composition (look up A, then use A to look up B) needs depth, and looping supplies depth, so the ability to use knowledge improves. The multi-hop lookup in the figure is exactly this intuition: the table (parameters) is unchanged, and each extra round takes one more hop.</dd>
+<dt>Why randomize the loop count during training?</dt><dd>A model trained with a fixed r works well only at that r; running extra iterations at inference makes it drift. Random r, together with input injection and noise initialization, teaches the model a convergent iterative map, so at inference it can add iterations for harder problems or stop early via the exit gate.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c25" data-toc="25|Long context: RoPE extrapolation" data-tag="必会">
+<header><div class="chno">Chapter 25 <span class="badge must">Core</span></div>
+<h3 class="title">Trained on 32K. How do we read 128K?</h3></header>
+<p class="lead">RoPE encodes position with rotations at different frequencies (Chapter 2). Applied directly to text longer than in training, some rotation planes reach angles never seen during training. All extrapolation methods essentially rescale these frequencies; they differ in which planes are scaled and by how much. The figure uses this model's real 64 rotation frequencies, assuming a training length of 32K and a target of 128K (s = 4).</p>
+
+<figure class="anim" data-fig="ropeScale"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Wavelength"><p>The 64 rotation planes have wavelengths from a few tokens to hundreds of millions. Planes whose wavelength exceeds the training length never completed a full turn in training.</p></li>
+<li data-t="Out of range"><p>Pushed to 128K, slow planes reach angles never seen in training, while fast planes are fine.</p></li>
+<li data-t="PI"><p>Position interpolation: divide every frequency by s. Nothing goes out of range, but fast planes are compressed too, lowering local resolution.</p></li>
+<li data-t="NTK"><p>Enlarge the base: fast planes barely change, slow planes shrink to about 1/s. Extrapolates somewhat even without fine-tuning.</p></li>
+<li data-t="YaRN"><p>Treat planes piecewise by how many turns they complete within the training length, and add an attention temperature. The default in today's mainstream models.</p></li>
+</ol>
+<figcaption><b>Figure 25.1</b> Comparing RoPE extrapolation methods. Frequencies are this model's inv_freq (base ≈ 5 × 10<sup>6</sup>); the 32K training length is a demonstration assumption, as Qwen3-VL natively supports 256K.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Compare rotation angles before and after position interpolation</summary>
+<div class="in">
+<p>Training length 32K, target length 128K. Only the full-frequency position interpolation (PI) of the figure is implemented.</p>
+<pre tabindex="0"><code>train_len, target_len = 32768, 131072
+scale = target_len / train_len
+i = arange(64)
+freq = base ** (-2 * i / 128)
+old_angle = pos * freq
+new_angle = pos * (freq / scale)
+turns = new_angle / (2 * pi)</code></pre>
+<p class="check"><b>Check</b>The new angle at position 400 equals the original angle at position 100. The cost is that the angle difference between neighboring positions also shrinks to a quarter.</p>
+</div>
+</details>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Why is the base so large in today's models (around 10<sup>6</sup>)?</dt><dd>A larger base means lower frequencies and longer wavelengths, so within the same training length more planes complete or nearly complete a full turn, and fewer go out of range when extrapolating. Qwen3 uses 10<sup>6</sup>, Qwen3-VL 5 × 10<sup>6</sup>. The cost is coarser positional resolution in the low-frequency planes.</dd>
+<dt>Does changing the positional encoding alone make long context truly usable?</dt><dd>No. Extrapolation only prevents collapse; actually using distant information also needs continued training on long text (usually in stages from 4K to 32K and 128K) plus evaluations such as needle-in-a-haystack. Training on long text further requires FlashAttention, sequence parallelism and a leaner KV cache.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c26" data-toc="26|Speculative decoding and MTP" data-tag="必会">
+<header><div class="chno">Chapter 26 <span class="badge must">Core</span></div>
+<h3 class="title">One forward pass yields one token. Can it yield several?</h3></header>
+<p class="lead">During decoding most of the GPU's compute sits idle: each step computes one token, the time goes to reading weights, and computing 1 position is almost as slow as computing 5. Speculative decoding lets a cheap draft guess a few tokens, then the large model verifies them all in one forward pass. With an accept–reject rule, the output distribution is exactly the same as the large model generating one token at a time. The target distribution below is this model's real output when continuing 「一只小猫的叫声是“」.</p>
+
+<figure class="anim" data-fig="specDec"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Plain decoding"><p>One full forward pass per token, each reading all the weights.</p></li>
+<li data-t="Draft"><p>A small draft model guesses 4 tokens autoregressively, recording its distribution q at each step.</p></li>
+<li data-t="Parallel verify"><p>The target model takes the context plus the 4 draft tokens in one pass and gets the true distribution p at each position.</p></li>
+<li data-t="Accept & reject"><p>Accept each in turn with probability min(1, p/q); at the first rejection, resample from max(0, p − q) and discard the remaining drafts. Here 1 forward pass yields 3 tokens.</p></li>
+<li data-t="Expected speedup"><p>Each target forward pass yields (1 − α<sup>k+1</sup>)/(1 − α) tokens on average. Click the buttons to change the acceptance rate and draft length.</p></li>
+<li data-t="MTP"><p>DeepSeek-V3 predicts one extra token during training and uses that module as the draft at inference, with no separate model.</p></li>
+</ol>
+<figcaption><b>Figure 26.1</b> Speculative decoding. The target distribution is this model's real output (top 5 candidates plus “other”); the draft distribution and random numbers u are illustrative.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Accept and resample in one round of speculative decoding</summary>
+<div class="in">
+<p>draft is sampled from q[i] in turn. One verification pass of the target gives aligned p[0] to p[k]; the last is used for the extra sample after full acceptance.</p>
+<pre tabindex="0"><code>def verify(draft, p, q):
+    emitted = []
+    for i, token in enumerate(draft):
+        accept = min(1.0, p[i][token] / q[i][token])
+        if uniform(0, 1) &gt;= accept:
+            residual = maximum(p[i] - q[i], 0)
+            new = categorical(residual / residual.sum())
+            return emitted + [new]
+        emitted.append(token)
+        if token == EOS:
+            return emitted
+    return emitted + [categorical(p[len(draft)])]</code></pre>
+<p class="check"><b>Check</b>Verification stops at the first rejection, and the cache keeps only the accepted prefix. If the two distributions are identical, every draft passes; at EOS, no extra sample is drawn.</p>
+</div>
+</details>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Is accept–reject needed with greedy decoding?</dt><dd>No probabilistic rule is needed: accept the draft token if it equals the target model's argmax at that position; otherwise replace it with the argmax and discard the later drafts. Only sampling needs min(1, p/q) and the residual distribution, to keep the output distribution unchanged.</dd>
+<dt>Does speculative decoding still help with large batches?</dt><dd>Less so. With large batches the GPU is already filled by many requests' compute and is no longer memory-bound, so the extra verified positions are no longer “free”. Speculative decoding suits low-latency, small-batch settings best.</dd>
+<dt>Is MTP only for faster inference?</dt><dd>DeepSeek-V3 uses it first as a training objective: predicting one more step per position gives denser training signal and forces hidden states to plan ahead. Faster inference is a side benefit; the MTP module can simply be dropped when unused.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c27" data-toc="27|Serving: paging, batching and quantization" data-tag="必会">
+<header><div class="chno">Chapter 27 <span class="badge must">Core</span></div>
+<h3 class="title">How can one GPU serve more people at once?</h3></header>
+<p class="lead">Beyond the speed of a single request, a serving system cares about throughput: how many requests one GPU can run at once. The usual limits are KV-cache memory and the idle waiting caused by requests of different lengths. PagedAttention fixes memory fragmentation, continuous batching fixes the waiting, and quantization shrinks both weights and cache.</p>
+
+<figure class="anim" data-fig="paged"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Preallocate"><p>Reserve contiguous space for each request at the maximum length: most of it is wasted, and concurrency is limited.</p></li>
+<li data-t="Paging"><p>The KV cache is allocated in blocks of 16 tokens, and a block table maps logical blocks to physical blocks; the only waste left is half a block at the end of each request.</p></li>
+<li data-t="Prefix sharing"><p>Several answers to the same prompt share the prompt's physical blocks and copy only where they diverge. GRPO sampling and multi-turn chat both benefit.</p></li>
+<li data-t="Continuous batching"><p>At every decoding step finished requests can leave and new ones join, instead of waiting for the longest request in the batch.</p></li>
+</ol>
+<figcaption><b>Figure 27.1</b> PagedAttention and continuous batching. Request lengths and physical block positions are examples.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Locate the physical cache block from a logical position</summary>
+<div class="in">
+<p>Each request has its own block table with block size 16. Appending sequentially here, with no prefix sharing yet.</p>
+<pre tabindex="0"><code>table = []
+for pos, kv in enumerate(stream):
+    logical, offset = divmod(pos, 16)
+    if logical == len(table):
+        table.append(pool.allocate())
+    physical = table[logical]
+    cache[physical, offset] = kv
+
+for physical in table:
+    pool.release(physical)</code></pre>
+<p class="check"><b>Check</b>Position 15 goes in the last slot of the first block; position 16 moves to slot 0 of the next block. The two blocks' physical indices can be far apart.</p>
+</div>
+</details>
+
+<figure class="anim" data-fig="quant"><div class="stage"></div>
+<ol class="cap">
+<li data-t="INT8"><p>Symmetric quantization: the maximum absolute value sets one scale, and each number is stored as an 8-bit integer. The error is small.</p></li>
+<li data-t="INT4 per tensor"><p>Only 16 levels. A few outliers stretch the scale, so most small values quantize to 0 or ±1.</p></li>
+<li data-t="INT4 per group"><p>One scale per 32 numbers: an outlier affects only its own group, and the error drops sharply.</p></li>
+<li data-t="Summary"><p>Weights drop from 4.3 GB to about 1.2 GB; FP8 halves the KV cache. How the mainstream methods each handle outliers.</p></li>
+</ol>
+<figcaption><b>Figure 27.2</b> Quantization error. The quantized data is the real k vector (128 dims) of 「猫」 (cat) at layer 20; error bars and the numbers in the text are computed live in the browser.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>One round of symmetric INT8 quantization and dequantization</summary>
+<div class="in">
+<p>One scale shared by a group of values. The symmetric range is −127 to 127; error is computed in floating point.</p>
+<pre tabindex="0"><code>peak = abs(x).max()
+scale = peak / 127 if peak &gt; 0 else 1.0
+q = clip(round(x / scale), -127, 127).astype(int8)
+restored = q.astype(float32) * scale
+error = abs(restored - x).max()</code></pre>
+<p class="check"><b>Check</b>Without clipping, rounding error usually stays within half a quantization step. Scale one element up tenfold and watch how the resolution of the other small values changes.</p>
+</div>
+</details>
+
+<table class="t">
+<tr><th>Technique</th><th>What it saves</th><th>Examples</th></tr>
+<tr><td>GQA / MLA</td><td>KV cache per token</td><td>Qwen, LLaMA / DeepSeek (Chapter 21)</td></tr>
+<tr><td>FlashAttention</td><td>Attention memory traffic</td><td>Nearly all training and inference frameworks (Chapter 22)</td></tr>
+<tr><td>PagedAttention, prefix caching</td><td>KV memory fragmentation, recomputation</td><td>vLLM, SGLang</td></tr>
+<tr><td>Continuous batching</td><td>Idle waiting between requests</td><td>vLLM, SGLang, TensorRT-LLM</td></tr>
+<tr><td>Speculative decoding, MTP</td><td>Decoding steps</td><td>EAGLE, Medusa, DeepSeek-V3 (Chapter 26)</td></tr>
+<tr><td>Quantization</td><td>Bytes of weights and cache</td><td>GPTQ, AWQ, SmoothQuant, FP8</td></tr>
+<tr><td>Prefill–decode disaggregation</td><td>Interference between the two phases</td><td>Put compute-bound prefill and memory-bound decode on different GPUs</td></tr>
+</table>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>Why treat prefill and decode differently?</dt><dd>Prefill processes the whole prompt at once with large matrix multiplications and is compute-bound; decode emits one token per step and is memory-bound. In the same batch they slow each other down: a long prompt's prefill makes in-progress decodes stutter. Common fixes are chunked prefill, or putting the two phases on different machines (PD disaggregation).</dd>
+<dt>How does KV-cache quantization differ from weight quantization?</dt><dd>Weights are static and can be quantized offline at leisure, with calibration data compensating the error (GPTQ, AWQ); the KV cache is produced at runtime and can only be quantized online, usually with per-token or per-head scales in FP8 or INT8. K has more pronounced outlier channels, so some methods quantize K per channel and V per token.</dd>
+</dl></div></details>
+</section>

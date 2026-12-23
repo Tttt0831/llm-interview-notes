@@ -1,0 +1,626 @@
+{
+ "f1926e9b": {
+  "zh": "文本",
+  "en": "Text"
+ },
+ "b135f01c": {
+  "zh": "一只小猫的叫声是“",
+  "en": "一只小猫的叫声是“"
+ },
+ "3d333794": {
+  "zh": "分词器",
+  "en": "Tokenizer"
+ },
+ "d0b51a3d": {
+  "zh": "BPE · 词表 151,936",
+  "en": "BPE · vocab 151,936"
+ },
+ "5c7ce4b0": {
+  "zh": "7 个 token",
+  "en": "7 tokens"
+ },
+ "7f5160e9": {
+  "zh": "查词表",
+  "en": "Vocab lookup"
+ },
+ "b6900838": {
+  "zh": "字符串 → 编号",
+  "en": "string → id"
+ },
+ "a2ab30f8": {
+  "zh": "分词器不是神经网络，是训练前用 BPE 从语料里统计出的一张合并表（图 1.2）。模型从这里开始只认编号。",
+  "en": "The tokenizer is not a neural network: it is a merge table counted from a corpus with BPE before training (Figure 1.2). From here on the model sees only ids. The text reads “A little cat's sound is “”."
+ },
+ "d795a0ca": {
+  "zh": "编号 ids",
+  "en": "ids"
+ },
+ "777dc46e": {
+  "zh": "查表 E",
+  "en": "Lookup E"
+ },
+ "6cc5749d": {
+  "zh": "[151,936, 2048] · 可训练",
+  "en": "[151,936, 2048] · trainable"
+ },
+ "dc1d2f2d": {
+  "zh": "词向量 x",
+  "en": "Embeddings x"
+ },
+ "e1b7989e": {
+  "zh": "每个编号取出嵌入表的一行。贴图是本书模型对这句话真实取出的 7 行（每行等距取 96 维显示）。",
+  "en": "Each id fetches one row of the embedding table. The texture shows the 7 real rows this book's model fetches for the sentence (96 evenly spaced dims per row)."
+ },
+ "9610e4cd": {
+  "zh": "x<sub>i</sub> = E[id<sub>i</sub>]　⇔　x = onehot(ids) · E　（[7, 151,936] × [151,936, 2048] = [7, 2048]）",
+  "en": "x<sub>i</sub> = E[id<sub>i</sub>]　⇔　x = onehot(ids) · E　([7, 151,936] × [151,936, 2048] = [7, 2048])"
+ },
+ "f1594fce": {
+  "zh": "查表就是 one-hot 向量乘矩阵，只是不必真的做乘法。E 和其他权重一起训练，本模型有 151,936 × 2048 ≈ 3.1 亿个参数，还和输出头共用同一个矩阵（A8）。训练前它是随机数；训练后，意思相近的词会落在相近的方向上，下面几步看这个性质。",
+  "en": "A lookup is a one-hot vector times a matrix, without actually doing the multiplication. E is trained along with all other weights; here it holds 151,936 × 2048 ≈ 311M parameters and is shared with the output head (A8). Before training it is random; after training, words with similar meanings point in similar directions. The next steps look at this property."
+ },
+ "c5332763": {
+  "zh": "和谁最像（余弦相似度）",
+  "en": "Nearest words (cosine)"
+ },
+ "a26f14b7": {
+  "zh": "余弦 = 两个单位向量的点积，越接近 1 方向越一致。「猫」最近的是「喵」「小猫」，其次是「狗」：同一类事物聚在一起。这些是 bge-small-zh 对单个词编码后的真实向量（本书的 Qwen 模型没有保存完整词表），性质相同。",
+  "en": "Cosine = dot product of two unit vectors; the closer to 1, the more aligned. The nearest to 「猫」 (cat) are 「喵」 (meow) and 「小猫」 (kitten), then 「狗」 (dog): things of one kind cluster together. These are real vectors from bge-small-zh encoding each word on its own (the full embedding table of this book's Qwen model was not saved); the property is the same."
+ },
+ "fe767bee": {
+  "zh": "${cpW(t.res[0][0])}　${hit ? '✓' : '✗（期望「' + cpW(t.t) + '」）'}",
+  "en": "${cpW(t.res[0][0])}　${hit ? '✓' : '✗ (expected 「' + cpW(t.t) + '」)'}"
+ },
+ "4875cc0d": {
+  "zh": "选一组类比",
+  "en": "Analogy"
+ },
+ "670d3cb3": {
+  "zh": "把 a − b + c 归一化，在全部 ${Wd.list.length} 个词里找余弦最大的（排除 a、b、c 本身）。「国王 − 男人 + 女人」第一名正是「女王」。这说明「男 → 女」在向量空间里近似是一个固定的方向，可以加到别的词上。但它只是大致成立：这里 14 组只有 ${hit} 组命中第一名，「王子 − 男孩 + 女孩」得到的是「女王」而不是「公主」。经典的类比结果来自 word2vec（2013）这类静态词向量。",
+  "en": "Normalize a − b + c and find the word with the highest cosine among all ${Wd.list.length} words (excluding a, b, c). For 「国王 − 男人 + 女人」 (king − man + woman) the top hit is exactly 「女王」 (queen). So “male → female” is roughly a fixed direction in the vector space that can be added to other words. But it holds only roughly: just ${hit} of these 14 analogies hit the top spot, and 「王子 − 男孩 + 女孩」 (prince − boy + girl) gives 「女王」 (queen), not 「公主」 (princess). The classic analogy results come from static word vectors such as word2vec (2013)."
+ },
+ "07619aeb": {
+  "zh": "把 8 对「男—女」词的 512 维向量用主成分分析投到二维（真实计算）。箭头从男性词指向对应的女性词，大多朝同一个方向（向左）、长度相近：这就是上一步类比能成立的原因。「a − b + c」等于把 c 沿着「b → a」的那条箭头平移。",
+  "en": "The 512-dim vectors of 8 male–female word pairs, projected to 2-D with PCA (real computation). Each arrow goes from the male word to its female counterpart; most point the same way (left) with similar length. That is why the analogies in the previous step work: 「a − b + c」 moves c along the arrow from b to a."
+ },
+ "ae5aee75": {
+  "zh": "任意两个词的平均余弦 = ${fmt(Wd.mean_cos, 3)}（如果方向均匀分布应接近 0）；「医生」最近的是「${Wd.neigh['医生'][0][0]}」（${fmt(Wd.neigh['医生'][0][1], 3)}）",
+  "en": "Mean cosine between any two words = ${fmt(Wd.mean_cos, 3)} (near 0 if directions were uniform); nearest to 「医生」 (doctor) is 「${Wd.neigh['医生'][0][0]}」 (${cpGL[Wd.neigh['医生'][0][0]]}, ${fmt(Wd.neigh['医生'][0][1], 3)})"
+ },
+ "f7553825": {
+  "zh": "两个容易被忽略的性质。① 各向异性：训练后的词向量并不均匀铺满空间，而是挤在一个锥里，所以任意两个词的余弦都偏高，直接拿原始余弦做相似度要小心（常用的修正是减均值或标准化）。② 表面形式的偏差：「医生」和「先生」共享「生」字，就被判得很像。子词模型里，拼写、字形相同的 token 会互相靠近，而且出现次数少的 token 训练得不充分，向量质量差。",
+  "en": "Two easily overlooked properties. ① Anisotropy: trained word vectors do not fill the space evenly but crowd into a cone, so any two words have a fairly high cosine; be careful using raw cosine as similarity (common fixes: subtract the mean or standardize). ② Surface-form bias: 「医生」 (doctor) and 「先生」 (mister) share the character 「生」, so they are judged very similar. In subword models, tokens with the same spelling or glyphs drift together, and rare tokens are under-trained with poor vectors."
+ },
+ "4466264d": {
+  "zh": "q（位置 m）",
+  "en": "q (pos m)"
+ },
+ "29769d88": {
+  "zh": "k（位置 n）",
+  "en": "k (pos n)"
+ },
+ "680355fa": {
+  "zh": "第 i 对转 pos · θ<sub>i</sub> 弧度",
+  "en": "pair i turns pos · θ<sub>i</sub> rad"
+ },
+ "9f6e5a2a": {
+  "zh": "点积",
+  "en": "Dot product"
+ },
+ "eaf71f65": {
+  "zh": "每两维 (a, b) 组成一个平面：a′ = a cos φ − b sin φ，b′ = a sin φ + b cos φ，φ = pos · θ<sub>i</sub>，θ<sub>i</sub> = base<sup>−2i/128</sup>",
+  "en": "Each two dims (a, b) form a plane: a′ = a cos φ − b sin φ, b′ = a sin φ + b cos φ, φ = pos · θ<sub>i</sub>, θ<sub>i</sub> = base<sup>−2i/128</sup>"
+ },
+ "b8634ca9": {
+  "zh": "位置不是加到向量上，而是把 q、k 按位置旋转；v 不旋转。本模型 base ≈ 5 × 10<sup>6</sup>，64 个平面的频率从 1 到 ${inv[P - 1].toExponential(1)}（真实频率表）。旋转不改变向量长度，只改变方向。",
+  "en": "Position is not added to the vector; q and k are rotated by position, v is not. This model uses base ≈ 5 × 10<sup>6</sup>; the 64 planes have frequencies from 1 to ${inv[P - 1].toExponential(1)} (real frequency table). Rotation changes direction, not length."
+ },
+ "9ba18438": {
+  "zh": "分数 q·k / √128",
+  "en": "score q·k / √128"
+ },
+ "f1e43b36": {
+  "zh": "同一对随机的 q、k（128 维），放在不同位置上。前三行相对距离都是 −3，分数完全相同（浮点误差内）；距离变了分数才变。这就是「RoPE 只编码相对位置」：两次旋转相乘后只剩 R<sub>n−m</sub>。所以训练时见过的「隔 3 个 token」在任何地方都通用。",
+  "en": "The same random q, k (128 dims) placed at different positions. The first three rows all have relative distance −3 and identical scores (to float precision); the score changes only when the distance does. This is “RoPE encodes only relative position”: the two rotations combine into R<sub>n−m</sub>. So “3 tokens apart” learned in training applies anywhere."
+ },
+ "6906a74e": {
+  "zh": "相对距离（token）",
+  "en": "Relative distance (tokens)"
+ },
+ "507fb7d8": {
+  "zh": "同向 q、k 的点积（归一化）",
+  "en": "Dot of aligned q, k (normalized)"
+ },
+ "69ab4664": {
+  "zh": "本模型 5×10⁶",
+  "en": "Qwen 5×10⁶"
+ },
+ "56c5ce59": {
+  "zh": "远程衰减：取 q = k（方向完全一致），距离越远，各平面转过的角度越不一致，点积平均下来越小。于是同样的内容，离得近的 token 天然拿到更高的分数。base 越大，频率越低，衰减越慢，能照顾更长的上下文（第 25 章的外推就是在调这些频率）。",
+  "en": "Long-range decay: take q = k (perfectly aligned). The farther apart, the less the planes' rotation angles agree, so the averaged dot product shrinks. Identical content thus scores higher when it is nearby. A larger base means lower frequencies and slower decay, which suits longer contexts (the extrapolation methods of Chapter 25 tune exactly these frequencies)."
+ },
+ "e51d9bd8": {
+  "zh": "x「猫」（真实）",
+  "en": "x「猫」cat (real)"
+ },
+ "56164a3d": {
+  "zh": "输出（γ = 1）",
+  "en": "Output (γ = 1)"
+ },
+ "9fd4e6c9": {
+  "zh": "RMSNorm(x) = x / √(mean(x²) + ε) ⊙ γ　　LayerNorm(x) = (x − mean(x)) / √(var(x) + ε) ⊙ γ + β",
+  "en": "RMSNorm(x) = x / √(mean(x²) + ε) ⊙ γ　　LayerNorm(x) = (x − mean(x)) / √(var(x) + ε) ⊙ γ + β"
+ },
+ "1ebad6df": {
+  "zh": "本模型每层用两次 RMSNorm（注意力前、MLP 前），QK-Norm 在每个头的 q、k 上再做一次。这个「猫」的词向量 rms = ${fmt(rms(x), 4)}，归一化后 rms = 1：只调整长度，不改变方向。γ 是每一维一个可学习的缩放。",
+  "en": "Each layer here applies RMSNorm twice (before attention and before the MLP), and QK-Norm applies it once more to each head's q and k. This 「猫」 (cat) vector has rms = ${fmt(rms(x), 4)}; after normalization rms = 1: only the length changes, not the direction. γ is a learnable per-dim scale."
+ },
+ "c3b5422a": {
+  "zh": "RMSNorm(x) 前 5 维：${f5(RN(x))}",
+  "en": "RMSNorm(x), first 5 dims: ${f5(RN(x))}"
+ },
+ "82220c3c": {
+  "zh": "RMSNorm(10x)：　　${f5(RN(x.map(a => 10 * a)))}　→ 不变",
+  "en": "RMSNorm(10x):　　${f5(RN(x.map(a => 10 * a)))}　→ unchanged"
+ },
+ "e46e7813": {
+  "zh": "RMSNorm(x + 0.05)：${f5(RN(x.map(a => a + .05)))}　→ 变了",
+  "en": "RMSNorm(x + 0.05): ${f5(RN(x.map(a => a + .05)))}　→ changed"
+ },
+ "82026694": {
+  "zh": "LayerNorm(x + 0.05) 与 LayerNorm(x)：${f5(LN(x.map(a => a + .05)))} ／ ${f5(LN(x))}　→ 不变",
+  "en": "LayerNorm(x + 0.05) vs LayerNorm(x): ${f5(LN(x.map(a => a + .05)))} / ${f5(LN(x))}　→ unchanged"
+ },
+ "957bd34f": {
+  "zh": "尺度不变：输入整体放大缩小，RMSNorm 的输出不变，所以残差流的数值随层数变大时，每个子层看到的输入尺度仍然稳定。LayerNorm 还额外对整体平移不变（先减了均值）。RMSNorm 少减一次均值，计算更省，实践中效果相当，现在的大模型基本都用它。",
+  "en": "Scale invariance: scaling the input up or down leaves the RMSNorm output unchanged, so as the residual stream grows with depth, each sublayer still sees inputs at a stable scale. LayerNorm is also invariant to a uniform shift (it subtracts the mean first). RMSNorm skips the mean, which is cheaper and works about as well in practice; nearly all current LLMs use it."
+ },
+ "600d48e9": {
+  "zh": "输入 x",
+  "en": "Input x"
+ },
+ "711363c4": {
+  "zh": "查询",
+  "en": "query"
+ },
+ "5a8c893c": {
+  "zh": "键",
+  "en": "key"
+ },
+ "321b9558": {
+  "zh": "值",
+  "en": "value"
+ },
+ "05e2ceb8": {
+  "zh": "q k<sup>T</sup> / √128 + 掩码",
+  "en": "q k<sup>T</sup> / √128 + mask"
+ },
+ "da335e20": {
+  "zh": "分数",
+  "en": "Scores"
+ },
+ "37104004": {
+  "zh": "权重 A",
+  "en": "Weights A"
+ },
+ "151bc5b8": {
+  "zh": "加权求和",
+  "en": "weighted sum"
+ },
+ "99d7cf45": {
+  "zh": "输出 z",
+  "en": "Output z"
+ },
+ "d5040e0a": {
+  "zh": "每行和为 1",
+  "en": "rows sum to 1"
+ },
+ "ef5c6775": {
+  "zh": "Attention(Q, K, V) = softmax(Q K<sup>T</sup> / √d + M) V　　M：因果掩码，未来位置为 −∞",
+  "en": "Attention(Q, K, V) = softmax(Q K<sup>T</sup> / √d + M) V　　M: causal mask, −∞ at future positions"
+ },
+ "fd3e03a7": {
+  "zh": "q 表示「我在找什么」，k 表示「我能被怎样找到」，v 表示「被找到后交出什么」。每个位置对所有允许看的位置打分、归一化、加权求和。图 1.1 把一个头完整算过一遍，图 2.1 是一整层。",
+  "en": "q says “what I am looking for”, k says “how I can be found”, v says “what I hand over once found”. Each position scores every position it may see, normalizes, and takes a weighted sum. Figure 1.1 computes one head in full; Figure 2.1 shows a whole layer."
+ },
+ "ba0a4149": {
+  "zh": "第 20 层第 13 号头的完整权重矩阵（真实）。行是查询，列是被看的位置。右上角是掩码挡住的「未来」：生成第 i 个 token 时还不知道后面是什么，训练时也不能偷看。每行和为 1；很多行把大量权重放在第一个 token 上，这是注意力汇（图 2.4）。最后一行「“」把 0.90 给了「猫」。",
+  "en": "Full weight matrix of layer 20, head 13 (real). Rows are queries, columns are attended positions. The upper right is the “future” blocked by the mask: when generating token i the model does not yet know what follows, and training must not peek either. Each row sums to 1; many rows put much of their weight on the first token, the attention sink (Figure 2.4). The last row, 「“」, gives 0.90 to 「猫」 (cat)."
+ },
+ "0e0ccea3": {
+  "zh": "不除：分数的标准差 ${fmt(sd, 1)}",
+  "en": "No scaling: score std ${fmt(sd, 1)}"
+ },
+ "0284b762": {
+  "zh": "除以 √128：标准差 ${fmt(sd / Math.sqrt(D), 2)}",
+  "en": "Divide by √128: std ${fmt(sd / Math.sqrt(D), 2)}"
+ },
+ "e34c9c00": {
+  "zh": "q、k 的每一维是均值 0、方差 1 的随机数时，点积是 128 个乘积的和，方差 = 128，标准差 ≈ 11.3。这么大的分数进 softmax，几乎全部权重都给了最大的那个（左），梯度接近 0，难以训练。除以 √d 把方差拉回 1（右），softmax 保持在有梯度的区域。",
+  "en": "If every dim of q and k is random with mean 0 and variance 1, the dot product is a sum of 128 products with variance 128 and std ≈ 11.3. Scores this large make softmax put nearly all weight on the largest one (left); gradients approach 0 and training stalls. Dividing by √d brings the variance back to 1 (right), keeping softmax in the region with useful gradients."
+ },
+ "a98e0457": {
+  "zh": "输入 a, b, c",
+  "en": "Input a, b, c"
+ },
+ "4ede4fa0": {
+  "zh": "换成 c, a, b",
+  "en": "Reordered c, a, b"
+ },
+ "9073e2ba": {
+  "zh": "不加位置编码、不加掩码时，把输入的顺序打乱，输出只是跟着按同样的方式打乱，每个 token 得到的结果完全一样（置换等变）。也就是说，注意力本身分不清「猫追狗」和「狗追猫」，所以必须加位置编码（A3）。这里 q = k = v = x，便于手算。",
+  "en": "Without positional encoding or mask, shuffling the input just shuffles the output the same way; each token gets exactly the same result (permutation equivariance). So attention alone cannot tell “cat chases dog” from “dog chases cat”, which is why positional encoding is needed (A3). Here q = k = v = x for easy hand calculation."
+ },
+ "5cf6d13d": {
+  "zh": "W<sub>gate</sub>、W<sub>up</sub>",
+  "en": "W<sub>gate</sub>, W<sub>up</sub>"
+ },
+ "b60a3c7f": {
+  "zh": "2048 → 6144（各一个）",
+  "en": "2048 → 6144 (one each)"
+ },
+ "d8535650": {
+  "zh": "逐元素",
+  "en": "elementwise"
+ },
+ "f3b9bec0": {
+  "zh": "FFN(x) = W<sub>down</sub> · ( SiLU(W<sub>gate</sub> x) ⊙ W<sub>up</sub> x )　　SiLU(z) = z · σ(z)",
+  "en": "FFN(x) = W<sub>down</sub> · ( SiLU(W<sub>gate</sub> x) ⊙ W<sub>up</sub> x )　　SiLU(z) = z · σ(z)"
+ },
+ "8d95f460": {
+  "zh": "注意力在 token 之间搬运信息，前馈层在每个 token 内部加工，各个位置互不相干（可以并行、也可以对单个 token 单独算）。升到 3 倍宽再降回来；一路当「门」决定放多少，另一路是内容。",
+  "en": "Attention moves information between tokens; the feed-forward layer processes each token on its own, with positions independent of one another (they can run in parallel, or for a single token alone). It widens 3× and projects back; one branch acts as a “gate” deciding how much passes, the other carries content."
+ },
+ "4276eef7": {
+  "zh": "SiLU 处处光滑，负半轴有一个很浅的负区（最小约 −0.28），不会像 ReLU 那样一刀切成 0、让一部分神经元永远没有梯度。门控（GLU）让「放多少」由输入决定，同样的参数量下效果更好，LLaMA、Qwen 等都用 SwiGLU。",
+  "en": "SiLU is smooth everywhere, with a shallow negative dip (minimum ≈ −0.28) instead of ReLU's hard cut to 0, which leaves some neurons with no gradient forever. Gating (GLU) lets the input decide “how much passes” and works better at the same parameter count; LLaMA, Qwen and others use SwiGLU."
+ },
+ "c5725ed9": {
+  "zh": "注意力",
+  "en": "Attn"
+ },
+ "1578816d": {
+  "zh": "本模型每层：注意力 4 个投影约 1260 万参数，前馈层 3 个矩阵约 3780 万，占一层的 3/4。研究发现前馈层像一张「键值表」：W<sub>gate</sub>、W<sub>up</sub> 的每一行检测某种输入模式（键），W<sub>down</sub> 的对应一列把相应的信息写回残差流（值），很多事实性知识存在这里。MoE（第 23 章）就是把这一块换成多个专家。",
+  "en": "Per layer here: the 4 attention projections hold ≈ 12.6M parameters and the 3 FFN matrices ≈ 37.8M, 3/4 of the layer. Research finds the FFN acts like a key-value memory: each row of W<sub>gate</sub>, W<sub>up</sub> detects an input pattern (key), and the matching column of W<sub>down</sub> writes the corresponding information back to the residual stream (value); much factual knowledge is stored here. MoE (Chapter 23) replaces this block with multiple experts."
+ },
+ "c6e8619e": {
+  "zh": "子层 F",
+  "en": "Sublayer F"
+ },
+ "99730d52": {
+  "zh": "RMSNorm → 注意力 / 前馈",
+  "en": "RMSNorm → attn / FFN"
+ },
+ "d64feea7": {
+  "zh": "恒等路径：原样相加",
+  "en": "Identity path: added as is"
+ },
+ "de68424d": {
+  "zh": "h′ = h + F(RMSNorm(h))　（Pre-Norm：先归一化再进子层，结果加回原来的 h）",
+  "en": "h′ = h + F(RMSNorm(h))　(Pre-Norm: normalize before the sublayer, add the result back to the original h)"
+ },
+ "3d7121d2": {
+  "zh": "每个子层只负责算一个「增量」，原来的信息一直沿着残差流往上传。一层有两次：注意力一次，前馈一次。28 层叠起来，最后一层看到的是所有子层增量的总和。",
+  "en": "Each sublayer only computes an “increment”, while the original information keeps flowing up the residual stream. Each layer does this twice: once for attention, once for the FFN. Stacked over 28 layers, the last layer sees the sum of all sublayer increments."
+ },
+ "c0480330": {
+  "zh": "往回传了几层",
+  "en": "Layers back-propagated"
+ },
+ "038b4a6f": {
+  "zh": "梯度的相对大小",
+  "en": "Relative gradient size"
+ },
+ "3ab507ef": {
+  "zh": "没有残差",
+  "en": "No residual"
+ },
+ "1733f61d": {
+  "zh": "有残差",
+  "en": "Residual"
+ },
+ "5259d121": {
+  "zh": "∂h′/∂h = I + ∂F/∂h：梯度至少能沿着恒等项 I 原样传回去。没有残差时，梯度要连乘每一层的雅可比，若每层把它缩小到 0.7 倍，28 层后只剩约 10<sup>−4</sup>（示意数值）。所以残差是深层网络能训练的前提；Pre-Norm 让这条恒等路径不被归一化打断，训练更稳定。",
+  "en": "∂h′/∂h = I + ∂F/∂h: the gradient can always flow back unchanged through the identity term I. Without residuals the gradient multiplies every layer's Jacobian; if each layer shrinks it to 0.7×, only about 10<sup>−4</sup> remains after 28 layers (illustrative values). Residuals are what make deep networks trainable; Pre-Norm keeps this identity path free of normalization, which makes training more stable."
+ },
+ "baa151b4": {
+  "zh": "最后一行 h",
+  "en": "Last row h"
+ },
+ "ee9d6959": {
+  "zh": "与嵌入共用 · 2048 → 151,936",
+  "en": "tied to embedding · 2048 → 151,936"
+ },
+ "a55d27f0": {
+  "zh": "前 6 名（真实）",
+  "en": "Top 6 (real)"
+ },
+ "575dec1f": {
+  "zh": "logits = E · RMSNorm(h)　　p = softmax(logits) ，p<sub>i</sub> = e<sup>z<sub>i</sub></sup> / Σ<sub>j</sub> e<sup>z<sub>j</sub></sup>",
+  "en": "logits = E · RMSNorm(h)　　p = softmax(logits), p<sub>i</sub> = e<sup>z<sub>i</sub></sup> / Σ<sub>j</sub> e<sup>z<sub>j</sub></sup>"
+ },
+ "e35f7780": {
+  "zh": "输出头把最后一个位置的 2048 维向量变成词表上 151,936 个分数。本模型的输出头直接复用嵌入矩阵 E（权重共享），省下 3.1 亿个参数，也让「输入时像的词，输出时也像」。",
+  "en": "The output head turns the 2048-dim vector at the last position into 151,936 scores over the vocabulary. Here it reuses the embedding matrix E directly (weight tying), saving 311M parameters and making words that look alike as inputs also look alike as outputs."
+ },
+ "8e9ad06f": {
+  "zh": "温度 T：分数先除以 T 再 softmax。T < 1 拉大差距，更确定（T → 0 就是贪心取最大）；T > 1 拉平，更随机（T → ∞ 接近均匀）。这里用「一只小猫的叫声是“」之后真实的前 40 个 logits 归一化演示。",
+  "en": "Temperature T: divide the scores by T before softmax. T < 1 widens the gaps and is more deterministic (T → 0 is greedy argmax); T > 1 flattens them and is more random (T → ∞ approaches uniform). Shown with the real top-40 logits after 「一只小猫的叫声是“」 (“A little cat's sound is “”), renormalized."
+ },
+ "e94e18d6": {
+  "zh": "softmax(z + c) = softmax(z)：前 40 个分数归一化后「喵」= ${pct(p40, 2)}；每个分数都加 100 后「喵」= ${pct(RL.sm(lg.map(z => z + 100))[0], 2)}",
+  "en": "softmax(z + c) = softmax(z): with the top 40 scores renormalized, 「喵」 = ${pct(p40, 2)}; after adding 100 to every score, 「喵」 = ${pct(RL.sm(lg.map(z => z + 100))[0], 2)}"
+ },
+ "d7878b1c": {
+  "zh": "平移不变带来两个实用结论：① 实现时先减去最大值再取指数，避免溢出，结果不变；② 只有分数之间的差有意义，单看某个 logit 的绝对值说明不了什么。训练用的交叉熵就是 −log p<sub>正确答案</sub>，通常和 softmax 合在一起用 log-sum-exp 稳定地计算。",
+  "en": "Shift invariance has two practical consequences: ① implementations subtract the max before exponentiating to avoid overflow, with the same result; ② only differences between scores matter, and the absolute value of a single logit says nothing. The training cross-entropy is −log p<sub>correct</sub>, usually fused with softmax and computed stably via log-sum-exp."
+ },
+ "2b301e89": {
+  "zh": "切块",
+  "en": "Patchify"
+ },
+ "653d9558": {
+  "zh": "16 × 16 · 复制成 2 帧",
+  "en": "16 × 16 · copied to 2 frames"
+ },
+ "90342ecd": {
+  "zh": "图块",
+  "en": "Patches"
+ },
+ "40e52d90": {
+  "zh": "每块 16·16·3·2 = 1536 个数",
+  "en": "16·16·3·2 = 1536 numbers each"
+ },
+ "c945aee2": {
+  "zh": "+ 位置",
+  "en": "+ position"
+ },
+ "68ec5055": {
+  "zh": "ViT 把图像当成「一串图块」：512 / 16 = 32，32 × 32 = 1024 块；每块展平成 1536 个数（视频要按 2 帧一组，所以图片复制成 2 帧），乘同一个矩阵变成 1024 维。到这里，图像就和第 1 章的词向量一样，是「一行一个 token」的矩阵（图 5.1）。",
+  "en": "ViT treats an image as “a sequence of patches”: 512 / 16 = 32, 32 × 32 = 1024 patches; each is flattened to 1536 numbers (video goes in groups of 2 frames, so an image is copied into 2 frames) and multiplied by the same matrix to get 1024 dims. At this point the image, like the word vectors of Chapter 1, is a matrix with “one token per row” (Figure 5.1)."
+ },
+ "b77b73c4": {
+  "zh": "4 × 4 的图",
+  "en": "4 × 4 image"
+ },
+ "15b3ef72": {
+  "zh": "切成 4 块、展平",
+  "en": "4 patches, flattened"
+ },
+ "d2df5d31": {
+  "zh": "W（4 → 1）",
+  "en": "W (4 → 1)"
+ },
+ "1eead153": {
+  "zh": "2 × 2 输出",
+  "en": "2 × 2 output"
+ },
+ "ede0f411": {
+  "zh": "同一个 W 摆成 2 × 2 的卷积核、步长 2 做卷积，得到的正是这 4 个数：「切块 + 共享线性层」= 核大小和步长都等于块大小的卷积。所以实现里通常直接写成 Conv2d / Conv3d。",
+  "en": "Arranging the same W as a 2 × 2 kernel and convolving with stride 2 gives exactly these 4 numbers: “patchify + shared linear layer” = a convolution whose kernel size and stride both equal the patch size. That is why implementations usually write it as Conv2d / Conv3d."
+ },
+ "338d7ff6": {
+  "zh": "视觉 token",
+  "en": "Visual tokens"
+ },
+ "6fc6c537": {
+  "zh": "+ 二维 RoPE",
+  "en": "+ 2-D RoPE"
+ },
+ "139c70df": {
+  "zh": "双向自注意力",
+  "en": "Bidirectional self-attn"
+ },
+ "e999c272": {
+  "zh": "没有因果掩码",
+  "en": "no causal mask"
+ },
+ "3b2dbfd4": {
+  "zh": "前馈层",
+  "en": "FFN"
+ },
+ "9d3f325c": {
+  "zh": "× 24 层",
+  "en": "× 24 layers"
+ },
+ "facbe403": {
+  "zh": "图块特征",
+  "en": "Patch features"
+ },
+ "82390772": {
+  "zh": "交给连接器",
+  "en": "to connector"
+ },
+ "6a5b8007": {
+  "zh": "结构和语言模型的层几乎一样（A4–A7），区别是每个图块都能看到所有图块；位置用二维坐标 (行, 列)。图 5.1 的主成分着色可以看到，中间层的特征已经按眼睛、鼻子、背景分组。",
+  "en": "The structure is almost the same as an LLM layer (A4–A7); the difference is that every patch sees every other patch, and positions use 2-D coordinates (row, col). In the PCA coloring of Figure 5.1, mid-layer features already group into eyes, nose and background."
+ },
+ "8380778e": {
+  "zh": "文字 + 占位符",
+  "en": "Text + placeholders"
+ },
+ "b54c4566": {
+  "zh": "图里动物的…",
+  "en": "图里动物的…"
+ },
+ "e30f4ec4": {
+  "zh": "查表",
+  "en": "Lookup"
+ },
+ "e61aff05": {
+  "zh": "占位符查到 256 行相同的向量",
+  "en": "placeholders → 256 identical rows"
+ },
+ "ff28febe": {
+  "zh": "按位置替换",
+  "en": "Replace by position"
+ },
+ "8890ffaa": {
+  "zh": "输入序列",
+  "en": "Input sequence"
+ },
+ "f30ecfcc": {
+  "zh": "视觉 token 带 (t, h, w) 坐标",
+  "en": "visual tokens carry (t, h, w)"
+ },
+ "2ad2abd1": {
+  "zh": "视觉 token 不需要词表编号：先用占位符占好位置，再把这 256 行整行换成连接器的输出（图 5.1 第 6、7 步）。位置由 M-RoPE 给出三个坐标（第 7 章）。",
+  "en": "Visual tokens need no vocabulary ids: placeholders reserve their positions first, then those 256 rows are replaced wholesale by the connector output (Figure 5.1, steps 6 and 7). M-RoPE gives them three position coordinates (Chapter 7)."
+ },
+ "0a0ce84d": {
+  "zh": "图像",
+  "en": "Image"
+ },
+ "1a49936a": {
+  "zh": "图像编码器",
+  "en": "Image encoder"
+ },
+ "f4d3dab8": {
+  "zh": "文字",
+  "en": "Text"
+ },
+ "29f6cbb6": {
+  "zh": "文本编码器",
+  "en": "Text encoder"
+ },
+ "77d9fb27": {
+  "zh": "归一化",
+  "en": "normalized"
+ },
+ "ce60d135": {
+  "zh": "两两点积",
+  "en": "Pairwise dot"
+ },
+ "bd936430": {
+  "zh": "N × N 相似度",
+  "en": "N × N similarity"
+ },
+ "6dc53ed6": {
+  "zh": "对角线 = 配对的图文",
+  "en": "diagonal = matched pairs"
+ },
+ "bf29a17d": {
+  "zh": "图和文被训练到同一个向量空间里，配对的靠近、不配对的远离（第 6 章）。所以零样本分类只要算图像向量和「一张猫的照片」「一张狗的照片」这些文字向量谁更像。",
+  "en": "Images and texts are trained into one vector space, pulling matched pairs together and pushing mismatched ones apart (Chapter 6). Zero-shot classification then just checks which text vector, such as “a photo of a cat” or “a photo of a dog”, is closest to the image vector."
+ },
+ "0c5b3e42": {
+  "zh": "A 方：查询",
+  "en": "Side A: queries"
+ },
+ "d2faad52": {
+  "zh": "B 方：键、值",
+  "en": "Side B: keys, values"
+ },
+ "4a2185f6": {
+  "zh": "交叉注意力",
+  "en": "Cross-attention"
+ },
+ "ded698ae": {
+  "zh": "输出",
+  "en": "Output"
+ },
+ "92197bf3": {
+  "zh": "行数 = 查询数",
+  "en": "rows = # queries"
+ },
+ "ede1c2d2": {
+  "zh": "查询来自一方，键和值来自另一方，输出的行数只由查询决定，所以不会让序列变长。Qwen-VL 的连接器（图 8.2）、Flamingo 和 Llama 3.2 Vision 的读图层、视频生成里 DiT 读文本，都是这一个公式。",
+  "en": "Queries come from one side, keys and values from the other; the output row count depends only on the queries, so the sequence does not grow. The Qwen-VL connector (Figure 8.2), the image-reading layers of Flamingo and Llama 3.2 Vision, and DiT reading text in video generation all use this one formula."
+ },
+ "500c0b22": {
+  "zh": "相邻 2 × 2 个图块",
+  "en": "Adjacent 2 × 2 patches"
+ },
+ "0b812b15": {
+  "zh": "拼接",
+  "en": "Concat"
+ },
+ "a0809001": {
+  "zh": "1 个视觉 token",
+  "en": "1 visual token"
+ },
+ "04f6fcae": {
+  "zh": "宽度 = 语言模型的宽度",
+  "en": "width = LLM width"
+ },
+ "f67918be": {
+  "zh": "1024 个图块变成 256 个视觉 token：数量减到 1/4，宽度对齐语言模型（图 5.1 第 5 步把这个 MLP 单独画了出来）。",
+  "en": "1024 patches become 256 visual tokens: 1/4 as many, with width matched to the language model (step 5 of Figure 5.1 draws this MLP separately)."
+ },
+ "1b886a99": {
+  "zh": "连接器（projector / merger）的任务只有两个：把视觉特征的宽度变成语言模型的宽度，决定最后给语言模型多少个视觉 token。",
+  "en": "The connector (projector / merger) has just two jobs: map the visual feature width to the language model width, and decide how many visual tokens the language model finally gets."
+ },
+ "ce3e7357": {
+  "zh": "做法",
+  "en": "Method"
+ },
+ "f975e10f": {
+  "zh": "代表",
+  "en": "Examples"
+ },
+ "56fef3a4": {
+  "zh": "一张 512 × 512 的图给多少 token",
+  "en": "Tokens for a 512 × 512 image"
+ },
+ "a3c37283": {
+  "zh": "特点",
+  "en": "Notes"
+ },
+ "5795cdac": {
+  "zh": "线性 / MLP 投影",
+  "en": "Linear / MLP projection"
+ },
+ "5442ff08": {
+  "zh": "每个图块一个（576 个，336 px 图）",
+  "en": "One per patch (576 for a 336 px image)"
+ },
+ "1f2d1a79": {
+  "zh": "最简单，保留所有空间细节，token 多",
+  "en": "Simplest; keeps all spatial detail; many tokens"
+ },
+ "40cc0694": {
+  "zh": "2 × 2 合并 + MLP",
+  "en": "2 × 2 merge + MLP"
+ },
+ "53f4a80c": {
+  "zh": "Qwen2-VL 至 Qwen3-VL",
+  "en": "Qwen2-VL to Qwen3-VL"
+ },
+ "b506297d": {
+  "zh": "256（本书模型）",
+  "en": "256 (this book's model)"
+ },
+ "a88e038a": {
+  "zh": "固定 4 合 1，空间结构保留，主流做法",
+  "en": "Fixed 4-to-1, keeps spatial structure; mainstream"
+ },
+ "4571a4a6": {
+  "zh": "可学习查询 + 交叉注意力",
+  "en": "Learnable queries + cross-attention"
+ },
+ "a8351eec": {
+  "zh": "Qwen-VL（256 条）",
+  "en": "Qwen-VL (256)"
+ },
+ "637f8532": {
+  "zh": "固定 256，与分辨率无关",
+  "en": "Fixed 256, independent of resolution"
+ },
+ "4e143fed": {
+  "zh": "压缩强，但丢细节（图 8.2）",
+  "en": "Strong compression, loses detail (Figure 8.2)"
+ },
+ "0462af3b": {
+  "zh": "BLIP-2（32 条）",
+  "en": "BLIP-2 (32)"
+ },
+ "0102d817": {
+  "zh": "固定 32",
+  "en": "Fixed 32"
+ },
+ "c7bae2ec": {
+  "zh": "12 层、查询之间还做自注意力，参数多",
+  "en": "12 layers with self-attention among queries; many parameters"
+ }
+}

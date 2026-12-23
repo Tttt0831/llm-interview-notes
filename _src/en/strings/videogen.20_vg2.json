@@ -1,0 +1,434 @@
+{
+ "796e01d5": {
+  "zh": "训练",
+  "en": "Train"
+ },
+ "5898d49b": {
+  "zh": "干净 z<sub>0</sub>",
+  "en": "Clean z<sub>0</sub>"
+ },
+ "7e04ba8b": {
+  "zh": "噪声 ε",
+  "en": "Noise ε"
+ },
+ "7b3ee467": {
+  "zh": "按 σ 混合",
+  "en": "Mix by σ"
+ },
+ "d4ceaa89": {
+  "zh": "z<sub>σ</sub>（σ = 0.5）",
+  "en": "z<sub>σ</sub> (σ = 0.5)"
+ },
+ "faf18292": {
+  "zh": "+ 文本 + σ",
+  "en": "+ text + σ"
+ },
+ "917c499c": {
+  "zh": "预测 v̂",
+  "en": "Predicted v̂"
+ },
+ "7a4b16d9": {
+  "zh": "目标 u = ε − z<sub>0</sub>",
+  "en": "Target u = ε − z<sub>0</sub>"
+ },
+ "c9d3b085": {
+  "zh": "推理",
+  "en": "Infer"
+ },
+ "0a9044e8": {
+  "zh": "预测 v",
+  "en": "predicts v"
+ },
+ "d6a21126": {
+  "zh": "推理时没有 z₀，只能从噪声出发沿预测的速度一步步走回来。",
+  "en": "Inference has no z₀; it can only start from noise and walk back step by step along the predicted velocity."
+ },
+ "b1cefb51": {
+  "zh": "取一个分量：干净值 x<sub>0</sub> = 2，噪声 ε = −1，累计保真系数 ᾱ = 0.64",
+  "en": "Take one component: clean value x<sub>0</sub> = 2, noise ε = −1, cumulative signal coefficient ᾱ = 0.64"
+ },
+ "9e1ba0cb": {
+  "zh": "DDPM 加噪：x<sub>t</sub> = √ᾱ · x<sub>0</sub> + √(1−ᾱ) · ε = 0.8 × 2 + 0.6 × (−1) = 1　　网络学预测 ε",
+  "en": "DDPM noising: x<sub>t</sub> = √ᾱ · x<sub>0</sub> + √(1−ᾱ) · ε = 0.8 × 2 + 0.6 × (−1) = 1　　the network learns to predict ε"
+ },
+ "37fde3f4": {
+  "zh": "反解：x̂<sub>0</sub> = (x<sub>t</sub> − 0.6 ε̂) / 0.8 = (1 + 0.6) / 0.8 = 2",
+  "en": "Invert: x̂<sub>0</sub> = (x<sub>t</sub> − 0.6 ε̂) / 0.8 = (1 + 0.6) / 0.8 = 2"
+ },
+ "b9f04338": {
+  "zh": "经典扩散（DDPM）的两个系数平方和为 1（保方差），网络预测加进去的噪声。噪声很大时 √ᾱ 很小，ε̂ 的误差在反解时被放大，所以要走很多小步。",
+  "en": "In classic diffusion (DDPM) the two coefficients' squares sum to 1 (variance preserving), and the network predicts the added noise. At high noise √ᾱ is tiny, so errors in ε̂ are amplified on inversion, which is why many small steps are needed."
+ },
+ "1aed0bda": {
+  "zh": "流匹配：z<sub>σ</sub> = (1 − σ) x<sub>0</sub> + σ ε = 2 − 3σ；σ = 0.5 时 z = 0.5",
+  "en": "Flow matching: z<sub>σ</sub> = (1 − σ) x<sub>0</sub> + σ ε = 2 − 3σ; at σ = 0.5, z = 0.5"
+ },
+ "8c044077": {
+  "zh": "目标速度 u = dz/dσ = ε − x<sub>0</sub> = −3；若预测 −2，损失 (−2 − (−3))² = 1",
+  "en": "Target velocity u = dz/dσ = ε − x<sub>0</sub> = −3; predicting −2 gives loss (−2 − (−3))² = 1"
+ },
+ "60970558": {
+  "zh": "两端用直线连起来，网络学这条直线的斜率。每次训练随机抽一个 σ，一次前向就给出全部 30,720 个分量的速度，不需要走完整条路径。同一个 z<sub>σ</sub> 可能来自很多对 (x<sub>0</sub>, ε)，网络学到的是它们的条件平均速度，所以真实的采样轨迹是弯的。",
+  "en": "Connect the two ends with a straight line, and the network learns its slope. Each training step draws a random σ, and one forward pass gives the velocity of all 30,720 components without walking the whole path. The same z<sub>σ</sub> can come from many (x<sub>0</sub>, ε) pairs, so the network learns their conditional average velocity, which is why real sampling trajectories are curved."
+ },
+ "fa04f58a": {
+  "zh": "σ（从 1 走到 0）",
+  "en": "σ (from 1 to 0)"
+ },
+ "cca18d66": {
+  "zh": "起点 −1",
+  "en": "start −1"
+ },
+ "bf8ac3f0": {
+  "zh": "Δσ = −0.5：−1 + (−0.5) × (−3) = 0.5　→　0.5 + (−0.5) × (−3) = 2",
+  "en": "Δσ = −0.5: −1 + (−0.5) × (−3) = 0.5　→　0.5 + (−0.5) × (−3) = 2"
+ },
+ "16bbe09b": {
+  "zh": "弯曲的场 dz/dσ = z，从 z = 1 走到 σ = 0：${K.map(([k, v]) => `${k} 步 ${fmt(v, 3)}`).join('，')}，精确值 e<sup>−1</sup> = 0.368",
+  "en": "Curved field dz/dσ = z, from z = 1 to σ = 0: ${K.map(([k, v]) => `${k} steps ${fmt(v, 3)}`).join(', ')}; exact value e<sup>−1</sup> = 0.368"
+ },
+ "6de8a847": {
+  "zh": "步长为负、速度为负，乘积为正：这是最常见的符号错误。直线场一步就准；轨迹越弯，欧拉法每步的误差越大，需要的步数越多。蒸馏（第 7 章）的目标就是把轨迹「拉直」，用 4 步甚至 1 步走完。",
+  "en": "Negative step times negative velocity gives a positive product: this is the most common sign error. A straight field is exact in one step; the more curved the trajectory, the larger each Euler step's error and the more steps are needed. Distillation (Chapter 7) aims to “straighten” the trajectory so that 4 steps or even 1 suffice."
+ },
+ "e511db7c": {
+  "zh": "第几步",
+  "en": "Step"
+ },
+ "d1a6f69d": {
+  "zh": "σ′ = sσ / (1 + (s − 1)σ)，s = ${s}：50 步中有 ${n} 步在 σ > 0.5 的高噪声区（s = 1 时 25 步）",
+  "en": "σ′ = sσ / (1 + (s − 1)σ), s = ${s}: ${n} of 50 steps are in the high-noise region σ > 0.5 (25 steps when s = 1)"
+ },
+ "1583b71f": {
+  "zh": "同样的 σ 对大分辨率视频「不够吵」：相邻 token 高度冗余，加了噪声也能从邻居猜回来，构图在很高的噪声下就已经定了。shift 把更多步数留给高噪声段，专门决定构图和运动。Wan2.1 推理脚本默认 s = 5，480p 图生视频用 3；SD3 也按分辨率调这个值。",
+  "en": "The same σ is “not noisy enough” for high-resolution video: neighboring tokens are highly redundant and can be guessed back from neighbors even with noise, so the layout is decided at very high noise. Shift reserves more steps for the high-noise stage, which decides layout and motion. Wan2.1's inference script defaults to s = 5, and uses 3 for 480p image-to-video; SD3 also tunes this value by resolution."
+ },
+ "bf83d3f7": {
+  "zh": "① 自注意力",
+  "en": "① Self-attention"
+ },
+ "ad861fbf": {
+  "zh": "调制 · 3D RoPE · 12 头",
+  "en": "mod · 3D RoPE · 12 heads"
+ },
+ "c498196d": {
+  "zh": "② 交叉注意力",
+  "en": "② Cross-attention"
+ },
+ "b8155a3d": {
+  "zh": "Q 视频 · K/V 文本",
+  "en": "Q video · K/V text"
+ },
+ "2cbedc97": {
+  "zh": "③ 前馈",
+  "en": "③ Feed-forward"
+ },
+ "9aceb109": {
+  "zh": "调制 · 1536 → 8960 → 1536",
+  "en": "mod · 1536 → 8960 → 1536"
+ },
+ "dce9b80a": {
+  "zh": "文本 C",
+  "en": "Text C"
+ },
+ "c748b09e": {
+  "zh": "调制 [6, 1536]",
+  "en": "Modulation [6, 1536]"
+ },
+ "690f8a58": {
+  "zh": "自注意力 3 组 · 前馈 3 组",
+  "en": "3 for self-attn · 3 for FFN"
+ },
+ "57d20b16": {
+  "zh": "时间 MLP",
+  "en": "Time MLP"
+ },
+ "af3dd969": {
+  "zh": "σ → 正弦 256 维 → 6 × 1536",
+  "en": "σ → sinusoid 256 → 6 × 1536"
+ },
+ "77de3b14": {
+  "zh": "× 30 层",
+  "en": "× 30 layers"
+ },
+ "de32666a": {
+  "zh": "K、V",
+  "en": "K, V"
+ },
+ "34168aa7": {
+  "zh": "缩放 · 平移 · 门控",
+  "en": "scale · shift · gate"
+ },
+ "231a2f30": {
+  "zh": "球所在的 token：(t′, h, w) = (2, ${qr}, ${qc})",
+  "en": "Ball token: (t′, h, w) = (2, ${qr}, ${qc})"
+ },
+ "ba061c98": {
+  "zh": "序号 = (2 × 8 + ${qr}) × 12 + ${qc} = ${qi}",
+  "en": "Index = (2 × 8 + ${qr}) × 12 + ${qc} = ${qi}"
+ },
+ "621165d4": {
+  "zh": "480 个 token 按 (时间, 行, 列) 展平成一维序列。相邻列差 1，相邻行差 12，相邻时间差 96：一维序号本身不知道这三个方向，位置要另外告诉模型。",
+  "en": "The 480 tokens are flattened into a 1-D sequence by (time, row, column). Adjacent columns differ by 1, adjacent rows by 12, adjacent times by 96: the 1-D index itself knows nothing of these three directions, so position has to be supplied separately."
+ },
+ "370d5680": {
+  "zh": "一个头的 q（128 维）按通道分三段",
+  "en": "One head's q (128 dims) split into three parts by channel"
+ },
+ "fec366aa": {
+  "zh": "时间 44",
+  "en": "time 44"
+ },
+ "9e09f211": {
+  "zh": "高 42",
+  "en": "H 42"
+ },
+ "638516a5": {
+  "zh": "宽 42",
+  "en": "W 42"
+ },
+ "e375c16e": {
+  "zh": "128 − 4 × ⌊128 / 6⌋ = 44 维给时间，2 × ⌊128 / 6⌋ = 42 维各给高、宽",
+  "en": "128 − 4 × ⌊128 / 6⌋ = 44 dims for time, 2 × ⌊128 / 6⌋ = 42 dims each for height and width"
+ },
+ "9e69c7da": {
+  "zh": "q 在 (2, ${qr}, ${qc})，k 在 (1, ${kr}, ${kc})：q·k 只依赖相对位移 (${2 - 1}, ${qr - kr}, ${qc - kc})",
+  "en": "q at (2, ${qr}, ${qc}), k at (1, ${kr}, ${kc}): q·k depends only on the relative offset (${2 - 1}, ${qr - kr}, ${qc - kc})"
+ },
+ "d681c4da": {
+  "zh": "每两维是一个旋转平面，第 j 个平面转过 位置 × 10000<sup>−2j/d</sup> 弧度。q 转 a、k 转 b，点积里只剩 b − a。三段各用自己那条轴的坐标旋转，所以注意力分数同时编码了时间、高、宽三个方向的相对距离，换分辨率也不用重学位置表。V 不旋转。",
+  "en": "Every two dims form a rotation plane, and plane j turns position × 10000<sup>−2j/d</sup> radians. With q turned by a and k by b, only b − a remains in the dot product. Each of the three parts rotates by its own axis coordinate, so the attention score encodes relative distance in time, height and width at once, and a new resolution needs no relearned position table. V is not rotated."
+ },
+ "79795e8c": {
+  "zh": "本书例子",
+  "en": "This book"
+ },
+ "891924a3": {
+  "zh": "480p · 81 帧",
+  "en": "480p · 81 frames"
+ },
+ "b9350a9d": {
+  "zh": "720p · 81 帧",
+  "en": "720p · 81 frames"
+ },
+ "b6105e57": {
+  "zh": "N = ${nfmt(N)}：每头每层 N² = ${(N * N).toExponential(2).replace('e+', ' × 10^')} 个配对",
+  "en": "N = ${nfmt(N)}: N² = ${(N * N).toExponential(2).replace('e+', ' × 10^')} pairs per head per layer"
+ },
+ "9f441f98": {
+  "zh": "Wan2.1-14B（宽 5120、40 层）一次前向 ≈ ${fmt(tot / 1e15, 2)} PFLOPs，注意力占 ${pct(att / (lin + att), 0)}　×　50 步 × 2（CFG）= ${fmt(tot * 100 / 1e15, 0)} PFLOPs",
+  "en": "Wan2.1-14B (width 5120, 40 layers): one forward ≈ ${fmt(tot / 1e15, 2)} PFLOPs, attention ${pct(att / (lin + att), 0)}　×　50 steps × 2 (CFG) = ${fmt(tot * 100 / 1e15, 0)} PFLOPs"
+ },
+ "af453e95": {
+  "zh": "灰 = 线性层，红 = 注意力",
+  "en": "gray = linear layers, red = attention"
+ },
+ "906b69b1": {
+  "zh": "全 3D 注意力里，球所在的查询（红框）可以直接读上一格球的位置（蓝框），不管它在哪。若拆成「每格内的空间注意力 + 同一位置跨时间」，本例配对从 480² = 230,400 降到 5 × 96² + 96 × 5² = 48,480，但斜向运动要分两跳传递。只算矩阵乘法的粗估。",
+  "en": "In full 3D attention the query at the ball (red box) can directly read where the ball was one cell earlier (blue box), wherever that is. Splitting into “spatial attention within each cell + temporal attention at the same position” cuts this example's pairs from 480² = 230,400 to 5 × 96² + 96 × 5² = 48,480, but diagonal motion must then pass in two hops. A rough estimate counting matrix multiplications only."
+ },
+ "dc268374": {
+  "zh": "Q（视频）",
+  "en": "Q (video)"
+ },
+ "e5b3b2a2": {
+  "zh": "Kᵀ（文本）",
+  "en": "Kᵀ (text)"
+ },
+ "5b7bfdcd": {
+  "zh": "权重",
+  "en": "Weights"
+ },
+ "e8f33540": {
+  "zh": "V（文本）",
+  "en": "V (text)"
+ },
+ "ded698ae": {
+  "zh": "输出",
+  "en": "Output"
+ },
+ "3eedd920": {
+  "zh": "查询来自视频，键和值来自文本：输出行数等于查询数，所以文本不会变成额外的帧。例：「向右」这一列权重 0.6、它的 V 某维为 2，贡献 1.2。每个头一份，12 个头拼回 1536 维，再经残差加回 x。文本的 K、V 每步都一样，可以缓存。",
+  "en": "Queries come from the video, keys and values from the text: the output row count equals the query count, so the text does not become extra frames. Example: if the 「向右」 (“to the right”) column has weight 0.6 and one dim of its V is 2, it contributes 1.2. Each head has one such product; the 12 heads are concatenated back to 1536 dims and added to x through the residual. The text K, V are the same at every step and can be cached."
+ },
+ "cef90779": {
+  "zh": "h = (1 + scale) ⊙ LN(x) + shift　　　x ← x + gate ⊙ Attn(h)",
+  "en": "h = (1 + scale) ⊙ LN(x) + shift　　　x ← x + gate ⊙ Attn(h)"
+ },
+ "f0466025": {
+  "zh": "例：LN(x) = 2，scale = 0.5，shift = −1 → h = 1.5 × 2 − 1 = 2；Attn 输出 4，gate = 0.25 → 写回 1",
+  "en": "e.g. LN(x) = 2, scale = 0.5, shift = −1 → h = 1.5 × 2 − 1 = 2; Attn outputs 4, gate = 0.25 → writes back 1"
+ },
+ "cb21d894": {
+  "zh": "σ 经正弦编码和 MLP 变成 6 组 1536 维向量，所有 token 共用。Wan2.1 的这个 MLP 由 30 层共享，每层只另学一组 6 × 1536 的偏置，比每层一个 MLP 省参数。gate 初始化为 0 时整个块是恒等映射（DiT 的 adaLN-Zero），深层网络从「什么都不做」开始训练，更稳定。",
+  "en": "σ passes through a sinusoidal encoding and an MLP to become 6 groups of 1536-dim vectors, shared by all tokens. In Wan2.1 this MLP is shared by all 30 layers, and each layer learns only an extra 6 × 1536 bias, which saves parameters compared with one MLP per layer. With gates initialized to 0 the whole block is an identity map (DiT's adaLN-Zero), so the deep network starts training from “do nothing”, which is more stable."
+ },
+ "174e2e5f": {
+  "zh": "引导后的 v",
+  "en": "Guided v"
+ },
+ "91de0409": {
+  "zh": "正向提示",
+  "en": "Positive prompt"
+ },
+ "2eac5f9e": {
+  "zh": "橙球向右落地，弹起一次",
+  "en": "An orange ball lands right and bounces once"
+ },
+ "f96386ec": {
+  "zh": "负向提示",
+  "en": "Negative prompt"
+ },
+ "ceb8144b": {
+  "zh": "静态，模糊，过曝…",
+  "en": "static, blurry, overexposed…"
+ },
+ "d8535650": {
+  "zh": "逐元素",
+  "en": "elementwise"
+ },
+ "a1b0b98c": {
+  "zh": "同一个 z<sub>σ</sub>",
+  "en": "Same z<sub>σ</sub>"
+ },
+ "f29b1f2b": {
+  "zh": "取一个分量：v<sub>u</sub> = 0.2，v<sub>c</sub> = 0.6，差 Δv = 0.4 就是「这句提示」带来的改变",
+  "en": "Take one component: v<sub>u</sub> = 0.2, v<sub>c</sub> = 0.6; the difference Δv = 0.4 is the change “this prompt” brings"
+ },
+ "7f0403aa": {
+  "zh": "训练时以一定概率（如 10%）把文本换成空文本，同一个网络就学会了有条件和无条件两种预测。推理时两路必须用同一个 z<sub>σ</sub> 和同一个 σ，差值才只反映文本的作用。Wan 默认的基准分支不是空文本，而是一长串中文负向提示（色调艳丽、过曝、静态、细节模糊……），差值方向因此还会远离这些毛病。",
+  "en": "During training the text is replaced by empty text with some probability (e.g. 10%), so one network learns both conditional and unconditional predictions. At inference both branches must use the same z<sub>σ</sub> and σ, so the difference reflects only the text. Wan's default baseline branch is not empty text but a long Chinese negative prompt (garish colors, overexposed, static, blurry details…), so the difference also steers away from those flaws."
+ },
+ "bf7ebb56": {
+  "zh": "拖动引导系数 w",
+  "en": "Drag the guidance scale w"
+ },
+ "ea8b708b": {
+  "zh": "w = 1 就是条件分支本身；w > 1 沿 Δv 方向外推，画面更贴提示、对比更强。Wan2.1 默认 w = 5。太大时预测离开训练见过的范围：颜色过饱和、运动僵住或抖动。有的模型在低噪声段换更小的 w，Wan2.2 的两个专家就各用一个系数。",
+  "en": "w = 1 is the conditional branch itself; w > 1 extrapolates along Δv, so frames follow the prompt more closely with stronger contrast. Wan2.1 defaults to w = 5. Too large, and predictions leave the range seen in training: oversaturated colors, frozen or jittery motion. Some models use a smaller w at low noise; Wan2.2's two experts each use their own scale."
+ },
+ "e0ed2ceb": {
+  "zh": "50 步 × 2 路 = 100 次 DiT 前向；把两路拼成 batch = 2 只是省调度，计算量不变",
+  "en": "50 steps × 2 branches = 100 DiT forward passes; packing both into batch = 2 only saves scheduling, not compute"
+ },
+ "210ce9fa": {
+  "zh": "CFG 让推理成本翻倍。办法：把引导蒸馏进模型（训练一个学生直接输出 v<sub>u</sub> + w Δv，一路即可）；或者在部分步骤跳过无条件分支。第 7 章把这些加速手段放在一起算。",
+  "en": "CFG doubles inference cost. Remedies: distill the guidance into the model (train a student that directly outputs v<sub>u</sub> + w Δv, one branch only), or skip the unconditional branch at some steps. Chapter 7 adds up these accelerations together."
+ },
+ "92566359": {
+  "zh": "第 0 帧",
+  "en": "frame 0"
+ },
+ "ea66a674": {
+  "zh": "条件视频",
+  "en": "Condition video"
+ },
+ "43f0fc06": {
+  "zh": "第 0 帧 + 16 帧补零",
+  "en": "frame 0 + 16 zero frames"
+ },
+ "4e0ce1ec": {
+  "zh": "VAE 编码",
+  "en": "VAE encode"
+ },
+ "fa11c202": {
+  "zh": "同一个 VAE",
+  "en": "same VAE"
+ },
+ "75da37e7": {
+  "zh": "条件潜变量 y",
+  "en": "Condition latent y"
+ },
+ "3ccb14ec": {
+  "zh": "噪声 z<sub>σ</sub>",
+  "en": "Noise z<sub>σ</sub>"
+ },
+ "13cf081a": {
+  "zh": "掩码 m",
+  "en": "Mask m"
+ },
+ "3ecc0be1": {
+  "zh": "4 通道",
+  "en": "4 channels"
+ },
+ "f1eef5ef": {
+  "zh": "16 通道",
+  "en": "16 channels"
+ },
+ "362e022c": {
+  "zh": "沿通道拼接",
+  "en": "Concat channels"
+ },
+ "aea5a0c3": {
+  "zh": "DiT 输入",
+  "en": "DiT input"
+ },
+ "37f445cd": {
+  "zh": "每格 36 通道 · 切块 Conv3d 36 → D",
+  "en": "36 ch per cell · patch Conv3d 36 → D"
+ },
+ "e981a3cb": {
+  "zh": "输出仍是 16 通道",
+  "en": "output still 16 ch"
+ },
+ "5149ae9c": {
+  "zh": "参考图",
+  "en": "Reference"
+ },
+ "21b3a6f9": {
+  "zh": "图像编码器 · 冻结",
+  "en": "image encoder · frozen"
+ },
+ "a0dbfa8b": {
+  "zh": "图像特征",
+  "en": "Image features"
+ },
+ "16e15c0d": {
+  "zh": "拼在文本前",
+  "en": "Before the text"
+ },
+ "611a6500": {
+  "zh": "图",
+  "en": "I"
+ },
+ "1d56b27a": {
+  "zh": "文",
+  "en": "T"
+ },
+ "421c357a": {
+  "zh": "交叉注意力分两次：读图像 token 和读文本 token 各用各的 K、V，结果相加。",
+  "en": "Cross-attention runs twice: image tokens and text tokens are read with their own K, V, and the results are added."
+ },
+ "c12b6134": {
+  "zh": "参考图放在第 0 帧，其余 16 帧补零，组成 17 帧的条件视频，用同一个 VAE 编码成 [16, 5, 16, 24]。这样条件和要生成的潜变量在时间、空间上逐格对齐：第 0 格对应参考图，DiT 在同一位置就能读到它。为什么不把参考图复制到每一帧？那等于告诉模型「每一帧都长这样」，球就不动了。",
+  "en": "The reference image goes in frame 0 and the other 16 frames are zero-filled, forming a 17-frame condition video encoded by the same VAE into [16, 5, 16, 24]. The condition is then aligned cell by cell in time and space with the latent to be generated: cell 0 corresponds to the reference image, and the DiT can read it at the same position. Why not copy the reference image into every frame? That would tell the model “every frame looks like this”, and the ball would not move."
+ },
+ "56b82a4f": {
+  "zh": "17 帧的「已知」标记",
+  "en": "“Known” flags for 17 frames"
+ },
+ "6cbb4490": {
+  "zh": "首个复制成 4 个 → 20 个，每 4 个一组",
+  "en": "First flag copied 4× → 20, grouped by 4"
+ },
+ "0bd4686d": {
+  "zh": "17 → 20 → reshape [5, 4] → 转置 [4, 5] → 广播到 [4, 5, 16, 24]",
+  "en": "17 → 20 → reshape [5, 4] → transpose [4, 5] → broadcast to [4, 5, 16, 24]"
+ },
+ "8256f8ef": {
+  "zh": "时间压缩后一个潜格对应 4 帧，所以把逐帧标记打包成 4 个通道：第 j 个通道取第 j、j+4、j+8… 项。首帧被复制 4 次，正好让第 0 格的 4 个通道全为 1，其余格全为 0。光靠 y 分不清「这里是黑色」和「这里未知」，掩码补上这个信息。",
+  "en": "After temporal compression one latent cell covers 4 frames, so the per-frame flags are packed into 4 channels: channel j takes items j, j+4, j+8…. The first frame is copied 4 times, which makes exactly the 4 channels of cell 0 all 1 and every other cell 0. y alone cannot tell “black here” from “unknown here”; the mask supplies that information."
+ },
+ "7d4bc9ba": {
+  "zh": "输入 16 + 4 + 16 = 36 通道；每个 1×2×2 块 36 × 4 = 144 个数 → 投影到 D；输出头只出 16 × 4 = 64 个数",
+  "en": "Input 16 + 4 + 16 = 36 channels; each 1×2×2 block has 36 × 4 = 144 numbers → projected to D; the output head emits only 16 × 4 = 64 numbers"
+ },
+ "10e29a62": {
+  "zh": "求解器只更新带噪的 16 个通道，掩码和 y 每一步都原样拼进去。通道顺序是训练时定死的：调换不会报形状错误，但模型会把掩码读成图像。",
+  "en": "The solver updates only the 16 noisy channels; the mask and y are concatenated unchanged at every step. The channel order is fixed at training time: swapping it raises no shape error, but the model will read the mask as image content."
+ },
+ "cfe77808": {
+  "zh": "y 提供逐格对齐的局部外观（球在哪、什么颜色），CLIP 特征提供整体语义（「一个橙色的球」）。CLIP 输入 224×224，输出 257 个 token（256 个图块 + 1 个 CLS），每个 1280 维。",
+  "en": "y provides cell-aligned local appearance (where the ball is, what color), and CLIP features provide global semantics (“an orange ball”). CLIP takes 224×224 input and outputs 257 tokens (256 patches + 1 CLS), each 1280-dim."
+ }
+}

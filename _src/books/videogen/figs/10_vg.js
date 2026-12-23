@@ -85,7 +85,7 @@ FIG.vgFlow = (st, fig) => {
   fig.wire(z0, dec, { s: '5', from: 'b', to: 't' });
   const ins = h('div', { class: 'insets' });
   ins.append(at('0-0', null, h('div', { class: 'vstack', style: { gap: '6px' } },
-    h('div', { class: 'calc', style: { gap: '4px' } }, ...['橙', '球', '向', '右', '落', '地', '，', '弹', '起', '一次', '</s>'].map(t => h('span', { class: 'tok', style: { fontSize: '13px', minWidth: '26px' } }, t)), h('span', { class: 'note', style: { marginLeft: '8px' } }, '（切分只是示意）')),
+    h('div', { class: 'calc', style: { gap: '4px' } }, ...'橙|球|向|右|落|地|，|弹|起|一次|</s>'.split('|').map(t => h('span', { class: 'tok', style: { fontSize: '13px', minWidth: '26px' } }, t)), h('span', { class: 'note', style: { marginLeft: '8px' } }, '（切分只是示意）')),
     vgNote('umT5 是多语言 T5 的编码器（24 层，宽 4096）。每个 token 得到一个 4096 维向量，超出实际长度的位置补零到 512 行。它只算一次，后面 50 步去噪都读同一份文本特征；进入 DiT 前再由一个小 MLP 投影到 1536 维。'))));
   ins.append(at('1-1', null, h('div', { class: 'vstack', style: { gap: '6px' } },
     vgEq('T′ = 1 + (17 − 1) / 4 = 5　　H′ = 128 / 8 = 16　　W′ = 192 / 8 = 24　　→　z<sub>1</sub> 形状 [16, 5, 16, 24]，共 30,720 个数'),

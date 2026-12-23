@@ -1,0 +1,382 @@
+{
+ "1a26edf9": {
+  "zh": "其他",
+  "en": "other"
+ },
+ "84db34bb": {
+  "zh": "汪",
+  "en": "汪"
+ },
+ "c678442c": {
+  "zh": "图 + 问题",
+  "en": "Image + question"
+ },
+ "d8c2011d": {
+  "zh": "「叫声是什么？用一个字回答」",
+  "en": "“What sound? Answer with one character”"
+ },
+ "cfa833f8": {
+  "zh": "概率 p",
+  "en": "Probability p"
+ },
+ "93eec280": {
+  "zh": "采样 ×8",
+  "en": "Sample ×8"
+ },
+ "21bbdec3": {
+  "zh": "温度 1",
+  "en": "temperature 1"
+ },
+ "91cdb2f2": {
+  "zh": "回答 a",
+  "en": "Answers a"
+ },
+ "eec7e351": {
+  "zh": "判题器",
+  "en": "Grader"
+ },
+ "6e19d538": {
+  "zh": "= 汪 ? 1 : 0",
+  "en": "= 汪 ? 1 : 0"
+ },
+ "d6cb17a6": {
+  "zh": "奖励 r",
+  "en": "Reward r"
+ },
+ "92be9f59": {
+  "zh": "减组均值",
+  "en": "Subtract group mean"
+ },
+ "d690d1f6": {
+  "zh": "优势 A",
+  "en": "Advantage A"
+ },
+ "615fa46b": {
+  "zh": "用 A 更新策略",
+  "en": "Update the policy with A"
+ },
+ "be5dd0fc": {
+  "zh": "对 logits 求导",
+  "en": "derivative w.r.t. logits"
+ },
+ "5ca43883": {
+  "zh": "梯度 g",
+  "en": "Gradient g"
+ },
+ "da60cac0": {
+  "zh": "新概率 p′",
+  "en": "New probs p′"
+ },
+ "f5fbc6ce": {
+  "zh": "回到 πθ，下一轮重新采样",
+  "en": "back to πθ; resample next round"
+ },
+ "52531a85": {
+  "zh": "J(θ) = Σ π(a)·r(a) = P(汪) = ${pct(D.p[0])}",
+  "en": "J(θ) = Σ π(a)·r(a) = P(汪) = ${pct(D.p[0])}"
+ },
+ "0920c754": {
+  "zh": "奖励只有对错两种，期望奖励就是答对的概率。强化学习要做的，就是在看不到「标准答案的梯度」的情况下，让这个数变大。",
+  "en": "With right/wrong rewards only, the expected reward is the probability of being right. RL's job is to increase this number without seeing a “gradient of the correct answer”."
+ },
+ "d386836b": {
+  "zh": "把 [0, 1) 按概率切成区间，8 根竖线各落在一个候选上",
+  "en": "Cut [0, 1) into intervals by probability; each of 8 lines lands on one candidate"
+ },
+ "65b3d1c7": {
+  "zh": "→ ${ans.join('、')}。采样时同时记下每条的 log π_old(a)，例如 log 0.579 = ${fmt(Math.log(D.p[0]), 3)}。",
+  "en": "→ ${ans.join(', ')}. Each sample's log π_old(a) is recorded at sampling time, e.g. log 0.579 = ${fmt(Math.log(D.p[0]), 3)}."
+ },
+ "b1410550": {
+  "zh": "def reward(answer):\\n    return 1 if answer.strip() == \"汪\" else 0",
+  "en": "def reward(answer):\\n    return 1 if answer.strip() == \"汪\" else 0"
+ },
+ "b7ab18bd": {
+  "zh": "判题器只是一段程序，不可导，也不需要可导：梯度只经过模型给出的 log 概率。r = [",
+  "en": "The grader is just a program, not differentiable and needing no gradient: gradients flow only through the model's log-probabilities. r = ["
+ },
+ "7e052516": {
+  "zh": "]。",
+  "en": "]."
+ },
+ "1f4f7911": {
+  "zh": "μ = (${R.join(' + ')}) / 8 = ${fmt(mu, 3)}　　A = r − μ　→　答对 ${fmt(1 - mu, 3)}，答错 ${fmt(-mu, 3)}",
+  "en": "μ = (${R.join(' + ')}) / 8 = ${fmt(mu, 3)}　　A = r − μ　→　right ${fmt(1 - mu, 3)}, wrong ${fmt(-mu, 3)}"
+ },
+ "25873d85": {
+  "zh": "ΣA = 0。如果不减基线，答错的 r = 0 不产生任何梯度，只靠答对的被推高；减掉以后，答错的会被主动压低。基线不改变梯度的期望，只降低方差。",
+  "en": "ΣA = 0. Without a baseline, wrong answers (r = 0) produce no gradient at all and only right ones are pushed up; with it, wrong answers are actively pushed down. The baseline leaves the gradient's expectation unchanged and only reduces variance."
+ },
+ "9ea19844": {
+  "zh": "先把第 1 条（「${ans[0]}」，A = ${fmt(A[0], 3)}）算完整：∂ log π(a) / ∂z = e_a − p",
+  "en": "Sample 1 in full first (「${ans[0]}」, A = ${fmt(A[0], 3)}): ∂ log π(a) / ∂z = e_a − p"
+ },
+ "d938c05c": {
+  "zh": "e<sub>汪</sub>",
+  "en": "e<sub>汪</sub>"
+ },
+ "d17d2d41": {
+  "zh": "这一条的贡献",
+  "en": "Its contribution"
+ },
+ "47fc5287": {
+  "zh": "8 条求平均 →",
+  "en": "average of 8 →"
+ },
+ "178a61fd": {
+  "zh": "ΣA = 0，所有 −p 项抵消：g 只在抽中过的候选上不为 0。",
+  "en": "ΣA = 0, so all −p terms cancel: g is nonzero only on sampled candidates."
+ },
+ "0461e4db": {
+  "zh": "候选",
+  "en": "Candidate"
+ },
+ "c16360f4": {
+  "zh": "「吠」「嗯」没被抽中，z 不变，但分母变大，概率略降。真实训练中 g 会继续反向传播到网络的全部参数；这里只把 11 个 logits 当成参数，相当于只训练输出头上的一个偏置。",
+  "en": "「吠」 (bark) and 「嗯」 (hmm) were not sampled: z is unchanged, but the denominator grows, so their probability dips. In real training g keeps backpropagating into all network parameters; here only the 11 logits are parameters, equivalent to training a single bias on the output head."
+ },
+ "666eb992": {
+  "zh": "轮数（每轮 8 条回答）",
+  "en": "Round (8 answers each)"
+ },
+ "9870ab4f": {
+  "zh": "P(汪)",
+  "en": "P(汪)"
+ },
+ "fd92af99": {
+  "zh": "熵",
+  "en": "entropy"
+ },
+ "5e9ded47": {
+  "zh": "第 ${N - 1} 轮后 P(汪) = ${pct(ys[N - 1])}，熵从 ${fmt(hs[0], 2)} 降到 ${fmt(hs[N - 1], 2)}。圆点是 8 条全答「汪」的轮次：A 全为 0，这一轮没有梯度。",
+  "en": "After round ${N - 1}: P(汪) = ${pct(ys[N - 1])}, entropy from ${fmt(hs[0], 2)} down to ${fmt(hs[N - 1], 2)}. Dots mark rounds where all 8 answered 「汪」: A is all 0 and that round has no gradient."
+ },
+ "2f0bb123": {
+  "zh": "提示词",
+  "en": "Prompt"
+ },
+ "b135f01c": {
+  "zh": "一只小猫的叫声是“",
+  "en": "一只小猫的叫声是“"
+ },
+ "242e5146": {
+  "zh": "策略 π<sub>θ</sub>",
+  "en": "Policy π<sub>θ</sub>"
+ },
+ "b2bc753d": {
+  "zh": "生成回答",
+  "en": "generates the answer"
+ },
+ "77817416": {
+  "zh": "回答（4 个 token）",
+  "en": "Answer (4 tokens)"
+ },
+ "8cee794c": {
+  "zh": "把「提示词 + 回答」整段再送进下面四个模型，各做一次前向。",
+  "en": "The whole “prompt + answer” goes through each of the four models below for one forward pass."
+ },
+ "b3ba05ae": {
+  "zh": "奖励模型",
+  "en": "Reward model"
+ },
+ "21ae7854": {
+  "zh": "读整段 → 1 个分数",
+  "en": "reads all → 1 score"
+ },
+ "da335e20": {
+  "zh": "分数",
+  "en": "Score"
+ },
+ "2eb244f5": {
+  "zh": "只加在最后一个 token 的奖励上",
+  "en": "added only to the last token's reward"
+ },
+ "0e7ea9fa": {
+  "zh": "同一个策略",
+  "en": "same policy"
+ },
+ "d0cee5f3": {
+  "zh": "采样时的快照",
+  "en": "snapshot at sampling"
+ },
+ "a928f9ec": {
+  "zh": "参考模型 π<sub>ref</sub>",
+  "en": "Reference π<sub>ref</sub>"
+ },
+ "2db8b3e8": {
+  "zh": "冻结",
+  "en": "frozen"
+ },
+ "3ea14483": {
+  "zh": "RL 开始前的模型",
+  "en": "model before RL"
+ },
+ "966331ed": {
+  "zh": "KL 惩罚：r_t = −β(log π_old − log π_ref)，β = ${beta}",
+  "en": "KL penalty: r_t = −β(log π_old − log π_ref), β = ${beta}"
+ },
+ "5479969a": {
+  "zh": "价值模型 V",
+  "en": "Value model V"
+ },
+ "796e01d5": {
+  "zh": "训练",
+  "en": "train"
+ },
+ "0c1cc958": {
+  "zh": "每个前缀 → 预期得分",
+  "en": "each prefix → expected score"
+ },
+ "7ed6e59b": {
+  "zh": "通常从奖励模型初始化，结构 = 语言模型 + 标量头",
+  "en": "usually initialized from the reward model; structure = LM + scalar head"
+ },
+ "8cc24066": {
+  "zh": "奖励模型分数",
+  "en": "Reward-model score"
+ },
+ "0f6a5cc8": {
+  "zh": "只进最后一格",
+  "en": "last cell only"
+ },
+ "c92de2f1": {
+  "zh": "KL 惩罚 −β·KL<sub>t</sub>",
+  "en": "KL penalty −β·KL<sub>t</sub>"
+ },
+ "6cd966bb": {
+  "zh": "逐 token 奖励 r<sub>t</sub>",
+  "en": "Per-token reward r<sub>t</sub>"
+ },
+ "dc9840d4": {
+  "zh": "γ = 1，λ = 0.95",
+  "en": "γ = 1, λ = 0.95"
+ },
+ "43bed1d3": {
+  "zh": "优势 A<sub>t</sub>",
+  "en": "Advantage A<sub>t</sub>"
+ },
+ "15d8e1c0": {
+  "zh": "回报 R<sub>t</sub> = A<sub>t</sub> + V<sub>t</sub>",
+  "en": "Return R<sub>t</sub> = A<sub>t</sub> + V<sub>t</sub>"
+ },
+ "2476c202": {
+  "zh": "PPO 裁剪损失",
+  "en": "PPO clipped loss"
+ },
+ "8d49edc8": {
+  "zh": "更新 π<sub>θ</sub>",
+  "en": "update π<sub>θ</sub>"
+ },
+ "7fb94a30": {
+  "zh": "(V − R)² 损失",
+  "en": "(V − R)² loss"
+ },
+ "bc13e27e": {
+  "zh": "更新 V",
+  "en": "update V"
+ },
+ "8e33bf40": {
+  "zh": "「${toks.join('')}」是第 4 章真实生成的前 4 个 token，训练前的模型给它们的概率是 ${pref.map(x => pct(x)).join('、')}。下面假设训练了若干步，策略变成 ${pold.map(x => pct(x, 0)).join('、')}（示意）。",
+  "en": "「${toks.join('')}」 are the first 4 tokens really generated in Chapter 4; the pre-training model gives them ${pref.map(x => pct(x)).join(', ')}. Below, assume some training steps later the policy gives ${pold.map(x => pct(x, 0)).join(', ')} (illustrative)."
+ },
+ "002a26a7": {
+  "zh": "log π_old − log π_ref = [${kl.map(x => fmt(x, 3)).join(', ')}]　×(−${beta})　→　[${kl.map(x => fmt(-beta * x, 4)).join(', ')}]",
+  "en": "log π_old − log π_ref = [${kl.map(x => fmt(x, 3)).join(', ')}]　×(−${beta})　→　[${kl.map(x => fmt(-beta * x, 4)).join(', ')}]"
+ },
+ "dc3e959f": {
+  "zh": "策略比参考模型更偏爱第 2、3 个「喵」，被扣分最多。这一项防止策略为了奖励跑得离原模型太远（奖励模型只在原模型的分布附近可靠）。",
+  "en": "The policy likes the 2nd and 3rd 「喵」 more than the reference does, so they lose the most. This term stops the policy from drifting too far from the original model in pursuit of reward (the reward model is reliable only near the original distribution)."
+ },
+ "3e6aeaf5": {
+  "zh": "写到第 ${i + 1} 个 token：回答还没完，奖励模型无从打分",
+  "en": "At token ${i + 1}: the answer is not finished, nothing to score"
+ },
+ "93b48858": {
+  "zh": "写完了：奖励模型读完整段",
+  "en": "Done: the reward model reads the whole answer"
+ },
+ "24eef27a": {
+  "zh": "${i + 1}「${t}」",
+  "en": "${i + 1}「${t}」"
+ },
+ "fd2f2fdc": {
+  "zh": "奖励模型（第 14 章用偏好对训练的打分器）和判题器一样，评判的是整段回答，只能在结束时给一次分，所以逐 token 的奖励里它只出现在最后一格（稀疏奖励）。前面的 token 只有很小的 KL 惩罚。可每一步都给分的是过程奖励模型（PRM），需要逐步标注，较少用。",
+  "en": "The reward model (the scorer trained on preference pairs, Chapter 14) judges the whole answer, like a grader, and can score only once at the end, so in the per-token rewards it appears only in the last cell (sparse reward). Earlier tokens get only a small KL penalty. A process reward model (PRM) scores every step but needs step-level labels and is less common."
+ },
+ "bf7997fe": {
+  "zh": "V_t 预测「从这个前缀往后，最终能拿多少奖励」。有了它，每个 token 都能和自己的预期比较，而不是只在句末知道好坏。代价是又多一个和策略一样大的模型要训练。",
+  "en": "V_t predicts “how much reward will eventually be earned from this prefix on”. With it every token can be compared with its own expectation instead of learning good or bad only at the end. The cost is another model as large as the policy to train."
+ },
+ "a1eb9703": {
+  "zh": "A_t = δ_t + γλA_{t+1}（从后往前）",
+  "en": "A_t = δ_t + γλA_{t+1} (back to front)"
+ },
+ "3fd1fa78": {
+  "zh": "${i}「${toks[i]}」",
+  "en": "${i}「${toks[i]}」"
+ },
+ "921b9f03": {
+  "zh": "${fmt(dl[i], 4)}（最后一个，后面为 0）",
+  "en": "${fmt(dl[i], 4)} (last one, nothing after)"
+ },
+ "5b79ceaa": {
+  "zh": "${i + 1}「${toks[i]}」",
+  "en": "${i + 1}「${toks[i]}」"
+ },
+ "d14fc219": {
+  "zh": "奖励 r<sub>t</sub>：几乎全在最后一格",
+  "en": "Reward r<sub>t</sub>: almost all in the last cell"
+ },
+ "322c62e2": {
+  "zh": "优势 A<sub>t</sub>：分到了每个 token",
+  "en": "Advantage A<sub>t</sub>: spread to every token"
+ },
+ "0a031ea1": {
+  "zh": "左表从最后一个 token 往前算：δ_t 是「这一步之后比预期好了多少」，A_t 把后面所有的 δ 按 γλ 累加回来。句末的 0.8 就这样传到了前面，越早的 token 后面接的「比预期好一点」的步骤越多，优势越大。λ = 1 时 A_t 就是实际回报减 V_t（方差大），λ = 0 时只看一步（偏差大），0.95 是常用折中。GRPO 不用价值模型，直接把整条回答的优势复制给每个 token（图 13.1）。",
+  "en": "The table runs from the last token backward: δ_t is “how much better than expected things got after this step”, and A_t accumulates all later δ with factor γλ. That is how the 0.8 at the end reaches the front; earlier tokens are followed by more “slightly better than expected” steps, so their advantage is larger. With λ = 1, A_t is the actual return minus V_t (high variance); with λ = 0 it looks one step ahead (high bias); 0.95 is the usual compromise. GRPO has no value model and simply copies the whole answer's advantage to every token (Figure 13.1)."
+ },
+ "ab9e788e": {
+  "zh": "同一批回答会被重复用几个小批次、几轮更新，每次用新的 π_θ 重算 log π，与 π_old 比较（图 12.2）。显存里要同时放下策略、参考、奖励、价值四个模型，这是 PPO 最大的工程负担：GRPO 去掉价值模型，DPO 连奖励模型也去掉。",
+  "en": "The same batch of answers is reused for several minibatches and epochs; each time log π is recomputed with the new π_θ and compared with π_old (Figure 12.2). Policy, reference, reward and value models must all fit in GPU memory at once, PPO's biggest engineering burden: GRPO drops the value model, and DPO drops the reward model too."
+ },
+ "d472a922": {
+  "zh": "A > 0（这条比预期好）",
+  "en": "A > 0 (better than expected)"
+ },
+ "a6f539d8": {
+  "zh": "A < 0（比预期差）",
+  "en": "A < 0 (worse than expected)"
+ },
+ "d27f597f": {
+  "zh": "比率 ρ = π_θ / π_old",
+  "en": "ratio ρ = π_θ / π_old"
+ },
+ "9785b5b8": {
+  "zh": "ρA（不裁剪）",
+  "en": "ρA (unclipped)"
+ },
+ "2cd87288": {
+  "zh": "J = min(两者) = ${fmt(J(rho), 3)}　→　对 θ 的梯度${flat ? '为 0' : '照常（斜率 ' + fmt(A, 2) + '）'}",
+  "en": "J = min(both) = ${fmt(J(rho), 3)}　→　gradient w.r.t. θ ${flat ? 'is 0' : 'as usual (slope ' + fmt(A, 2) + ')'}"
+ },
+ "1d7a6e60": {
+  "zh": "这个 token 的概率已经比采样时高出 20% 以上，再推高也不加分：防止一批数据把策略推得太远。",
+  "en": "This token is already over 20% more likely than at sampling time; pushing further earns nothing, so one batch cannot push the policy too far."
+ },
+ "2570935c": {
+  "zh": "已经压低了 20% 以上，不再继续压。",
+  "en": "Already pushed down by over 20%; no further."
+ },
+ "c5d9cbc6": {
+  "zh": "注意：A < 0 而 ρ 已经变大（坏 token 反而更可能了），min 选中未裁剪的那一项，惩罚不封顶，梯度照常把它压回去。",
+  "en": "Note: A < 0 but ρ has grown (the bad token became more likely). min picks the unclipped term, the penalty is uncapped, and the gradient pushes it back as usual."
+ },
+ "d99901f3": {
+  "zh": "在信任区间内，和普通策略梯度一样。",
+  "en": "Inside the trust region: same as plain policy gradient."
+ },
+ "3d6fde7e": {
+  "zh": "拖动 ρ",
+  "en": "Drag ρ"
+ }
+}

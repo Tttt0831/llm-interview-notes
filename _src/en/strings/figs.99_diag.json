@@ -1,0 +1,350 @@
+{
+ "d7b6cb10": {
+  "zh": "训练 / 验证 loss",
+  "en": "Train / val loss"
+ },
+ "6d1ae5b4": {
+  "zh": "梯度范数",
+  "en": "Gradient norm"
+ },
+ "91a4d52f": {
+  "zh": "学习率（相对峰值）",
+  "en": "Learning rate (rel. to peak)"
+ },
+ "8f3c10d1": {
+  "zh": "loss 从约 ln(词表大小) ≈ 11.9 起步，前期快降，之后按幂律缓慢下降；验证 loss 紧贴训练 loss、略高。梯度范数开头很大，之后稳定。学习率 warmup 后余弦衰减，末段学习率变小时 loss 还会再降一点（退火）。",
+  "en": "Loss starts near ln(vocab size) ≈ 11.9, drops fast early, then declines slowly following a power law; val loss tracks train loss closely, slightly higher. The gradient norm is large at first, then stable. The learning rate warms up, then decays with a cosine; as it gets small at the end, loss drops a little more (annealing)."
+ },
+ "07fdb3b0": {
+  "zh": "初始时模型对 15 万个 token 一视同仁，交叉熵就是 ln 151,936 ≈ 11.9；起点偏离太多，说明初始化或损失计算有问题。容易的统计规律先学会，长尾慢慢学，所以呈幂律。预训练数据通常只过一遍，验证 loss 不会和训练 loss 拉开。",
+  "en": "At initialization the model treats all 150k tokens equally, so cross-entropy is ln 151,936 ≈ 11.9; a start far from this signals a problem in initialization or the loss computation. Easy statistical regularities are learned first and the long tail slowly, hence the power law. Pretraining data is usually seen only once, so val loss does not drift away from train loss."
+ },
+ "3e0d2d61": {
+  "zh": "起点是否约 11.9；尖峰出现的频率、能否自行恢复；梯度范数是否突然放大；验证 loss 是否开始和训练 loss 分叉；吞吐与 MFU（第六部分）。",
+  "en": "Does it start near 11.9; how often spikes occur and whether they recover on their own; does the gradient norm suddenly blow up; does val loss start to diverge from train loss; throughput and MFU (Part VI)."
+ },
+ "0d5ca451": {
+  "zh": "尖峰",
+  "en": "spike"
+ },
+ "c35b59a0": {
+  "zh": "loss 突然跳高，梯度范数先放大；之后几百步内回到原来的趋势。",
+  "en": "Loss suddenly jumps, with the gradient norm blowing up first; within a few hundred steps it returns to the previous trend."
+ },
+ "967b25c8": {
+  "zh": "某一批数据异常（大段重复、乱码、超长序列）；学习率偏大；注意力 logits 随训练增长导致 softmax 饱和（QK-Norm、z-loss 用来抑制）；Adam 对很少更新的参数二阶矩估计过小，一更新就迈一大步。",
+  "en": "An abnormal batch (long repetitions, garbled text, overlong sequences); a learning rate on the high side; attention logits growing during training and saturating softmax (QK-Norm and z-loss suppress this); Adam's second-moment estimate too small for rarely updated parameters, so one update takes a huge step."
+ },
+ "2ea49072": {
+  "zh": "梯度裁剪（常用阈值 1.0）；记录并跳过触发尖峰的批次；不能自行恢复时回滚到尖峰前的检查点，降低学习率或跳过这段数据重跑。大规模训练会自动检测尖峰并回滚。",
+  "en": "Gradient clipping (threshold 1.0 is common); log and skip the batches that trigger spikes; if it does not recover, roll back to a checkpoint before the spike and rerun with a lower learning rate or without that data. Large-scale training detects spikes and rolls back automatically."
+ },
+ "53844de0": {
+  "zh": "loss 先缓慢抬头，随后指数上升，最后变成 NaN；梯度范数同步爆炸。",
+  "en": "Loss first creeps up, then rises exponentially, and finally becomes NaN; the gradient norm explodes along with it."
+ },
+ "9ee96edc": {
+  "zh": "学习率过大或没有 warmup；FP16 训练时数值溢出（BF16 少见）；数值不稳定：softmax 没减最大值、归一化的 ε 太小、除零；某一层的权重或激活持续增长。",
+  "en": "Learning rate too high or no warmup; numeric overflow in FP16 training (rare in BF16); numerical instability: softmax without subtracting the max, normalization ε too small, division by zero; some layer's weights or activations growing steadily."
+ },
+ "83bda727": {
+  "zh": "回滚到发散前的检查点；降学习率、加长 warmup；换 BF16；打开梯度裁剪；逐层打印激活与梯度的范数，找最先变大的那一层。",
+  "en": "Roll back to a checkpoint before divergence; lower the learning rate and lengthen warmup; switch to BF16; enable gradient clipping; print per-layer activation and gradient norms to find the layer that grows first."
+ },
+ "e774edf0": {
+  "zh": "loss 一直停在约 11.9 附近几乎不动；梯度范数接近 0。",
+  "en": "Loss stays around 11.9 and barely moves; the gradient norm is close to 0."
+ },
+ "0655772b": {
+  "zh": "模型根本没在学：学习率配错（这里是 3e-7，多写了三个 0）、参数没交给优化器或被意外冻结、损失掩码把所有位置都屏蔽了、梯度在某处被截断（detach）。",
+  "en": "The model is not learning at all: a misconfigured learning rate (here 3e-7, three zeros too many), parameters not passed to the optimizer or accidentally frozen, a loss mask that masks every position, or gradients cut somewhere (detach)."
+ },
+ "12f5aa21": {
+  "zh": "打印优化器参数组和学习率调度的实际值；打印每层的梯度范数；拿几十条数据做过拟合测试，正常的模型应该能把 loss 压到接近 0。",
+  "en": "Print the optimizer's parameter groups and the actual learning-rate schedule; print per-layer gradient norms; run an overfitting test on a few dozen examples: a healthy model should push loss close to 0."
+ },
+ "f675de90": {
+  "zh": "loss 几十步就掉到接近 0，验证 loss 也一样低；梯度范数随之归零。",
+  "en": "Loss drops close to 0 within a few dozen steps, and val loss is just as low; the gradient norm goes to zero with it."
+ },
+ "1188c0bb": {
+  "zh": "标签没有右移一位，模型只要抄当前 token；验证集混进了训练集（数据泄漏）；padding 或大段重复文本也算进了损失，这些位置太容易预测。",
+  "en": "Labels not shifted by one, so the model only needs to copy the current token; the validation set leaked into the training set; padding or long repeated text counted in the loss, positions that are too easy to predict."
+ },
+ "52cf2116": {
+  "zh": "打印一条样本的输入与标签，确认错开一位（图 3.1「错位标签」）；检查 padding 的标签是否为 −100；训练集与验证集去重。",
+  "en": "Print one example's inputs and labels and confirm they are offset by one (Figure 3.1, “Shifted labels”); check that padding labels are −100; deduplicate training and validation sets."
+ },
+ "ea835fb0": {
+  "zh": "第 2 轮",
+  "en": "epoch 2"
+ },
+ "9b0a1dd8": {
+  "zh": "第 3 轮",
+  "en": "epoch 3"
+ },
+ "796e01d5": {
+  "zh": "训练",
+  "en": "train"
+ },
+ "80144e2e": {
+  "zh": "验证",
+  "en": "val"
+ },
+ "4f8c3a96": {
+  "zh": "SFT 训练 3 轮：每轮开头训练 loss 阶梯式下降，验证 loss 在第 1 轮末最低，之后上升。纵轴换成了 SFT 的量级（约 0.5–1.5）。",
+  "en": "SFT for 3 epochs: train loss drops in a step at the start of each epoch; val loss is lowest at the end of epoch 1 and rises after. The y-axis is switched to the SFT scale (about 0.5–1.5)."
+ },
+ "8eba99d0": {
+  "zh": "小数据集训练多轮，模型开始背样本：再次见到同一条数据时 loss 骤降，就是背下来的信号。",
+  "en": "Multiple epochs on a small dataset make the model memorize examples: the sharp loss drop when it sees the same example again is the sign of memorization."
+ },
+ "f0089e35": {
+  "zh": "按验证 loss 或下游评测选检查点（早停）；减少轮数、增加数据多样性、降学习率。验证 loss 略升不一定意味着对话变差，要结合实际评测。",
+  "en": "Pick the checkpoint by val loss or downstream evaluation (early stopping); fewer epochs, more diverse data, lower learning rate. A slight rise in val loss does not necessarily mean worse conversations; check real evaluations."
+ },
+ "9c8e5b8b": {
+  "zh": "训练 loss",
+  "en": "Train loss"
+ },
+ "bb1ec2fc": {
+  "zh": "纯文本评测（相对训练前）",
+  "en": "Text-only eval (vs. before training)"
+ },
+ "040f4448": {
+  "zh": "图像消融差：去掉图后 loss 增加多少",
+  "en": "Image ablation gap: loss increase without the image"
+ },
+ "3cd4415f": {
+  "zh": "S0 只训练 merger：loss 很快下降后变平；S1 全参训练继续缓降。纯文本能力在 S1 开始时略降，随后基本恢复。去掉图片后 loss 明显变大，而且这个差越来越大。",
+  "en": "S0 trains only the merger: loss drops quickly, then flattens; S1 full-parameter training keeps it declining slowly. Text-only ability dips slightly at the start of S1, then largely recovers. Removing the image clearly raises loss, and the gap keeps growing."
+ },
+ "b14e977b": {
+  "zh": "S0 时语言模型和视觉塔都冻结，只要把视觉特征映射到语言模型的输入空间（第 9 章），容易学、很快饱和；S1 开始动语言模型，混入的纯文本数据把语言能力拉回来。去图后 loss 增加多少，衡量模型有多依赖图像。",
+  "en": "In S0 both the language model and the vision tower are frozen; only mapping visual features into the language model's input space is learned (Chapter 9), which is easy and saturates fast. S1 starts updating the language model, and mixed-in text-only data pulls language ability back. How much loss rises without the image measures how much the model relies on it."
+ },
+ "06aaec04": {
+  "zh": "S0 末的 loss 是否降到合理水平；纯文本基准是否持续下降；图像消融差是否为正、是否在增长；另外按任务（OCR、定位、计数）分别看评测。",
+  "en": "Is loss at the end of S0 at a reasonable level; do text-only benchmarks keep declining; is the image ablation gap positive and growing; also look at evaluations per task (OCR, grounding, counting)."
+ },
+ "36250f2c": {
+  "zh": "多模态 loss 正常下降，纯文本评测却持续下滑。",
+  "en": "Multimodal loss declines normally, but text-only evaluations keep sliding."
+ },
+ "83848e82": {
+  "zh": "全参训练时多模态数据里纯文本太少，或者学习率太大，语言模型原有的能力被覆盖（灾难性遗忘）。",
+  "en": "In full-parameter training, too little text-only data in the multimodal mix, or a learning rate too high, overwrites the language model's original abilities (catastrophic forgetting)."
+ },
+ "9d8d9fb7": {
+  "zh": "混入一定比例的纯文本数据；降低语言模型部分的学习率；先冻结语言模型训练连接器；训练中定期跑纯文本基准。",
+  "en": "Mix in a share of text-only data; lower the learning rate for the language model; first train the connector with the language model frozen; run text-only benchmarks regularly during training."
+ },
+ "b7e946a9": {
+  "zh": "loss 在下降，但去掉图片后 loss 几乎不变：模型其实没在看图。",
+  "en": "Loss declines, but removing the image barely changes it: the model is not actually looking at the image."
+ },
+ "6c27ee03": {
+  "zh": "很多问题只看文字就能猜出答案（「图里动物的叫声」大多是猫狗），模型走了捷径；merger 没训好，或视觉 token 的数值尺度与文本嵌入差得太远；占位符与视觉 token 的对应关系错位。",
+  "en": "Many questions can be answered from the text alone (“the cry of the animal in the image” is mostly a cat or dog), so the model takes the shortcut; the merger is undertrained, or visual tokens differ too much in scale from text embeddings; placeholders and visual tokens are misaligned."
+ },
+ "d3327172": {
+  "zh": "加入必须看图才能答对的数据（计数、OCR、定位）；对比视觉 token 与文本嵌入的范数；定期做图像消融或换图测试（第 9 章的遮挡实验）。",
+  "en": "Add data that can only be answered by looking (counting, OCR, grounding); compare norms of visual tokens and text embeddings; regularly run image ablation or image-swap tests (the occlusion experiment of Chapter 9)."
+ },
+ "2656d070": {
+  "zh": "S0 阶段 loss 几乎不降；进入 S1 后才开始下降，而且起点高、图像消融差很小。",
+  "en": "Loss barely drops during S0 and only starts falling in S1, from a high starting point, with a tiny image ablation gap."
+ },
+ "e581c0eb": {
+  "zh": "merger 的学习率太小或没被优化器拿到；视觉特征没有归一化，尺度过大或过小；M-RoPE 的 (t, h, w) 坐标给错，视觉 token 的位置是乱的；图像预处理（尺寸对齐、均值方差）与视觉塔训练时不一致。",
+  "en": "The merger's learning rate is too small or it is not in the optimizer; visual features are not normalized and their scale is too large or small; M-RoPE's (t, h, w) coordinates are wrong, scrambling visual token positions; image preprocessing (resizing, mean and std) differs from the vision tower's training."
+ },
+ "04ce8906": {
+  "zh": "单独检查 merger 的梯度与学习率；对比视觉特征与文本嵌入的范数；打印一张图的位置坐标；用少量图文对做过拟合测试。",
+  "en": "Check the merger's gradients and learning rate separately; compare norms of visual features and text embeddings; print the position coordinates of one image; run an overfitting test on a few image–text pairs."
+ },
+ "ec797b6c": {
+  "zh": "训练奖励（组均值）",
+  "en": "Train reward (group mean)"
+ },
+ "7c58ab2a": {
+  "zh": "策略熵（每 token）",
+  "en": "Policy entropy (per token)"
+ },
+ "11840dea": {
+  "zh": "平均回答长度（token）",
+  "en": "Mean answer length (tokens)"
+ },
+ "0517c1f9": {
+  "zh": "上限",
+  "en": "cap"
+ },
+ "94d7d53d": {
+  "zh": "留出集准确率",
+  "en": "Held-out accuracy"
+ },
+ "5aafa8bb": {
+  "zh": "奖励稳步上升后变缓；熵缓慢下降但不归零；回答长度逐渐变长后稳定（推理模型常见）；留出集准确率与奖励同步上涨。",
+  "en": "Reward rises steadily, then slows; entropy declines slowly but not to zero; answers grow longer, then stabilize (common in reasoning models); held-out accuracy rises with reward."
+ },
+ "dd434cd3": {
+  "zh": "模型越来越确定怎么答，熵自然下降，但要保留一定熵才能继续探索。可验证奖励下，更长的推理往往带来更高的正确率，长度随之增长（DeepSeek-R1 报告过这种曲线）。",
+  "en": "As the model grows more certain how to answer, entropy naturally falls, but some entropy must remain for continued exploration. With verifiable rewards, longer reasoning tends to bring higher accuracy, so length grows (DeepSeek-R1 reported such curves)."
+ },
+ "00436257": {
+  "zh": "奖励与留出集是否同向；熵下降的速度；长度是否逼近上限；另外盯 KL、裁剪比例、整组同分的比例，以及训练与推理引擎算出的 log π 之差。",
+  "en": "Do reward and held-out accuracy move together; how fast entropy falls; is length approaching the cap; also watch KL, the clip fraction, the share of groups with identical scores, and the gap in log π between the training and inference engines."
+ },
+ "c5fc8455": {
+  "zh": "熵在前几十步就掉到接近 0；奖励很快饱和在较低水平，回答长度不再增长。",
+  "en": "Entropy drops near 0 within the first few dozen steps; reward saturates early at a low level and answer length stops growing."
+ },
+ "cdcf52da": {
+  "zh": "策略过早定型，不再尝试别的解法：裁剪对低概率 token 限制最严（第 13 章 clip-higher）、学习率偏大、采样温度低，或者题目太容易。",
+  "en": "The policy settles too early and stops trying other solutions: clipping restricts low-probability tokens the most (clip-higher, Chapter 13), the learning rate is on the high side, the sampling temperature is low, or the problems are too easy."
+ },
+ "90c13aaf": {
+  "zh": "放宽裁剪上界（DAPO 的 clip-higher）；加适度的熵奖励或提高采样温度；降学习率；过滤太容易的题。",
+  "en": "Raise the clipping upper bound (DAPO's clip-higher); add a moderate entropy bonus or raise the sampling temperature; lower the learning rate; filter out problems that are too easy."
+ },
+ "44c118cc": {
+  "zh": "开始钻空子",
+  "en": "exploit begins"
+ },
+ "b3d63de8": {
+  "zh": "训练奖励一路涨到接近满分，留出集准确率却从某一步开始下降；回答的长度和格式突然变化（这里变得很短）。",
+  "en": "Train reward climbs to nearly perfect while held-out accuracy starts falling at some step; answer length and format change abruptly (here, much shorter)."
+ },
+ "8f80217d": {
+  "zh": "奖励函数有漏洞，模型找到了不解题也能拿分的办法：比如判题器只检查「答案里是否出现正确选项」，模型就把所有选项都写上；奖励模型偏爱某种格式或长度。",
+  "en": "The reward function has a loophole, and the model has found a way to score without solving: e.g., the grader only checks whether the correct option appears in the answer, so the model writes every option; or the reward model favors some format or length."
+ },
+ "333daeac": {
+  "zh": "用严格的留出集和人工抽查盯住真实能力；修判题器，上线前做奖励单测（第 20 章）；奖励模型要定期更新并配合 KL 约束；出现异常模式就回滚。",
+  "en": "Track real ability with a strict held-out set and manual spot checks; fix the grader and run reward unit tests before training (Chapter 20); update the reward model regularly and pair it with a KL constraint; roll back when abnormal patterns appear."
+ },
+ "a6dd5118": {
+  "zh": "回答长度快速增长、撞到 8192 的上限；之后被截断的回答拿不到分，奖励和准确率反而下降。",
+  "en": "Answer length grows fast and hits the 8192 cap; truncated answers then score nothing, so reward and accuracy actually fall."
+ },
+ "be57857e": {
+  "zh": "GRPO 按条平均，长的错误回答受到的惩罚被稀释（第 13 章 Dr. GRPO）；模型陷入重复、反复自我检查；截断后直接判 0 分也会误伤正确但写得长的回答。",
+  "en": "GRPO averages per sample, diluting the penalty on long wrong answers (Dr. GRPO, Chapter 13); the model falls into repetition and endless self-checking; scoring truncated answers as 0 also hurts correct but long answers."
+ },
+ "9f5469dc": {
+  "zh": "改用 token 级平均或 Dr. GRPO；超长惩罚（DAPO）；检测并惩罚重复；分阶段放宽长度上限。",
+  "en": "Switch to token-level averaging or Dr. GRPO; overlong penalty (DAPO); detect and penalize repetition; relax the length cap in stages."
+ },
+ "d6c8084d": {
+  "zh": "崩溃",
+  "en": "collapse"
+ },
+ "f3484840": {
+  "zh": "前面一切正常，某一步之后奖励骤降到接近 0，熵突然飙升（输出变成乱码），长度冲到上限。",
+  "en": "All is normal until, after some step, reward plunges to near 0, entropy shoots up (output turns to gibberish) and length hits the cap."
+ },
+ "553e42c3": {
+  "zh": "推理引擎与训练引擎算出的概率不一致，重要性比率失真（第 33 章）；数据落后当前策略太多（异步过度）；学习率或批大小不合适；数值精度问题。",
+  "en": "Probabilities computed by the inference and training engines disagree, distorting the importance ratio (Chapter 33); data lags the current policy too much (excessive asynchrony); unsuitable learning rate or batch size; numerical precision issues."
+ },
+ "3e4bd8af": {
+  "zh": "用训练引擎重算 π_old，监控两边 log π 之差；截断重要性权重；限制异步落后的步数；降学习率；从崩溃前的检查点恢复。",
+  "en": "Recompute π_old with the training engine and monitor the log π gap between the two; truncate importance weights; cap the asynchronous lag; lower the learning rate; resume from a checkpoint before the collapse."
+ },
+ "1ef7f18c": {
+  "zh": "92% 的组整组同分",
+  "en": "92% of groups have identical scores"
+ },
+ "05617d68": {
+  "zh": "奖励长期停在很低的位置不动，熵和长度也几乎不变。",
+  "en": "Reward stays at a very low level for a long time; entropy and length barely change either."
+ },
+ "ffe4218a": {
+  "zh": "题目对当前模型太难（或太简单）：一组 8 个回答全错或全对，组内优势全为 0，没有梯度（第 13 章「无效组」）。",
+  "en": "Problems are too hard (or too easy) for the current model: all 8 answers in a group are wrong or all right, so group advantages are all 0 and there is no gradient (“dead groups”, Chapter 13)."
+ },
+ "2c71351d": {
+  "zh": "按当前模型的通过率筛题，保留 0 < p < 1 的；动态采样补齐有效组；先做 SFT 冷启动，或者用课程学习从易到难。",
+  "en": "Filter problems by the current model's pass rate, keeping those with 0 < p < 1; use dynamic sampling to fill up with effective groups; do an SFT cold start first, or use a curriculum from easy to hard."
+ },
+ "6620a8ae": {
+  "zh": "任务成功率",
+  "en": "Task success rate"
+ },
+ "7e34a535": {
+  "zh": "每条轨迹的工具调用次数",
+  "en": "Tool calls per trajectory"
+ },
+ "e90ab5fd": {
+  "zh": "工具调用格式错误率",
+  "en": "Tool-call format error rate"
+ },
+ "ce027bf2": {
+  "zh": "被截断的轨迹比例",
+  "en": "Truncated trajectories"
+ },
+ "42913f1c": {
+  "zh": "成功率稳步上升；工具调用次数先增加（学会去查）再回落到够用的水平；格式错误很快降到接近 0；被截断的轨迹始终很少。",
+  "en": "Success rises steadily; tool calls first increase (learning to look things up), then fall back to what is enough; format errors quickly drop near 0; truncated trajectories stay rare."
+ },
+ "dfd770e0": {
+  "zh": "SFT 冷启动之后，模型先发现「查证能拿分」，调用变多；超出预算的调用会扣分，于是收敛到必要的次数。格式错误直接导致失败，最先被纠正。",
+  "en": "After the SFT cold start, the model first discovers that verifying earns reward, so calls increase; calls over budget cost points, so it converges to the necessary number. Format errors cause outright failure and are corrected first."
+ },
+ "434dab6b": {
+  "zh": "成功率与留出任务是否同向；调用次数的分布（不只看均值）；格式错误与超时；截断比例；每条轨迹的平均轮数与 token 数（成本）。",
+  "en": "Does success move with held-out tasks; the distribution of call counts (not just the mean); format errors and timeouts; the truncation rate; average turns and tokens per trajectory (cost)."
+ },
+ "8e4bbe62": {
+  "zh": "工具调用次数降到接近 0，成功率停在「不查证也能达到」的水平。",
+  "en": "Tool calls drop near 0, and success plateaus at what is achievable without verifying."
+ },
+ "5864108f": {
+  "zh": "训练题不用工具也能答对；工具结果噪声大或延迟长，查了反而拿不到分；调用成本扣得太重。模型学会了「直接答」这条捷径。",
+  "en": "Training problems can be answered correctly without tools; tool results are noisy or slow, so checking actually loses reward; call costs are penalized too heavily. The model has learned the shortcut of answering directly."
+ },
+ "8c2724ae": {
+  "zh": "选必须查证才能答对的题（时效信息、私有知识库）；减轻或去掉调用成本；先用带工具的示范做 SFT；检查工具回执是否真的有用。",
+  "en": "Choose problems that require verification (time-sensitive information, private knowledge bases); reduce or remove call costs; do SFT on tool-using demonstrations first; check that tool replies are actually useful."
+ },
+ "3a9f4df1": {
+  "zh": "调用次数一路上涨，成功率不涨，被截断的轨迹越来越多。",
+  "en": "Call counts keep climbing, success does not rise, and more and more trajectories get truncated."
+ },
+ "9cabaa6d": {
+  "zh": "按调用次数或「检索到相关文档」给了过程奖励，模型学会刷分；没有调用预算，或预算过于宽松。",
+  "en": "A process reward was given per call or for “retrieving a relevant document”, and the model learned to farm it; there is no call budget, or the budget is too loose."
+ },
+ "bdcc3ded": {
+  "zh": "去掉按次数给的奖励；设调用预算，超出部分递增扣分；奖励只看最终结果和系统状态（图 20.3 的奖励单测）。",
+  "en": "Remove per-call rewards; set a call budget with escalating penalties beyond it; reward only the final outcome and system state (the reward unit tests of Figure 20.3)."
+ },
+ "8f6ac1d4": {
+  "zh": "反弹",
+  "en": "rebound"
+ },
+ "dd978af7": {
+  "zh": "格式错误先降后升，成功率随之下降，调用次数看起来正常。",
+  "en": "Format errors fall, then rise again, success drops with them, and call counts look normal."
+ },
+ "7688da03": {
+  "zh": "工具结果没有从损失里屏蔽，模型在学着生成回执里的文本（图 20.1）；训练与推理用的对话模板不一致（工具调用标记、角色名不同）；格式扣分太轻，被其他奖励盖过。",
+  "en": "Tool results are not masked from the loss, so the model is learning to generate the text of the replies (Figure 20.1); training and inference use different chat templates (different tool-call markers or role names); the format penalty is too light and drowned out by other rewards."
+ },
+ "485ea00a": {
+  "zh": "检查损失掩码；统一训练与推理的模板和解析器；对格式错误给明确的扣分；从反弹前的检查点恢复。",
+  "en": "Check the loss mask; unify templates and parsers between training and inference; give format errors an explicit penalty; resume from a checkpoint before the rebound."
+ },
+ "2a1c21d8": {
+  "zh": "轨迹越来越长，被截断的比例迅速上升，后期成功率下降。",
+  "en": "Trajectories keep getting longer, the truncation rate rises fast, and success falls late in training."
+ },
+ "73464153": {
+  "zh": "工具返回的内容太长（整页网页、整个文件）；轮数没有上限；没有截断或摘要。被截断的轨迹拿不到结果奖励，还会给出误导的梯度。",
+  "en": "Tool outputs are too long (whole web pages, whole files); no cap on turns; no truncation or summarization. Truncated trajectories get no outcome reward and also give misleading gradients."
+ },
+ "4ad8c5b3": {
+  "zh": "截断或摘要工具输出，只保留相关片段；限制最大轮数；做上下文压缩（第 18 章）；把被截断的轨迹从损失里剔除或单独处理。",
+  "en": "Truncate or summarize tool outputs, keeping only relevant snippets; cap the number of turns; compress context (Chapter 18); drop truncated trajectories from the loss or handle them separately."
+ }
+}

@@ -1,0 +1,230 @@
+{
+ "e9bbd5ba": {
+  "zh": "一只小猫",
+  "en": "一只小猫 (a kitten)"
+ },
+ "a565c080": {
+  "zh": "一只小狗",
+  "en": "一只小狗 (a puppy)"
+ },
+ "c54e6809": {
+  "zh": "切换句子，每个立方体的贴图和每个数都会换成另一句的真实计算结果",
+  "en": "Switch sentence: every cuboid texture and every number changes to the other sentence's real computation"
+ },
+ "3aead74c": {
+  "zh": "输入：「",
+  "en": "Input: 「"
+ },
+ "35d84b04": {
+  "zh": "」　下一个字：",
+  "en": "」　Next token: "
+ },
+ "f6cfaba1": {
+  "zh": "？",
+  "en": "?"
+ },
+ "6503cf64": {
+  "zh": "词 · 编号",
+  "en": "Token · ID"
+ },
+ "dc1d2f2d": {
+  "zh": "词向量 x",
+  "en": "Token vectors x"
+ },
+ "c5ef76db": {
+  "zh": "第 0–19 层",
+  "en": "Layers 0–19"
+ },
+ "01d9b33c": {
+  "zh": "第 20 层输入 h",
+  "en": "Layer 20 input h"
+ },
+ "248905df": {
+  "zh": "第 13 头 · 2048→128",
+  "en": "head 13 · 2048→128"
+ },
+ "e0d832b3": {
+  "zh": "只看「“」这一行的查询",
+  "en": "Only the query of row 「“」"
+ },
+ "c3b6f73f": {
+  "zh": "打分",
+  "en": "Score"
+ },
+ "e1e7f9e1": {
+  "zh": "分数 s<sub>j</sub>",
+  "en": "Scores s<sub>j</sub>"
+ },
+ "7e165777": {
+  "zh": "权重 α<sub>j</sub>",
+  "en": "Weights α<sub>j</sub>"
+ },
+ "be872b41": {
+  "zh": "W<sub>O</sub> → 第 21–27 层 → 输出头",
+  "en": "W<sub>O</sub> → layers 21–27 → output head"
+ },
+ "f2b07a08": {
+  "zh": "下一个字",
+  "en": "Next token"
+ },
+ "6f41e5d1": {
+  "zh": "嵌入表 E",
+  "en": "Embedding table E"
+ },
+ "cecf1cf2": {
+  "zh": "取第 ${n.ids[sj]} 行",
+  "en": "Take row ${n.ids[sj]}"
+ },
+ "6c4d07a6": {
+  "zh": "按行读取，不做计算",
+  "en": "Row lookup, no computation"
+ },
+ "3c128f32": {
+  "zh": "x「${subjTok}」",
+  "en": "x「${subjTok}」"
+ },
+ "820a1975": {
+  "zh": "[${n.xhead[sj].slice(0, 3).map(a => fmt(a, 3)).join(', ')}, …] 共 2048 个数",
+  "en": "[${n.xhead[sj].slice(0, 3).map(a => fmt(a, 3)).join(', ')}, …] 2048 numbers"
+ },
+ "0667cce6": {
+  "zh": "7 个编号在 15 万行里各取一行（左图横线）。2048 个数一开始是随机的，训练让意思相近的词取到相近的行。",
+  "en": "Each of the 7 IDs picks one of 150K rows (lines on the left). The 2048 numbers start random; training moves words with similar meanings to similar rows."
+ },
+ "51a1591a": {
+  "zh": "x「“」",
+  "en": "x「“」"
+ },
+ "66f59133": {
+  "zh": "第 0 … 19 层",
+  "en": "Layers 0 … 19"
+ },
+ "016d5adb": {
+  "zh": "h ← h + 注意力(h) + MLP(h)",
+  "en": "h ← h + Attn(h) + MLP(h)"
+ },
+ "565523f3": {
+  "zh": "h<sup>20</sup>「“」",
+  "en": "h<sup>20</sup>「“」"
+ },
+ "40dce1a9": {
+  "zh": "每层都在原向量上「加」一点新信息（残差），7 行同时更新。到第 20 层，「“」这一行里已经混进了前文的信息，长度也从 1.6 涨到了 551。",
+  "en": "Each layer “adds” a little new information to the original vector (residual), all 7 rows at once. By layer 20 the 「“」 row already mixes in information from the prefix, and its norm has grown from 1.6 to 551."
+ },
+ "04ec5045": {
+  "zh": "「“」查询",
+  "en": "Query of 「“」"
+ },
+ "142622b7": {
+  "zh": "q「“」",
+  "en": "q「“」"
+ },
+ "85d72e88": {
+  "zh": "「${subjTok}」键",
+  "en": "Key of 「${subjTok}」"
+ },
+ "de836c5b": {
+  "zh": "k「${subjTok}」",
+  "en": "k「${subjTok}」"
+ },
+ "7d33e657": {
+  "zh": "「${subjTok}」值",
+  "en": "Value of 「${subjTok}」"
+ },
+ "fab23de8": {
+  "zh": "v「${subjTok}」",
+  "en": "v「${subjTok}」"
+ },
+ "70ea5339": {
+  "zh": "每一行都乘同一组 W 得到自己的 q、k、v。图里的 q、k 还已经过 QK-Norm 和旋转位置编码 RoPE（第 2 章）。",
+  "en": "Every row is multiplied by the same W to get its own q, k, v. The q, k shown have also been through QK-Norm and rotary position embedding RoPE (Chapter 2)."
+ },
+ "2c85acfb": {
+  "zh": "<span class=\"lbl q\">q「“」</span>",
+  "en": "<span class=\"lbl q\">q「“」</span>"
+ },
+ "0bccea62": {
+  "zh": "<span class=\"lbl k\">k「${subjTok}」</span>",
+  "en": "<span class=\"lbl k\">k「${subjTok}」</span>"
+ },
+ "440e8a49": {
+  "zh": "逐位相乘",
+  "en": "Element-wise product"
+ },
+ "07e3fe5e": {
+  "zh": "128 个乘积求和",
+  "en": "sum of 128 products"
+ },
+ "ce8905eb": {
+  "zh": "两个向量同号的维度越多、数值越大，点积越大。对 ${L} 行各算一次，得到上面整列分数。",
+  "en": "The more dimensions where the two vectors share a sign, and the larger the values, the larger the dot product. Repeat for each of the ${L} rows to get the score column above."
+ },
+ "d3382bab": {
+  "zh": "被因果掩码挡住",
+  "en": "Blocked by the causal mask"
+ },
+ "e643cfe9": {
+  "zh": "α「${subjTok}」 = e^${fmt(n.scores[sj], 2)} ÷ Σⱼ e^sⱼ = ${pct(n.w[sj])}",
+  "en": "α「${subjTok}」 = e^${fmt(n.scores[sj], 2)} ÷ Σⱼ e^sⱼ = ${pct(n.w[sj])}"
+ },
+ "6ad41412": {
+  "zh": "softmax 把分数变成加起来等于 1 的权重。分数差 ${fmt(n.scores[sj] - n.scores[0], 1)}，权重就差 e^${fmt(n.scores[sj] - n.scores[0], 1)} ≈ ${Math.round(Math.exp(n.scores[sj] - n.scores[0]))} 倍。",
+  "en": "Softmax turns scores into weights that sum to 1. A score gap of ${fmt(n.scores[sj] - n.scores[0], 1)} means a weight ratio of e^${fmt(n.scores[sj] - n.scores[0], 1)} ≈ ${Math.round(Math.exp(n.scores[sj] - n.scores[0]))}×."
+ },
+ "ccc66916": {
+  "zh": "第 13 头的完整权重矩阵（每行是一个查询位置）",
+  "en": "Full weight matrix of head 13 (one row per query position)"
+ },
+ "29a7d0a8": {
+  "zh": "斜线格是「未来」的位置：因果掩码把分数设成 −∞，权重恰好为 0。",
+  "en": "Hatched cells are “future” positions: the causal mask sets their scores to −∞, so their weights are exactly 0."
+ },
+ "731ede51": {
+  "zh": "v「${tokText(n.toks[j])}」",
+  "en": "v「${tokText(n.toks[j])}」"
+ },
+ "e8b84bf0": {
+  "zh": "7 行相加",
+  "en": "sum of 7 rows"
+ },
+ "b4bc73e2": {
+  "zh": "z「“」",
+  "en": "z「“」"
+ },
+ "8f7b108f": {
+  "zh": "权重几乎全给了「${subjTok}」，所以 z 和 v「${subjTok}」几乎一样：这一头把「${subjTok}」的信息搬到了最后一个位置。",
+  "en": "Almost all the weight goes to 「${subjTok}」, so z is nearly v「${subjTok}」: this head moves the information of 「${subjTok}」 to the last position."
+ },
+ "498c9b1b": {
+  "zh": "16 个头的 z",
+  "en": "z of 16 heads"
+ },
+ "580ccf45": {
+  "zh": "拼接 · W<sub>O</sub>",
+  "en": "Concat · W<sub>O</sub>"
+ },
+ "2d1fa9d0": {
+  "zh": "+ 残差 · MLP",
+  "en": "+ residual · MLP"
+ },
+ "fea02548": {
+  "zh": "第 21–27 层",
+  "en": "Layers 21–27"
+ },
+ "05b0f878": {
+  "zh": "h<sup>28</sup>「“」",
+  "en": "h<sup>28</sup>「“」"
+ },
+ "3fe8348a": {
+  "zh": "151,936 个分数",
+  "en": "151,936 scores"
+ },
+ "c70db2e3": {
+  "zh": "下一个字的概率（前 6 名）",
+  "en": "Next-token probabilities (top 6)"
+ },
+ "8b0745b2": {
+  "zh": "输出层直接复用输入时的嵌入表 E（tie_word_embeddings）：和哪个词的向量点积大，就倾向输出哪个词。「${other.t}」只有 ${pct(other.p, 2)}。",
+  "en": "The output layer reuses the input embedding table E (tie_word_embeddings): the word whose vector has the largest dot product is the likeliest output. 「${other.t}」 gets only ${pct(other.p, 2)}."
+ }
+}

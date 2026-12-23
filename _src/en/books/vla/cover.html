@@ -1,0 +1,12 @@
+<div class="cover">
+  <div class="eyebrow">INTERVIEW PREP &amp; STUDY · WINTER 2026 · STANDALONE VOLUME</div>
+  <h1>Put the blue cup on the coaster: VLA from observation to action</h1>
+  <p>The main handbook explains how language and vision-language models compute the next token from images and text. A VLA attaches one more output to the same backbone: not words, but how a robot arm should move over the next stretch of time. The whole book uses a single task, “put the blue cup on the coaster”, and follows Physical Intelligence's open-source π0 / π0.5 (openpi), with tensor shapes matching the official implementation.</p>
+  <p>No robot model was run locally. The tabletop scene and demonstration trajectories are generated in the browser; the DCT compression, flow-matching integration, and latency and chunk-stitching calculations are real math, not illustrative animations. Illustrative values are labeled as such in the captions.</p>
+  <div class="roadmap">
+    <div><b>1–2　Policies and action chunks</b>What one inference computes; why generate a whole chunk at once, and why plain regression fails</div>
+    <div><b>3–5　Representing and generating actions</b>Binning and FAST; flow matching; π0's action expert and attention mask</div>
+    <div><b>6　Evolution</b>RT-2 → OpenVLA → π0 → π0-FAST → π0.5 → π*0.6, compared side by side</div>
+    <div><b>7–8　Deployment and RL</b>Latency and real-time chunking; three ways to do RL on a flow-matching policy</div>
+  </div>
+</div>

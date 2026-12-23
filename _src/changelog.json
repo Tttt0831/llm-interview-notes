@@ -1,0 +1,56 @@
+[
+ {
+  "v": "2.0", "date": "2026-12-23",
+  "zh": [
+   "新增<b>英文版</b>，顶栏「EN / 中文」一键切换并停在同一章：正文、图解和试验台全部翻译，真实模型数据保留中文 token 并附英文释义",
+   "新增更新看板：顶栏显示版本号，首页列出最近的更新"
+  ],
+  "en": [
+   "<b>English edition</b>: switch with “EN / 中文” in the top bar and stay on the same chapter. All text, figures and the Lab are translated; real-model data keeps the original Chinese tokens with English glosses",
+   "Updates board: the version number sits in the top bar, recent changes are listed on the home page"
+  ]
+ },
+ {
+  "v": "1.4", "date": "2026-12-23",
+  "zh": [
+   "新增「试验台」页：拖组件搭一个小 LLM / VLM，在浏览器里现场训练，对比训练前后的矩阵，看漏装组件时曲线和输出怎样出错",
+   "改进算法新增第 24 章「循环 Transformer」，后续章节顺延",
+   "强化学习新增图 11.2：采样轨迹 → 给奖励 → 算优势 → 梯度回传的连续动画",
+   "Infra 扩充：一个训练步（混合精度、损失缩放、梯度累积、全局裁剪）、FSDP 预取与 HSDP、上下文并行，以及第 32 章「训练框架与常用方法」",
+   "所有动画提速约 2 倍"
+  ],
+  "en": [
+   "New Lab page: drag components to build a tiny LLM / VLM, train it live in the browser, compare matrices before and after training, and watch the curves and outputs break when a component is missing",
+   "Key Improvements: new Chapter 24, Looped Transformers; later chapters renumbered",
+   "RL: new Figure 11.2, a continuous animation of sample → reward → advantage → backprop",
+   "Infra: one training step (mixed precision, loss scaling, gradient accumulation, global clipping), FSDP prefetch and HSDP, context parallelism, and new Chapter 32, Training Frameworks and Common Techniques",
+   "All animations about 2× faster"
+  ]
+ },
+ {
+  "v": "1.3", "date": "2026-12-22",
+  "zh": [
+   "新增附录「组件图鉴」：逐个讲解 14 个组件的结构和性质，数据流图里带点状下划线的网络方块可以点击跳转",
+   "附录 A5 的自注意力拆成 Q、K、V 三路投影，标明打分和加权路径"
+  ],
+  "en": [
+   "New appendix, Component Atlas: structure and properties of 14 components; network blocks with a dotted underline in the data-flow figures link to it",
+   "Appendix A5: self-attention split into separate Q, K, V projections, with the scoring and weighting paths marked"
+  ]
+ },
+ {
+  "v": "1.2", "date": "2026-12-22",
+  "zh": ["为 46 章补充 53 段可折叠的伪代码与计算示例"],
+  "en": ["53 collapsible pseudocode blocks and worked examples added across 46 chapters"]
+ },
+ {
+  "v": "1.1", "date": "2026-12-22",
+  "zh": ["接入 giscus 评论区，每页一个讨论；统一首页路径，离线打开照常阅读"],
+  "en": ["giscus comments, one discussion per page; unified home-page path, still readable offline"]
+ },
+ {
+  "v": "1.0", "date": "2026-12-22",
+  "zh": ["首次发布：大模型面试讲义图解版，主线 6 部分，加 VLA、视频生成两册"],
+  "en": ["First release: illustrated LLM interview notes, six main parts plus the VLA and video-generation books"]
+ }
+]

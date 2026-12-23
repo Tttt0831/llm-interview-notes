@@ -1,0 +1,86 @@
+{
+ "ad22cf8b": {
+  "zh": "输入（位置 t）",
+  "en": "Input (pos. t)"
+ },
+ "089e21b2": {
+  "zh": "标签 = t+1",
+  "en": "Label = t+1"
+ },
+ "64a49711": {
+  "zh": "模型预测 top-3",
+  "en": "Model top-3"
+ },
+ "ccad27f3": {
+  "zh": "P(正确答案)",
+  "en": "P(correct)"
+ },
+ "bc9481c9": {
+  "zh": "损失 −log P",
+  "en": "Loss −log P"
+ },
+ "fbbafec9": {
+  "zh": "喵",
+  "en": "喵"
+ },
+ "9b399bcc": {
+  "zh": "一次前向、一次反向，8 个位置的梯度一起回传，这就是 teacher forcing：每个位置都假设前文是正确答案",
+  "en": "One forward and one backward pass; gradients from all 8 positions flow back together. This is teacher forcing: every position assumes the prefix is correct."
+ },
+ "2ae146c3": {
+  "zh": "算",
+  "en": "yes"
+ },
+ "ac0c8874": {
+  "zh": "Qwen 的对话模板（ChatML），↵ 表示换行",
+  "en": "Qwen's chat template (ChatML); ↵ marks a newline"
+ },
+ "3c2405be": {
+  "zh": "第二行：损失掩码。只有助手回答的部分（「喵」和结束符）参与训练，用户问题和模板符号的损失置零。",
+  "en": "Second row: the loss mask. Only the assistant's answer (「喵」 and the end token) is trained; the user's question and template tokens have their loss zeroed."
+ },
+ "628b99f3": {
+  "zh": "直接续写「小猫的叫声是」",
+  "en": "Plain continuation of 「小猫的叫声是」"
+ },
+ "113685e2": {
+  "zh": "小猫的叫声是",
+  "en": "小猫的叫声是"
+ },
+ "762bd77a": {
+  "zh": "同样的问题套上对话模板",
+  "en": "Same question inside the chat template"
+ },
+ "928ad788": {
+  "zh": "28 层",
+  "en": "28 layers"
+ },
+ "2264cf7f": {
+  "zh": "预填充（prefill）：7 个 token 一次性并行算完，28 层 × 8 组的 k、v 全部存进缓存。",
+  "en": "Prefill: the 7 tokens are computed in parallel in one pass, and the k, v of all 28 layers × 8 groups go into the cache."
+ },
+ "52a101df": {
+  "zh": "第 ${i + 1} 步：上下文 ${g.ctx} 个 token，预测第 ${g.ctx + 1} 个",
+  "en": "Step ${i + 1}: context of ${g.ctx} tokens, predicting token ${g.ctx + 1}"
+ },
+ "7e6d36f9": {
+  "zh": "KV 缓存（每行一个 token；宽 = 8 组 × 128 维，深 = 28 层）",
+  "en": "KV cache (one row per token; width = 8 groups × 128 dims, depth = 28 layers)"
+ },
+ "56feccb7": {
+  "zh": "保留 ${kept} 个候选（演示只取了分数最高的 40 个词，在其中重新归一化，所以 T = 1 时「喵」是 88.3% 而不是图 1.1 的 86.1%）",
+  "en": "${kept} candidates kept (the demo takes only the 40 highest-scoring tokens and renormalizes among them, so at T = 1 「喵」 is 88.3% rather than the 86.1% of Figure 1.1)"
+ },
+ "585dc4fb": {
+  "zh": "抽到：",
+  "en": "Sampled: "
+ },
+ "787d70c7": {
+  "zh": "按此分布抽一次",
+  "en": "Sample once from this distribution"
+ },
+ "cc6b6c25": {
+  "zh": "温度 ",
+  "en": "Temperature "
+ }
+}

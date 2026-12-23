@@ -1,0 +1,142 @@
+{
+ "dd306ac4": {
+  "zh": "投影",
+  "en": "QKV"
+ },
+ "a096569e": {
+  "zh": "16 头",
+  "en": "16 heads"
+ },
+ "9cab1b43": {
+  "zh": "8 组",
+  "en": "8 groups"
+ },
+ "c5725ed9": {
+  "zh": "注意力",
+  "en": "Attn"
+ },
+ "b9fa893e": {
+  "zh": "只作用于 Q、K，形状不变",
+  "en": "Q, K only; shape unchanged"
+ },
+ "7922e7d9": {
+  "zh": "每头一张 7×7",
+  "en": "one 7×7 per head"
+ },
+ "e5badf90": {
+  "zh": "合并",
+  "en": "Merge"
+ },
+ "0b812b15": {
+  "zh": "拼接",
+  "en": "Concat"
+ },
+ "2b832760": {
+  "zh": "gate、up",
+  "en": "gate, up"
+ },
+ "d8535650": {
+  "zh": "逐元素",
+  "en": "element-wise"
+ },
+ "fa288c23": {
+  "zh": "门控后",
+  "en": "Gated"
+ },
+ "8ce5487a": {
+  "zh": "⊕ 残差",
+  "en": "⊕ Residual"
+ },
+ "08735619": {
+  "zh": "头 ${hd} → 「${n.toks[j]}」 ${pct(a)}",
+  "en": "Head ${hd} → 「${n.toks[j]}」 ${pct(a)}"
+ },
+ "01439ab8": {
+  "zh": "「“」这一行：‖h₂₀‖ = ${f1(nv('x'))} → RMSNorm 后 ‖x̂‖ = ${f1(nv('xn'))}。除以均方根再乘 γ，只调大小。",
+  "en": "Row 「“」: ‖h₂₀‖ = ${f1(nv('x'))} → after RMSNorm ‖x̂‖ = ${f1(nv('xn'))}. Divide by the RMS, multiply by γ: only the size changes."
+ },
+ "71ef2a3b": {
+  "zh": "Q：x̂ × W_Q [2048×2048] = 2048 维，切成 16 个 128 维的头。K、V：x̂ × [2048×1024] = 1024 维，只有 8 组。第 13 头和第 12 头共用第 6 组 k、v。",
+  "en": "Q: x̂ × W_Q [2048×2048] = 2048 dims, cut into 16 heads of 128. K, V: x̂ × [2048×1024] = 1024 dims, only 8 groups. Heads 12 and 13 share k, v group 6."
+ },
+ "d8e32b10": {
+  "zh": "第 13 头的 q：投影后 ‖q‖ = ${f1(vecNorm(qh))} → QK-Norm 后 ${f1(vecNorm(qn))} → RoPE 后仍是 ${f1(vecNorm(qn))}（旋转不改变长度）。",
+  "en": "q of head 13: after projection ‖q‖ = ${f1(vecNorm(qh))} → after QK-Norm ${f1(vecNorm(qn))} → after RoPE still ${f1(vecNorm(qn))} (rotation keeps the length)."
+ },
+ "d6069fa5": {
+  "zh": "「“」这一行在 16 个头里的注意力（每列一个头，列和为 1）。第 13 头把 ${pct(n.w[n.subj])} 给了「猫」；多数头停在第一个 token「一只」上。",
+  "en": "Attention of row 「“」 in the 16 heads (one column per head, each sums to 1). Head 13 gives ${pct(n.w[n.subj])} to 「猫」 (cat); most heads park on the first token 「一只」."
+ },
+ "a888f52e": {
+  "zh": "16 个 128 维的 z 拼回 2048 维，乘 W_O [2048×2048]：‖o‖ = ${f1(nv('o'))}。",
+  "en": "The 16 z of 128 dims are concatenated into 2048 and multiplied by W_O [2048×2048]: ‖o‖ = ${f1(nv('o'))}."
+ },
+ "7e91d7d6": {
+  "zh": "‖h₂₀‖ = ${f1(nv('x'))} → ‖h₂₀ + o‖ = ${f1(nv('h1'))}。注意力只算出一个增量。",
+  "en": "‖h₂₀‖ = ${f1(nv('x'))} → ‖h₂₀ + o‖ = ${f1(nv('h1'))}. Attention only computes an increment."
+ },
+ "4547cbee": {
+  "zh": "gate、up 各 6144 维（2048 的 3 倍）。SiLU(gate) 当开关，逐元素乘 up：6144 维里有 ${pct(small / act.length, 0)} 被压到接近 0。再乘 W_down 回到 2048 维，‖d‖ = ${f1(nv('d'))}。",
+  "en": "gate and up have 6144 dims each (3× 2048). SiLU(gate) acts as a switch, multiplied element-wise with up: ${pct(small / act.length, 0)} of the 6144 dims are squashed to near 0. W_down brings it back to 2048 dims, ‖d‖ = ${f1(nv('d'))}."
+ },
+ "ff6d3fd0": {
+  "zh": "‖h₂₁‖ = ${f1(nv('h'))}，这就是第 21 层的输入。28 层结构完全相同，参数各不相同。",
+  "en": "‖h₂₁‖ = ${f1(nv('h'))}: the input of layer 21. All 28 layers share this structure with different parameters."
+ },
+ "e9bbd5ba": {
+  "zh": "一只小猫",
+  "en": "一只小猫 (a kitten)"
+ },
+ "a565c080": {
+  "zh": "一只小狗",
+  "en": "一只小狗 (a puppy)"
+ },
+ "9bf430f7": {
+  "zh": "第 ${i} 层后 top-1「${top.t}」${pct(top.p)}；「${ans}」${pct(l.pa, 2)}",
+  "en": "After layer ${i}: top-1 「${top.t}」 ${pct(top.p)}; 「${ans}」 ${pct(l.pa, 2)}"
+ },
+ "457bad8f": {
+  "zh": "第 20 层读完主语之后",
+  "en": "after layer 20 reads the subject"
+ },
+ "daa14805": {
+  "zh": "横轴：经过第几层（0 = 只查了嵌入表）　柱高：该层 top-1 的概率　下方：该层 top-1 的 token",
+  "en": "x: layers passed (0 = embedding only)　bar height: top-1 probability　below: top-1 token at that layer"
+ },
+ "ecffbc74": {
+  "zh": "不加位置时恒为 ${fmt(raw, 2)}",
+  "en": "always ${fmt(raw, 2)} without position"
+ },
+ "b366ea36": {
+  "zh": "第 ${i} 对",
+  "en": "pair ${i}"
+ },
+ "142aa0d2": {
+  "zh": "周期 ${(2 * Math.PI / freq[i]) < 1000 ? fmt(2 * Math.PI / freq[i], 1) : Math.round(2 * Math.PI / freq[i]).toLocaleString()}",
+  "en": "period ${(2 * Math.PI / freq[i]) < 1000 ? fmt(2 * Math.PI / freq[i], 1) : Math.round(2 * Math.PI / freq[i]).toLocaleString()}"
+ },
+ "68a70af0": {
+  "zh": "距离 ${d}",
+  "en": "distance ${d}"
+ },
+ "1520bfad": {
+  "zh": "「“」与「猫」相距 ${d} 个位置：分数 = ${fmt(s, 2)}",
+  "en": "「“」 and 「猫」 ${d} positions apart: score = ${fmt(s, 2)}"
+ },
+ "73660fb9": {
+  "zh": "拖动改变两者的距离",
+  "en": "Drag to change their distance"
+ },
+ "e7a04336": {
+  "zh": "128 维被分成 64 对，每对按自己的频率旋转（下图为距离对应的转角）",
+  "en": "The 128 dims form 64 pairs, each rotating at its own frequency (below: rotation angle for the distance)"
+ },
+ "72802c57": {
+  "zh": "第 ${l} 层：第一个 token ${pct(s0)}，「猫」${pct(ss)}",
+  "en": "Layer ${l}: first token ${pct(s0)}, 「猫」 ${pct(ss)}"
+ },
+ "15b7be29": {
+  "zh": "灰柱：16 个头平均分给第一个 token「一只」的权重　深色细柱：分给「猫」的权重　横轴：层",
+  "en": "Gray bars: average weight of the 16 heads on the first token 「一只」　Dark thin bars: weight on 「猫」 (cat)　x: layer"
+ }
+}

@@ -1,0 +1,534 @@
+{
+ "d429bd2d": {
+  "zh": "# x: [B, T, 2048]   n_q = 16 个查询头，d_h = 128，n_kv = ${nkv} 组 K、V",
+  "en": "# x: [B, T, 2048]   n_q = 16 query heads, d_h = 128, n_kv = ${nkv} K/V groups"
+ },
+ "81e65552": {
+  "zh": "k, v = kv_cache.append(k, v)                   # 缓存 2 × [B, T_all, ${nkv}, 128]，每层每 token ${2 * nkv * 128} 个数",
+  "en": "k, v = kv_cache.append(k, v)                   # cache 2 × [B, T_all, ${nkv}, 128]: ${2 * nkv * 128} numbers per token per layer"
+ },
+ "f7aa441e": {
+  "zh": "k = k.repeat_interleave(${g}, dim=2)             # 每 ${g} 个查询头共用一组 → [B, T_all, 16, 128]",
+  "en": "k = k.repeat_interleave(${g}, dim=2)             # every ${g} query heads share one group → [B, T_all, 16, 128]"
+ },
+ "707ea276": {
+  "zh": "o = softmax(q @ k.transpose(-1, -2) / sqrt(128) + mask) @ v   # 16 个头各算各的",
+  "en": "o = softmax(q @ k.transpose(-1, -2) / sqrt(128) + mask) @ v   # each of 16 heads separately"
+ },
+ "46c9aa8f": {
+  "zh": "2048 → 16 × 128（各一份）",
+  "en": "2048 → 16 × 128 (one each)"
+ },
+ "9541b91b": {
+  "zh": "K、V：16 组",
+  "en": "K, V: 16 groups"
+ },
+ "ba9c8d02": {
+  "zh": "K、V：1 组",
+  "en": "K, V: 1 group"
+ },
+ "afb53ee6": {
+  "zh": "W<sub>K</sub>、W<sub>V</sub>",
+  "en": "W<sub>K</sub>, W<sub>V</sub>"
+ },
+ "0c0809aa": {
+  "zh": "K、V：8 组",
+  "en": "K, V: 8 groups"
+ },
+ "16348c77": {
+  "zh": "潜向量 c + k<sup>R</sup>",
+  "en": "latent c + k<sup>R</sup>"
+ },
+ "3d9d4ca2": {
+  "zh": "Q 头",
+  "en": "Q"
+ },
+ "6cdba4aa": {
+  "zh": "缓存",
+  "en": "cache"
+ },
+ "9b74b7c6": {
+  "zh": "c：512 维",
+  "en": "c: 512-dim"
+ },
+ "659b1271": {
+  "zh": "（本模型）",
+  "en": " (this model)"
+ },
+ "9bd99e7f": {
+  "zh": "每个查询头都有自己的一组 K、V。表达力最强，缓存也最大：32K 上下文时一条序列要 7 GB，已经超过模型权重本身（约 4.3 GB）。GPT-3、LLaMA-1、LLaMA-2-7B 用它。",
+  "en": "Each query head has its own K and V. Most expressive, and the largest cache: one 32K-token sequence needs 7 GB, more than the model weights themselves (about 4.3 GB). Used by GPT-3, LLaMA-1 and LLaMA-2-7B."
+ },
+ "04a1e158": {
+  "zh": "16 个头共用一组 K、V，缓存降到 1/16。PaLM、Falcon 用过。所有头只能从同一份 K、V 里读，质量有可见的损失，训练也更容易不稳定，所以后来折中成 GQA。",
+  "en": "All 16 heads share one K and V, cutting the cache to 1/16. Used by PaLM and Falcon. Every head reads from the same K and V, so quality visibly suffers and training is more prone to instability; hence the later compromise, GQA."
+ },
+ "57d77753": {
+  "zh": "${g} 组：28 层 × 2 × ${g} × 128 × 2 B = ${kbf(kvB(g))} / token；32K 上下文 ${fmt(kvB(g) * 32768 / 2 ** 30, 2)} GB",
+  "en": "${g} groups: 28 layers × 2 × ${g} × 128 × 2 B = ${kbf(kvB(g))} / token; 32K context ${fmt(kvB(g) * 32768 / 2 ** 30, 2)} GB"
+ },
+ "3b98e8e7": {
+  "zh": "KV 组数",
+  "en": "KV groups"
+ },
+ "2447cbc8": {
+  "zh": "每 2 个查询头共用一组 K、V。从 MHA 检查点出发，把同组的 K、V 头取平均再继续训练约 5% 的步数（uptraining）就能得到，质量接近 MHA。LLaMA-2-70B、LLaMA-3、Mistral、Qwen2/3 都用它。",
+  "en": "Every 2 query heads share one K and V. Starting from an MHA checkpoint, average the K and V heads within each group and continue training for about 5% of the steps (uptraining); quality approaches MHA. Used by LLaMA-2-70B, LLaMA-3, Mistral and Qwen2/3."
+ },
+ "f891ac72": {
+  "zh": "不缓存 K、V，而是缓存一个 512 维的潜向量 c 和一个所有头共享的 64 维 RoPE 键：每层 576 个数。按本模型 28 层算每 token ${kbf(mlaB)}，接近 MQA；但每个头仍有自己的 K、V（由 c 上投影得到），质量与 MHA 相当。DeepSeek-V3（61 层、128 头）每 token ${kbf(v3)}，同尺寸的 MHA 要 ${kbf(v3mha)}，相差约 ${Math.round(v3mha / v3)} 倍。DeepSeek-V2/V3/R1、Kimi K2 用它。",
+  "en": "Instead of K and V, cache a 512-dim latent c and a 64-dim RoPE key shared by all heads: 576 numbers per layer. With this model's 28 layers that is ${kbf(mlaB)} per token, close to MQA; yet each head still has its own K and V (up-projected from c), with quality on par with MHA. DeepSeek-V3 (61 layers, 128 heads) needs ${kbf(v3)} per token, versus ${kbf(v3mha)} for an MHA of the same size, about ${Math.round(v3mha / v3)}× more. Used by DeepSeek-V2/V3/R1 and Kimi K2."
+ },
+ "1b648176": {
+  "zh": "伪代码（下面三种只改 n_kv）",
+  "en": "Pseudocode (the next three change only n_kv)"
+ },
+ "424c736b": {
+  "zh": "伪代码：与 MHA 不同的行已标亮（n_kv = ${v.g}）",
+  "en": "Pseudocode: lines differing from MHA are highlighted (n_kv = ${v.g})"
+ },
+ "bfd2cca9": {
+  "zh": "repeat_interleave 只为说明「谁和谁共用」；FlashAttention 等注意力核直接按组读同一份 K、V，不会真的复制。",
+  "en": "repeat_interleave only illustrates “who shares with whom”; attention kernels such as FlashAttention read the shared K and V per group directly, without actually copying."
+ },
+ "5925d546": {
+  "zh": "伪代码：缓存的不是 K、V，而是潜向量和共享的位置键（完整写法见图 21.2）",
+  "en": "Pseudocode: the cache holds not K and V but the latent and the shared positional key (full version in Figure 21.2)"
+ },
+ "c1f92157": {
+  "zh": "c_kv = x @ W_dkv                          # [B, T, 512]   ← 缓存",
+  "en": "c_kv = x @ W_dkv                          # [B, T, 512]   ← cached"
+ },
+ "1af168e4": {
+  "zh": "k_r  = rope(x @ W_kr, pos)                # [B, T, 64]    ← 缓存，16 个头共用",
+  "en": "k_r  = rope(x @ W_kr, pos)                # [B, T, 64]    ← cached, shared by 16 heads"
+ },
+ "4834ae04": {
+  "zh": "c_kv, k_r = cache.append(c_kv, k_r)       # 每层每 token 512 + 64 = 576 个数",
+  "en": "c_kv, k_r = cache.append(c_kv, k_r)       # 512 + 64 = 576 numbers per token per layer"
+ },
+ "9d70e891": {
+  "zh": "# 训练时：k = (c_kv @ W_uk).view(B, T_all, 16, 128)，v = (c_kv @ W_uv).view(...)",
+  "en": "# training: k = (c_kv @ W_uk).view(B, T_all, 16, 128), v = (c_kv @ W_uv).view(...)"
+ },
+ "a7ed9cb2": {
+  "zh": "# 推理时：把 W_uk 吸收进查询、W_uv 吸收进输出，K、V 不再显式算出",
+  "en": "# inference: absorb W_uk into the query and W_uv into the output; K and V are never computed explicitly"
+ },
+ "7fe6a562": {
+  "zh": "当前 token x",
+  "en": "Current token x"
+ },
+ "0d4d8e2f": {
+  "zh": "Q：16 个头",
+  "en": "Q: 16 heads"
+ },
+ "19345df6": {
+  "zh": "每 token 缓存（28 层）",
+  "en": "Cache per token (28 layers)"
+ },
+ "8744260e": {
+  "zh": "查询头与 K、V 的对应",
+  "en": "Query heads ↔ K, V"
+ },
+ "62ce3752": {
+  "zh": "当前 token",
+  "en": "current token"
+ },
+ "c91d2bba": {
+  "zh": "2048 → 512 · 下投影",
+  "en": "2048 → 512 · down-proj."
+ },
+ "9e715cbe": {
+  "zh": "<b>缓存</b>",
+  "en": "<b>cached</b>"
+ },
+ "8002406b": {
+  "zh": "W<sub>UK</sub>、W<sub>UV</sub>",
+  "en": "W<sub>UK</sub>, W<sub>UV</sub>"
+ },
+ "6834b5e4": {
+  "zh": "512 → 16 × 128 · 上投影",
+  "en": "512 → 16 × 128 · up-proj."
+ },
+ "af45b6a9": {
+  "zh": "K<sup>C</sup>：16 头",
+  "en": "K<sup>C</sup>: 16 heads"
+ },
+ "0caa07bb": {
+  "zh": "V：16 头",
+  "en": "V: 16 heads"
+ },
+ "c1b3bc7b": {
+  "zh": "不必显式算出",
+  "en": "Never computed explicitly"
+ },
+ "d020a7b3": {
+  "zh": "W<sub>UK</sub> 并入 W<sub>Q</sub>，W<sub>UV</sub> 并入 W<sub>O</sub>",
+  "en": "W<sub>UK</sub> folded into W<sub>Q</sub>, W<sub>UV</sub> into W<sub>O</sub>"
+ },
+ "8a171d66": {
+  "zh": "<b>缓存</b> · 16 个头共用",
+  "en": "<b>cached</b> · shared by 16 heads"
+ },
+ "2f51315e": {
+  "zh": "位置信息单独走这 64 维：score = q<sup>C</sup>·k<sup>C</sup> + q<sup>R</sup>·k<sup>R</sup>",
+  "en": "Position goes through these 64 dims alone: score = q<sup>C</sup>·k<sup>C</sup> + q<sup>R</sup>·k<sup>R</sup>"
+ },
+ "fea3c66c": {
+  "zh": "c<sub>t</sub> = W<sub>DKV</sub> h<sub>t</sub>（512 维）　k<sup>R</sup><sub>t</sub> = RoPE(W<sub>KR</sub> h<sub>t</sub>)（64 维）　每层缓存 512 + 64 = 576 个数",
+  "en": "c<sub>t</sub> = W<sub>DKV</sub> h<sub>t</sub> (512-dim)　k<sup>R</sup><sub>t</sub> = RoPE(W<sub>KR</sub> h<sub>t</sub>) (64-dim)　cache per layer 512 + 64 = 576 numbers"
+ },
+ "c6772593": {
+  "zh": "对比本模型每层：GQA 2 × 8 × 128 = 2,048 个数；MHA 2 × 16 × 128 = 4,096 个数",
+  "en": "Compare this model per layer: GQA 2 × 8 × 128 = 2,048 numbers; MHA 2 × 16 × 128 = 4,096 numbers"
+ },
+ "d2a0e09b": {
+  "zh": "思路和 LoRA 一样：K、V 的信息其实落在一个低维子空间里，于是只存这个子空间里的坐标 c。",
+  "en": "Same idea as LoRA: the information in K and V actually lies in a low-dimensional subspace, so store only the coordinates c in that subspace."
+ },
+ "aa6fba49": {
+  "zh": "k<sup>C</sup><sub>t,i</sub> = W<sub>UK,i</sub> c<sub>t</sub>　　v<sub>t,i</sub> = W<sub>UV,i</sub> c<sub>t</sub>　　（i = 1 … 16，每个头有自己的上投影）",
+  "en": "k<sup>C</sup><sub>t,i</sub> = W<sub>UK,i</sub> c<sub>t</sub>　　v<sub>t,i</sub> = W<sub>UV,i</sub> c<sub>t</sub>　　(i = 1 … 16, each head has its own up-projection)"
+ },
+ "c914e9a9": {
+  "zh": "训练时可以这样显式算。但推理时若每一步都把所有历史 token 的 c 上投影回 16 个头的 K、V，就把省下的显存又换成了计算和带宽。",
+  "en": "Training can compute this explicitly. But if inference up-projected the c of every past token back to 16 heads of K and V at every step, the memory saved would be traded back for compute and bandwidth."
+ },
+ "97863948": {
+  "zh": "手算（d<sub>c</sub> = 3，d<sub>h</sub> = 2）：q = [1, 2]，W<sub>UK</sub> = [[1, 0, 2], [0, 1, 1]]，c = [0.5, −1, 2]",
+  "en": "By hand (d<sub>c</sub> = 3, d<sub>h</sub> = 2): q = [1, 2], W<sub>UK</sub> = [[1, 0, 2], [0, 1, 1]], c = [0.5, −1, 2]"
+ },
+ "768402cd": {
+  "zh": "先还原 k = W<sub>UK</sub> c = [${k.join(', ')}]，q·k = ${qk}　　先吸收 q̃ = W<sub>UK</sub><sup>T</sup> q = [${qt.join(', ')}]，q̃·c = ${qtc}",
+  "en": "Reconstruct first: k = W<sub>UK</sub> c = [${k.join(', ')}], q·k = ${qk}　　Absorb first: q̃ = W<sub>UK</sub><sup>T</sup> q = [${qt.join(', ')}], q̃·c = ${qtc}"
+ },
+ "92110123": {
+  "zh": "输出：Σ<sub>t</sub> w<sub>t</sub> W<sub>UV</sub> c<sub>t</sub> = W<sub>UV</sub> (Σ<sub>t</sub> w<sub>t</sub> c<sub>t</sub>)，W<sub>UV</sub> 与 W<sub>O</sub> 相乘后合成一个矩阵",
+  "en": "Output: Σ<sub>t</sub> w<sub>t</sub> W<sub>UV</sub> c<sub>t</sub> = W<sub>UV</sub> (Σ<sub>t</sub> w<sub>t</sub> c<sub>t</sub>); W<sub>UV</sub> times W<sub>O</sub> merges into one matrix"
+ },
+ "12aed9b9": {
+  "zh": "q<sup>T</sup>(W<sub>UK</sub> c) = (W<sub>UK</sub><sup>T</sup> q)<sup>T</sup> c：矩阵乘法的结合律。每个头先把查询变换到 512 维的潜空间，再直接和缓存的 c 做点积，K、V 从不显式出现。",
+  "en": "q<sup>T</sup>(W<sub>UK</sub> c) = (W<sub>UK</sub><sup>T</sup> q)<sup>T</sup> c: associativity of matrix multiplication. Each head first maps its query into the 512-dim latent space, then dots it directly with the cached c; K and V never appear explicitly."
+ },
+ "901e400d": {
+  "zh": "若直接对 k = W<sub>UK</sub> c 做 RoPE：q<sup>T</sup> R<sub>m</sub><sup>T</sup> R<sub>n</sub> W<sub>UK</sub> c = q<sup>T</sup> R<sub>n−m</sub> W<sub>UK</sub> c",
+  "en": "Applying RoPE directly to k = W<sub>UK</sub> c: q<sup>T</sup> R<sub>m</sub><sup>T</sup> R<sub>n</sub> W<sub>UK</sub> c = q<sup>T</sup> R<sub>n−m</sub> W<sub>UK</sub> c"
+ },
+ "71b15e04": {
+  "zh": "中间夹着一个随相对位置变化的旋转矩阵，W<sub>UK</sub> 就没法预先并进 W<sub>Q</sub> 了。解决办法是解耦：内容部分（C）不加位置、可以吸收；另开 64 维的 q<sup>R</sup>、k<sup>R</sup> 专门加 RoPE，k<sup>R</sup> 由所有头共用，也放进缓存。",
+  "en": "With a rotation matrix that depends on relative position in between, W<sub>UK</sub> can no longer be folded into W<sub>Q</sub> in advance. The fix is decoupling: the content part (C) carries no position and can be absorbed; separate 64-dim q<sup>R</sup> and k<sup>R</sup> carry RoPE, with k<sup>R</sup> shared by all heads and also cached."
+ },
+ "3b343ffc": {
+  "zh": "# x: [B, T, 2048]   H = 16 个头，d_h = 128，d_c = 512，d_R = 64（DeepSeek-V3 为 128 个头）",
+  "en": "# x: [B, T, 2048]   H = 16 heads, d_h = 128, d_c = 512, d_R = 64 (DeepSeek-V3 has 128 heads)"
+ },
+ "4ec1bf28": {
+  "zh": "c_kv = x @ W_dkv                               # [B, T, 512]   ← 缓存",
+  "en": "c_kv = x @ W_dkv                               # [B, T, 512]   ← cached"
+ },
+ "45020c0e": {
+  "zh": "k_r  = rope(x @ W_kr, pos)                     # [B, T, 64]    ← 缓存，所有头共用",
+  "en": "k_r  = rope(x @ W_kr, pos)                     # [B, T, 64]    ← cached, shared by all heads"
+ },
+ "b43116f2": {
+  "zh": "q_c = (x @ W_q).view(B, T, H, 128)             # 查询的内容部分（DeepSeek 对 q 也先降维再升回）",
+  "en": "q_c = (x @ W_q).view(B, T, H, 128)             # content part of the query (DeepSeek also down- and up-projects q)"
+ },
+ "deb81bf7": {
+  "zh": "q_r = rope((x @ W_qr).view(B, T, H, 64), pos)  # 查询的位置部分",
+  "en": "q_r = rope((x @ W_qr).view(B, T, H, 64), pos)  # positional part of the query"
+ },
+ "de1b7911": {
+  "zh": "k_c = (c_kv @ W_uk).view(B, T_all, H, 128)     # 显式还原每个头的 K",
+  "en": "k_c = (c_kv @ W_uk).view(B, T_all, H, 128)     # explicitly reconstruct each head's K"
+ },
+ "9b413250": {
+  "zh": "v   = (c_kv @ W_uv).view(B, T_all, H, 128)     # 显式还原每个头的 V",
+  "en": "v   = (c_kv @ W_uv).view(B, T_all, H, 128)     # explicitly reconstruct each head's V"
+ },
+ "273bb890": {
+  "zh": "s = (q_c @ k_c.T + q_r @ k_r.T) / sqrt(128 + 64)   # k_r 广播到 H 个头",
+  "en": "s = (q_c @ k_c.T + q_r @ k_r.T) / sqrt(128 + 64)   # k_r broadcast to H heads"
+ },
+ "43a4cea7": {
+  "zh": "Wuk = W_uk.view(512, H, 128);  Wuv = W_uv.view(512, H, 128)   # 离线变形，可直接并进 W_q 与 W_o",
+  "en": "Wuk = W_uk.view(512, H, 128);  Wuv = W_uv.view(512, H, 128)   # reshaped offline; can be folded into W_q and W_o"
+ },
+ "c37445d7": {
+  "zh": "q_lat = einsum('bthd,chd->bthc', q_c, Wuk)     # 每个头的查询先变到 512 维潜空间",
+  "en": "q_lat = einsum('bthd,chd->bthc', q_c, Wuk)     # map each head's query into the 512-dim latent space"
+ },
+ "96f37c26": {
+  "zh": "s = (q_lat @ c_kv.T + q_r @ k_r.T) / sqrt(128 + 64)   # 直接和缓存的 c_kv 点积，K 从不出现",
+  "en": "s = (q_lat @ c_kv.T + q_r @ k_r.T) / sqrt(128 + 64)   # dot directly with cached c_kv; K never appears"
+ },
+ "02541dee": {
+  "zh": "o_lat = softmax(s + mask) @ c_kv               # [B, T, H, 512]：在潜空间里加权求和，V 也不出现",
+  "en": "o_lat = softmax(s + mask) @ c_kv               # [B, T, H, 512]: weighted sum in latent space; V never appears either"
+ },
+ "3ffd5973": {
+  "zh": "o = einsum('bthc,chd->bthd', o_lat, Wuv)       # 再升回每个头的 128 维",
+  "en": "o = einsum('bthc,chd->bthd', o_lat, Wuv)       # back up to 128 dims per head"
+ },
+ "22aa0f5b": {
+  "zh": "# 若把 RoPE 直接加在还原出的 K 上：",
+  "en": "# if RoPE were applied to the reconstructed K:"
+ },
+ "600c5470": {
+  "zh": "k_c = rope((c_kv @ W_uk).view(B, T_all, H, 128), pos)   # 旋转矩阵随位置 n 变化",
+  "en": "k_c = rope((c_kv @ W_uk).view(B, T_all, H, 128), pos)   # rotation matrix depends on position n"
+ },
+ "ba434b39": {
+  "zh": "# q·k = q^T R(m)^T R(n) W_uk^T c = q^T R(n − m) W_uk^T c：W_uk 和查询之间夹着依赖位置的旋转，无法离线合并",
+  "en": "# q·k = q^T R(m)^T R(n) W_uk^T c = q^T R(n − m) W_uk^T c: a position-dependent rotation sits between W_uk and the query, so they cannot be merged offline"
+ },
+ "1481e977": {
+  "zh": "# 所以位置单独走一条小路：内容部分可吸收，位置部分照常加 RoPE",
+  "en": "# so position takes its own small path: the content part is absorbable, the positional part gets RoPE as usual"
+ },
+ "2ef9fed0": {
+  "zh": "s = q_lat @ c_kv.T  +  q_r @ k_r.T             # k_r 只有 64 维且所有头共用，缓存很小",
+  "en": "s = q_lat @ c_kv.T  +  q_r @ k_r.T             # k_r has only 64 dims and is shared by all heads: a tiny cache"
+ },
+ "5793262f": {
+  "zh": "伪代码：训练时的直白写法（标亮的两行每步都要对全部历史 token 做一次上投影）",
+  "en": "Pseudocode: the plain training version (the two highlighted lines up-project every past token at every step)"
+ },
+ "d4cf694a": {
+  "zh": "伪代码：推理时的吸收写法（与上一步结果相同，但缓存只读 c_kv 和 k_r）",
+  "en": "Pseudocode: the absorbed inference version (same result as the previous step, but the cache reads only c_kv and k_r)"
+ },
+ "a9da443f": {
+  "zh": "伪代码：为什么位置部分要单独走",
+  "en": "Pseudocode: why position takes a separate path"
+ },
+ "b5d23fc5": {
+  "zh": "写回显存 HBM",
+  "en": "written to HBM"
+ },
+ "b91a15b2": {
+  "zh": "读 S，写 P",
+  "en": "read S, write P"
+ },
+ "60caa65e": {
+  "zh": "再写回 HBM",
+  "en": "back to HBM"
+ },
+ "32831305": {
+  "zh": "一块 S<sub>ij</sub>",
+  "en": "Tile S<sub>ij</sub>"
+ },
+ "78919d86": {
+  "zh": "只在 SRAM 里",
+  "en": "only in SRAM"
+ },
+ "2a1eda6e": {
+  "zh": "在线 softmax",
+  "en": "Online softmax"
+ },
+ "b9cf7b27": {
+  "zh": "更新 m、l、o",
+  "en": "update m, l, o"
+ },
+ "3a43e27e": {
+  "zh": "m、l",
+  "en": "m, l"
+ },
+ "ceb2911f": {
+  "zh": "2 个数 / 行",
+  "en": "2 / row"
+ },
+ "3191ffcf": {
+  "zh": "只写一次",
+  "en": "written once"
+ },
+ "6126bcee": {
+  "zh": "N = 32,768：一个头的 S 有 N² ≈ 1.07 × 10<sup>9</sup> 个数，FP16 占 2 GB；16 个头 32 GB",
+  "en": "N = 32,768: S for one head has N² ≈ 1.07 × 10<sup>9</sup> numbers, 2 GB in FP16; 32 GB for 16 heads"
+ },
+ "f19bcc25": {
+  "zh": "标准实现把 S 写回显存（HBM），读出来做 softmax，写回 P，再读 P 乘 V。乘法本身很快，时间花在这几次 N × N 矩阵的读写上：注意力是被显存带宽卡住的。",
+  "en": "The standard implementation writes S to memory (HBM), reads it back for softmax, writes P, then reads P to multiply by V. The multiplications are fast; the time goes into reading and writing these N × N matrices: attention is bound by memory bandwidth."
+ },
+ "ad3438fd": {
+  "zh": "行 = Q 块，列 = K/V 块（因果：右上角跳过）",
+  "en": "rows = Q tiles, columns = K/V tiles (causal: upper right skipped)"
+ },
+ "8856a1a5": {
+  "zh": "把 Q 按行切成 B<sub>r</sub> 行一块，K、V 按列切成 B<sub>c</sub> 列一块（如 128 × 64），一块 S<sub>ij</sub> 刚好放进片上 SRAM（H100 每个 SM 最多 228 KB）。外层循环取一块 Q（FlashAttention-2 让不同的 Q 块并行），内层依次读入 K、V 块：粉色这一行正在处理，深色是当前这一块。S 和 P 从不写回显存。",
+  "en": "Q is cut by rows into tiles of B<sub>r</sub> rows, K and V by columns into tiles of B<sub>c</sub> columns (e.g., 128 × 64), so one tile S<sub>ij</sub> fits in on-chip SRAM (up to 228 KB per SM on H100). The outer loop takes one Q tile (FlashAttention-2 parallelizes across Q tiles), the inner loop reads K and V tiles in turn: the pink row is being processed and the dark cell is the current tile. S and P are never written back to memory."
+ },
+ "e44b48e0": {
+  "zh": "块",
+  "en": "Tile"
+ },
+ "da335e20": {
+  "zh": "分数",
+  "en": "Scores"
+ },
+ "a12e0b20": {
+  "zh": "块内最大",
+  "en": "Tile max"
+ },
+ "c8957c07": {
+  "zh": "新 m",
+  "en": "New m"
+ },
+ "cf51dd57": {
+  "zh": "e<sup>m旧−m新</sup>",
+  "en": "e<sup>m_old−m_new</sup>"
+ },
+ "d61740b6": {
+  "zh": "o 的前 3 维（未除 l）",
+  "en": "First 3 dims of o (not ÷ l)"
+ },
+ "d432fa5f": {
+  "zh": "第 1 块",
+  "en": "Tile 1"
+ },
+ "0ac0eb57": {
+  "zh": "第 2 块",
+  "en": "Tile 2"
+ },
+ "5ea9ea9c": {
+  "zh": "第 3 块",
+  "en": "Tile 3"
+ },
+ "78f64f14": {
+  "zh": "第 4 块",
+  "en": "Tile 4"
+ },
+ "b7b816b9": {
+  "zh": "查询「${toks[n - 1]}」，第 20 层第 13 号头，每块 2 个键",
+  "en": "Query 「${toks[n - 1]}」, layer 20 head 13, 2 keys per tile"
+ },
+ "e8b4bbce": {
+  "zh": "m ← max(m, max s)　　l ← l·e<sup>m旧−m新</sup> + Σ e<sup>s−m新</sup>　　o ← o·e<sup>m旧−m新</sup> + Σ e<sup>s−m新</sup> v",
+  "en": "m ← max(m, max s)　　l ← l·e<sup>m_old−m_new</sup> + Σ e<sup>s−m_new</sup>　　o ← o·e<sup>m_old−m_new</sup> + Σ e<sup>s−m_new</sup> v"
+ },
+ "d1f077ec": {
+  "zh": "第 2 块里「猫」的分数 ${fmt(S[2], 2)} 超过了之前的最大值，前面累加的 l 和 o 要整体乘上 e<sup>${fmt(S[0], 2)}−${fmt(S[2], 2)}</sup> = ${fmt(states[1].sc, 4)} 重新对齐。每块只需记住每行 2 个数（m、l）和一个 128 维的 o，不需要看到整行分数。",
+  "en": "In tile 2 the score of 「猫」 (cat), ${fmt(S[2], 2)}, exceeds the previous maximum, so the accumulated l and o are rescaled by e<sup>${fmt(S[0], 2)}−${fmt(S[2], 2)}</sup> = ${fmt(states[1].sc, 4)}. Each tile needs only 2 numbers per row (m, l) and one 128-dim o, never the full row of scores."
+ },
+ "0c9cb8e1": {
+  "zh": "分块结果 o / l 的前 6 维：${[...flash.slice(0, 6)].map(x => fmt(x, 4)).join(', ')}",
+  "en": "Tiled result o / l, first 6 dims: ${[...flash.slice(0, 6)].map(x => fmt(x, 4)).join(', ')}"
+ },
+ "78fe4932": {
+  "zh": "整行 softmax 再乘 V：　　${exact.slice(0, 6).map(x => fmt(x, 4)).join(', ')}",
+  "en": "Full-row softmax times V:　　${exact.slice(0, 6).map(x => fmt(x, 4)).join(', ')}"
+ },
+ "17e775d8": {
+  "zh": "128 维的最大差 ${diff.toExponential(1)}（浮点舍入），softmax 权重：${W.map(x => fmt(x, 3)).join(', ')}",
+  "en": "Max difference over 128 dims ${diff.toExponential(1)} (floating-point rounding); softmax weights: ${W.map(x => fmt(x, 3)).join(', ')}"
+ },
+ "3e270c5f": {
+  "zh": "FlashAttention 不是近似：结果与标准注意力逐位相同（只差浮点舍入），只是改变了计算顺序和数据在哪一层存储。反向传播时也不存 P，而是用保存的 m、l 重新算一遍：多做一点乘法，省下大量读写。",
+  "en": "FlashAttention is not an approximation: the result matches standard attention to every digit (up to floating-point rounding); only the order of computation and where data is stored change. The backward pass does not store P either, recomputing it from the saved m and l: a bit more multiplication saves a lot of memory traffic."
+ },
+ "b129398a": {
+  "zh": "N = ${nf(N)}：标准实现每个头要存 N² × 2 B = ${fmt(N * N * 2 / 2 ** 30, N < 8192 ? 3 : 1)} GB 的 S（再加同样大的 P）；FlashAttention 额外只存每行 m、l：${fmt(N * 2 * 4 / 1024, 0)} KB",
+  "en": "N = ${nf(N)}: the standard implementation stores N² × 2 B = ${fmt(N * N * 2 / 2 ** 30, N < 8192 ? 3 : 1)} GB of S per head (plus an equal-sized P); FlashAttention additionally stores only m and l per row: ${fmt(N * 2 * 4 / 1024, 0)} KB"
+ },
+ "929badd2": {
+  "zh": "显存从 O(N²) 降到 O(N)，长上下文因此可行。FlashAttention-2 减少了非矩阵乘法的运算并在序列维度上并行；FlashAttention-3 针对 H100 让数据搬运与计算异步重叠，并支持 FP8，利用率约达峰值的 75%。它们都不改变结果，只改变速度和显存。",
+  "en": "Memory drops from O(N²) to O(N), which makes long context feasible. FlashAttention-2 cuts non-matmul operations and parallelizes over the sequence dimension; FlashAttention-3 overlaps data movement with compute asynchronously on H100 and supports FP8, reaching about 75% of peak utilization. None of them changes the result, only speed and memory."
+ },
+ "4d5e4d77": {
+  "zh": "负载",
+  "en": "load"
+ },
+ "5c7ce4b0": {
+  "zh": "7 个 token",
+  "en": "7 tokens"
+ },
+ "ea8b6908": {
+  "zh": "真实隐状态",
+  "en": "real hidden states"
+ },
+ "3f2975dc": {
+  "zh": "稠密 FFN",
+  "en": "Dense FFN"
+ },
+ "466f6fd7": {
+  "zh": "路由器 W<sub>r</sub>",
+  "en": "Router W<sub>r</sub>"
+ },
+ "47b6ae52": {
+  "zh": "概率",
+  "en": "Probs"
+ },
+ "65395bfd": {
+  "zh": "每行选前 2",
+  "en": "top 2 per row"
+ },
+ "54469f1d": {
+  "zh": "输出 y",
+  "en": "Output y"
+ },
+ "4159c67f": {
+  "zh": "本模型每层 FFN（SwiGLU）：3 × 2048 × 6144 = ${fmt(dense / 1e6, 1)}M 参数，每个 token 都要用全部参数",
+  "en": "This model's per-layer FFN (SwiGLU): 3 × 2048 × 6144 = ${fmt(dense / 1e6, 1)}M parameters, all used by every token"
+ },
+ "7464f845": {
+  "zh": "想加大模型容量，最直接的是把 FFN 变宽，但每个 token 的计算也同比变大。MoE 把一个 FFN 换成很多个专家，每个 token 只用其中几个：总参数很大，每个 token 的计算量很小。",
+  "en": "The most direct way to add capacity is a wider FFN, but per-token compute grows proportionally. MoE replaces one FFN with many experts and each token uses only a few: huge total parameters, small per-token compute."
+ },
+ "ad603471": {
+  "zh": "路由器就是一个 2048 → 8 的线性层加 softmax，给每个 token 算出对 8 个专家的偏好，取最大的 2 个（top-2）。这里的输入是 7 个 token 的真实隐状态，路由器权重是随机的（相当于训练刚开始），所以分配并不均匀。",
+  "en": "The router is just a 2048 → 8 linear layer plus softmax that scores each token's preference over 8 experts and keeps the top 2 (top-2). Inputs are the real hidden states of the 7 tokens; router weights are random (as at the start of training), so the assignment is uneven."
+ },
+ "2b81eceb": {
+  "zh": "「${toks[ti]}」选中 E${top[ti][0] + 1}（${fmt(g2[0], 3)}）和 E${top[ti][1] + 1}（${fmt(g2[1], 3)}），归一化后 g = ${fmt(gn[0], 3)}、${fmt(gn[1], 3)}",
+  "en": "「${toks[ti]}」 picks E${top[ti][0] + 1} (${fmt(g2[0], 3)}) and E${top[ti][1] + 1} (${fmt(g2[1], 3)}); normalized g = ${fmt(gn[0], 3)}, ${fmt(gn[1], 3)}"
+ },
+ "66f44fb4": {
+  "zh": "y = ${fmt(gn[0], 3)} · E${top[ti][0] + 1}(x) + ${fmt(gn[1], 3)} · E${top[ti][1] + 1}(x)　　（DeepSeek 再加一个所有 token 都走的共享专家）",
+  "en": "y = ${fmt(gn[0], 3)} · E${top[ti][0] + 1}(x) + ${fmt(gn[1], 3)} · E${top[ti][1] + 1}(x)　　(DeepSeek adds a shared expert every token passes through)"
+ },
+ "2307112b": {
+  "zh": "每个专家是一个完整的小 FFN。门控权重 g 来自路由器，所以路由器能通过 g 得到梯度；没被选中的专家对这个 token 既不计算也不更新。",
+  "en": "Each expert is a complete small FFN. The gate weight g comes from the router, so the router gets gradients through g; experts not selected neither compute nor update for this token."
+ },
+ "90ecf33e": {
+  "zh": "负载 = [${load.join(', ')}]　f<sub>i</sub> = 负载 / (7 × 2)　P̄<sub>i</sub> = 平均路由概率",
+  "en": "load = [${load.join(', ')}]　f<sub>i</sub> = load / (7 × 2)　P̄<sub>i</sub> = mean routing probability"
+ },
+ "6b39cac8": {
+  "zh": "L<sub>aux</sub> = E · Σ f<sub>i</sub> P̄<sub>i</sub> = ${fmt(aux, 3)}（完全均匀时为 1）",
+  "en": "L<sub>aux</sub> = E · Σ f<sub>i</sub> P̄<sub>i</sub> = ${fmt(aux, 3)} (1 when perfectly uniform)"
+ },
+ "e1a17767": {
+  "zh": "如果不加约束，被选得多的专家训练得更好，于是更常被选，最后少数专家包揽一切、其余闲置（路由坍缩）；分布式训练时专家在不同的卡上，负载不均还会让最忙的卡拖慢全部。经典做法（Switch、Mixtral）加这个辅助损失：f 不可导，梯度经 P̄ 传回路由器，把概率从过载的专家推开。系数太大又会干扰主损失。",
+  "en": "Without constraints, frequently chosen experts train better and get chosen even more, until a few experts take everything and the rest sit idle (routing collapse); in distributed training experts live on different GPUs, so imbalance lets the busiest GPU slow everyone down. The classic fix (Switch, Mixtral) adds this auxiliary loss: f is not differentiable, so the gradient flows back to the router through P̄, pushing probability away from overloaded experts. Too large a coefficient interferes with the main loss."
+ },
+ "9ee2e067": {
+  "zh": "最忙的专家 / 平均负载",
+  "en": "Busiest expert / mean load"
+ },
+ "41b9118c": {
+  "zh": "训练步",
+  "en": "training step"
+ },
+ "ac746f62": {
+  "zh": "不调",
+  "en": "no bias"
+ },
+ "c7157ca1": {
+  "zh": "调偏置",
+  "en": "bias tuned"
+ },
+ "b1e6d92f": {
+  "zh": "最后一步各专家负载（灰 = 不调，红 = 调偏置）",
+  "en": "Per-expert load at the last step (gray = no bias, red = bias tuned)"
+ },
+ "e3c9ad93": {
+  "zh": "平均 128",
+  "en": "mean 128"
+ },
+ "4eb12340": {
+  "zh": "DeepSeek-V3 的无辅助损失做法：给每个专家一个偏置 b<sub>i</sub>，只在「选谁」时加到分数上，门控权重仍用原分数；每一步按负载调整：过载的 b<sub>i</sub> 减 γ，空闲的加 γ。没有额外的损失项，不干扰主任务的梯度。这里是 512 个模拟 token、8 个专家、γ = 0.02 的模拟（论文用 0.001 和更长的训练）。",
+  "en": "DeepSeek-V3's aux-loss-free approach: give each expert a bias b<sub>i</sub> added to the score only when choosing, while gate weights still use the original scores; each step adjusts by load: overloaded b<sub>i</sub> minus γ, idle plus γ. No extra loss term, no interference with the main task's gradients. Simulated here with 512 tokens, 8 experts and γ = 0.02 (the paper uses 0.001 and much longer training)."
+ }
+}

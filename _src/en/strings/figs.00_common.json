@@ -1,0 +1,130 @@
+{
+ "6897843d": {
+  "zh": "在线|dit|vae|策略|奖励|价值|参考模型|路由|草稿|目标模型|主模型|mtp|子层|反归一化",
+  "en": "在线|dit|vae|策略|奖励|价值|参考模型|路由|草稿|目标模型|主模型|mtp|子层|反归一化|online|policy|reward|value|critic|reference|router|draft|target model|main model|sublayer|denorm"
+ },
+ "568b92df": {
+  "zh": "^第 .*层$",
+  "en": "^(第 .*层|Layer \\d.*)$"
+ },
+ "08325808": {
+  "zh": "一层的结构与残差",
+  "en": "Layer structure & residual"
+ },
+ "e9f88241": {
+  "zh": "切块|patch",
+  "en": "切块|patch"
+ },
+ "6cab849d": {
+  "zh": "切块嵌入",
+  "en": "Patch embedding"
+ },
+ "f9762733": {
+  "zh": "merger|连接器|projector",
+  "en": "merger|连接器|projector|connector"
+ },
+ "522db99f": {
+  "zh": "交叉注意力|cross",
+  "en": "交叉注意力|cross"
+ },
+ "4a2185f6": {
+  "zh": "交叉注意力",
+  "en": "Cross-attention"
+ },
+ "9a7fdbf3": {
+  "zh": "vit|siglip|视觉编码器|图像编码器|dinov2",
+  "en": "vit|siglip|视觉编码器|图像编码器|dinov2|vision encoder|image encoder"
+ },
+ "2225f625": {
+  "zh": "ViT 视觉编码器",
+  "en": "ViT vision encoder"
+ },
+ "feda3be0": {
+  "zh": "rmsnorm|layernorm|归一化|norm",
+  "en": "rmsnorm|layernorm|归一化|norm"
+ },
+ "77d9fb27": {
+  "zh": "归一化",
+  "en": "Normalization"
+ },
+ "e5ced72e": {
+  "zh": "位置编码 RoPE",
+  "en": "Positional encoding: RoPE"
+ },
+ "d494478b": {
+  "zh": "注意力|attention|attn|w<sub>[qkvo]<\\/sub>",
+  "en": "注意力|attention|attn|w<sub>[qkvo]<\\/sub>"
+ },
+ "2a9d80ad": {
+  "zh": "自注意力",
+  "en": "Self-attention"
+ },
+ "7eca8c6f": {
+  "zh": "swiglu|mlp|前馈|ffn|silu|w<sub>(gate|up|down)",
+  "en": "swiglu|mlp|前馈|ffn|feed-forward|silu|w<sub>(gate|up|down)"
+ },
+ "3b2dbfd4": {
+  "zh": "前馈层",
+  "en": "Feed-forward layer"
+ },
+ "f1122b25": {
+  "zh": "嵌入|embedding|查表",
+  "en": "嵌入|embedding|embed|查表|lookup"
+ },
+ "05b67686": {
+  "zh": "词嵌入",
+  "en": "Token embedding"
+ },
+ "7d3c8f32": {
+  "zh": "输出头",
+  "en": "Output head"
+ },
+ "1659eebc": {
+  "zh": "输出头与 softmax",
+  "en": "Output head & softmax"
+ },
+ "e31ff55a": {
+  "zh": "分词|tokenizer",
+  "en": "分词|tokenizer"
+ },
+ "3d333794": {
+  "zh": "分词器",
+  "en": "Tokenizer"
+ },
+ "ca0cf868": {
+  "zh": "可学习查询",
+  "en": "可学习查询|learnable quer"
+ },
+ "c2dd0286": {
+  "zh": "连接器",
+  "en": "Connector"
+ },
+ "d5c3fc93": {
+  "zh": "点击查看组件说明：${cp[1]}",
+  "en": "Click for component notes: ${cp[1]}"
+ },
+ "6a14cd9a": {
+  "zh": "现象",
+  "en": "Symptom"
+ },
+ "3911d35e": {
+  "zh": "可能的原因",
+  "en": "Likely causes"
+ },
+ "e32df499": {
+  "zh": "怎么办",
+  "en": "What to do"
+ },
+ "739bf7b2": {
+  "zh": "正常时长什么样",
+  "en": "What normal looks like"
+ },
+ "e2cca9c6": {
+  "zh": "为什么是这样",
+  "en": "Why it looks like this"
+ },
+ "69f967c1": {
+  "zh": "重点盯什么",
+  "en": "What to watch"
+ }
+}

@@ -2,11 +2,14 @@
 主线分为 6 页，另有组件图鉴附录、VLA 和 VideoGen 两册，输出到仓库根目录：
   index.html（语言模型 + 封面）  vlm.html  rl.html  agent.html  improve.html  infra.html  components.html（附录：组件图鉴）  vla.html  videogen.html
 站点配置（仓库地址、giscus 评论区、赞赏码）在 _src/site.json，留空则不显示对应部分。
-用法：python 新版/_src/build.py [main|vla|videogen|llm|vlm|rl|agent|improve|infra|comp ...]   不带参数时全部生成
+英文版输出到仓库根目录下的 en/：正文取自 _src/en/ 下同名文件，图解脚本里的中文字符串按 _src/en/strings 的译文替换（见 i18n.py）。
+版本号与更新记录在 _src/changelog.json：顶栏显示版本号，首页封面下方是更新看板。
+用法：python 新版/_src/build.py [zh|en] [main|vla|videogen|llm|vlm|rl|agent|improve|infra|comp|lab ...]   不带参数时中英文全部生成
 主线的章节文件按文件名首位数字分页（0x → 组件图鉴，1x → 第一部分 … 6x → 第六部分）；每页只嵌入它用到的数据。
 """
 from pathlib import Path
-import json, re, base64, sys
+import json, re, base64, sys, html as htmlmod
+import i18n
 
 SRC = Path(__file__).resolve().parent
 ALL_IMG = '*'
@@ -31,6 +34,33 @@ for i, p in enumerate(MAIN):
                            chapters='chapters', prefix=p['prefix'], figs=['figs/*.js'], data=p['data'], img=p['img'], cover=(i == 0))
 NAV_ORDER = [p['key'] for p in MAIN] + ['vla', 'videogen']
 
+EN_MAIN = {  # 顶栏名, 页标题
+    'llm': ('LLM', 'Ⅰ Language Models'), 'vlm': ('VLM', 'Ⅱ Vision-Language Models'), 'rl': ('RL', 'Ⅲ RL Post-Training'),
+    'agent': ('Agent', 'Ⅳ Agents'), 'improve': ('Improvements', 'Ⅴ Key Improvements'), 'infra': ('Infra', 'Ⅵ Training & Inference Systems'),
+    'comp': ('Components', 'Appendix: Component Atlas'), 'lab': ('Lab', 'Lab: Build a Model by Hand'),
+}
+EN_BOOKS = {
+    'vla': dict(title='VLA Notes · Vision-Language-Action Models', brand='<b>VLA</b> Notes', nav='VLA'),
+    'videogen': dict(title='Video Generation Notes · VideoGen', brand='<b>VideoGen</b> Notes', nav='VideoGen'),
+}
+EN_TAGS = {'必会': 'Core', '了解': 'Optional', '起点': 'Start', '经典': 'Classic', '进阶': 'Advanced'}
+
+
+def conf(key, lang):
+    """某页在某种语言下的配置"""
+    b = dict(BOOKS[key])
+    if lang == 'en':
+        if key in EN_MAIN:
+            b['nav'], name = EN_MAIN[key]
+            b['title'], b['brand'] = f'Illustrated LLM Notes · {name}', 'Illustrated <b>LLM</b> Notes'
+        else:
+            b.update(EN_BOOKS[key])
+    return b
+
+
+def main_name(i, lang):
+    return EN_MAIN[MAIN[i]['key']][1] if lang == 'en' else MAIN[i]['name']
+
 
 def read(p):
     return (SRC / p).read_text(encoding='utf-8')
@@ -39,27 +69,82 @@ def read(p):
 SITE = json.loads(read('site.json'))
 
 
-def support_html():
+def support_html(lang):
     """每页末尾：赞赏码 + 反馈说明 + giscus 评论区（配置为空时不显示对应部分）"""
+    en = lang == 'en'
     g = SITE.get('giscus') or {}
     has_g = all(g.get(k) for k in ('repo', 'repoId', 'category', 'categoryId'))
     fb = []
     if SITE.get('repo'):
-        fb.append('点各章标题右侧的「反馈本章」提交 Issue')
+        fb.append('click “Feedback” next to a chapter title to open an issue' if en else '点各章标题右侧的「反馈本章」提交 Issue')
     if has_g:
-        fb.append('在线阅读时在下方评论区留言')
-    fbtxt = f'<p>发现错误、哪里没讲清楚：{"，或".join(fb)}。</p>' if fb else ''
-    img = f'<img src="{SITE["donate"]}" alt="微信赞赏码" width="180" height="180" loading="lazy">' if SITE.get('donate') else ''
+        fb.append('leave a comment below when reading online' if en else '在线阅读时在下方评论区留言')
+    if en:
+        fbtxt = f'<p>Found an error, or something not explained clearly? Please {", or ".join(fb)}.</p>' if fb else ''
+        if SITE.get('repo'):
+            fbtxt += f'<p>A ⭐ on <a href="{SITE["repo"]}" target="_blank" rel="noopener">GitHub</a> also helps others find it.</p>'
+    else:
+        fbtxt = f'<p>发现错误、哪里没讲清楚：{"，或".join(fb)}。</p>' if fb else ''
+    donate = ('../' if en else '') + SITE['donate'] if SITE.get('donate') else ''
+    img = f'<img src="{donate}" alt="{"WeChat tip code" if en else "微信赞赏码"}" width="180" height="180" loading="lazy">' if donate else ''
     giscus = ('<div class="giscus-wrap"><template><script src="https://giscus.app/client.js" '
               f'data-repo="{g["repo"]}" data-repo-id="{g["repoId"]}" data-category="{g["category"]}" data-category-id="{g["categoryId"]}" '
               'data-mapping="pathname" data-strict="1" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" '
-              'data-theme="light" data-lang="zh-CN" crossorigin="anonymous" async></script></template></div>') if has_g else ''
+              f'data-theme="light" data-lang="{"en" if en else "zh-CN"}" crossorigin="anonymous" async></script></template></div>') if has_g else ''
+    head = ('<h3>Found it useful?</h3><p>These notes are open source and free. If they helped you prepare for an interview or finally understand a mechanism, '
+            'you are welcome to leave a tip via WeChat (any amount) to support future updates.</p>') if en else \
+           '<h3>觉得有用？</h3><p>这份讲义开源、免费。如果它帮你准备了面试，或者弄懂了某个机制，欢迎微信扫码赞赏，金额随意，用来支持后续的更新。</p>'
     return (f'<section class="support" id="support"><div class="support-box"><div class="support-text">'
-            f'<h3>觉得有用？</h3><p>这份讲义开源、免费。如果它帮你准备了面试，或者弄懂了某个机制，欢迎微信扫码赞赏，金额随意，用来支持后续的更新。</p>{fbtxt}'
-            f'</div>{img}</div>{giscus}</section>')
+            f'{head}{fbtxt}</div>{img}</div>{giscus}</section>')
 
 
-def load_data(files, imgs):
+CHANGELOG = json.loads(read('changelog.json'))
+
+
+def version_badge(key, lang):
+    v = CHANGELOG[0]
+    href = '#updates' if key == 'llm' else 'index.html#updates'
+    tip = f'Version {v["v"]} · updated {v["date"]} · see what is new' if lang == 'en' else f'版本 {v["v"]} · {v["date"]} 更新 · 查看更新看板'
+    return f'<a class="ver" href="{href}" title="{tip}">v{v["v"]}</a>'
+
+
+def board_html(lang):
+    """首页封面下方的更新看板：当前版本、日期和最近几次更新"""
+    en = lang == 'en'
+    rows = []
+    for i, e in enumerate(CHANGELOG):
+        items = ''.join(f'<li>{x}</li>' for x in e[lang])
+        rows.append(f'<li{" class=\"cur\"" if i == 0 else ""}><div class="bv"><b>v{e["v"]}</b><span>{e["date"]}</span></div><ul>{items}</ul></li>')
+    shown, older = rows[:3], rows[3:]
+    more = (f'<details class="board-more"><summary>{"Earlier versions" if en else "更早的版本"}（{len(older)}）</summary><ol class="board-list">{"".join(older)}</ol></details>'
+            if older else '')
+    if en:
+        more = more.replace('（', ' (').replace('）', ')')
+    v = CHANGELOG[0]
+    link = (f'<a href="{SITE["repo"]}/commits/main" target="_blank" rel="noopener">{"All commits" if en else "全部提交记录"} ↗</a>'
+            if SITE.get('repo') else '')
+    return (f'<section class="board" id="updates"><div class="board-head"><span class="board-t">{"Updates" if en else "更新看板"}</span>'
+            f'<span class="board-v">v{v["v"]}</span><span class="board-d">{"updated" if en else "更新于"} {v["date"]}</span>{link}</div>'
+            f'<ol class="board-list">{"".join(shown)}</ol>{more}</section>')
+
+
+def tr_data(o, m):
+    """英文版：数据里的长文本（文档、说明）换成译文；token 本身保持中文"""
+    if isinstance(o, str):
+        return m.get(o, o)
+    if isinstance(o, list):
+        return [tr_data(x, m) for x in o]
+    if isinstance(o, dict):
+        out = {}
+        for k, v in o.items():
+            out[k] = tr_data(v, m)
+            if isinstance(v, str) and v in m:
+                out[k + '_zh'] = v          # 原文留给需要在中文上计算的图（如 BM25）
+        return out
+    return o
+
+
+def load_data(files, imgs, lang='zh'):
     data = {'t': {}, 'img': {}, 'n': {}}
     for name in files:
         d = json.loads(read(f'data/{name}.json'))
@@ -69,44 +154,79 @@ def load_data(files, imgs):
         if imgs == ALL_IMG or f.stem in imgs:
             mime = {'.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp'}[f.suffix]
             data['img'][f.stem] = f'data:{mime};base64,' + base64.b64encode(f.read_bytes()).decode()
+    if lang == 'en' and (SRC / 'en' / 'data.json').exists():
+        data['n'] = tr_data(data['n'], json.loads(read('en/data.json')))
     return data
 
 
-def nav_html(cur):
+def nav_html(cur, lang):
     out = []
     for k in NAV_ORDER:
-        v = BOOKS[k]
+        v = conf(k, lang)
         if k == 'vla':
             out.append('<span class="sep"></span>')
         out.append(f'<a{" class=\"on\"" if k == cur else ""} href="{"#top" if k == cur else v["out"]}">{v["nav"]}</a>')
+    other = ('../' if lang == 'en' else 'en/') + BOOKS[cur]['out']
+    label, hl, tip = ('中文', 'zh-CN', '切换到中文版') if lang == 'en' else ('EN', 'en', 'English version')
+    out.append(f'<span class="sep"></span><a class="lang" href="{other}" hreflang="{hl}" title="{tip}" '
+               'onclick="this.href=this.href.split(\'#\')[0]+location.hash">' + label + '</a>')
     return ''.join(out)
 
 
-def build(key):
-    b = BOOKS[key]
+def src_file(rel, lang, missing):
+    """英文版优先取 _src/en/ 下的同名文件，没有就退回中文并记下"""
+    if lang == 'en':
+        if (SRC / 'en' / rel).exists():
+            return read(f'en/{rel}')
+        missing.append(rel)
+    return read(rel)
+
+
+def build(key, lang='zh'):
+    b = conf(key, lang)
+    en = lang == 'en'
+    missing, js_miss = [], {}
     page = read('page.html')
+    if en:
+        page = page.replace('<html lang="zh-CN">', '<html lang="en">').replace('aria-label="目录"', 'aria-label="Contents"')
     files = sorted((SRC / b['chapters']).glob('*.html'))
     if 'prefix' in b:
         files = [f for f in files if f.name.startswith(b['prefix'])]
-    chapters = ''.join(read(f.relative_to(SRC)) for f in files)
+    chapters = ''.join(src_file(f.relative_to(SRC).as_posix(), lang, missing) for f in files)
     if 'prefix' in b:                              # 主线各页末尾：上一部分 / 下一部分
         i = [p['key'] for p in MAIN].index(key)
-        prv = f'<a href="{MAIN[i - 1]["out"]}">← {MAIN[i - 1]["name"]}</a>' if i else '<span></span>'
-        nxt = f'<a href="{MAIN[i + 1]["out"]}">{MAIN[i + 1]["name"]} →</a>' if i + 1 < len(MAIN) else '<span></span>'
+        prv = f'<a href="{MAIN[i - 1]["out"]}">← {main_name(i - 1, lang)}</a>' if i else '<span></span>'
+        nxt = f'<a href="{MAIN[i + 1]["out"]}">{main_name(i + 1, lang)} →</a>' if i + 1 < len(MAIN) else '<span></span>'
         chapters += f'<nav class="pager">{prv}{nxt}</nav>'
     figs = ''
     for pat in b['figs']:
         for f in sorted(SRC.glob(pat)):
-            figs += f.read_text(encoding='utf-8')
-    data = json.dumps(load_data(b['data'], b['img']), ensure_ascii=False, separators=(',', ':'))
-    part = lambda n: read(f'{b["parts"]}/{n}.html') if (SRC / b['parts'] / f'{n}.html').exists() else ''
+            js = f.read_text(encoding='utf-8')
+            if en:
+                rel = f.relative_to(SRC).as_posix()
+                js, n = i18n.translate(rel, js)
+                if n:
+                    js_miss[rel] = n
+            figs += js
+    engine = read('engine.js')
+    if en:
+        engine, n = i18n.translate('engine.js', engine)
+        if n:
+            js_miss['engine.js'] = n
+    data = json.dumps(load_data(b['data'], b['img'], lang), ensure_ascii=False, separators=(',', ':'))
+    def part(n):
+        rel = f'{b["parts"]}/{n}.html'
+        return src_file(rel, lang, missing) if (SRC / rel).exists() else ''
     cover = part('cover') if b.get('cover', True) else ''
+    if key == 'llm':
+        cover += board_html(lang)
     html = (page.replace('/*@style*/', read('style.css'))
-                .replace('<!--@title-->', b['title']).replace('<!--@brand-->', b['brand']).replace('<!--@nav-->', nav_html(key))
-                .replace('<!--@cover-->', cover).replace('<!--@legend-->', part('legend')).replace('<!--@footer-->', support_html() + part('footer'))
+                .replace('<!--@title-->', b['title']).replace('<!--@brand-->', b['brand']).replace('<!--@ver-->', version_badge(key, lang))
+                .replace('<!--@nav-->', nav_html(key, lang))
+                .replace('<!--@cover-->', cover).replace('<!--@legend-->', part('legend')).replace('<!--@footer-->', support_html(lang) + part('footer'))
                 .replace('<!--@chapters-->', chapters)
-                .replace('/*@data*/', 'window.__DATA__=' + data + ';window.__SITE__=' + json.dumps({'repo': SITE.get('repo', '')}) + ';')
-                .replace('/*@engine*/', read('engine.js'))
+                .replace('/*@data*/', 'window.__DATA__=' + data + ';window.__SITE__=' + json.dumps({'repo': SITE.get('repo', ''), 'lang': lang}) + ';')
+                .replace('/*@engine*/', engine)
                 .replace('/*@figs*/', figs))
     # 目录由章节标题自动生成
     toc = []
@@ -115,15 +235,25 @@ def build(key):
             toc.append(f'<div class="part">{m.group(3)}</div>')
         else:
             n, t = m.group(5).split('|', 1)
-            toc.append(f'<a href="#{m.group(4)}"><span class="n">{n}</span>{t}<span class="tag">{m.group(6) or ""}</span></a>')
+            tag = m.group(6) or ''
+            toc.append(f'<a href="#{m.group(4)}"><span class="n">{n}</span>{t}<span class="tag">{EN_TAGS.get(tag, tag) if en else tag}</span></a>')
     html = html.replace('<!--@toc-->', '\n'.join(toc))
-    out = SRC.parent / b['out']
+    out = SRC.parent / ('en' if en else '') / b['out']
+    out.parent.mkdir(exist_ok=True)
     out.write_text(html, encoding='utf-8')
-    print(f'已生成 {out}  ({out.stat().st_size / 1024:.0f} KB)')
+    warn = ''
+    if missing:
+        warn += f'  缺英文正文 {len(missing)} 个文件'
+    if js_miss:
+        warn += f'  缺译字符串 {sum(js_miss.values())} 条'
+    print(f'已生成 {out.relative_to(SRC.parent).as_posix()}  ({out.stat().st_size / 1024:.0f} KB){warn}')
 
 
 if __name__ == '__main__':
-    keys = sys.argv[1:] or NAV_ORDER
-    for k in keys:
-        for kk in ([p['key'] for p in MAIN] if k == 'main' else [k]):
-            build(kk)
+    args = sys.argv[1:]
+    langs = [a for a in args if a in ('zh', 'en')] or ['zh', 'en']
+    keys = [a for a in args if a not in ('zh', 'en')] or NAV_ORDER
+    for lang in langs:
+        for k in keys:
+            for kk in ([p['key'] for p in MAIN] if k == 'main' else [k]):
+                build(kk, lang)

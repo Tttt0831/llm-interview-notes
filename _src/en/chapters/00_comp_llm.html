@@ -1,0 +1,207 @@
+<div class="partHead" id="p0" data-name="Appendix　Component Atlas">
+  <div class="pn">APPENDIX</div>
+  <h2>Component atlas: what is inside each network block, and what properties it has</h2>
+  <p>In the main text's data-flow figures, every rounded box is a component. Here we take them apart one by one: first the architecture and shapes, then the basic properties, computed with real data wherever possible. Clicking a network block in a data-flow figure in the main text jumps to the matching section here. Group A covers language-model components; group B covers the vision part.</p>
+</div>
+
+<section class="ch" id="cp-token" data-toc="A1|Tokenizer" data-tag="必会">
+<header><div class="chno">Appendix A1 <span class="badge must">Core</span></div>
+<h3 class="title">Tokenizer: how text becomes ids</h3></header>
+<p class="lead">The tokenizer cuts a string into pieces from its vocabulary (tokens) and maps them to integer ids. It is not a neural network but a merge table learned from a corpus with BPE before the model is trained.</p>
+<figure class="anim" data-fig="cpToken"><div class="stage"></div>
+<ol class="cap"><li data-t="Structure"><p>Text → cut into tokens → look up ids in the vocabulary. From here on the model knows only ids, not the characters themselves.</p></li></ol>
+<figcaption><b>Figure A1.1</b> Tokenization. Tokens and ids are real outputs of this book's model's tokenizer.</figcaption>
+</figure>
+<div class="box"><b class="h">Basic properties</b><ul>
+<li><b>Driven by frequency, not meaning</b>: pieces that often co-occur are merged into one token. 「小狗」 (puppy) is one token while 「小猫」 (kitten) is two, only because the former was more common in the tokenizer's training corpus (Figure 1.2).</li>
+<li><b>Vocabulary size is a trade-off</b>: a larger vocabulary cuts the same text into fewer tokens (shorter sequences, faster compute), but the embedding table and LM head grow, and rare tokens are harder to train. This model has 151,936 tokens.</li>
+<li><b>No out-of-vocabulary characters</b>: Qwen's BPE starts from UTF-8 bytes, so any text can at worst be split into bytes.</li>
+<li><b>Segmentation affects ability</b>: how digits, code indentation and foreign languages are split directly affects arithmetic and multilingual performance; the same word may be split differently at the start of a sentence or with or without a leading space.</li>
+</ul></div>
+<p class="note">In the book: <a href="index.html#c1">Figure 1.1 step 1</a>, <a href="index.html#c1">Figure 1.2 BPE</a>.</p>
+</section>
+
+<section class="ch" id="cp-embed" data-toc="A2|Embeddings" data-tag="必会">
+<header><div class="chno">Appendix A2 <span class="badge must">Core</span></div>
+<h3 class="title">Embeddings: how an id becomes a meaningful vector</h3></header>
+<p class="lead">The embedding table E is a trainable [vocab size, width] matrix with one row per token. Before training it is random; after training, words with similar meanings point in similar directions, and “relations” become directions that can be added and subtracted.</p>
+<figure class="anim" data-fig="cpEmbed"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Lookup"><p>An id selects one row of E, equivalent to a one-hot vector times E. This model's E has 310M parameters, shared with the LM head.</p></li>
+<li data-t="Similar words are close"><p>Cosine similarity measures whether directions agree. Things of a kind (cat, meow, kitten, dog) cluster together. Click to switch words.</p></li>
+<li data-t="Analogy"><p>“king − man + woman” lands closest to “queen”: a relation is roughly a fixed direction. Try other analogies; it does not always hold.</p></li>
+<li data-t="Consistent direction"><p>Projecting 8 male–female word pairs to 2-D, the arrows from male to female mostly share direction and length, which is why analogies work.</p></li>
+<li data-t="Limitations"><p>Word vectors crowd into a cone (anisotropy), words with the same characters tend to be judged similar, and rare words are undertrained.</p></li>
+</ol>
+<figcaption><b>Figure A2.1</b> Properties of embeddings. Step 1 uses this book's model's real word vectors; steps 2–5 use real bge-small-zh-v1.5 vectors encoding single words, with neighbors, analogies and principal-component projections all actually computed (the in-browser vectors are int8-quantized). The words are Chinese, shown with English glosses.</figcaption>
+</figure>
+<div class="box"><b class="h">Basic properties</b><ul>
+<li><b>Similar meaning → similar vectors</b>: words with similar distributions (appearing in similar contexts) are trained toward similar directions.</li>
+<li><b>Linear analogies</b>: difference vectors roughly encode a relation, such as “male → female”, “country → capital” or “base form → past tense”, hence king − man + woman ≈ queen. The phenomenon was first systematically reported for word2vec and is common in large models' embeddings and internal representations too (the “linear representation hypothesis”).</li>
+<li><b>Embeddings carry no context</b>: 「苹果」 (apple) looks up the same row in “eat an apple” and “Apple phone”; telling the meanings apart is left to later attention layers that combine context. So the input to layer 1 is only “what this character is”, and only deeper layers know “what it means in this sentence”.</li>
+<li><b>Low-dimensional and dense</b>: 2048 dims instead of a 150k-dim one-hot saves parameters and compute, and similar words can share statistics.</li>
+<li><b>Anisotropy and bias</b>: trained vectors concentrate in a cone, so raw cosines are generally high; rare tokens get little training and poor vectors; in subword models, tokens with the same characters drift close together.</li>
+<li><b>Shared with the LM head</b>: this model's LM head uses E<sup>T</sup> directly (A8), so input and output use the same “word coordinates”.</li>
+</ul></div>
+<details class="code">
+<summary><span>Pseudocode</span>Lookup, cosine and analogy</summary>
+<div class="in">
+<pre tabindex="0"><code>x = E[ids]                                   <span class="c"># [T, 2048], equivalent to one_hot(ids) @ E</span>
+def cos(a, b): return (a @ b) / (norm(a) * norm(b))
+q = V['国王'] - V['男人'] + V['女人']          <span class="c"># king − man + woman</span>
+q = q / norm(q)
+ranked = sorted(words - {'国王', '男人', '女人'}, key=lambda w: -cos(q, V[w]))
+ranked[0]                                    <span class="c"># '女王' (queen)</span></code></pre>
+</div>
+</details>
+<p class="note">In the book: <a href="index.html#c1">Figure 1.1 step 3</a> (lookup), <a href="index.html#c3">Chapter 3</a> (the embedding table is trained parameters too).</p>
+</section>
+
+<section class="ch" id="cp-rope" data-toc="A3|Positional encoding: RoPE" data-tag="必会">
+<header><div class="chno">Appendix A3 <span class="badge must">Core</span></div>
+<h3 class="title">Positional encoding: how attention knows what comes first</h3></header>
+<p class="lead">Attention itself is blind to order (A5 step 4), so position must be supplied. RoPE does not add position to the vector; it rotates q and k by an angle set by position, so only their relative distance remains in the dot product.</p>
+<figure class="anim" data-fig="cpRope"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Rotation"><p>Each pair of dims forms a plane rotated by “position × frequency”. The 64 planes all have different frequencies, from fast to slow. v is not rotated.</p></li>
+<li data-t="Relative only"><p>The same q and k placed at different positions give exactly the same score as long as their distance is the same.</p></li>
+<li data-t="Long-range decay"><p>For perfectly aligned q and k, the farther apart, the smaller the dot product: nearby tokens are naturally easier to attend to. A larger base decays more slowly.</p></li>
+</ol>
+<figcaption><b>Figure A3.1</b> Properties of RoPE. Frequencies are this book's model's real inv_freq; q and k are random vectors with a fixed seed.</figcaption>
+</figure>
+<div class="box"><b class="h">Basic properties</b><ul>
+<li><b>Relative position</b>: (R<sub>m</sub>q)·(R<sub>n</sub>k) = q·R<sub>n−m</sub>k, so the score depends only on n − m.</li>
+<li><b>No change in length, no parameters</b>: rotation preserves the vector norm, and the frequencies follow a fixed formula with nothing learnable.</li>
+<li><b>Long-range decay</b>: the farther apart, the less the angles turned by different planes agree, and the smaller the upper bound of the dot product.</li>
+<li><b>Multi-scale</b>: fast planes distinguish neighboring tokens, slow planes handle long range; long-context extrapolation rescales these frequencies (Chapter 25).</li>
+<li><b>Extends easily to several dimensions</b>: assign channels to time, height and width coordinates and you get M-RoPE (Chapter 7) and the 3D RoPE of video generation.</li>
+<li><b>Comparison</b>: the original Transformer adds sinusoidal position vectors to the input; BERT and GPT-2 learn a position table and cannot handle lengths beyond the training limit.</li>
+</ul></div>
+<p class="note">In the book: <a href="index.html#c2">Figure 2.3</a>, <a href="vlm.html#c7">Chapter 7 M-RoPE</a>, <a href="improve.html#c25">Chapter 25 long context</a>.</p>
+</section>
+
+<section class="ch" id="cp-norm" data-toc="A4|Normalization: RMSNorm" data-tag="必会">
+<header><div class="chno">Appendix A4 <span class="badge must">Core</span></div>
+<h3 class="title">Normalization: why divide before every sublayer</h3></header>
+<p class="lead">Vectors on the residual stream keep growing as things are added, and the scale of each dimension is unstable. Normalization rescales them to a fixed length before handing them to a sublayer, so every layer sees inputs of consistent scale.</p>
+<figure class="anim" data-fig="cpNorm"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Formula"><p>RMSNorm divides by the root mean square and multiplies by a learnable γ; LayerNorm also subtracts the mean first and adds a bias β.</p></li>
+<li data-t="Scale invariance"><p>Scale the input by 10 and RMSNorm's output is unchanged; a uniform shift changes RMSNorm's output but not LayerNorm's.</p></li>
+</ol>
+<figcaption><b>Figure A4.1</b> Properties of normalization. The input is the real word vector of 「猫」 (cat) in this book's model, with γ = 1.</figcaption>
+</figure>
+<div class="box"><b class="h">Basic properties</b><ul>
+<li><b>Scale invariance</b>: RMSNorm(αx) = RMSNorm(x) (α > 0); LayerNorm is also shift-invariant.</li>
+<li><b>Changes length, not direction</b> (with γ = 1): information lives mainly in the direction.</li>
+<li><b>Pre-Norm vs. Post-Norm</b>: normalizing before entering the sublayer (Pre-Norm) leaves the residual path free of normalization and trains deep models more stably; it is today's mainstream. The original Transformer is Post-Norm.</li>
+<li><b>RMSNorm is cheaper</b>: one fewer mean, similar results; LLaMA and Qwen both use it. Qwen3 also applies QK-Norm to each head's q and k to keep attention scores from growing too large during training.</li>
+</ul></div>
+<details class="code">
+<summary><span>Pseudocode</span>RMSNorm and LayerNorm</summary>
+<div class="in">
+<pre tabindex="0"><code>def rms_norm(x, g, eps=1e-6):
+    return x / sqrt(mean(x**2, -1, keepdim=True) + eps) * g
+def layer_norm(x, g, b, eps=1e-5):
+    m = mean(x, -1, keepdim=True); v = var(x, -1, keepdim=True)
+    return (x - m) / sqrt(v + eps) * g + b</code></pre>
+</div>
+</details>
+<p class="note">In the book: <a href="index.html#c2">Figure 2.1 steps 1 and 3</a>.</p>
+</section>
+
+<section class="ch" id="cp-attn" data-toc="A5|Self-attention" data-tag="必会">
+<header><div class="chno">Appendix A5 <span class="badge must">Core</span></div>
+<h3 class="title">Self-attention: each position reads from other positions</h3></header>
+<p class="lead">Each position produces a query q, scores it against the keys k of every position it may see, turns the scores into weights with softmax, and takes a weighted sum of the values v. This is the only way tokens exchange information.</p>
+<figure class="anim" data-fig="cpAttn"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Structure"><p>The same input x goes into three linear layers in parallel. W<sub>Q</sub> produces the query q, W<sub>K</sub> the key k, W<sub>V</sub> the value v. q and k set each position's weights; v supplies the content to be summed. The outputs of the 16 heads are concatenated and multiplied by W<sub>O</sub>.</p></li>
+<li data-t="Causal mask"><p>The real 7 × 7 weight matrix: the upper right is masked, so each position sees only itself and earlier ones; each row sums to 1.</p></li>
+<li data-t="Divide by √d"><p>Without scaling, score variance grows with dimension, softmax becomes nearly one-hot and gradients vanish; dividing by √d brings the variance back to 1.</p></li>
+<li data-t="Permutation equivariance"><p>Without positional encoding, shuffling the input only shuffles the output: attention itself is blind to order.</p></li>
+</ol>
+<figcaption><b>Figure A5.1</b> Only one query head and its keys and values are drawn; each projection maps 2048 dims to 128. Dots and lines only illustrate the fully connected structure. Step 2 shows real weights of layer 20, head 13 of this book's model; steps 3 and 4 use random vectors with a fixed seed and small hand-computed examples.</figcaption>
+</figure>
+<div class="box"><b class="h">Basic properties</b><ul>
+<li><b>The output is a weighted average of v</b>: weights are non-negative and sum to 1, so each position's output lies in the “convex hull” of the v's it can see.</li>
+<li><b>Permutation equivariance</b>: without positional encoding it ignores order, so it must be paired with an encoding such as RoPE (A3).</li>
+<li><b>Divide by √d</b>: keeps score variance near 1 so softmax does not saturate.</li>
+<li><b>The causal mask makes training parallel</b>: one forward pass lets every position predict its next token at once (Chapter 3); at inference, computed k and v are cached (Chapter 4).</li>
+<li><b>Complexity O(N<sup>2</sup>d)</b>: every pair of positions is scored, the main cost of long context (Chapter 22 FlashAttention, Chapter 21 GQA / MLA).</li>
+<li><b>Multiple heads</b>: 16 heads each look for relations in their own subspace (some find the subject, most rest on the attention sink, Figure 2.4).</li>
+</ul></div>
+<details class="code">
+<summary><span>Pseudocode</span>Single-head attention with a causal mask</summary>
+<div class="in">
+<pre tabindex="0"><code>q, k, v = x @ Wq, x @ Wk, x @ Wv          <span class="c"># [T, 128]</span>
+s = q @ k.T / sqrt(128)                   <span class="c"># [T, T]</span>
+s = s.masked_fill(triu(ones(T, T), 1).bool(), -inf)   <span class="c"># mask the future</span>
+w = softmax(s, -1)                        <span class="c"># each row sums to 1</span>
+z = w @ v</code></pre>
+</div>
+</details>
+<p class="note">In the book: <a href="index.html#c1">Figure 1.1 steps 5–8</a>, <a href="index.html#c2">Figure 2.1</a>, <a href="improve.html#c21">Chapter 21</a>.</p>
+</section>
+
+<section class="ch" id="cp-mlp" data-toc="A6|Feed-forward: SwiGLU" data-tag="必会">
+<header><div class="chno">Appendix A6 <span class="badge must">Core</span></div>
+<h3 class="title">Feed-forward layer: each token processes information on its own</h3></header>
+<p class="lead">Attention moves information between tokens; the feed-forward layer applies a nonlinear transformation within each token: up-project, gate, project back down. Most of a layer's parameters live here.</p>
+<figure class="anim" data-fig="cpMlp"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Structure"><p>Two matrices project up to 6144 dims; one branch passes through SiLU as a gate and multiplies the other elementwise, then everything projects back down to 2048.</p></li>
+<li data-t="Activation"><p>SiLU is smooth with a shallow negative region on the negative side, so unlike ReLU it does not leave some neurons permanently without gradient.</p></li>
+<li data-t="Params & memory"><p>The feed-forward layer holds 3/4 of a layer's parameters and is often viewed as a key-value table storing knowledge.</p></li>
+</ol>
+<figcaption><b>Figure A6.1</b> The feed-forward layer. Parameter counts use this book's model's real configuration.</figcaption>
+</figure>
+<div class="box"><b class="h">Basic properties</b><ul>
+<li><b>Independent per token</b>: no interaction between positions, so any single token can be computed on its own.</li>
+<li><b>Bulk of the parameters</b>: 37.7M feed-forward parameters per layer in this model, versus 12.6M for attention.</li>
+<li><b>Gating</b>: SwiGLU lets the input decide “how much to let through”, outperforming a plain MLP at equal parameter count.</li>
+<li><b>Key-value memory</b>: rows of W<sub>up</sub> detect input patterns, and columns of W<sub>down</sub> write the matching content back to the residual stream; much factual knowledge can be localized to specific neurons here.</li>
+<li><b>Can be sparsified</b>: MoE replaces it with several experts, and each token goes through only a few (Chapter 23).</li>
+</ul></div>
+<p class="note">In the book: <a href="index.html#c2">Figure 2.1 step 7</a>, <a href="improve.html#c23">Chapter 23 MoE</a>.</p>
+</section>
+
+<section class="ch" id="cp-resid" data-toc="A7|Residual connections" data-tag="必会">
+<header><div class="chno">Appendix A7 <span class="badge must">Core</span></div>
+<h3 class="title">Residual connections: why dozens of layers can still train</h3></header>
+<p class="lead">Each sublayer's output does not replace its input; it is added back onto it. This “add as is” path lets information and gradients pass straight through many layers.</p>
+<figure class="anim" data-fig="cpResid"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Structure"><p>h′ = h + F(RMSNorm(h)). Twice per layer: once for attention, once for the feed-forward layer.</p></li>
+<li data-t="Gradient"><p>Gradients can always flow back along the identity term; without residuals they multiply through every layer's Jacobian and quickly decay toward 0.</p></li>
+</ol>
+<figcaption><b>Figure A7.1</b> Residual connections. Per-layer scaling factors in step 2 are illustrative values.</figcaption>
+</figure>
+<div class="box"><b class="h">Basic properties</b><ul>
+<li><b>Identity gradient</b>: ∂h′/∂h = I + ∂F/∂h, so gradients do not vanish with depth.</li>
+<li><b>Residual stream</b>: the whole residual path can be seen as a “bus” that each sublayer reads from and writes increments to; this is also why layer-by-layer readout (logit lens, Figure 2.2) can reveal what intermediate layers are thinking.</li>
+<li><b>Norm grows with depth</b>: increments keep accumulating and the residual stream's values keep growing, so normalization is needed before every sublayer and before the LM head (A4).</li>
+</ul></div>
+<p class="note">In the book: <a href="index.html#c2">Figure 2.1 steps 6 and 8</a>.</p>
+</section>
+
+<section class="ch" id="cp-head" data-toc="A8|LM head and softmax" data-tag="必会">
+<header><div class="chno">Appendix A8 <span class="badge must">Core</span></div>
+<h3 class="title">LM head and softmax: how a vector turns back into a character</h3></header>
+<p class="lead">The vector at the last position is multiplied by the vocabulary matrix to get a score (logit) for every token; softmax turns them into probabilities, and a decoding strategy picks the next token.</p>
+<figure class="anim" data-fig="cpHead"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Structure"><p>After normalization, multiply by E<sup>T</sup> (shared with the embedding table) to get 151,936 scores; after softmax, 「喵」 (meow) gets 86.1%.</p></li>
+<li data-t="Temperature"><p>Divide scores by temperature T before softmax: small T is more certain, large T more random.</p></li>
+<li data-t="Shift invariance"><p>Adding the same constant to all scores leaves probabilities unchanged: only score differences matter.</p></li>
+</ol>
+<figcaption><b>Figure A8.1</b> LM head and softmax. Probabilities in step 1 are this book's model's real output over the full vocabulary; the temperature demo normalizes over only the top 40 real logits.</figcaption>
+</figure>
+<div class="box"><b class="h">Basic properties</b><ul>
+<li><b>Weight sharing</b>: the LM head reuses the embedding matrix, saving parameters and letting input and output share the same word coordinates (common in small models; large models often do not share).</li>
+<li><b>Shift invariance</b>: softmax(z + c) = softmax(z); implementations subtract the maximum first to avoid overflow.</li>
+<li><b>Temperature</b>: controls how peaked the distribution is; T → 0 is greedy decoding (sampling in Chapter 4).</li>
+<li><b>Cross-entropy</b>: the training loss is −log p<sub>correct</sub>; at random it equals ln(vocab size) ≈ 11.9, a common benchmark for checking where training starts (Figure 3.3).</li>
+</ul></div>
+<p class="note">In the book: <a href="index.html#c1">Figure 1.1 step 9</a>, <a href="index.html#c4">sampling in Chapter 4</a>, <a href="index.html#c3">Figure 3.3 training curves</a>.</p>
+</section>
