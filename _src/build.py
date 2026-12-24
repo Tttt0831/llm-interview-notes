@@ -159,6 +159,11 @@ def load_data(files, imgs, lang='zh'):
     return data
 
 
+def cs_link(lang):
+    label = 'CS Self-Study ↗' if lang == 'en' else '计算机科学自学 ↗'
+    return f'<a href="https://tttt0831.github.io/computer-science/" target="_blank" rel="noopener">{label}</a>'
+
+
 def nav_html(cur, lang):
     out = []
     for k in NAV_ORDER:
@@ -166,6 +171,7 @@ def nav_html(cur, lang):
         if k == 'vla':
             out.append('<span class="sep"></span>')
         out.append(f'<a{" class=\"on\"" if k == cur else ""} href="{"#top" if k == cur else v["out"]}">{v["nav"]}</a>')
+    out.append('<span class="sep"></span>' + cs_link(lang))
     other = ('../' if lang == 'en' else 'en/') + BOOKS[cur]['out']
     label, hl, tip = ('中文', 'zh-CN', '切换到中文版') if lang == 'en' else ('EN', 'en', 'English version')
     out.append(f'<span class="sep"></span><a class="lang" href="{other}" hreflang="{hl}" title="{tip}" '
@@ -219,7 +225,7 @@ def build(key, lang='zh'):
         return src_file(rel, lang, missing) if (SRC / rel).exists() else ''
     cover = part('cover') if b.get('cover', True) else ''
     if key == 'llm':
-        cover += board_html(lang)
+        cover += f'<p class="note">{cs_link(lang)}</p>' + board_html(lang)
     html = (page.replace('/*@style*/', read('style.css'))
                 .replace('<!--@title-->', b['title']).replace('<!--@brand-->', b['brand']).replace('<!--@ver-->', version_badge(key, lang))
                 .replace('<!--@nav-->', nav_html(key, lang))
