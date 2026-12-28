@@ -83,8 +83,10 @@ def support_html(lang):
         fbtxt = f'<p>Found an error, or something not explained clearly? Please {", or ".join(fb)}.</p>' if fb else ''
         if SITE.get('repo'):
             fbtxt += f'<p>A ⭐ on <a href="{SITE["repo"]}" target="_blank" rel="noopener">GitHub</a> also helps others find it.</p>'
+        fbtxt += f'<p>Need the CS foundations first? Try {cs_link(lang)} (in Chinese): programming, computer organization, operating systems, networking, PyTorch and engineering practice.</p>'
     else:
         fbtxt = f'<p>发现错误、哪里没讲清楚：{"，或".join(fb)}。</p>' if fb else ''
+        fbtxt += f'<p>需要先补计算机基础？去 {cs_link(lang).replace(" ↗", "站 ↗")}：程序设计、组成原理、操作系统、网络、PyTorch 和工程实践。</p>'
     donate = ('../' if en else '') + SITE['donate'] if SITE.get('donate') else ''
     img = f'<img src="{donate}" alt="{"WeChat tip code" if en else "微信赞赏码"}" width="180" height="180" loading="lazy">' if donate else ''
     giscus = ('<div class="giscus-wrap"><template><script src="https://giscus.app/client.js" '
@@ -159,9 +161,43 @@ def load_data(files, imgs, lang='zh'):
     return data
 
 
-def cs_link(lang):
+CS_URL = 'https://tttt0831.github.io/computer-science/'
+CS_SERIES = [('01-计算机科学基础', '计算机科学基础', 'CS Foundations'), ('02-PyTorch入门到进阶', 'PyTorch 入门到进阶', 'PyTorch: Basics to Advanced'),
+             ('03-工程实践', '工程实践', 'Engineering Practice')]
+
+
+def cs_link(lang, cls=''):
     label = 'CS Self-Study ↗' if lang == 'en' else '计算机科学自学 ↗'
-    return f'<a href="https://tttt0831.github.io/computer-science/" target="_blank" rel="noopener">{label}</a>'
+    tip = ('Sister site (in Chinese): programming, computer organization, OS, networking, PyTorch, engineering practice' if lang == 'en'
+           else '姊妹站：程序设计、组成原理、操作系统、网络、PyTorch、工程实践')
+    c = f' class="{cls}"' if cls else ''
+    return f'<a{c} href="{CS_URL}" target="_blank" rel="noopener" title="{tip}">{label}</a>'
+
+
+def cs_toc_card(lang):
+    """目录栏底部的计算机科学自学站入口（每页都有）"""
+    if lang == 'en':
+        k, t, d = 'PREREQUISITES', 'CS Self-Study ↗', 'Computer organization, OS, networking · PyTorch from tensors to distributed · engineering practice (in Chinese)'
+    else:
+        k, t, d = '前置课程 · 姊妹站', '计算机科学自学 ↗', '组成原理、操作系统、网络 · PyTorch 从张量到分布式 · 工程实践'
+    return f'<a class="sister" href="{CS_URL}" target="_blank" rel="noopener"><span class="k">{k}</span><b>{t}</b>{d}</a>'
+
+
+def cs_banner(lang):
+    """首页封面下方的计算机科学自学站横幅"""
+    en = lang == 'en'
+    chips = ''.join(f'<a href="{CS_URL}{d}/index.html" target="_blank" rel="noopener">{e if en else z}</a>' for d, z, e in CS_SERIES)
+    if en:
+        k, h, p, go = ('Prerequisites · sister site', '<a href="' + CS_URL + '" target="_blank" rel="noopener">CS Self-Study</a>: from one computer to a model in production',
+                       'The background these notes assume is all there: programming, data structures, computer organization, operating systems, networking, databases; '
+                       'PyTorch from tensors to distributed training and deployment; and the engineering practice of turning a model into a product. '
+                       '19 courses · 73 chapters · 3 labs. The site is in Chinese.', 'Visit ↗')
+    else:
+        k, h, p, go = ('前置课程 · 姊妹站', '<a href="' + CS_URL + '" target="_blank" rel="noopener">计算机科学自学</a>：从一台计算机，到一个能上线的模型',
+                       '读这份讲义需要的基础都在这里：程序设计、数据结构、组成原理、操作系统、网络、数据库；PyTorch 从张量一直做到分布式训练和推理部署；'
+                       '再加上把模型做成产品的工程实践。19 门课 · 73 章 · 3 个试验台。', '去补基础 ↗')
+    return (f'<div class="cs-banner"><div><span class="k">{k}</span><h3>{h}</h3><p>{p}</p><div class="chips">{chips}</div></div>'
+            f'<a class="go" href="{CS_URL}" target="_blank" rel="noopener">{go}</a></div>')
 
 
 def nav_html(cur, lang):
@@ -171,7 +207,7 @@ def nav_html(cur, lang):
         if k == 'vla':
             out.append('<span class="sep"></span>')
         out.append(f'<a{" class=\"on\"" if k == cur else ""} href="{"#top" if k == cur else v["out"]}">{v["nav"]}</a>')
-    out.append('<span class="sep"></span>' + cs_link(lang))
+    out.append('<span class="sep"></span>' + cs_link(lang, 'sis'))
     other = ('../' if lang == 'en' else 'en/') + BOOKS[cur]['out']
     label, hl, tip = ('中文', 'zh-CN', '切换到中文版') if lang == 'en' else ('EN', 'en', 'English version')
     out.append(f'<span class="sep"></span><a class="lang" href="{other}" hreflang="{hl}" title="{tip}" '
@@ -225,11 +261,11 @@ def build(key, lang='zh'):
         return src_file(rel, lang, missing) if (SRC / rel).exists() else ''
     cover = part('cover') if b.get('cover', True) else ''
     if key == 'llm':
-        cover += f'<p class="note">{cs_link(lang)}</p>' + board_html(lang)
+        cover += cs_banner(lang) + board_html(lang)
     html = (page.replace('/*@style*/', read('style.css'))
                 .replace('<!--@title-->', b['title']).replace('<!--@brand-->', b['brand']).replace('<!--@ver-->', version_badge(key, lang))
                 .replace('<!--@nav-->', nav_html(key, lang))
-                .replace('<!--@cover-->', cover).replace('<!--@legend-->', part('legend')).replace('<!--@footer-->', support_html(lang) + part('footer'))
+                .replace('<!--@cover-->', cover).replace('<!--@legend-->', part('legend')).replace('<!--@sister-->', cs_toc_card(lang)).replace('<!--@footer-->', support_html(lang) + part('footer'))
                 .replace('<!--@chapters-->', chapters)
                 .replace('/*@data*/', 'window.__DATA__=' + data + ';window.__SITE__=' + json.dumps({'repo': SITE.get('repo', ''), 'lang': lang}) + ';')
                 .replace('/*@engine*/', engine)

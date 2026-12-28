@@ -3,11 +3,13 @@
   "v": "2.1", "date": "2026-12-28",
   "zh": [
    "Agent 新增第 20 章「Agent 开发与 Harness 工程」：跟着连锁宠物医院上线第一周的一个问题，看两个岗位各做什么。配分层分工图、一周泳道图，以及可以切换版本的评测门禁",
-   "原 Agentic RL 顺延为第 21 章，改进算法和 Infra 各章依次顺延一章"
+   "原 Agentic RL 顺延为第 21 章，改进算法和 Infra 各章依次顺延一章",
+   "姊妹站「计算机科学自学」的入口更显眼：顶栏按钮、目录栏底部卡片、首页封面横幅和每页末尾"
   ],
   "en": [
    "Agents: new Chapter 20, Agent Development &amp; Harness Engineering. One problem from a pet-clinic chain's first week in production shows what each role does, with a layered ownership diagram, a week in swimlanes, and an eval gate you can switch between versions",
-   "Agentic RL moves to Chapter 21; the Key Improvements and Infra chapters each shift by one"
+   "Agentic RL moves to Chapter 21; the Key Improvements and Infra chapters each shift by one",
+   "The sister site, CS Self-Study, is easier to find: a top-bar button, a card under the contents, a banner on the home page and a line at the end of every page"
   ]
  },
  {

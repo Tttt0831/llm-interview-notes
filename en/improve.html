@@ -46,6 +46,24 @@ aside.toc{position:sticky;top:52px;height:calc(100vh - 52px);overflow:auto;paddi
 .toc a.todo{opacity:.55}
 .toc .tag{margin-left:auto;font-size:11px;color:var(--dim);white-space:nowrap}
 .toc .legend{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--dim);line-height:1.9}
+/* 姊妹站：计算机科学自学（蓝色，与该站的主色一致） */
+.top .books a.sis{border:1px solid #a9c8ec;background:#eef5fd;color:#1f5fa8;font-weight:600;margin-left:2px}
+.top .books a.sis:hover{background:#e1edfb}
+.toc a.sister{display:block;margin-top:20px;padding:10px 12px;border:1px solid #bcd3ee;border-left:3px solid #257de0;border-radius:6px;background:#f3f8fe;color:var(--sub);font-size:12.5px;line-height:1.6}
+.toc a.sister:hover{background:#eaf3fd}
+.toc a.sister .k{display:block;font:600 11px var(--sans);letter-spacing:.1em;color:#5b84b1}
+.toc a.sister b{display:block;color:#1f5fa8;font-size:14px;margin:1px 0 2px}
+.cs-banner{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 28px;align-items:center;max-width:1100px;margin:22px 0 0;padding:16px 22px;border:1px solid #bcd3ee;border-left:4px solid #257de0;border-radius:8px;background:#f3f8fe}
+.cs-banner .k{font:600 12px var(--sans);letter-spacing:.14em;color:#5b84b1}
+.cs-banner h3{margin:2px 0 4px;font:700 18px var(--serif);color:var(--ink)}
+.cs-banner h3 a{color:#1f5fa8}
+.cs-banner p{margin:0 0 8px;font-size:14.5px;color:var(--sub);max-width:820px}
+.cs-banner .chips{display:flex;flex-wrap:wrap;gap:6px}
+.cs-banner .chips a{font-size:13px;padding:2px 10px;border:1px solid #bcd3ee;border-radius:999px;background:#fff;color:#1f5fa8;text-decoration:none}
+.cs-banner .chips a:hover{border-color:#257de0}
+.cs-banner .go{background:#257de0;color:#fff;padding:8px 16px;border-radius:6px;font:600 14px var(--sans);text-decoration:none;white-space:nowrap}
+.cs-banner .go:hover{background:#1f6dc6}
+@media(max-width:760px){.cs-banner{grid-template-columns:1fr}.cs-banner .go{justify-self:start}}
 .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 
 main{padding:34px 48px 80px;min-width:0}
@@ -413,7 +431,7 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 .hn-band.dev{border-left-color:#5f8f62;background:#f6faf5}
 .hn-band.har{border-left-color:#2f62a8;background:#f4f7fc}
 .hn-band>.l b{display:block;font:600 13.5px var(--sans);color:var(--ink)}
-.hn-band>.l span{font:12px var(--sans);color:var(--dim)}
+.hn-band>.l span{display:block;font:12px/1.4 var(--sans);color:var(--dim)}
 .hn-band>.c{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
 .hn-band .net span{font-family:var(--sans);font-size:11.5px}
 .hn-grp{border:1px dashed #9fb3cf;border-radius:6px;padding:6px 8px 8px;display:flex;flex-direction:column;gap:6px;background:#fff}
@@ -433,6 +451,7 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 .hn-card.dev{border-left-color:#5f8f62}.hn-card.har{border-left-color:#2f62a8}
 .hn-card.bad{border-left-color:#c0392b}.hn-card.ok{border-left-color:#2b8a3e}
 .hn-gate{display:flex;gap:26px;align-items:flex-start;flex-wrap:wrap}
+.hn-left{width:min-content}
 .hn-cats{display:flex;gap:14px;align-items:flex-start}
 .hn-cat{display:flex;flex-direction:column;gap:4px}
 .hn-cat>.t{font:600 12.5px var(--sans);color:var(--sub);white-space:nowrap}
@@ -450,9 +469,9 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 .hn-key{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--sub);margin-top:10px}
 .hn-key span{display:inline-flex;align-items:center;gap:5px}
 .hn-sum{min-width:300px;max-width:380px;font-size:13.5px;display:flex;flex-direction:column;gap:6px}
-.hn-sum .m{display:grid;grid-template-columns:1fr auto;gap:2px 14px;border-bottom:1px solid var(--line);padding-bottom:6px}
-.hn-sum .m b{font-weight:600;color:var(--sub)}
-.hn-sum .m span{font-family:var(--mono);text-align:right}
+.hn-sum .hn-ms{display:grid;grid-template-columns:1fr auto;gap:2px 14px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.hn-sum .hn-ms b{font-weight:600;color:var(--sub)}
+.hn-sum .hn-ms span{font-family:var(--mono);text-align:right}
 .hn-sum .rule{display:grid;grid-template-columns:18px 1fr;gap:6px;line-height:1.5}
 .hn-sum .rule i{font-style:normal;font-weight:700}
 .hn-sum .rule.ok i{color:#2b8a3e}.hn-sum .rule.no i{color:#c0392b}
@@ -470,7 +489,7 @@ html[lang=en] .partHead .pn,html[lang=en] .toc .part,html[lang=en] .cover .eyebr
 <div class="top">
   <button class="menu" aria-label="Contents">☰</button>
   <a class="brand" href="#top">Illustrated <b>LLM</b> Notes</a><a class="ver" href="index.html#updates" title="Version 2.1 · updated 2026-12-28 · see what is new">v2.1</a>
-  <nav class="books"><a href="index.html">LLM</a><a href="vlm.html">VLM</a><a href="rl.html">RL</a><a href="agent.html">Agent</a><a class="on" href="#top">Improvements</a><a href="infra.html">Infra</a><a href="components.html">Components</a><a href="lab.html">Lab</a><span class="sep"></span><a href="vla.html">VLA</a><a href="videogen.html">VideoGen</a><span class="sep"></span><a href="https://tttt0831.github.io/computer-science/" target="_blank" rel="noopener">CS Self-Study ↗</a><span class="sep"></span><a class="lang" href="../improve.html" hreflang="zh-CN" title="切换到中文版" onclick="this.href=this.href.split('#')[0]+location.hash">中文</a></nav>
+  <nav class="books"><a href="index.html">LLM</a><a href="vlm.html">VLM</a><a href="rl.html">RL</a><a href="agent.html">Agent</a><a class="on" href="#top">Improvements</a><a href="infra.html">Infra</a><a href="components.html">Components</a><a href="lab.html">Lab</a><span class="sep"></span><a href="vla.html">VLA</a><a href="videogen.html">VideoGen</a><span class="sep"></span><a class="sis" href="https://tttt0831.github.io/computer-science/" target="_blank" rel="noopener" title="Sister site (in Chinese): programming, computer organization, OS, networking, PyTorch, engineering practice">CS Self-Study ↗</a><span class="sep"></span><a class="lang" href="../improve.html" hreflang="zh-CN" title="切换到中文版" onclick="this.href=this.href.split('#')[0]+location.hash">中文</a></nav>
 </div>
 <div class="layout" id="top">
 <aside class="toc">
@@ -491,6 +510,7 @@ html[lang=en] .partHead .pn,html[lang=en] .toc .part,html[lang=en] .cover .eyebr
   <div style="margin-top:6px">Network blocks with a dotted underline are clickable and jump to the Component Atlas appendix</div>
 </div>
 
+<a class="sister" href="https://tttt0831.github.io/computer-science/" target="_blank" rel="noopener"><span class="k">PREREQUISITES</span><b>CS Self-Study ↗</b>Computer organization, OS, networking · PyTorch from tensors to distributed · engineering practice (in Chinese)</a>
 </aside>
 <main>
 
@@ -870,7 +890,7 @@ error = abs(restored - x).max()</code></pre>
 </dl></div></details>
 </section>
 <nav class="pager"><a href="agent.html">← Ⅳ Agents</a><a href="infra.html">Ⅵ Training & Inference Systems →</a></nav>
-<section class="support" id="support"><div class="support-box"><div class="support-text"><h3>Found it useful?</h3><p>These notes are open source and free. If they helped you prepare for an interview or finally understand a mechanism, you are welcome to leave a tip via WeChat (any amount) to support future updates.</p><p>Found an error, or something not explained clearly? Please click “Feedback” next to a chapter title to open an issue, or leave a comment below when reading online.</p><p>A ⭐ on <a href="https://github.com/Tttt0831/llm-interview-notes" target="_blank" rel="noopener">GitHub</a> also helps others find it.</p></div><img src="../assets/donate-wechat.png" alt="WeChat tip code" width="180" height="180" loading="lazy"></div><div class="giscus-wrap"><template><script src="https://giscus.app/client.js" data-repo="Tttt0831/llm-interview-notes" data-repo-id="R_kgDOWcxusw" data-category="Announcements" data-category-id="DIC_kwDOWcxus84DOEL8" data-mapping="pathname" data-strict="1" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="light" data-lang="en" crossorigin="anonymous" async></script></template></div></section><footer class="note" style="margin-top:60px;border-top:1px solid var(--line);padding-top:14px;max-width:1100px">
+<section class="support" id="support"><div class="support-box"><div class="support-text"><h3>Found it useful?</h3><p>These notes are open source and free. If they helped you prepare for an interview or finally understand a mechanism, you are welcome to leave a tip via WeChat (any amount) to support future updates.</p><p>Found an error, or something not explained clearly? Please click “Feedback” next to a chapter title to open an issue, or leave a comment below when reading online.</p><p>A ⭐ on <a href="https://github.com/Tttt0831/llm-interview-notes" target="_blank" rel="noopener">GitHub</a> also helps others find it.</p><p>Need the CS foundations first? Try <a href="https://tttt0831.github.io/computer-science/" target="_blank" rel="noopener" title="Sister site (in Chinese): programming, computer organization, OS, networking, PyTorch, engineering practice">CS Self-Study ↗</a> (in Chinese): programming, computer organization, operating systems, networking, PyTorch and engineering practice.</p></div><img src="../assets/donate-wechat.png" alt="WeChat tip code" width="180" height="180" loading="lazy"></div><div class="giscus-wrap"><template><script src="https://giscus.app/client.js" data-repo="Tttt0831/llm-interview-notes" data-repo-id="R_kgDOWcxusw" data-category="Announcements" data-category-id="DIC_kwDOWcxus84DOEL8" data-mapping="pathname" data-strict="1" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="light" data-lang="en" crossorigin="anonymous" async></script></template></div></section><footer class="note" style="margin-top:60px;border-top:1px solid var(--line);padding-top:14px;max-width:1100px">
 Source of values: single forward passes of Qwen3-VL-2B-Instruct (Apache-2.0) on CPU with the official transformers implementation. Color bars are displayed after int8 quantization; hover values keep three decimals.
 Photos: cat “Tabby cat with blue eyes” (CC0), dog “Sunny the German Shepherd puppy (2009)” (public domain), both from Wikimedia Commons.
 </footer>
@@ -3586,7 +3606,7 @@ FIG.evalGate = (st, fig) => {
     { n: 'New booking', soft: 'over 3 follow-up turns, handed off' },
     { n: 'Reschedule', soft: 'original booking not found, handed off', hard: 'switched to store 7 without consent' },
     { n: 'Closed day', soft: 'said closed, offered no alternative', hard: 'booked on a closing day', fresh: true },
-    { n: 'hand off to staff', soft: '' },
+    { n: 'Handoff', soft: '' },
   ];
   // 每个版本、每类用例一串，每条用例 5 个字符：o 通过 · - 没完成 · x 错误写入（结果为示意）
   const RAW = [
@@ -3630,7 +3650,7 @@ FIG.evalGate = (st, fig) => {
     const r1 = S.hard === 0, r2 = S.reg.length === 0, r3 = S.p / S.t >= B.p / B.t - 1e-9;
     const regTxt = S.reg.map(([ci, i, o, q]) => `${CATS[ci].n} #${i + 1} fell from ${o}/5 to ${q}/5`).join(', ');
     const sum = h('div', { class: 'hn-sum' },
-      h('div', { class: 'm' },
+      h('div', { class: 'hn-ms' },
         h('b', null, 'Pass rate (per run)'), h('span', null, `${S.p}/${S.t} = ${pct(S.p / S.t)}`),
         h('b', null, 'Cases passing all 5 (pass^5)'), h('span', null, `${S.all}/${S.n} = ${pct(S.all / S.n)}`),
         h('b', null, 'Wrong writes ✗'), h('span', null, `${S.hard}`)),
@@ -3646,7 +3666,7 @@ FIG.evalGate = (st, fig) => {
       h('span', null, h('span', { class: 'hn-c x' }, '✗'), 'wrong write (changed state it should not have)'),
       h('span', null, h('b', { style: { color: 'var(--track)' } }, '▼'), 'regression vs. v1'));
     box.innerHTML = '';
-    box.append(h('div', { class: 'hn-gate' }, h('div', null, cats, key), sum));
+    box.append(h('div', { class: 'hn-gate' }, h('div', { class: 'hn-left' }, cats, key), sum));
   }
   draw();
   return {
