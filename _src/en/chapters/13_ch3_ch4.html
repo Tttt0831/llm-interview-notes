@@ -114,7 +114,7 @@ for step in range(max_new_tokens):
 <tr><td>If MHA (16 KV groups)</td><td class="num">224 KB</td><td class="num">7.0 GB</td></tr>
 <tr><td>If MQA (1 KV group)</td><td class="num">14 KB</td><td class="num">0.44 GB</td></tr>
 </table>
-<p>For comparison, the model weights are about 4.3 GB. With long contexts or high concurrency the KV cache easily exceeds the weights, which is why GQA, MLA (DeepSeek compresses KV into a low-rank latent), KV quantization and PagedAttention (vLLM manages the cache in pages) exist. Part V covers each of them (Chapters 21 and 27).</p>
+<p>For comparison, the model weights are about 4.3 GB. With long contexts or high concurrency the KV cache easily exceeds the weights, which is why GQA, MLA (DeepSeek compresses KV into a low-rank latent), KV quantization and PagedAttention (vLLM manages the cache in pages) exist. Part V covers each of them (Chapters 22 and 28).</p>
 
 <h4>Temperature and top-p: the same scores, different ways to choose</h4>
 <figure class="anim" data-fig="sampling"><div class="stage"></div><ol class="cap"><li></li></ol>
@@ -138,8 +138,8 @@ for step in range(max_new_tokens):
 
 <details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
 <dt>What are the bottlenecks of prefill and decode?</dt><dd>Prefill processes the whole prompt at once with large matrix multiplies and is compute-bound. Decode processes one token per step but must read all weights and the KV cache, so it is memory-bandwidth-bound. Inference systems therefore often schedule the two separately, even on different machines (prefill/decode disaggregation).</dd>
-<dt>What problem does continuous batching solve?</dt><dd>Requests generate different lengths. A static batch waits for the longest one; continuous batching swaps finished requests for new ones at every decode step, giving much higher GPU utilization. vLLM and SGLang are built on it (Chapter 27).</dd>
-<dt>Why does speculative decoding speed things up without changing the output distribution?</dt><dd>A small model guesses several tokens at once and the large model verifies them in one parallel forward pass. Accepted tokens save several decode steps. The rejection-sampling rule guarantees the final distribution is exactly that of the large model alone (Chapter 26 works it out by hand on this model's real distributions).</dd>
+<dt>What problem does continuous batching solve?</dt><dd>Requests generate different lengths. A static batch waits for the longest one; continuous batching swaps finished requests for new ones at every decode step, giving much higher GPU utilization. vLLM and SGLang are built on it (Chapter 28).</dd>
+<dt>Why does speculative decoding speed things up without changing the output distribution?</dt><dd>A small model guesses several tokens at once and the large model verifies them in one parallel forward pass. Accepted tokens save several decode steps. The rejection-sampling rule guarantees the final distribution is exactly that of the large model alone (Chapter 27 works it out by hand on this model's real distributions).</dd>
 <dt>What does temperature 0 mean?</dt><dd>Greedy decoding: take the most likely token at every step. Output is deterministic and reproducible but repeats easily. Tasks that need stable output, such as code and math, often use low temperature.</dd>
 </dl></div></details>
 </section>

@@ -124,7 +124,7 @@ FIG.cpRope = (st, fig) => {
     ins.append(at('2-2', null, h('div', { class: 'calc', style: { gap: '24px', flexWrap: 'nowrap', alignItems: 'flex-start' } },
       ipPlot({ w: 360, h: 180, xr: [0, 4000], yr: [-.2, 1], xt: [0, 2000, 4000], yt: [0, .5, 1], xl: '相对距离（token）', yl: '同向 q、k 的点积（归一化）',
         series: [{ x: xs, y: xs.map(D => S(base1, D)), c: '#9aa3ab', label: 'base 10⁴', lx: 30, ldy: -6 }, { x: xs, y: xs.map(D => S(inv, D)), c: '#8a2b1f', label: '本模型 5×10⁶', lx: 150, ldy: -8 }] }),
-      ipNote('远程衰减：取 q = k（方向完全一致），距离越远，各平面转过的角度越不一致，点积平均下来越小。于是同样的内容，离得近的 token 天然拿到更高的分数。base 越大，频率越低，衰减越慢，能照顾更长的上下文（第 25 章的外推就是在调这些频率）。', '330px'))));
+      ipNote('远程衰减：取 q = k（方向完全一致），距离越远，各平面转过的角度越不一致，点积平均下来越小。于是同样的内容，离得近的 token 天然拿到更高的分数。base 越大，频率越低，衰减越慢，能照顾更长的上下文（第 26 章的外推就是在调这些频率）。', '330px'))));
   }
   st.append(row, ins);
 };
@@ -248,7 +248,7 @@ FIG.cpMlp = (st, fig) => {
   }
   ins.append(at('2-2', null, h('div', { class: 'calc', style: { gap: '24px', flexWrap: 'nowrap', alignItems: 'flex-start' } },
     barRows([{ t: '注意力', v: 12.58 }, { t: '前馈层', v: 37.75, hi: true }], { f: v => fmt(v, 1) + 'M', lw: 60, bw: 220 }),
-    ipNote('本模型每层：注意力 4 个投影约 1260 万参数，前馈层 3 个矩阵约 3780 万，占一层的 3/4。研究发现前馈层像一张「键值表」：W<sub>gate</sub>、W<sub>up</sub> 的每一行检测某种输入模式（键），W<sub>down</sub> 的对应一列把相应的信息写回残差流（值），很多事实性知识存在这里。MoE（第 23 章）就是把这一块换成多个专家。', '420px'))));
+    ipNote('本模型每层：注意力 4 个投影约 1260 万参数，前馈层 3 个矩阵约 3780 万，占一层的 3/4。研究发现前馈层像一张「键值表」：W<sub>gate</sub>、W<sub>up</sub> 的每一行检测某种输入模式（键），W<sub>down</sub> 的对应一列把相应的信息写回残差流（值），很多事实性知识存在这里。MoE（第 24 章）就是把这一块换成多个专家。', '420px'))));
   st.append(row, ins);
 };
 

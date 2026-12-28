@@ -53,7 +53,7 @@ const kvCode = (nkv) => {
   return { L, hi };
 };
 
-/* 图 21.1　KV 缓存的四种做法：同一个模型尺寸，点选对比 */
+/* 图 22.1　KV 缓存的四种做法：同一个模型尺寸，点选对比 */
 FIG.kvVariants = (st, fig) => {
   const M = ND('llm.meta'), NL = M.layers, NQ = M.heads, DH = M.dh;
   const kvB = g => 2 * NL * g * DH * 2, mlaB = NL * (512 + 64) * 2;
@@ -101,7 +101,7 @@ FIG.kvVariants = (st, fig) => {
   const codeOf = v => {
     if (v.g) { const c = kvCode(v.g); return h('div', { class: 'vstack', style: { gap: '4px', marginTop: '10px' } }, h('span', { class: 'lbl' }, v.g === 16 ? '伪代码（下面三种只改 n_kv）' : `伪代码：与 MHA 不同的行已标亮（n_kv = ${v.g}）`), codeBlock(c.L, c.hi),
       v.g < 16 ? h('span', { class: 'note' }, 'repeat_interleave 只为说明「谁和谁共用」；FlashAttention 等注意力核直接按组读同一份 K、V，不会真的复制。') : null); }
-    return h('div', { class: 'vstack', style: { gap: '4px', marginTop: '10px' } }, h('span', { class: 'lbl' }, '伪代码：缓存的不是 K、V，而是潜向量和共享的位置键（完整写法见图 21.2）'),
+    return h('div', { class: 'vstack', style: { gap: '4px', marginTop: '10px' } }, h('span', { class: 'lbl' }, '伪代码：缓存的不是 K、V，而是潜向量和共享的位置键（完整写法见图 22.2）'),
       codeBlock([`c_kv = x @ W_dkv                          # [B, T, 512]   ← 缓存`, `k_r  = rope(x @ W_kr, pos)                # [B, T, 64]    ← 缓存，16 个头共用`, `c_kv, k_r = cache.append(c_kv, k_r)       # 每层每 token 512 + 64 = 576 个数`,
         `# 训练时：k = (c_kv @ W_uk).view(B, T_all, 16, 128)，v = (c_kv @ W_uv).view(...)`, `# 推理时：把 W_uk 吸收进查询、W_uv 吸收进输出，K、V 不再显式算出`], [0, 1, 2]));
   };
@@ -124,7 +124,7 @@ FIG.kvVariants = (st, fig) => {
   st.append(wrap);
 };
 
-/* 图 21.2　MLA：缓存潜向量，把上投影吸收进 W_Q 与 W_O */
+/* 图 22.2　MLA：缓存潜向量，把上投影吸收进 W_Q 与 W_O */
 FIG.mlaAbsorb = (st, fig) => {
   const top = h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0' } },
     cubeItem('h<sub>t</sub>', { w: 74, hgt: 12, d: 8, fill: '#c9d9ef', dims: { w: '2048' } }, '当前 token', { 'data-f': '0' }),
@@ -192,7 +192,7 @@ FIG.mlaAbsorb = (st, fig) => {
   st.append(h('div', { class: 'vstack', style: { gap: '2px' } }, top, bot), ins);
 };
 
-/* 图 22.1　FlashAttention：分块计算与在线 softmax（真实分数） */
+/* 图 23.1　FlashAttention：分块计算与在线 softmax（真实分数） */
 FIG.flashAttn = (st, fig) => {
   const C = ND('llm.cat'), S = C.scores, toks = C.toks, W = C.w, Vt = T('llm.cat.v'), n = S.length, dv = 128;
   const vrow = i => Vt.a.subarray(i * dv, (i + 1) * dv);
@@ -267,7 +267,7 @@ FIG.flashAttn = (st, fig) => {
   st.append(rowA, ins);
 };
 
-/* 图 23.1　混合专家 MoE：路由、加权求和、负载均衡 */
+/* 图 24.1　混合专家 MoE：路由、加权求和、负载均衡 */
 FIG.moe = (st, fig) => {
   const C = ND('llm.cat'), toks = C.toks, X = T('llm.cat.x'), D = 2048, E = 8, K = 2, n = toks.length;
   const rr = RL.rng(17), gs = () => Math.sqrt(-2 * Math.log(rr() + 1e-12)) * Math.cos(2 * Math.PI * rr());

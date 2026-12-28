@@ -4,8 +4,8 @@
   <p>第一部分的模型能跑，但离工业部署还差几步：长上下文时 KV 缓存比权重还大，注意力的显存随长度平方增长，模型想再变大计算就跟着变大，想让模型「想得更深」又要加层、加参数，解码一次只出一个 token。这一部分讲主流模型为解决这些问题普遍采用的改进，仍然用第一部分的句子「一只小猫的叫声是“」和 Qwen3-VL-2B 的真实配置与张量：每一项都先说清它省的是什么，再把一次计算完整算一遍。</p>
 </div>
 
-<section class="ch" id="c21" data-toc="21|KV 压缩：MHA → GQA → MLA" data-tag="必会">
-<header><div class="chno">第 21 章 <span class="badge must">必会</span></div>
+<section class="ch" id="c22" data-toc="22|KV 压缩：MHA → GQA → MLA" data-tag="必会">
+<header><div class="chno">第 22 章 <span class="badge must">必会</span></div>
 <h3 class="title">KV 缓存比模型还大，能少存一点吗？</h3></header>
 <p class="lead">第 4 章算过：本模型每个 token 的 KV 缓存 112 KB，32K 上下文一条序列 3.5 GB，接近权重本身。解码时每一步都要把整段缓存读一遍，所以缓存越大，显存越紧、解码越慢。四种注意力的区别只在「K、V 存几份、怎么存」。下图在同一个模型尺寸上点选对比，红框是改动的部分。</p>
 
@@ -16,7 +16,7 @@
 <li data-t="GQA"><p>分组查询注意力（本模型）：每 2 个查询头共用一组，共 8 组。点按钮换组数看缓存怎样变。</p></li>
 <li data-t="MLA"><p>多头潜在注意力（DeepSeek）：只缓存 512 维潜向量和 64 维共享的位置键，每个头的 K、V 用时再还原。</p></li>
 </ol>
-<figcaption><b>图 21.1</b>四种注意力的 KV 缓存。尺寸按本模型（28 层、16 个查询头、每头 128 维）计算；MLA 的 512 + 64 取自 DeepSeek-V2/V3。</figcaption>
+<figcaption><b>图 22.1</b>四种注意力的 KV 缓存。尺寸按本模型（28 层、16 个查询头、每头 128 维）计算；MLA 的 512 + 64 取自 DeepSeek-V2/V3。</figcaption>
 </figure>
 
 <details class="code">
@@ -44,7 +44,7 @@ mla = 32768 * 28 * (512 + 64) * 2 / (1024**3)</code></pre>
 <li data-t="吸收"><p>q·(W<sub>UK</sub> c) = (W<sub>UK</sub><sup>T</sup> q)·c：把上投影并进 W<sub>Q</sub>，直接和缓存的 c 做点积；W<sub>UV</sub> 同理并进 W<sub>O</sub>。</p></li>
 <li data-t="RoPE 解耦"><p>RoPE 的旋转夹在中间会破坏吸收，所以位置信息单独走一个 64 维、所有头共享的键 k<sup>R</sup>，也放进缓存。</p></li>
 </ol>
-<figcaption><b>图 21.2</b>MLA 的低秩压缩与矩阵吸收。手算用 3 维潜向量、2 维头的小例子，两条路径的结果逐位相同。</figcaption>
+<figcaption><b>图 22.2</b>MLA 的低秩压缩与矩阵吸收。手算用 3 维潜向量、2 维头的小例子，两条路径的结果逐位相同。</figcaption>
 </figure>
 
 <details class="code">
@@ -71,8 +71,8 @@ assert allclose(direct, absorbed)</code></pre>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c22" data-toc="22|FlashAttention" data-tag="必会">
-<header><div class="chno">第 22 章 <span class="badge must">必会</span></div>
+<section class="ch" id="c23" data-toc="23|FlashAttention" data-tag="必会">
+<header><div class="chno">第 23 章 <span class="badge must">必会</span></div>
 <h3 class="title">注意力要算 N × N 个分数，能不能不把它们存下来？</h3></header>
 <p class="lead">注意力的乘法本身并不慢，慢在把 N × N 的分数矩阵写回显存再读出来。FlashAttention 把 Q、K、V 切成能放进片上 SRAM 的小块，在块内算完 softmax 和加权求和，只把结果写回去。难点是 softmax 需要整行的最大值和总和，而分块时只能看到一部分：在线 softmax 解决这个问题。下面用第 2 章那个头（第 20 层第 13 号头）对 7 个 token 的真实分数手算一遍。</p>
 
@@ -84,7 +84,7 @@ assert allclose(direct, absorbed)</code></pre>
 <li data-t="结果一致"><p>最后 o / l 与整行 softmax 再乘 V 的结果逐位相同：FlashAttention 是精确算法，不是近似。</p></li>
 <li data-t="代价"><p>额外显存从 O(N²) 降到 O(N)。点按钮看不同长度下要存多少。</p></li>
 </ol>
-<figcaption><b>图 22.1</b>FlashAttention 的分块与在线 softmax。分数、softmax 权重和 v 都是本模型对这句话的真实计算结果；每块 2 个键只为便于手算。</figcaption>
+<figcaption><b>图 23.1</b>FlashAttention 的分块与在线 softmax。分数、softmax 权重和 v 都是本模型对这句话的真实计算结果；每块 2 个键只为便于手算。</figcaption>
 </figure>
 
 <details class="code">

@@ -91,9 +91,9 @@
   "zh": "repeat_interleave 只为说明「谁和谁共用」；FlashAttention 等注意力核直接按组读同一份 K、V，不会真的复制。",
   "en": "repeat_interleave only illustrates “who shares with whom”; attention kernels such as FlashAttention read the shared K and V per group directly, without actually copying."
  },
- "5925d546": {
-  "zh": "伪代码：缓存的不是 K、V，而是潜向量和共享的位置键（完整写法见图 21.2）",
-  "en": "Pseudocode: the cache holds not K and V but the latent and the shared positional key (full version in Figure 21.2)"
+ "455049c5": {
+  "zh": "伪代码：缓存的不是 K、V，而是潜向量和共享的位置键（完整写法见图 22.2）",
+  "en": "Pseudocode: the cache holds not K and V but the latent and the shared positional key (full version in Figure 22.2)"
  },
  "c1f92157": {
   "zh": "c_kv = x @ W_dkv                          # [B, T, 512]   ← 缓存",

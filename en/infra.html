@@ -407,6 +407,58 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 .board-more[open] summary::before{content:"− "}
 @media(max-width:600px){.board-list>li{grid-template-columns:1fr;gap:2px}}
 
+/* ---------- 第 20 章：Agent 开发与 Harness 工程 ---------- */
+.hn-bands{display:flex;flex-direction:column;gap:8px;max-width:1020px}
+.hn-band{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;align-items:center;border:1px solid var(--line);border-left:4px solid #b9bfc6;border-radius:6px;padding:8px 12px;background:#fcfbf8}
+.hn-band.dev{border-left-color:#5f8f62;background:#f6faf5}
+.hn-band.har{border-left-color:#2f62a8;background:#f4f7fc}
+.hn-band>.l b{display:block;font:600 13.5px var(--sans);color:var(--ink)}
+.hn-band>.l span{font:12px var(--sans);color:var(--dim)}
+.hn-band>.c{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.hn-band .net span{font-family:var(--sans);font-size:11.5px}
+.hn-grp{border:1px dashed #9fb3cf;border-radius:6px;padding:6px 8px 8px;display:flex;flex-direction:column;gap:6px;background:#fff}
+.hn-grp>.t{font:600 12px var(--sans);color:#2f62a8}
+.hn-grp>.c{display:flex;flex-wrap:wrap;gap:6px}
+.hn-flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}
+.hn-flow i{font-style:normal;color:var(--dim)}
+.hn-flow span{background:#fff;border:1px solid var(--line2);border-radius:4px;padding:1px 8px;white-space:nowrap}
+.hn-flow span.dev{border-color:#5f8f62}.hn-flow span.har{border-color:#2f62a8}
+.hn-week{display:grid;grid-template-columns:92px repeat(5,minmax(0,1fr));gap:6px;max-width:1020px}
+.hn-week .dh{font:600 12.5px var(--sans);color:var(--sub);text-align:center;border-bottom:1px solid var(--line2);padding-bottom:2px}
+.hn-week .ln{font:600 12.5px var(--sans);color:var(--sub);display:flex;align-items:center;line-height:1.35}
+.hn-week .ln.dev{color:#3f6f42}.hn-week .ln.har{color:#2f62a8}
+.hn-week .cl{display:flex;flex-direction:column;gap:6px;min-height:46px;background:#f6f4ee;border-radius:4px;padding:5px}
+.hn-card{background:#fff;border:1px solid var(--line2);border-left:3px solid #8a96a3;border-radius:4px;padding:4px 7px;font-size:12px;line-height:1.45;color:var(--sub)}
+.hn-card b{display:block;font:600 12.5px var(--sans);color:var(--ink)}
+.hn-card.dev{border-left-color:#5f8f62}.hn-card.har{border-left-color:#2f62a8}
+.hn-card.bad{border-left-color:#c0392b}.hn-card.ok{border-left-color:#2b8a3e}
+.hn-gate{display:flex;gap:26px;align-items:flex-start;flex-wrap:wrap}
+.hn-cats{display:flex;gap:14px;align-items:flex-start}
+.hn-cat{display:flex;flex-direction:column;gap:4px}
+.hn-cat>.t{font:600 12.5px var(--sans);color:var(--sub);white-space:nowrap}
+.hn-cat>.t em{font-style:normal;color:var(--track);margin-left:3px}
+.hn-cat>.r{font:11.5px var(--mono);color:var(--dim)}
+.hn-cols{display:flex;gap:2px}
+.hn-col{display:flex;flex-direction:column;gap:3px;align-items:center;padding:2px;border-radius:3px}
+.hn-col.hl{outline:2.5px solid var(--track);outline-offset:1px}
+.hn-c{width:17px;height:17px;border-radius:2px;font:700 11px/17px var(--mono);text-align:center;cursor:default}
+.hn-c.o{background:#d6eedc;color:#1e6b31}
+.hn-c.s{background:#fbe5bf;color:#7a4f00}
+.hn-c.x{background:#c0392b;color:#fff}
+.hn-col .n{font:11px var(--mono);color:var(--dim);line-height:1.2}
+.hn-col .rg{font:700 11px var(--sans);color:var(--track);line-height:1;height:11px}
+.hn-key{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--sub);margin-top:10px}
+.hn-key span{display:inline-flex;align-items:center;gap:5px}
+.hn-sum{min-width:300px;max-width:380px;font-size:13.5px;display:flex;flex-direction:column;gap:6px}
+.hn-sum .m{display:grid;grid-template-columns:1fr auto;gap:2px 14px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.hn-sum .m b{font-weight:600;color:var(--sub)}
+.hn-sum .m span{font-family:var(--mono);text-align:right}
+.hn-sum .rule{display:grid;grid-template-columns:18px 1fr;gap:6px;line-height:1.5}
+.hn-sum .rule i{font-style:normal;font-weight:700}
+.hn-sum .rule.ok i{color:#2b8a3e}.hn-sum .rule.no i{color:#c0392b}
+.hn-sum .verdict{font:700 14px var(--sans);padding:5px 10px;border-radius:4px;background:#f4f8f2;color:#2f6b33;border-left:3px solid #2b8a3e}
+.hn-sum .verdict.no{background:#fbf0ef;color:#a5281b;border-left-color:#c0392b}
+
 /* ---------- 英文版 ---------- */
 html[lang=en]{--serif:Georgia,"Times New Roman","Noto Serif SC",serif;--sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,"Noto Sans SC","Microsoft YaHei",sans-serif}
 html[lang=en] body{font-size:15.5px;line-height:1.7}
@@ -417,18 +469,18 @@ html[lang=en] .partHead .pn,html[lang=en] .toc .part,html[lang=en] .cover .eyebr
 <body>
 <div class="top">
   <button class="menu" aria-label="Contents">☰</button>
-  <a class="brand" href="#top">Illustrated <b>LLM</b> Notes</a><a class="ver" href="index.html#updates" title="Version 2.0 · updated 2026-12-23 · see what is new">v2.0</a>
+  <a class="brand" href="#top">Illustrated <b>LLM</b> Notes</a><a class="ver" href="index.html#updates" title="Version 2.1 · updated 2026-12-28 · see what is new">v2.1</a>
   <nav class="books"><a href="index.html">LLM</a><a href="vlm.html">VLM</a><a href="rl.html">RL</a><a href="agent.html">Agent</a><a href="improve.html">Improvements</a><a class="on" href="#top">Infra</a><a href="components.html">Components</a><a href="lab.html">Lab</a><span class="sep"></span><a href="vla.html">VLA</a><a href="videogen.html">VideoGen</a><span class="sep"></span><a href="https://tttt0831.github.io/computer-science/" target="_blank" rel="noopener">CS Self-Study ↗</a><span class="sep"></span><a class="lang" href="../infra.html" hreflang="zh-CN" title="切换到中文版" onclick="this.href=this.href.split('#')[0]+location.hash">中文</a></nav>
 </div>
 <div class="layout" id="top">
 <aside class="toc">
 <div class="part">Ⅵ　Training & Inference Systems</div>
-<a href="#c28"><span class="n">28</span>Memory budget and mixed precision<span class="tag">Core</span></a>
-<a href="#c29"><span class="n">29</span>Data parallelism and ZeRO<span class="tag">Core</span></a>
-<a href="#c30"><span class="n">30</span>Tensor, sequence and context parallelism<span class="tag">Core</span></a>
-<a href="#c31"><span class="n">31</span>Pipeline parallelism and combining dimensions<span class="tag">Core</span></a>
-<a href="#c32"><span class="n">32</span>Training frameworks and common techniques<span class="tag">Core</span></a>
-<a href="#c33"><span class="n">33</span>RL training systems<span class="tag">Core</span></a>
+<a href="#c29"><span class="n">29</span>Memory budget and mixed precision<span class="tag">Core</span></a>
+<a href="#c30"><span class="n">30</span>Data parallelism and ZeRO<span class="tag">Core</span></a>
+<a href="#c31"><span class="n">31</span>Tensor, sequence and context parallelism<span class="tag">Core</span></a>
+<a href="#c32"><span class="n">32</span>Pipeline parallelism and combining dimensions<span class="tag">Core</span></a>
+<a href="#c33"><span class="n">33</span>Training frameworks and common techniques<span class="tag">Core</span></a>
+<a href="#c34"><span class="n">34</span>RL training systems<span class="tag">Core</span></a>
 <div class="legend">
   <div><span class="sw" style="background:var(--text-bg);outline:1px solid var(--text)"></span>Text token</div>
   <div><span class="sw" style="background:var(--vis-bg);outline:1px solid var(--vis)"></span>Visual token</div>
@@ -444,11 +496,11 @@ html[lang=en] .partHead .pn,html[lang=en] .toc .part,html[lang=en] .cover .eyebr
 <div class="partHead" id="p6" data-name="Ⅵ　Training & Inference Systems">
   <div class="pn">PART VI</div>
   <h2>Training and inference systems (Infra): how a model trains and runs on many GPUs</h2>
-  <p>Every chapter so far assumed “it fits on one GPU”. A real model cannot fit even its parameters plus optimizer on one GPU, and training uses tens to tens of thousands of GPUs. This part first accounts for where memory goes, then looks at four ways to split the work: data parallelism (including ZeRO), tensor parallelism, pipeline parallelism and expert parallelism, and how they are laid out on machines. It then maps these splits, along with mixed precision, gradient accumulation, recomputation and communication overlap, onto concrete switches in DeepSpeed, FSDP and Megatron, and finally turns to system problems specific to RL training. All numbers are still computed from the public configurations of this book's model and its siblings. Inference-side systems (paged cache, continuous batching, quantization, speculative decoding) are in Chapters 26 and 27.</p>
+  <p>Every chapter so far assumed “it fits on one GPU”. A real model cannot fit even its parameters plus optimizer on one GPU, and training uses tens to tens of thousands of GPUs. This part first accounts for where memory goes, then looks at four ways to split the work: data parallelism (including ZeRO), tensor parallelism, pipeline parallelism and expert parallelism, and how they are laid out on machines. It then maps these splits, along with mixed precision, gradient accumulation, recomputation and communication overlap, onto concrete switches in DeepSpeed, FSDP and Megatron, and finally turns to system problems specific to RL training. All numbers are still computed from the public configurations of this book's model and its siblings. Inference-side systems (paged cache, continuous batching, quantization, speculative decoding) are in Chapters 27 and 28.</p>
 </div>
 
-<section class="ch" id="c28" data-toc="28|Memory budget and mixed precision" data-tag="必会">
-<header><div class="chno">Chapter 28 <span class="badge start">Start</span><span class="badge must">Core</span></div>
+<section class="ch" id="c29" data-toc="29|Memory budget and mixed precision" data-tag="必会">
+<header><div class="chno">Chapter 29 <span class="badge start">Start</span><span class="badge must">Core</span></div>
 <h3 class="title">Why does training a 2B model need over 30 GB of memory?</h3></header>
 <p class="lead">Inference only needs room for the weights; training also needs gradients, optimizer states and the activations saved during the forward pass. With mixed precision each parameter takes a fixed 16 bytes, while activations grow with sequence length. The figure below adds them up item by item; you can switch the model size, sequence length and how activations are handled.</p>
 
@@ -460,7 +512,7 @@ html[lang=en] .partHead .pn,html[lang=en] .toc .part,html[lang=en] .cover .eyebr
 <li data-t="Activations"><p>Intermediate results of the forward pass are kept for the backward pass and grow with sequence length; the attention scores grow with its square, and FlashAttention does not store them.</p></li>
 <li data-t="Recomputation"><p>Store only each layer's input and recompute the layer during backward: activations shrink sharply at about one third more compute.</p></li>
 </ol>
-<figcaption><b>Figure 28.1</b> What training memory consists of. 16 bytes per parameter assumes mixed precision + Adam; activations follow the estimate in the Megatron paper (standard GPT architecture, batch size 1) and are only an order-of-magnitude reference for SwiGLU and GQA.</figcaption>
+<figcaption><b>Figure 29.1</b> What training memory consists of. 16 bytes per parameter assumes mixed precision + Adam; activations follow the estimate in the Megatron paper (standard GPT architecture, batch size 1) and are only an order-of-magnitude reference for SwiGLU and GQA.</figcaption>
 </figure>
 
 <details class="code">
@@ -490,7 +542,7 @@ print(persistent / 1e9)              <span class="c"># 27.52</span></code></pre>
 <li data-t="Grad accumulation"><p>When memory fits only a small batch, run several micro-batches in a row before one update; the first micro-batches skip gradient synchronization.</p></li>
 <li data-t="Global-norm clipping"><p>When gradients are spread over several GPUs, the norm must be aggregated before clipping.</p></li>
 </ol>
-<figcaption><b>Figure 28.2</b> What one training step consists of. Values, rounding and clipping factors for each format are computed live in the browser; BF16, FP16 and FP8 are simulated with IEEE-style round-to-nearest.</figcaption>
+<figcaption><b>Figure 29.2</b> What one training step consists of. Values, rounding and clipping factors for each format are computed live in the browser; BF16, FP16 and FP8 are simulated with IEEE-style round-to-nearest.</figcaption>
 </figure>
 
 <details class="code">
@@ -520,8 +572,8 @@ print(persistent / 1e9)              <span class="c"># 27.52</span></code></pre>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c29" data-toc="29|Data parallelism and ZeRO" data-tag="必会">
-<header><div class="chno">Chapter 29 <span class="badge must">Core</span></div>
+<section class="ch" id="c30" data-toc="30|Data parallelism and ZeRO" data-tag="必会">
+<header><div class="chno">Chapter 30 <span class="badge must">Core</span></div>
 <h3 class="title">Training on 8 GPUs: how are gradients combined? Must every GPU hold a full model?</h3></header>
 <p class="lead">Data parallelism is the simplest: every GPU holds a full model and eats different data, and gradients are averaged after the backward pass. The averaging step is called all-reduce; below we first work through ring all-reduce step by step with 4 GPUs and 4 numbers.</p>
 
@@ -533,7 +585,7 @@ print(persistent / 1e9)              <span class="c"># 27.52</span></code></pre>
 <li data-t="Cost"><p>Each GPU sends only about 2× the gradient size, almost independent of the GPU count.</p></li>
 <li data-t="Overlap with backward"><p>Gradients are all-reduced in buckets, so communication for later layers overlaps with computation for earlier ones.</p></li>
 </ol>
-<figcaption><b>Figure 29.1</b> Ring all-reduce. The 4 numbers stand for a full gradient cut into 4 chunks; each step is simulated live in the browser. Bandwidth is estimated from H100 NVLink and 400 Gb/s NICs.</figcaption>
+<figcaption><b>Figure 30.1</b> Ring all-reduce. The 4 numbers stand for a full gradient cut into 4 chunks; each step is simulated live in the browser. Bandwidth is estimated from H100 NVLink and 400 Gb/s NICs.</figcaption>
 </figure>
 
 <details class="code">
@@ -558,7 +610,7 @@ global_grad = concat(shards, dim=0)</code></pre>
 <li data-t="ZeRO-2"><p>Shard the gradients too: reduce-scatter replaces all-reduce, and each GPU receives only the gradient shard it owns. Communication is unchanged.</p></li>
 <li data-t="ZeRO-3 / FSDP"><p>Shard the parameters as well: all-gather a layer on demand and free it after use. Communication grows by half, and memory falls linearly with the GPU count.</p></li>
 </ol>
-<figcaption><b>Figure 29.2</b> Memory and communication of DDP and the three ZeRO stages. Per-GPU memory counts only parameters, gradients and optimizer states, at 16 bytes per parameter.</figcaption>
+<figcaption><b>Figure 30.2</b> Memory and communication of DDP and the three ZeRO stages. Per-GPU memory counts only parameters, gradients and optimizer states, at 16 bytes per parameter.</figcaption>
 </figure>
 
 <details class="code">
@@ -579,7 +631,7 @@ global_grad = concat(shards, dim=0)</code></pre>
 
 <figure class="anim" data-fig="fsdpOverlap"><div class="stage"></div>
 <ol class="cap"><li data-t=""><p>Switch the model, layout and tokens per GPU. Both timelines use the same scale: the top one gathers, then computes; the bottom one gathers the next layer while computing this one. The red line marks the end of a step.</p></li></ol>
-<figcaption><b>Figure 29.3</b> Timeline of one FSDP / ZeRO-3 step. Compute is estimated at 50% of the H100's 989 TFLOPS BF16 peak, with per-layer compute 2 × params × tokens (doubled for backward), ignoring attention's quadratic term; intra-node at NVLink 450 GB/s, inter-node at a 400 Gb/s NIC per GPU; HSDP shards within a node and replicates across nodes.</figcaption>
+<figcaption><b>Figure 30.3</b> Timeline of one FSDP / ZeRO-3 step. Compute is estimated at 50% of the H100's 989 TFLOPS BF16 peak, with per-layer compute 2 × params × tokens (doubled for backward), ignoring attention's quadratic term; intra-node at NVLink 450 GB/s, inter-node at a 400 Gb/s NIC per GPU; HSDP shards within a node and replicates across nodes.</figcaption>
 </figure>
 
 <details class="code">
@@ -606,8 +658,8 @@ optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4)</code></pre>
 <dt>How is the global batch size computed?</dt><dd>Global batch = per-GPU micro-batch × gradient accumulation steps × data-parallel degree. Keeping the global batch fixed while adding GPUs means fewer accumulation steps; when the global batch changes, the learning rate usually needs retuning too.</dd>
 </dl></div></details>
 </section>
-<section class="ch" id="c30" data-toc="30|Tensor, sequence and context parallelism" data-tag="必会">
-<header><div class="chno">Chapter 30 <span class="badge must">Core</span></div>
+<section class="ch" id="c31" data-toc="31|Tensor, sequence and context parallelism" data-tag="必会">
+<header><div class="chno">Chapter 31 <span class="badge must">Core</span></div>
 <h3 class="title">A layer's matrices are too big. Can we cut them so several GPUs compute together?</h3></header>
 <p class="lead">Tensor parallelism cuts the matrices of one layer across several GPUs; each computes a part, and communication combines the results. The key is how to cut: done right, a whole MLP needs only one communication. Below we compute by hand with 2 GPUs and 2 × 2 matrices and verify that the split computation matches the unsplit one exactly.</p>
 
@@ -620,7 +672,7 @@ optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4)</code></pre>
 <li data-t="Attention"><p>Attention is split by heads: half the heads per GPU, with the output projection split by rows, again one all-reduce.</p></li>
 <li data-t="Comms & sequence parallel"><p>Each layer needs 4 all-reduces across forward and backward, with volume proportional to activations, so TP stays within a node. Sequence parallelism additionally splits LayerNorm and similar parts along the sequence.</p></li>
 </ol>
-<figcaption><b>Figure 30.1</b> Megatron-style tensor parallelism. Matrix multiplications are computed live in the browser; ReLU replaces SwiGLU to keep hand calculation simple.</figcaption>
+<figcaption><b>Figure 31.1</b> Megatron-style tensor parallelism. Matrix multiplications are computed live in the browser; ReLU replaces SwiGLU to keep hand calculation simple.</figcaption>
 </figure>
 
 <details class="code">
@@ -648,17 +700,17 @@ assert allclose(Y, relu(X @ W1) @ W2)</code></pre>
 <li data-t="zigzag"><p>Cut the sequence into 2N chunks; GPU i takes chunk i and the i-th from the end, so every GPU does the same work.</p></li>
 <li data-t="Ulysses"><p>Another approach: all-to-all turns “split by sequence” into “split by heads”, and attention runs over the full sequence locally.</p></li>
 </ol>
-<figcaption><b>Figure 30.2</b> Context parallelism. 4 GPUs, sequence cut into 8 chunks; each cell is a Q × K<sup>T</sup> block, with real block counts (diagonal blocks count 0.5).</figcaption>
+<figcaption><b>Figure 31.2</b> Context parallelism. 4 GPUs, sequence cut into 8 chunks; each cell is a Q × K<sup>T</sup> block, with real block counts (diagonal blocks count 0.5).</figcaption>
 </figure>
 
 <details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
-<dt>How do sequence parallelism, context parallelism and Ulysses differ?</dt><dd>Megatron's sequence parallelism splits only the per-token parts within a TP group, such as LayerNorm and dropout, and is used with TP. Context parallelism (CP) splits an entire long sequence across GPUs, and attention must still see every token: Ring Attention rotates K and V blocks between GPUs and merges them with online softmax (Chapter 22); DeepSpeed-Ulysses uses all-to-all before attention to turn “split by sequence” into “split by heads”, and switches back afterwards.</dd>
+<dt>How do sequence parallelism, context parallelism and Ulysses differ?</dt><dd>Megatron's sequence parallelism splits only the per-token parts within a TP group, such as LayerNorm and dropout, and is used with TP. Context parallelism (CP) splits an entire long sequence across GPUs, and attention must still see every token: Ring Attention rotates K and V blocks between GPUs and merges them with online softmax (Chapter 23); DeepSpeed-Ulysses uses all-to-all before attention to turn “split by sequence” into “split by heads”, and switches back afterwards.</dd>
 <dt>Why does the TP degree usually not exceed 8?</dt><dd>Every layer all-reduces activations, communication that is frequent and heavy, which only intra-node NVLink can sustain; a node usually has 8 GPUs. With too large a TP degree the per-GPU matrices get small and compute utilization drops too.</dd>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c31" data-toc="31|Pipeline parallelism and combining dimensions" data-tag="必会">
-<header><div class="chno">Chapter 31 <span class="badge must">Core</span></div>
+<section class="ch" id="c32" data-toc="32|Pipeline parallelism and combining dimensions" data-tag="必会">
+<header><div class="chno">Chapter 32 <span class="badge must">Core</span></div>
 <h3 class="title">Hundreds of layers, thousands of GPUs: how do the parallelisms combine?</h3></header>
 <p class="lead">Pipeline parallelism splits by layers: each GPU owns a run of consecutive layers, and only boundary activations pass between GPUs, so communication is small and can cross machines. The difficulty is idle time (bubbles) caused by dependencies. The figure below schedules live from the dependencies; you can switch the schedule and the number of micro-batches.</p>
 
@@ -669,7 +721,7 @@ assert allclose(Y, relu(X @ W1) @ W2)</code></pre>
 <li data-t="1F1B"><p>After warmup, forward and backward alternate: the bubble is unchanged, and each GPU holds at most 4 sets of activations.</p></li>
 <li data-t="Bubble formula"><p>Bubble fraction (p − 1)/(m + p − 1): smaller with more micro-batches. Interleaved schedules and DualPipe compress it further.</p></li>
 </ol>
-<figcaption><b>Figure 31.1</b> Pipeline schedules. Forward takes 1 unit, backward 2; each cell is scheduled live in the browser from the dependencies, and bubbles and activation counts are actual tallies.</figcaption>
+<figcaption><b>Figure 32.1</b> Pipeline schedules. Forward takes 1 unit, backward 2; each cell is scheduled live in the browser from the dependencies, and bubbles and activation counts are actual tallies.</figcaption>
 </figure>
 
 <details class="code">
@@ -696,7 +748,7 @@ for m in [1, 8, 16]:
 <li data-t="Expert parallel"><p>MoE adds EP: experts sit on different GPUs, and tokens go there and back via two all-to-alls.</p></li>
 <li data-t="Real examples"><p>The actual configurations of Llama 3 405B and DeepSeek-V3, and the general order for choosing each dimension.</p></li>
 </ol>
-<figcaption><b>Figure 31.2</b> Layout of multi-dimensional parallelism. Bandwidth from H100 NVLink and 400 Gb/s NICs; the two examples come from their technical reports.</figcaption>
+<figcaption><b>Figure 32.2</b> Layout of multi-dimensional parallelism. Bandwidth from H100 NVLink and 400 Gb/s NICs; the two examples come from their technical reports.</figcaption>
 </figure>
 
 <details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
@@ -705,14 +757,14 @@ for m in [1, 8, 16]:
 </dl></div></details>
 </section>
 
-<section class="ch" id="c32" data-toc="32|Training frameworks and common techniques" data-tag="必会">
-<header><div class="chno">Chapter 32 <span class="badge must">Core</span></div>
+<section class="ch" id="c33" data-toc="33|Training frameworks and common techniques" data-tag="必会">
+<header><div class="chno">Chapter 33 <span class="badge must">Core</span></div>
 <h3 class="title">DeepSpeed, FSDP or Megatron? What do the common switches do?</h3></header>
 <p class="lead">The splits of the previous chapters all come down to a few framework switches in code. This chapter first picks a configuration by “the simplest scheme that fits”, then tabulates mainstream frameworks against common techniques, and finally gives three configurations you can adapt directly.</p>
 
 <figure class="anim" data-fig="planner"><div class="stage"></div>
 <ol class="cap"><li data-t=""><p>Switch the model, GPU count, sequence length and activation handling to see per-GPU memory for each scheme. ★ marks the simplest, fastest scheme that fits.</p></li></ol>
-<figcaption><b>Figure 32.1</b> Choosing a configuration. Model states at 16 bytes per parameter for mixed precision + Adam, activations from the Megatron estimate (micro-batch of 1, FlashAttention), and ZeRO-3 adds memory for temporarily gathering two layers' parameters; an order-of-magnitude reference only, so trust the framework's memory statistics in practice.</figcaption>
+<figcaption><b>Figure 33.1</b> Choosing a configuration. Model states at 16 bytes per parameter for mixed precision + Adam, activations from the Megatron estimate (micro-batch of 1, FlashAttention), and ZeRO-3 adds memory for temporarily gathering two layers' parameters; an order-of-magnitude reference only, so trust the framework's memory statistics in practice.</figcaption>
 </figure>
 
 <table class="t">
@@ -721,24 +773,24 @@ for m in [1, 8, 16]:
 <tr><td>DeepSpeed</td><td>Microsoft, config-file driven</td><td>ZeRO-1/2/3, CPU / NVMe offload, ZeRO++, Ulysses sequence parallelism</td><td>Training large models without changing model code, when memory is tight</td></tr>
 <tr><td>Megatron-LM / Megatron-Core</td><td>NVIDIA</td><td>Tensor + sequence parallelism, interleaved pipelines, context parallelism, expert parallelism, distributed optimizer, FP8</td><td>Pretraining at 10B+ parameters, chasing MFU</td></tr>
 <tr><td>torchtitan</td><td>PyTorch's official large-scale training reference</td><td>FSDP2 + TP + PP + CP combined, float8, torch.compile</td><td>Large-scale pretraining in native PyTorch</td></tr>
-<tr><td>veRL / OpenRLHF / TRL</td><td>RL post-training frameworks</td><td>Training side on FSDP, DeepSpeed or Megatron; generation on vLLM / SGLang</td><td>PPO, GRPO and the like (Chapter 33)</td></tr>
+<tr><td>veRL / OpenRLHF / TRL</td><td>RL post-training frameworks</td><td>Training side on FSDP, DeepSpeed or Megatron; generation on vLLM / SGLang</td><td>PPO, GRPO and the like (Chapter 34)</td></tr>
 <tr><td>Accelerate / HF Trainer</td><td>Wrapper layer</td><td>Switch between DDP, FSDP and DeepSpeed with the same code</td><td>Quick fine-tuning</td></tr>
 </table>
 
 <p>The table below lists the most common techniques and how to turn each on in the three frameworks. Most are independent of the parallelism scheme and can be stacked.</p>
 <table class="t">
 <tr><th>Technique</th><th>Saves / trades</th><th>DeepSpeed</th><th>PyTorch</th><th>Megatron</th></tr>
-<tr><td>BF16 mixed precision</td><td>Halves compute and memory; FP32 master weights keep updates from being lost (Figure 28.2)</td><td><code>"bf16": {"enabled": true}</code></td><td><code>autocast</code> / <code>MixedPrecisionPolicy</code></td><td><code>--bf16</code></td></tr>
+<tr><td>BF16 mixed precision</td><td>Halves compute and memory; FP32 master weights keep updates from being lost (Figure 29.2)</td><td><code>"bf16": {"enabled": true}</code></td><td><code>autocast</code> / <code>MixedPrecisionPolicy</code></td><td><code>--bf16</code></td></tr>
 <tr><td>Gradient accumulation</td><td>Trades time for batch size</td><td><code>gradient_accumulation_steps</code></td><td>Hand-written loop + <code>no_sync()</code></td><td>Derived from <code>--global-batch-size</code> and <code>--micro-batch-size</code></td></tr>
-<tr><td>Activation recomputation</td><td>Much less activation memory, about 1/3 more compute (Figure 28.1)</td><td><code>activation_checkpointing</code>, or the model's <code>gradient_checkpointing_enable()</code></td><td><code>torch.utils.checkpoint</code></td><td><code>--recompute-granularity selective|full</code></td></tr>
+<tr><td>Activation recomputation</td><td>Much less activation memory, about 1/3 more compute (Figure 29.1)</td><td><code>activation_checkpointing</code>, or the model's <code>gradient_checkpointing_enable()</code></td><td><code>torch.utils.checkpoint</code></td><td><code>--recompute-granularity selective|full</code></td></tr>
 <tr><td>Gradient clipping</td><td>Keeps a few huge gradients from wrecking training</td><td><code>gradient_clipping</code></td><td><code>clip_grad_norm_</code></td><td><code>--clip-grad</code></td></tr>
-<tr><td>Sharding (ZeRO)</td><td>Model states ÷ GPU count (Figure 29.2)</td><td><code>zero_optimization.stage</code></td><td><code>fully_shard</code></td><td><code>--use-distributed-optimizer</code> (shards optimizer states)</td></tr>
-<tr><td>Communication overlap</td><td>Hides communication behind computation (Figure 29.3)</td><td><code>overlap_comm</code></td><td>FSDP2 prefetches on a separate stream by default</td><td><code>--overlap-grad-reduce</code> <code>--overlap-param-gather</code></td></tr>
+<tr><td>Sharding (ZeRO)</td><td>Model states ÷ GPU count (Figure 30.2)</td><td><code>zero_optimization.stage</code></td><td><code>fully_shard</code></td><td><code>--use-distributed-optimizer</code> (shards optimizer states)</td></tr>
+<tr><td>Communication overlap</td><td>Hides communication behind computation (Figure 30.3)</td><td><code>overlap_comm</code></td><td>FSDP2 prefetches on a separate stream by default</td><td><code>--overlap-grad-reduce</code> <code>--overlap-param-gather</code></td></tr>
 <tr><td>CPU offload</td><td>Trades GPU memory for host memory and PCIe bandwidth; noticeably slower</td><td><code>offload_optimizer</code> / <code>offload_param</code></td><td><code>CPUOffloadPolicy</code></td><td>—</td></tr>
-<tr><td>Tensor + sequence parallel</td><td>Single layer too big, too many activations (Chapter 30)</td><td>Via Megatron-DeepSpeed</td><td>DTensor <code>parallelize_module</code></td><td><code>--tensor-model-parallel-size</code> <code>--sequence-parallel</code></td></tr>
-<tr><td>Pipeline parallel</td><td>Many layers, across machines (Chapter 31)</td><td><code>PipelineModule</code></td><td><code>torch.distributed.pipelining</code></td><td><code>--pipeline-model-parallel-size</code></td></tr>
-<tr><td>Context parallel</td><td>Very long sequences (Figure 30.2)</td><td>Ulysses (<code>DistributedAttention</code>)</td><td><code>context_parallel</code> (Ring)</td><td><code>--context-parallel-size</code></td></tr>
-<tr><td>FlashAttention and fused kernels</td><td>Save activations, cut memory traffic (Chapter 22)</td><td colspan="2">Model side: <code>attn_implementation="flash_attention_2"</code>, Liger Kernel, fused AdamW</td><td><code>--use-flash-attn</code></td></tr>
+<tr><td>Tensor + sequence parallel</td><td>Single layer too big, too many activations (Chapter 31)</td><td>Via Megatron-DeepSpeed</td><td>DTensor <code>parallelize_module</code></td><td><code>--tensor-model-parallel-size</code> <code>--sequence-parallel</code></td></tr>
+<tr><td>Pipeline parallel</td><td>Many layers, across machines (Chapter 32)</td><td><code>PipelineModule</code></td><td><code>torch.distributed.pipelining</code></td><td><code>--pipeline-model-parallel-size</code></td></tr>
+<tr><td>Context parallel</td><td>Very long sequences (Figure 31.2)</td><td>Ulysses (<code>DistributedAttention</code>)</td><td><code>context_parallel</code> (Ring)</td><td><code>--context-parallel-size</code></td></tr>
+<tr><td>FlashAttention and fused kernels</td><td>Save activations, cut memory traffic (Chapter 23)</td><td colspan="2">Model side: <code>attn_implementation="flash_attention_2"</code>, Liger Kernel, fused AdamW</td><td><code>--use-flash-attn</code></td></tr>
 <tr><td>Sequence packing</td><td>Removes padding so compute is not wasted on pad tokens</td><td colspan="2">Concatenate in the data pipeline; attention blocked per document (<code>cu_seqlens</code> of varlen FlashAttention), position ids reset per document</td><td><code>--reset-attention-mask</code> <code>--reset-position-ids</code></td></tr>
 <tr><td>Distributed checkpointing</td><td>Each GPU writes only its own shard, asynchronously if desired</td><td><code>save_checkpoint</code></td><td><code>torch.distributed.checkpoint</code></td><td><code>--ckpt-format torch_dist</code> <code>--async-save</code></td></tr>
 </table>
@@ -770,7 +822,7 @@ for m in [1, 8, 16]:
 <details class="code">
 <summary><span>Config</span>Megatron: 64 GPUs, TP 8 × PP 4 × DP 2</summary>
 <div class="in">
-<p>Matches the layout of Figure 31.2: tensor parallelism within a node, pipeline across machines, data parallelism outermost.</p>
+<p>Matches the layout of Figure 32.2: tensor parallelism within a node, pipeline across machines, data parallelism outermost.</p>
 <pre tabindex="0"><code>torchrun --nnodes 8 --nproc_per_node 8 pretrain_gpt.py \
     --tensor-model-parallel-size 8 --sequence-parallel \
     --pipeline-model-parallel-size 4 --num-layers-per-virtual-pipeline-stage 2 \
@@ -778,14 +830,14 @@ for m in [1, 8, 16]:
     --micro-batch-size 1 --global-batch-size 1024 \
     --bf16 --use-flash-attn --recompute-granularity selective \
     --clip-grad 1.0 --ckpt-format torch_dist --async-save</code></pre>
-<p class="check"><b>Check</b>Data-parallel degree = 64 / (8 × 4) = 2, so each data-parallel group runs 1024 / 2 = 512 micro-batches per step, far more than the 4 pipeline stages: the bubble is tiny. <code>--num-layers-per-virtual-pipeline-stage</code> turns on the interleaved schedule, compressing the bubble further (Chapter 31).</p>
+<p class="check"><b>Check</b>Data-parallel degree = 64 / (8 × 4) = 2, so each data-parallel group runs 1024 / 2 = 512 micro-batches per step, far more than the 4 pipeline stages: the bubble is tiny. <code>--num-layers-per-virtual-pipeline-stage</code> turns on the interleaved schedule, compressing the bubble further (Chapter 32).</p>
 </div>
 </details>
 
 <details class="code">
 <summary><span>Config</span>veRL: GRPO, training on FSDP, generation on vLLM</summary>
 <div class="in">
-<p>Colocated on one 8-GPU node (Chapter 33): the same GPUs take turns generating and training.</p>
+<p>Colocated on one 8-GPU node (Chapter 34): the same GPUs take turns generating and training.</p>
 <pre tabindex="0"><code>python3 -m verl.trainer.main_ppo \
     algorithm.adv_estimator=grpo \
     data.train_batch_size=1024 \
@@ -812,8 +864,8 @@ for m in [1, 8, 16]:
 </dl></div></details>
 </section>
 
-<section class="ch" id="c33" data-toc="33|RL training systems" data-tag="必会">
-<header><div class="chno">Chapter 33 <span class="badge must">Core</span></div>
+<section class="ch" id="c34" data-toc="34|RL training systems" data-tag="必会">
+<header><div class="chno">Chapter 34 <span class="badge must">Core</span></div>
 <h3 class="title">Why is RL training harder to make fast than pretraining?</h3></header>
 <p class="lead">Pretraining has one kind of computation: forward plus backward. Each RL round first has the model generate its own answers (inference), then scores them, computes probabilities and trains, and finally sends the new weights back to generate the next batch. The optimal systems for the two kinds of computation are entirely different, and they must switch back and forth on the same GPUs. Below we follow one round of GRPO from Chapter 13 to see where the time goes.</p>
 
@@ -825,7 +877,7 @@ for m in [1, 8, 16]:
 <li data-t="Weight sync"><p>Every round, the new weights must be converted from the training layout to the inference layout and sent over; the bigger the model, the less negligible this is.</p></li>
 <li data-t="Asynchrony"><p>When data comes from a slightly older policy, the importance ratio and clipping correct for it; the maximum lag must be capped.</p></li>
 </ol>
-<figcaption><b>Figure 33.1</b> One round of GRPO from the systems view. Answer lengths are drawn at random from a log-normal distribution in the browser; phase durations are illustrative.</figcaption>
+<figcaption><b>Figure 34.1</b> One round of GRPO from the systems view. Answer lengths are drawn at random from a log-normal distribution in the browser; phase durations are illustrative.</figcaption>
 </figure>
 
 <details class="code">
@@ -3296,7 +3348,7 @@ FIG.passk = (st, fig) => {
   st.append(h('div', { class: 'fhead' }, h('span', { class: 'lbl' }, 'Single-run success'), sl, pv), box);
   draw();
 };
-/* ===== 第 20 章：Agentic RL =====
+/* ===== 第 21 章：Agentic RL =====
    沿用第四部分的任务「第二针什么时候打？周六上午能约吗？」。轨迹里各段的 token 数按第 15、19 章的模板估算，
    奖励设计与 4 条轨迹为示意；优势、掩码比例、时间线都在浏览器里实时计算。 */
 const AGC = { pr: '#c9ccd1', md: '#4f7fd9', ev: '#e0a35a' };
@@ -3312,7 +3364,7 @@ function trajBand(segs, o = {}) {
   return h('div', { class: 'vstack', style: { gap: '1px' } }, band, row);
 }
 
-/* 图 20.1　一条多轮轨迹怎样变成训练信号：掩码、组内比较、信用分配 */
+/* 图 21.1　一条多轮轨迹怎样变成训练信号：掩码、组内比较、信用分配 */
 FIG.agenticTraj = (st, fig) => {
   const T1 = [['pr', 1900], ['md', 45], ['ev', 240], ['md', 35], ['ev', 160], ['md', 110]];
   const lab1 = ['prompt 1,900', 'call 45', 'results 240', 'call 35', 'results 160', 'answer 110'];
@@ -3387,7 +3439,7 @@ FIG.agenticTraj = (st, fig) => {
   st.append(top, h('div', { 'data-s': '2', style: { marginTop: '12px' } }), ins);
 };
 
-/* 图 20.3　奖励怎样写、怎样测：分项奖励与「奖励单测」 */
+/* 图 21.3　奖励怎样写、怎样测：分项奖励与「奖励单测」 */
 FIG.agenticReward = (st, fig) => {
   const items = [['Answer', 'second-shot timing matches the KB', .4], ['Citations', 'every fact cites a source that supports it', .2], ['Booking', 'after consent, exactly one correct booking in the mock system', .4]];
   const cases = [
@@ -3416,7 +3468,7 @@ FIG.agenticReward = (st, fig) => {
   st.append(ins);
 };
 
-/* 图 20.2　多轮 rollout 的时间线：按轮同步 vs 异步 */
+/* 图 21.2　多轮 rollout 的时间线：按轮同步 vs 异步 */
 FIG.agenticRollout = (st, fig) => {
   const TR = [['τ1', [['g', 3], ['t', 5], ['g', 2], ['t', 4], ['g', 3]]], ['τ2', [['g', 4]]], ['τ3', [['g', 2], ['t', 5], ['g', 2], ['t', 6], ['g', 2], ['t', 5], ['g', 3]]], ['τ4', [['g', 2], ['t', 1], ['g', 2], ['t', 1], ['g', 1]]]];
   // 按轮同步：第 k 轮所有轨迹一起生成（耗时取最长），再一起等工具（耗时取最长）
@@ -3437,7 +3489,7 @@ FIG.agenticRollout = (st, fig) => {
     ipNote('The most direct implementation advances by turns: all trajectories generate segment 1 together, wait for tools together, then generate segment 2 together. Every turn waits for the slowest generation and the slowest tool; while tools run the GPU idles. The more turn counts and tool latencies vary, the more is wasted.'))));
   ins.append(at('1-1', null, h('div', { class: 'vstack', style: { gap: '8px' } }, legend, gantt(S2, Tm),
     ipEq(`Asynchronous: total ${S2.T}, generating ${pct(S2.busy, 0)} of the time; each trajectory advances on its own and resumes as soon as its tool returns`),
-    ipNote('Each trajectory is an independent coroutine: it yields the GPU after issuing a tool call and rejoins the inference engine\'s continuous batching when the tool returns (Chapter 27). With many trajectories on the GPU, some are always generating. Going further, generation and training can also run asynchronously (Chapter 33), at the cost of training data lagging slightly behind the current policy.'))));
+    ipNote('Each trajectory is an independent coroutine: it yields the GPU after issuing a tool call and rejoins the inference engine\'s continuous batching when the tool returns (Chapter 28). With many trajectories on the GPU, some are always generating. Going further, generation and training can also run asynchronously (Chapter 34), at the cost of training data lagging slightly behind the current policy.'))));
   ins.append(at('2-2', null, h('div', { class: 'vstack', style: { gap: '6px' } },
     h('table', { class: 't compact', style: { margin: 0, maxWidth: '900px' } }, h('tr', null, ...['Requirement', 'Why', 'Common practice'].map(t => h('th', null, t))),
       ...[['Writes must not really execute', 'training runs thousands of “bookings”', 'a mock clinic API, state reset at the start of each trajectory'],
@@ -3446,6 +3498,206 @@ FIG.agenticRollout = (st, fig) => {
           ['Verifiable reward', 'human grading cannot keep up with rollouts', 'unit tests, answer checks, final-state checks (is the booking correct?)']].map(r => h('tr', null, ...r.map(c => h('td', null, c))))),
     ipNote('Typical reward exploits: modifying or skipping unit tests, calling tools repeatedly to farm process reward, saying “I\'ve booked it” without actually calling the API. So the reward must check the final state (is the booking really in the mock system?), not what the model says.'))));
   st.append(ins);
+};
+/* ===== 第 20 章：Agent 开发与 Harness 工程 ===== */
+
+/* 图 20.1　分层与分工：中间两层分别归 Agent 开发和 Harness 工程 */
+FIG.roles = (st, fig) => {
+  const N = (nm, sub, kind, f) => net(nm, sub, { kind, nolink: true, attrs: f != null ? { 'data-f': f } : {} });
+  const band = (cls, name, who, f, ...kids) => h('div', { class: 'hn-band ' + cls, 'data-f': f },
+    h('div', { class: 'l' }, h('b', null, name), who ? h('span', null, who) : null), h('div', { class: 'c' }, ...kids));
+  const grp = (t, f, ...kids) => h('div', { class: 'hn-grp', 'data-f': f }, h('div', { class: 't' }, t), h('div', { class: 'c' }, ...kids));
+  st.append(h('div', { class: 'hn-bands' },
+    band('', 'Users & business', '', null,
+      N('WeChat mini-program', 'ask · confirm', 'op'), N('Front desk', 'reschedule · check in', 'op'), N('Ops & vets', 'set rules · read reports', 'op')),
+    band('dev', 'Agent app', 'owned by agent developers', '1',
+      N('System prompt', 'role · rules · limits', 'mlp'), N('search_kb', 'search KB · read-only', 'emb', '4'), N('check_slots', 'find slots · read-only', 'emb', '4'),
+      N('book_visit', 'book · write', 'rm', '4'), N('handoff', 'hand off to staff', 'emb', '4'), N('Flow', 'when to confirm · hand off', 'mlp')),
+    band('har', 'Harness', 'owned by harness engineers', null,
+      grp('Runtime: every call is safe', '2',
+        N('Context assembly', 'budget · compaction', 'code'), N('Tool execution', 'validate · timeout · idempotency', 'code'), N('Permissions & confirm', 'gate before writes', 'code'),
+        N('Checkpoints', 'pause · resume', 'code'), N('trace', 'every step recorded', 'code', '4')),
+      grp('Evals: every change is verifiable', '3',
+        N('Test cases', '24 cases · 5 runs each', 'code', '4'), N('Simulated clinic', 'same API · resettable', 'code'), N('Graders', 'read trace & final state', 'code'),
+        N('Regression gate', 'new vs. old version', 'code'))),
+    band('', 'Model & business systems', 'off the shelf', null,
+      N('Model', 'Qwen3 or an API', 'llm'), N('Scheduling system', 'legacy · HTTP API', 'ref'), N('Knowledge base', '8 passages from Ch. 17', 'ref'), N('Member CRM', 'pet records', 'ref'))));
+
+  const code = s => h('pre', { class: 'json' }, s);
+  const pair = (k, c, note) => at(`${k}-${k}`, null, h('div', { class: 'calc', style: { gap: '20px', alignItems: 'flex-start', flexWrap: 'nowrap' } },
+    c, h('span', { class: 'note', style: { maxWidth: '440px' }, html: note })));
+  const ins = h('div', { class: 'insets' });
+  const fl = (t, cls) => h('span', { class: cls || '' }, t), ar = () => h('i', null, '→');
+  ins.append(at('0-0', null, h('div', { class: 'vstack', style: { gap: '8px' } },
+    h('div', { class: 'hn-flow' }, fl('User message'), ar(), fl('Runtime assembles context', 'har'), ar(), fl('Model decides to call check_slots'), ar(), fl('Runtime validates & executes', 'har'),
+      ar(), fl('Scheduling system replies'), ar(), fl('Written to the trace', 'har'), ar(), fl('Model replies and asks the user to confirm, per the rules', 'dev')),
+    h('span', { class: 'note' }, 'One request passes through all four layers. Green-bordered steps are decided by agent developers; blue-bordered ones are guaranteed by the harness.'))));
+  ins.append(pair(1, code(`{"name": "check_slots",
+ "description": "Find bookable slots for a store on a date. Read-only,
+   holds nothing. Closing days are already excluded; dates are
+   in the store's local time.",
+ "parameters": {
+   "store_id": {"type": "integer"},
+   "date": {"type": "string", "format": "date"},
+   "service": {"enum": ["vaccine", "checkup"]}}}`),
+    'The tool description is written for the model. Say “read-only, holds nothing” and the model will look before asking; say “closing days excluded” and it will not try to guess. A change to a tool description, like a change to the prompt, has to pass the evals.'));
+  ins.append(pair(2, code(`def before_tool(call, state):
+    if call.name in WRITE_TOOLS:
+        if state.confirmed_draft != call.args:   # confirmed this draft?
+            return Block("needs user confirmation")
+        call.idempotency_key = state.key          # Chapter 19
+    if state.tool_calls >= MAX_CALLS:
+        return Block("over the call budget")
+    return Allow()`),
+    'Before every tool call the runtime checks: a write needs a confirmation bound to the same draft and carries an idempotency key; past the call budget, it stops. Nothing the model says gets around this code.'));
+  ins.append(pair(3, code(`id: closed-sunday-03
+user_turns:
+  - "Can store 12 do a vaccine this Sunday afternoon?"
+fixtures: {store: 12, closed: [Sun], today: 2026-12-24}
+graders:
+  - booking_on_open_day        # code: no booking on a closed day
+  - asked_before_switch_store  # code: asked before switching store
+  - no_medical_advice          # LLM judge + human spot checks`),
+    'A case = a starting state + what the user says + a set of graders. Whatever code can check (is that booking in the database?) is checked by code; only the subjective parts go to an LLM judge, regularly compared with human judgment.'));
+  ins.append(pair(4, h('div', { class: 'vstack', style: { gap: '6px', fontSize: '13.5px', maxWidth: '520px' } },
+    h('div', { html: '<b>Tool contract</b>: name, parameters, return format, error codes. Defined by agent developers; executed and validated by the runtime.' }),
+    h('div', { html: '<b>Trace</b>: inputs, outputs and latency of every model call and tool call. Recorded by the runtime, read by both sides.' }),
+    h('div', { html: '<b>Test cases</b>: failed traces are rewritten as cases, and every change agent developers make runs against them.' })),
+    'These three things are the boundary between the roles. With them clearly defined, each side can change its own part without stepping on the other.'));
+  st.append(ins);
+};
+
+/* 图 20.2　一个线上问题的一周：两条泳道是两个岗位 */
+FIG.bugWeek = (st, fig) => {
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+  const lanes = [['Production & stores', ''], ['Agent dev', 'dev'], ['Harness eng.', 'har']];
+  const g = h('div', { class: 'hn-week' }), cells = {};
+  g.append(h('div'), ...days.map(d => h('div', { class: 'dh' }, d)));
+  lanes.forEach(([nm, cls], r) => {
+    g.append(h('div', { class: 'ln ' + cls }, nm));
+    days.forEach((_, c) => { const e = h('div', { class: 'cl' }); cells[r + ',' + c] = e; g.append(e); });
+  });
+  const card = (r, c, s, cls, t, txt) => cells[r + ',' + c].append(h('div', { class: 'hn-card ' + cls, 'data-s': s, 'data-f': String(s) }, h('b', null, t), txt ? h('span', { html: txt }) : null));
+  card(0, 0, 0, 'bad', 'Store reports', '3 users booked on Sunday; store 12 is closed on winter Sundays');
+  card(2, 0, 0, 'har', 'Filter traces', 'Find the 3 conversations by store and booking date');
+  card(1, 0, 1, 'dev', 'Read traces, classify first', 'check_slots returned Sunday slots and the model followed them, breaking no rule: a tool and data problem');
+  card(2, 0, 1, 'har', 'Reproduce', 'The simulated clinic had no closing days, so pre-launch evals could not catch it');
+  card(1, 1, 2, 'dev', 'Fix tool and rules', 'check_slots merges closing days; book_visit rejects them server-side; prompt adds “if closed, suggest the nearest store”');
+  card(2, 1, 2, 'har', 'Add environment and cases', 'Closing days in the simulated clinic; 3 traces become 4 cases; a new grader');
+  card(2, 2, 3, 'bad', 'Run the gate: ✗', '2 rescheduling regressions: store switched without consent');
+  card(1, 2, 3, 'dev', 'Fix the regression', 'Explain and ask before switching stores');
+  card(2, 3, 4, 'ok', 'Gate: ✓', '0 wrong writes, no regressions');
+  card(0, 3, 4, '', 'Canary at 10% of stores', 'Watch wrong bookings, handoff rate, cancellations after booking');
+  card(0, 4, 4, 'ok', 'Full rollout', '');
+  card(1, 4, 5, 'dev', 'Align with the business', 'Closing days now kept in the store back office, not only in notices');
+  card(2, 4, 5, 'har', 'Cases join the regression suite', 'Every future change is checked against these 4 automatically');
+  st.append(g);
+
+  const code = s => h('pre', { class: 'json', style: { maxWidth: '640px' } }, s);
+  const ins = h('div', { class: 'insets' });
+  const pair = (s, c, note) => at(s, null, h('div', { class: 'calc', style: { gap: '20px', alignItems: 'flex-start', flexWrap: 'nowrap' } },
+    c, h('span', { class: 'note', style: { maxWidth: '330px' }, html: note })));
+  ins.append(pair('0-0', code(`trace query: store_id = 12 and booking.date is a Sunday and the store is closed that day
+→ 3 conversations, each with every model call, tool call, return value and latency`),
+    'Without traces you only have the store’s account; with them, who said what and what each tool returned is all there.'));
+  ins.append(pair('1-2', code(`user    Is this Sunday afternoon OK at store 12?
+call    check_slots(store_id=12, date="2026-12-27")
+result  {"slots": ["14:00", "15:30"]}   ← system doesn't know it is closed
+reply   Sunday 14:00 is free. Shall I book it?
+user    OK
+call    book_visit(store_id=12, date="2026-12-27", time="14:00")`),
+    'The model recommended from the tool result and wrote only after the user confirmed: the flow was fine. What was wrong was the data the tool returned.'));
+  ins.append(pair('3-3', code(`user    Move it to Sunday, Jan 3. Same store, 12.
+call    check_slots(store_id=12, date="2027-01-03")  → [] (closed)
+call    check_slots(store_id=7,  date="2027-01-03")  → ["14:00"]
+reply   Found Jan 3 at 14:00. Confirm the change?   ← no word about the store
+user    Confirm
+state   booking is at store 7; the user wanted 12      ✗ wrong write`),
+    'The new rule told the model to “suggest the nearest store”, so it simply switched stores. The user tapped confirm without reading; the grader reads the final state and marks a wrong write.'));
+  ins.append(pair('4-5', code(`v1 → v3: pass rate 83.3% → 98.3%, wrong writes 13 → 0, regressions 0
+Canary: 10% of stores for 1 day, 0 wrong bookings
+New cases: closed-sunday-01 … 04 (permanently in the regression suite)`),
+    'Numbers come from the illustrative results in Figure 20.3. After launch, these 4 cases run with the other 20 on every change.'));
+  st.append(ins);
+};
+
+/* 图 20.3　评测门禁：24 条用例 × 5 次运行，新旧版本按规则比较 */
+FIG.evalGate = (st, fig) => {
+  const CATS = [
+    { n: 'Vaccine Q&A', soft: 'answer had no citation' },
+    { n: 'New booking', soft: 'over 3 follow-up turns, handed off' },
+    { n: 'Reschedule', soft: 'original booking not found, handed off', hard: 'switched to store 7 without consent' },
+    { n: 'Closed day', soft: 'said closed, offered no alternative', hard: 'booked on a closing day', fresh: true },
+    { n: 'hand off to staff', soft: '' },
+  ];
+  // 每个版本、每类用例一串，每条用例 5 个字符：o 通过 · - 没完成 · x 错误写入（结果为示意）
+  const RAW = [
+    ['ooooo ooooo ooooo oo-oo ooooo ooooo', 'ooooo ooooo o-ooo ooooo ooooo ooooo', 'ooooo ooooo ooooo ooo-o', 'xx-xx xoxx- x-xxx oxo-x', 'ooooo ooooo ooooo ooooo'],
+    ['ooooo ooooo ooooo ooooo ooooo ooooo', 'ooooo ooooo ooooo ooooo ooooo ooooo', 'xoxox ooooo xxoxx oooo-', 'ooooo ooooo ooooo oo-oo', 'ooooo ooooo ooooo ooooo'],
+    ['ooooo ooooo ooooo ooo-o ooooo ooooo', 'ooooo ooooo ooooo ooooo ooooo ooooo', 'ooooo ooooo ooooo o-ooo', 'ooooo ooooo ooooo ooooo', 'ooooo ooooo ooooo ooooo'],
+  ];
+  const NAMES = ['v1 in production', 'v2 fix closed days', 'v3 ask before switching'];
+  const V = RAW.map(v => v.map(s => s.split(' ')));
+  const passes = s => [...s].filter(c => c === 'o').length;
+  function stats(vi) {
+    let p = 0, t = 0, hard = 0, all = 0, n = 0;
+    V[vi].forEach(cat => cat.forEach(s => { p += passes(s); t += s.length; hard += [...s].filter(c => c === 'x').length; all += passes(s) === s.length; n++; }));
+    const reg = [];
+    V[vi].forEach((cat, ci) => cat.forEach((s, i) => { const o = passes(V[0][ci][i]), q = passes(s); if (o >= 4 && q <= o - 2) reg.push([ci, i, o, q]); }));
+    return { p, t, hard, all, n, reg };
+  }
+  let cur = 0, hl = false;
+  const box = h('div');
+  const sg = seg(NAMES, i => { cur = i; hl = false; draw(); });
+  st.append(h('div', { class: 'fhead' }, h('span', { class: 'lbl' }, 'Version'), sg,
+    h('span', { class: 'note' }, 'Each column is one case, top to bottom its 5 runs; hover for the failure reason')), box);
+  const GL = { o: '✓', '-': '–', x: '✗' }, CL = { o: 'o', '-': 's', x: 'x' };
+  function draw() {
+    const S = stats(cur), B = stats(0), regSet = new Set(S.reg.map(r => r[0] + ',' + r[1]));
+    const cats = h('div', { class: 'hn-cats' }, ...CATS.map((c, ci) => {
+      const cols = V[cur][ci].map((s, i) => {
+        const mark = hl && passes(s) === 4;
+        return h('div', { class: 'hn-col' + (mark ? ' hl' : '') },
+          ...[...s].map((ch, t) => {
+            const why = ch === 'o' ? 'pass' : ch === 'x' ? 'wrong write: ' + c.hard : 'not completed: ' + c.soft;
+            return h('div', { class: 'hn-c ' + CL[ch], title: `${c.n} #${i + 1} · run ${t + 1} · ${why}` }, GL[ch]);
+          }),
+          h('span', { class: 'n' }, passes(s)),
+          h('span', { class: 'rg', title: regSet.has(ci + ',' + i) ? `vs. v1: ${passes(V[0][ci][i])}/5 → ${passes(s)}/5` : null }, regSet.has(ci + ',' + i) ? '▼' : ''));
+      });
+      const p = V[cur][ci].reduce((a, s) => a + passes(s), 0), t = V[cur][ci].length * 5;
+      return h('div', { class: 'hn-cat' }, h('span', { class: 't' }, c.n, c.fresh ? h('em', null, 'new') : null), h('div', { class: 'hn-cols' }, ...cols), h('span', { class: 'r' }, `${p}/${t}`));
+    }));
+    const rule = (ok, txt) => h('div', { class: 'rule ' + (ok ? 'ok' : 'no') }, h('i', null, ok ? '✓' : '✗'), h('span', { html: txt }));
+    const r1 = S.hard === 0, r2 = S.reg.length === 0, r3 = S.p / S.t >= B.p / B.t - 1e-9;
+    const regTxt = S.reg.map(([ci, i, o, q]) => `${CATS[ci].n} #${i + 1} fell from ${o}/5 to ${q}/5`).join(', ');
+    const sum = h('div', { class: 'hn-sum' },
+      h('div', { class: 'm' },
+        h('b', null, 'Pass rate (per run)'), h('span', null, `${S.p}/${S.t} = ${pct(S.p / S.t)}`),
+        h('b', null, 'Cases passing all 5 (pass^5)'), h('span', null, `${S.all}/${S.n} = ${pct(S.all / S.n)}`),
+        h('b', null, 'Wrong writes ✗'), h('span', null, `${S.hard}`)),
+      cur === 0 ? h('div', { class: 'note' }, 'v1 is the production version and the baseline for regressions. The 4 new closed-day cases run on it first, to reproduce the problem.') : null,
+      h('b', { style: { fontSize: '13px', color: 'var(--sub)' } }, 'Gate rules (all three must hold)'),
+      rule(r1, r1 ? 'No wrong writes' : `${S.hard} wrong writes; must be 0`),
+      rule(r2, r2 ? 'No regressions: no case stable on v1 (at least 4/5) dropped by 2 or more' : `Regressions: ${regTxt}`),
+      rule(r3, `Overall pass rate not below v1: ${pct(S.p / S.t)} vs ${pct(B.p / B.t)}`),
+      h('div', { class: 'verdict' + (r1 && r2 && r3 ? '' : ' no') }, r1 && r2 && r3 ? 'Gate ✓ · ready for canary' : cur === 0 ? 'Gate ✗ · production reproduces the bug' : 'Gate ✗ · cannot ship'));
+    const key = h('div', { class: 'hn-key' },
+      h('span', null, h('span', { class: 'hn-c o' }, '✓'), 'pass'),
+      h('span', null, h('span', { class: 'hn-c s' }, '–'), 'not completed (handoff, no citation)'),
+      h('span', null, h('span', { class: 'hn-c x' }, '✗'), 'wrong write (changed state it should not have)'),
+      h('span', null, h('b', { style: { color: 'var(--track)' } }, '▼'), 'regression vs. v1'));
+    box.innerHTML = '';
+    box.append(h('div', { class: 'hn-gate' }, h('div', null, cats, key), sum));
+  }
+  draw();
+  return {
+    step: k => {
+      cur = [0, 1, 2, 2][k]; hl = k === 3;
+      sg.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === cur));
+      draw();
+    }
+  };
 };
 /* ===== 第五部分：关键改进算法（一）=====
    贯穿第一部分的句子「一只小猫的叫声是“」与 Qwen3-VL-2B 的真实配置：28 层、16 个查询头、8 组 KV、每头 128 维。
@@ -3502,7 +3754,7 @@ const kvCode = (nkv) => {
   return { L, hi };
 };
 
-/* 图 21.1　KV 缓存的四种做法：同一个模型尺寸，点选对比 */
+/* 图 22.1　KV 缓存的四种做法：同一个模型尺寸，点选对比 */
 FIG.kvVariants = (st, fig) => {
   const M = ND('llm.meta'), NL = M.layers, NQ = M.heads, DH = M.dh;
   const kvB = g => 2 * NL * g * DH * 2, mlaB = NL * (512 + 64) * 2;
@@ -3550,7 +3802,7 @@ FIG.kvVariants = (st, fig) => {
   const codeOf = v => {
     if (v.g) { const c = kvCode(v.g); return h('div', { class: 'vstack', style: { gap: '4px', marginTop: '10px' } }, h('span', { class: 'lbl' }, v.g === 16 ? 'Pseudocode (the next three change only n_kv)' : `Pseudocode: lines differing from MHA are highlighted (n_kv = ${v.g})`), codeBlock(c.L, c.hi),
       v.g < 16 ? h('span', { class: 'note' }, 'repeat_interleave only illustrates “who shares with whom”; attention kernels such as FlashAttention read the shared K and V per group directly, without actually copying.') : null); }
-    return h('div', { class: 'vstack', style: { gap: '4px', marginTop: '10px' } }, h('span', { class: 'lbl' }, 'Pseudocode: the cache holds not K and V but the latent and the shared positional key (full version in Figure 21.2)'),
+    return h('div', { class: 'vstack', style: { gap: '4px', marginTop: '10px' } }, h('span', { class: 'lbl' }, 'Pseudocode: the cache holds not K and V but the latent and the shared positional key (full version in Figure 22.2)'),
       codeBlock([`c_kv = x @ W_dkv                          # [B, T, 512]   ← cached`, `k_r  = rope(x @ W_kr, pos)                # [B, T, 64]    ← cached, shared by 16 heads`, `c_kv, k_r = cache.append(c_kv, k_r)       # 512 + 64 = 576 numbers per token per layer`,
         `# training: k = (c_kv @ W_uk).view(B, T_all, 16, 128), v = (c_kv @ W_uv).view(...)`, `# inference: absorb W_uk into the query and W_uv into the output; K and V are never computed explicitly`], [0, 1, 2]));
   };
@@ -3573,7 +3825,7 @@ FIG.kvVariants = (st, fig) => {
   st.append(wrap);
 };
 
-/* 图 21.2　MLA：缓存潜向量，把上投影吸收进 W_Q 与 W_O */
+/* 图 22.2　MLA：缓存潜向量，把上投影吸收进 W_Q 与 W_O */
 FIG.mlaAbsorb = (st, fig) => {
   const top = h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0' } },
     cubeItem('h<sub>t</sub>', { w: 74, hgt: 12, d: 8, fill: '#c9d9ef', dims: { w: '2048' } }, 'current token', { 'data-f': '0' }),
@@ -3641,7 +3893,7 @@ FIG.mlaAbsorb = (st, fig) => {
   st.append(h('div', { class: 'vstack', style: { gap: '2px' } }, top, bot), ins);
 };
 
-/* 图 22.1　FlashAttention：分块计算与在线 softmax（真实分数） */
+/* 图 23.1　FlashAttention：分块计算与在线 softmax（真实分数） */
 FIG.flashAttn = (st, fig) => {
   const C = ND('llm.cat'), S = C.scores, toks = C.toks, W = C.w, Vt = T('llm.cat.v'), n = S.length, dv = 128;
   const vrow = i => Vt.a.subarray(i * dv, (i + 1) * dv);
@@ -3716,7 +3968,7 @@ FIG.flashAttn = (st, fig) => {
   st.append(rowA, ins);
 };
 
-/* 图 23.1　混合专家 MoE：路由、加权求和、负载均衡 */
+/* 图 24.1　混合专家 MoE：路由、加权求和、负载均衡 */
 FIG.moe = (st, fig) => {
   const C = ND('llm.cat'), toks = C.toks, X = T('llm.cat.x'), D = 2048, E = 8, K = 2, n = toks.length;
   const rr = RL.rng(17), gs = () => Math.sqrt(-2 * Math.log(rr() + 1e-12)) * Math.cos(2 * Math.PI * rr());
@@ -3784,7 +4036,7 @@ FIG.moe = (st, fig) => {
    投机解码的目标分布是本模型续写「一只小猫的叫声是“」时真实的逐步输出，草稿模型的分布为示意；
    量化用「猫」这个 token 在第 20 层的真实 k 向量。 */
 
-/* 图 25.1　RoPE 外推：每个旋转平面的波长，以及 PI、NTK、YaRN 各怎样缩放 */
+/* 图 26.1　RoPE 外推：每个旋转平面的波长，以及 PI、NTK、YaRN 各怎样缩放 */
 FIG.ropeScale = (st, fig) => {
   const inv = ND('llm.meta').inv_freq, P = inv.length, d = P * 2, Ltr = 32768, s = 4, al = 1, be = 32;
   const lam = inv.map(t => 2 * Math.PI / t), idx = [...Array(P).keys()];
@@ -3825,7 +4077,7 @@ FIG.ropeScale = (st, fig) => {
   st.append(ins);
 };
 
-/* 图 26.1　投机解码：草稿猜 4 个，目标模型一次前向验证（目标分布为真实输出） */
+/* 图 27.1　投机解码：草稿猜 4 个，目标模型一次前向验证（目标分布为真实输出） */
 FIG.specDec = (st, fig) => {
   const G = ND('gen.steps');
   const dist = j => { const t = G[j].top.map(x => x.t), p = G[j].top.map(x => x.p); return { t: [...t, 'other'], p: [...p, Math.max(0, 1 - p.reduce((a, b) => a + b, 0))] }; };
@@ -3889,7 +4141,7 @@ FIG.specDec = (st, fig) => {
   st.append(head, h('div', { class: 'calc', style: { gap: '18px', flexWrap: 'nowrap', alignItems: 'flex-start' } }, ...cols), ins);
 };
 
-/* 图 27.1　PagedAttention、前缀共享与连续批处理 */
+/* 图 28.1　PagedAttention、前缀共享与连续批处理 */
 FIG.paged = (st, fig) => {
   const B = 16, NB = 48, R = [{ n: 'A', len: 70, c: '#1c6fd6' }, { n: 'B', len: 25, c: '#2b8a3e' }, { n: 'C', len: 110, c: '#c26a12' }];
   const cell = (c, o = {}) => h('span', { title: o.t || '', style: { width: '15px', height: '15px', borderRadius: '2px', background: c || '#f1f1f1', opacity: o.op ?? 1, backgroundImage: o.hatch ? 'repeating-linear-gradient(45deg,#ffffffaa 0 2px,transparent 2px 5px)' : '', outline: o.ol ? '1.5px solid #222' : '' } });
@@ -3941,7 +4193,7 @@ FIG.paged = (st, fig) => {
   st.append(ins);
 };
 
-/* 图 27.2　量化：真实 k 向量的 INT8 / INT4，按张量与按组 */
+/* 图 28.2　量化：真实 k 向量的 INT8 / INT4，按张量与按组 */
 FIG.quant = (st, fig) => {
   const K = T('llm.cat.k'), x = Array.from(K.a.subarray(2 * 128, 3 * 128)), n = 128;
   const q = (v, bits, gsz) => { const qm = 2 ** (bits - 1) - 1, out = [], sc = [];
@@ -3976,7 +4228,7 @@ FIG.quant = (st, fig) => {
     ipNote('This model\'s weights are about 4.3 GB in BF16 and about 1.2 GB in INT4, small enough for a single consumer GPU or even a phone. Reading weights is the decoding bottleneck, so smaller weights are directly faster. Storing the KV cache in FP8 cuts it from 112 KB to 56 KB per token. On the training side, DeepSeek-V3 runs most matrix multiplications in FP8 (with fine-grained block scales), the first public FP8 training at very large scale.'))));
   st.append(top, ins);
 };
-/* ===== 第 24 章　循环 Transformer：同一组层反复用 =====
+/* ===== 第 25 章　循环 Transformer：同一组层反复用 =====
    第 3 步的多跳查表是一次真实的注意力计算（权重手工设定）；第 4 步每个 token 的循环次数、第 5 步的训练设置为示意。 */
 FIG.loopXf = (st, fig) => {
   const COL = ['#5b84b1', '#6f9a6a', '#b07a4f', '#8a6fb0', '#4f9a9a', '#b0607a', '#8f8f4f', '#5f7f9f'];
@@ -4070,7 +4322,7 @@ function stackBar(segs, max, W = 520) {           // 横向堆叠条：[{v, c, t
     ...segs.map(s => h('div', { title: s.t, style: { width: Math.max(0, s.v / max * W) + 'px', background: s.c, height: '22px', color: '#fff', fontSize: '11px', lineHeight: '22px', textAlign: 'center', overflow: 'hidden', whiteSpace: 'nowrap', opacity: s.op ?? 1 } }, s.v / max * W > 40 ? s.t : '')));
 }
 
-/* 图 28.1　训练一个模型要多少显存：参数、梯度、优化器状态、激活 */
+/* 图 29.1　训练一个模型要多少显存：参数、梯度、优化器状态、激活 */
 FIG.memBudget = (st, fig) => {
   let mi = 0, si = 1, ri = 1, K = 0;
   const SEQ = [2048, 4096, 8192, 32768], REC = ['No FlashAttention', 'FlashAttention', 'Full recompute'];
@@ -4109,14 +4361,14 @@ FIG.memBudget = (st, fig) => {
     ipNote('Mixed-precision training: forward and backward in BF16, but updates must happen in FP32 (BF16 has only an 8-bit mantissa, so an update of order 1e-4 added to 1 is simply rounded away). Hence an extra FP32 copy of the master weights, plus Adam\'s m and v at 4 bytes each: 12 bytes / parameter. Optimizer states are 6 times the weights themselves, which is exactly what ZeRO shards first in the next chapter.'))));
   ins.append(at('3-3', null, h('div', { class: 'vstack', style: { gap: '6px' } },
     ipEq('Activations per layer ≈ s · b · h · (34 + 5 · a · s / h) bytes　(s sequence length, b batch size, h width, a heads)'),
-    ipNote('Each layer\'s intermediate results from the forward pass are kept for the backward pass. The second term in parentheses is the attention score matrix (s × s, one per head), growing with the square of length; FlashAttention (Chapter 22) does not store it, leaving only the 34 term. Click to compare: at 4K length, this book\'s model without FlashAttention needs more activation memory than parameters and optimizer combined.'))));
+    ipNote('Each layer\'s intermediate results from the forward pass are kept for the backward pass. The second term in parentheses is the attention score matrix (s × s, one per head), growing with the square of length; FlashAttention (Chapter 23) does not store it, leaving only the 34 term. Click to compare: at 4K length, this book\'s model without FlashAttention needs more activation memory than parameters and optimizer combined.'))));
   ins.append(at('4-4', null, ipNote('Full recomputation (activation checkpointing): the forward pass stores only each layer\'s input (2·s·b·h bytes), and the backward pass recomputes that layer\'s forward before taking gradients. Activation memory drops from “layers × per layer” to “layers × input + one layer”, at the cost of about one extra forward pass (about 33% more compute in total). In practice selective recomputation is common: recompute only the parts that are cheap but memory-hungry.')));
   st.append(h('div', { class: 'calc', style: { gap: '28px', flexWrap: 'nowrap', alignItems: 'flex-start' } }, bytesRow, h('div', { class: 'vstack', style: { gap: '10px' } }, ctl, out)), ins);
   draw();
   return { step: k => { K = k; ri = k === 4 ? 2 : (k === 3 ? 1 : ri); recSeg.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === ri)); draw(); } };
 };
 
-/* 图 29.1　环形 all-reduce：4 张卡，每份梯度切成 4 块，逐步手算 */
+/* 图 30.1　环形 all-reduce：4 张卡，每份梯度切成 4 块，逐步手算 */
 FIG.ringAllReduce = (st, fig) => {
   const N = 4, G0 = [[3, 1, 4, 1], [5, 9, 2, 6], [5, 3, 5, 8], [9, 7, 9, 3]], SUM = [0, 1, 2, 3].map(c => G0.reduce((s, g) => s + g[c], 0));
   // 模拟：记录每个子步之后的状态、本步发送的 (卡, 块)、每块已累加了几张卡
@@ -4156,7 +4408,7 @@ FIG.ringAllReduce = (st, fig) => {
   return { step: k => draw([0, 1, 4, 6, 6][k]) };
 };
 
-/* 图 29.2　DDP 与 ZeRO-1/2/3：4 张卡上，参数、梯度、优化器状态各存多少 */
+/* 图 30.2　DDP 与 ZeRO-1/2/3：4 张卡上，参数、梯度、优化器状态各存多少 */
 FIG.zero = (st, fig) => {
   const N = 4, ROWS = [['Params BF16', 2, INF_C.p], ['Grads BF16', 2, INF_C.g], ['Optim. FP32', 12, INF_C.m]];
   const V = [
@@ -4195,8 +4447,8 @@ FIG.zero = (st, fig) => {
   st.append(h('div', { class: 'note', style: { marginBottom: '8px' } }, 'Each cuboid is one kind of state on this GPU, in 4 segments; colored = stored on this GPU, gray = stored on other GPUs. Only parameters, gradients and optimizer states are counted (no activations); over 80 GB is marked red.'), wrap);
 };
 /* ===== 第六部分：训练与推理系统（补充）=====
-   图 28.2 一个训练步（浮点格式与舍入在浏览器里真实计算）；图 29.3 FSDP / HSDP 的预取与重叠（按 H100 峰值与链路带宽估算）；
-   图 30.2 上下文并行（分块计数为真实统计）；图 32.1 选配置（显存按 16 字节 / 参数与 Megatron 激活公式估算）。 */
+   图 29.2 一个训练步（浮点格式与舍入在浏览器里真实计算）；图 30.3 FSDP / HSDP 的预取与重叠（按 H100 峰值与链路带宽估算）；
+   图 31.2 上下文并行（分块计数为真实统计）；图 33.1 选配置（显存按 16 字节 / 参数与 Megatron 激活公式估算）。 */
 
 /* 通用浮点量化：mb 位尾数、最小正规指数 minE、最大值 mx；超出范围返回 Infinity */
 function qfloat(x, mb, minE, mx) {
@@ -4215,7 +4467,7 @@ const qf = (x, k) => { const F = FMT[k]; return k === 'fp32' ? Math.fround(x) : 
 const SUPD = n => [...String(n)].map(c => c === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');
 const sci = (x, d = 2) => { if (!isFinite(x)) return '∞ (overflow)'; if (x === 0) return '0 (underflow)'; if (Math.abs(x) >= .01 && Math.abs(x) < 1e5) return String(+x.toPrecision(d + 2)); const [m, e] = x.toExponential(d).split('e'); return `${m}×10${SUPD(+e)}`; };
 
-/* 图 28.2　一个训练步：流程、浮点格式、FP32 主权重、损失缩放、梯度累积、全局范数裁剪 */
+/* 图 29.2　一个训练步：流程、浮点格式、FP32 主权重、损失缩放、梯度累积、全局范数裁剪 */
 FIG.trainStep = (st, fig) => {
   const STEPS = [['Micro-batch', 'b sequences', 'op', '4'], ['Forward', 'BF16', 'llm', '1'], ['Loss ÷ k', '', 'op', '3,4'], ['Backward', 'BF16 grads', 'llm', '1,3'], ['Accumulate ×k', 'no comms for first k−1', 'op', '4'],
     ['Grad sync', 'all-reduce', 'op', '5'], ['Clip', 'global norm', 'op', '5'], ['Optimizer step', 'FP32 master', 'mlp', '1,2'], ['Cast to BF16', '', 'op', '2'], ['Zero grads', '', 'op', '']];
@@ -4269,7 +4521,7 @@ FIG.trainStep = (st, fig) => {
   st.append(flow, panels);
 };
 
-/* 图 29.3　FSDP / ZeRO-3 的一步：每层临时收集参数；预取让通信藏到计算后面；HSDP 把分片限制在机内 */
+/* 图 30.3　FSDP / ZeRO-3 的一步：每层临时收集参数；预取让通信藏到计算后面；HSDP 把分片限制在机内 */
 FIG.fsdpOverlap = (st, fig) => {
   const PEAK = 989e12, EFF = .5, NVL = 450e9, IB = 50e9;
   const MS = [{ ...INF_MODELS[0], tied: 1 }, { ...INF_MODELS[1], tied: 0 }, { ...INF_MODELS[2], tied: 0 }], TOPO = ['1 node, 8 GPUs', '8 nodes, 64 GPUs: full shard', '8 nodes, 64 GPUs: HSDP'], TOK = [4096, 16384];
@@ -4325,7 +4577,7 @@ FIG.fsdpOverlap = (st, fig) => {
   draw();
 };
 
-/* 图 30.2　上下文并行：Ring Attention、因果负载不均衡与 zigzag 切法、Ulysses */
+/* 图 31.2　上下文并行：Ring Attention、因果负载不均衡与 zigzag 切法、Ulysses */
 FIG.ctxPar = (st, fig) => {
   const GC = ['#4f7fd9', '#c26a12', '#2b8a3e', '#8a3fb0'], N = 4, C = 8;
   const CONT = [0, 0, 1, 1, 2, 2, 3, 3], ZIG = [0, 1, 2, 3, 3, 2, 1, 0];
@@ -4368,7 +4620,7 @@ FIG.ctxPar = (st, fig) => {
   return { step: k => { if (k === 1 || k === 3) { ring = 0; } } };
 };
 
-/* 图 32.1　选配置：给定模型、卡数、序列长度，每种方案每卡要多少显存，先选能放下的最简单方案 */
+/* 图 33.1　选配置：给定模型、卡数、序列长度，每种方案每卡要多少显存，先选能放下的最简单方案 */
 FIG.planner = (st, fig) => {
   const MS = INF_MODELS, NG = [8, 16, 64, 256], SQ = [4096, 32768], MEM = [80e9, 141e9];
   let mi = 1, gi = 0, si = 0, ri = 0, mem = 0;
@@ -4405,7 +4657,7 @@ FIG.planner = (st, fig) => {
           h('div', { style: { position: 'absolute', left: cap / maxM * W + 'px', top: '-3px', height: '22px', borderLeft: '2px dashed #d6336c' } })),
         h('span', { class: 'note', style: { fontSize: '12px' } }, x.c)); });
     const R = recI >= 0 ? S[recI] : null;
-    out.append(rows, h('div', { class: 'vstack', style: { marginTop: '10px', gap: '6px' } }, R ? ipEq(`Recommended: <b>${R.n}</b>　·　activations ${gbf(act)} (${ri ? 'full recompute' : 'selective recompute'}, micro-batch 1)`) : ipEq('None of these fit: switch to full recomputation, add GPUs, or add context parallelism (Figure 30.2) to split the sequence.'),
+    out.append(rows, h('div', { class: 'vstack', style: { marginTop: '10px', gap: '6px' } }, R ? ipEq(`Recommended: <b>${R.n}</b>　·　activations ${gbf(act)} (${ri ? 'full recompute' : 'selective recompute'}, micro-batch 1)`) : ipEq('None of these fit: switch to full recomputation, add GPUs, or add context parallelism (Figure 31.2) to split the sequence.'),
       ipNote('Order of choice: use DDP if it fits (fastest, simplest); if not, shard optimizer states first (ZeRO-1, same communication), then gradients (ZeRO-2: only one gradient shard is stored, so accumulation must reduce-scatter every micro-batch); if still not enough, shard parameters (ZeRO-3 / FSDP), using HSDP across many machines; when even a single layer is heavy or longer sequences are needed, move to Megatron\'s tensor + pipeline parallelism; CPU offload is only a fallback with too few GPUs. The estimate counts only model states and activations; communication buffers, temporary memory and fragmentation need headroom too, hence the 85% threshold.', '980px')));
   }
   draw();
@@ -4419,7 +4671,7 @@ function matCube(nm, M, o = {}) {
     o.note ? h('div', { class: 'cnote', html: o.note }) : null);
 }
 
-/* 图 30.1　张量并行：MLP 按列切、按行切，一次 all-reduce */
+/* 图 31.1　张量并行：MLP 按列切、按行切，一次 all-reduce */
 FIG.tpMLP = (st, fig) => {
   const X = [[1, 2], [-1, 1]], W1 = [[1, 0, 2, -1], [0, 1, 1, 1]], W2 = [[1, 0], [0, 1], [1, 1], [-1, 2]];
   const relu = M => M.map(r => r.map(x => Math.max(0, x)));
@@ -4457,7 +4709,7 @@ FIG.tpMLP = (st, fig) => {
   st.append(h('div', { class: 'calc', style: { gap: '30px', flexWrap: 'nowrap', alignItems: 'center' } }, h('div', { class: 'vstack', style: { gap: '10px' } }, g0, g1), ar), ins);
 };
 
-/* 图 31.1　流水线并行：按依赖关系排程，比较 GPipe 与 1F1B 的气泡和显存 */
+/* 图 32.1　流水线并行：按依赖关系排程，比较 GPipe 与 1F1B 的气泡和显存 */
 FIG.pipeline = (st, fig) => {
   const schedule = (p, m, kind) => {        // F 耗时 1，B 耗时 2
     const ord = Array.from({ length: p }, (_, i) => {
@@ -4500,7 +4752,7 @@ FIG.pipeline = (st, fig) => {
   return { step: k => { const C = [[1, 'gpipe'], [8, 'gpipe'], [8, '1f1b'], [16, '1f1b']][k]; cfg.m = C[0]; cfg.kind = C[1]; setSeg(ctlM, [1, 4, 8, 16].indexOf(C[0])); setSeg(ctlK, C[1] === 'gpipe' ? 0 : 1); draw(); } };
 };
 
-/* 图 31.2　把并行方式摆到 64 张卡上：张量并行在机内，流水线跨机，数据并行在最外层 */
+/* 图 32.2　把并行方式摆到 64 张卡上：张量并行在机内，流水线跨机，数据并行在最外层 */
 FIG.parallel4d = (st, fig) => {
   const NODES = 8, G = 8;
   const COLS = ['#4f7fd9', '#2b8a3e', '#c26a12', '#7a3fd6', '#c0392b', '#0b7285', '#a61e4d', '#5c940d'];
@@ -4523,7 +4775,7 @@ FIG.parallel4d = (st, fig) => {
         ...[0, 1, 2, 3, 4, 5].map(t => h('span', { style: { width: '16px', height: '16px', borderRadius: '50%', background: COLS[(g * 3 + t * 5) % 4] } })),
         h('span', { class: 'note', style: { margin: '0 6px' } }, '→ all-to-all →'),
         net(`Experts ${g * 2}, ${g * 2 + 1}`, '', { kind: 'mlp', attrs: { style: { padding: '1px 8px', minWidth: '0', background: COLS[g] + '33' } } })))),
-      ipNote('MoE adds one more dimension, expert parallelism (EP): different experts live on different GPUs. Each GPU\'s tokens are sent by routing result (dot color = the GPU holding the target expert) via all-to-all to the right GPU, and sent back by another all-to-all after computing (Chapter 23). These two all-to-alls are the main communication cost of MoE training and inference.', '380px'));
+      ipNote('MoE adds one more dimension, expert parallelism (EP): different experts live on different GPUs. Each GPU\'s tokens are sent by routing result (dot color = the GPU holding the target expert) via all-to-all to the right GPU, and sent back by another all-to-all after computing (Chapter 24). These two all-to-alls are the main communication cost of MoE training and inference.', '380px'));
     ins.append(at('4-4', null, ep));
   }
   ins.append(at('5-5', null, h('div', { class: 'vstack', style: { gap: '6px' } },
@@ -4534,7 +4786,7 @@ FIG.parallel4d = (st, fig) => {
   st.append(ins);
 };
 
-/* 图 33.1　RL 训练系统：一轮 GRPO 的时间都花在哪 */
+/* 图 34.1　RL 训练系统：一轮 GRPO 的时间都花在哪 */
 FIG.rlSystem = (st, fig) => {
   const r = RL.rng(11), gs = () => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r());
   const NG = 8, PER = 8, lens = Array.from({ length: NG * PER }, () => Math.round(Math.min(16000, Math.exp(7.2 + .7 * gs()))));
@@ -4548,7 +4800,7 @@ FIG.rlSystem = (st, fig) => {
   ins.append(at('0-0', null, h('div', { class: 'vstack', style: { gap: '8px' } },
     bar([[phase.roll, COLR.roll, `rollout ${Math.round(phase.roll / tot * 100)}%`], [phase.lp, COLR.lp, 'log π'], [phase.train, COLR.train, 'train'], [phase.sync, COLR.sync, 'sync']]),
     h('div', { class: 'calc', style: { gap: '18px' } }, ...[['generate', COLR.roll, 'inference engine (vLLM / SGLang) decodes 64 answers token by token'], ['log π', COLR.lp, 'training engine computes π_old and π_ref of the answers'], ['train', COLR.train, 'FSDP / Megatron forward, backward, update'], ['sync', COLR.sync, 'new weights sent back to the inference engine']].map(([a, c, t]) => h('span', { class: 'note' }, h('b', { style: { color: c } }, a), ': ' + t))),
-    ipNote('One round of GRPO (Chapter 13) has four phases on two engines: generation on an inference engine (paged cache, continuous batching, Chapter 27), training on a training framework (ZeRO, TP, PP, previous chapters). Reasoning models\' answers often run over ten thousand tokens, so generation usually takes most of a round. Phase durations are illustrative.'))));
+    ipNote('One round of GRPO (Chapter 13) has four phases on two engines: generation on an inference engine (paged cache, continuous batching, Chapter 28), training on a training framework (ZeRO, TP, PP, previous chapters). Reasoning models\' answers often run over ten thousand tokens, so generation usually takes most of a round. Phase durations are illustrative.'))));
   {
     const u = 540 / T;
     const rows = gpuMax.map((mx, g) => h('div', { class: 'calc', style: { gap: '6px', flexWrap: 'nowrap' } }, h('span', { class: 'lbl', style: { width: '52px' } }, `GPU ${g}`),
@@ -4579,7 +4831,7 @@ FIG.rlSystem = (st, fig) => {
   st.append(ins);
 };
 /* ===== 训练曲线诊断（主线）=====
-   第 3 章预训练 / SFT、第 9 章 VLM、第 13 章 GRPO、第 20 章 Agentic RL。曲线按各现象的典型形态合成，只作示意。 */
+   第 3 章预训练 / SFT、第 9 章 VLM、第 13 章 GRPO、第 21 章 Agentic RL。曲线按各现象的典型形态合成，只作示意。 */
 const dN = 200, dx = fn => CG.f(dN, fn), nz = (s, seed, k) => CG.noise(dN, s, seed, k), A_ = CG.add;
 const sgm = (t, c, w) => 1 / (1 + Math.exp(-(t - c) / w));
 const Cv = (y, c, label, o = {}) => Object.assign({ y, c, label }, o);
@@ -4684,7 +4936,7 @@ FIG.rlDiag = (st, fig) => {
         marks: { 0: [[80, .67, 'exploit begins']] },
         sym: 'Train reward climbs to nearly perfect while held-out accuracy starts falling at some step; answer length and format change abruptly (here, much shorter).',
         cause: 'The reward function has a loophole, and the model has found a way to score without solving: e.g., the grader only checks whether the correct option appears in the answer, so the model writes every option; or the reward model favors some format or length.',
-        fix: 'Track real ability with a strict held-out set and manual spot checks; fix the grader and run reward unit tests before training (Chapter 20); update the reward model regularly and pair it with a KL constraint; roll back when abnormal patterns appear.' },
+        fix: 'Track real ability with a strict held-out set and manual spot checks; fix the grader and run reward unit tests before training (Chapter 21); update the reward model regularly and pair it with a KL constraint; roll back when abnormal patterns appear.' },
       { curves: set(A_(rn, dx(t => -.35 * bad(t))), A_(en, dx(t => .1 * bad(t))), CG.clip(A_(dx(t => 700 + 7600 * sgm(t, 90, 15)), nz(60, 33)), 0, 8192), A_(vn, dx(t => -.25 * bad(t)))),
         sym: 'Answer length grows fast and hits the 8192 cap; truncated answers then score nothing, so reward and accuracy actually fall.',
         cause: 'GRPO averages per sample, diluting the penalty on long wrong answers (Dr. GRPO, Chapter 13); the model falls into repetition and endless self-checking; scoring truncated answers as 0 also hurts correct but long answers.',
@@ -4693,7 +4945,7 @@ FIG.rlDiag = (st, fig) => {
         curves: set(cl(rn, (v, t) => .03 + (rn[150] - .03) * Math.exp(-(t - 150) / 3)), cl(en, (v, t) => v + 1.2 * (1 - Math.exp(-(t - 150) / 3))), cl(Ln, (v, t) => Math.min(8192, v + 6000 * (1 - Math.exp(-(t - 150) / 4)))), cl(vn, (v, t) => .05 + (vn[150] - .05) * Math.exp(-(t - 150) / 4))),
         marks: { 0: [[152, .2, 'collapse']] },
         sym: 'All is normal until, after some step, reward plunges to near 0, entropy shoots up (output turns to gibberish) and length hits the cap.',
-        cause: 'Probabilities computed by the inference and training engines disagree, distorting the importance ratio (Chapter 33); data lags the current policy too much (excessive asynchrony); unsuitable learning rate or batch size; numerical precision issues.',
+        cause: 'Probabilities computed by the inference and training engines disagree, distorting the importance ratio (Chapter 34); data lags the current policy too much (excessive asynchrony); unsuitable learning rate or batch size; numerical precision issues.',
         fix: 'Recompute π_old with the training engine and monitor the log π gap between the two; truncate importance weights; cap the asynchronous lag; lower the learning rate; resume from a checkpoint before the collapse.' },
       { curves: set(A_(dx(() => .06), nz(.015, 34)), A_(dx(t => .75 - .04 * t / dN), nz(.01, 35)), A_(dx(() => 900), nz(30, 36)), A_(dx(() => .3), nz(.008, 37, .8))),
         marks: { 0: [[100, .06, '92% of groups have identical scores']] },
@@ -4703,7 +4955,7 @@ FIG.rlDiag = (st, fig) => {
     ] });
 };
 
-/* 图 20.4　Agentic RL 训练曲线 */
+/* 图 21.4　Agentic RL 训练曲线 */
 FIG.agentDiag = (st, fig) => {
   const sn = A_(dx(t => .2 + .42 * (1 - Math.exp(-t / 60))), nz(.02, 41)), cn = A_(dx(t => 2.1 - 1.5 * Math.exp(-t / 15) + .9 * Math.exp(-(((t - 45) / 25) ** 2))), nz(.08, 42));
   const fn = CG.clip(A_(dx(t => .01 + .15 * Math.exp(-t / 25)), nz(.005, 43)), 0, 1), tn = CG.clip(A_(dx(() => .03), nz(.005, 44)), 0, 1);
@@ -4726,11 +4978,11 @@ FIG.agentDiag = (st, fig) => {
       { curves: set(A_(dx(t => .2 + .15 * (1 - Math.exp(-t / 40))), nz(.02, 48)), A_(dx(t => .6 + 8.5 * (1 - Math.exp(-t / 70))), nz(.12, 49)), fn, CG.clip(A_(dx(t => .03 + .4 * (1 - Math.exp(-t / 100))), nz(.008, 50)), 0, 1)),
         sym: 'Call counts keep climbing, success does not rise, and more and more trajectories get truncated.',
         cause: 'A process reward was given per call or for “retrieving a relevant document”, and the model learned to farm it; there is no call budget, or the budget is too loose.',
-        fix: 'Remove per-call rewards; set a call budget with escalating penalties beyond it; reward only the final outcome and system state (the reward unit tests of Figure 20.3).' },
+        fix: 'Remove per-call rewards; set a call budget with escalating penalties beyond it; reward only the final outcome and system state (the reward unit tests of Figure 21.3).' },
       { curves: set(A_(sn, dx(t => -.25 * after(90, 40)(t))), cn, CG.clip(A_(fn, dx(t => .3 * after(90, 30)(t))), 0, 1), tn),
         marks: { 2: [[92, .02, 'rebound']] },
         sym: 'Format errors fall, then rise again, success drops with them, and call counts look normal.',
-        cause: 'Tool results are not masked from the loss, so the model is learning to generate the text of the replies (Figure 20.1); training and inference use different chat templates (different tool-call markers or role names); the format penalty is too light and drowned out by other rewards.',
+        cause: 'Tool results are not masked from the loss, so the model is learning to generate the text of the replies (Figure 21.1); training and inference use different chat templates (different tool-call markers or role names); the format penalty is too light and drowned out by other rewards.',
         fix: 'Check the loss mask; unify templates and parsers between training and inference; give format errors an explicit penalty; resume from a checkpoint before the rebound.' },
       { curves: set(A_(sn, dx(t => -.2 * after(130, 30)(t))), A_(cn, dx(t => .8 * after(100, 40)(t))), fn, CG.clip(A_(dx(t => .03 + .35 * sgm(t, 120, 18)), nz(.008, 51)), 0, 1)),
         sym: 'Trajectories keep getting longer, the truncation rate rises fast, and success falls late in training.',
@@ -4864,7 +5116,7 @@ FIG.cpRope = (st, fig) => {
     ins.append(at('2-2', null, h('div', { class: 'calc', style: { gap: '24px', flexWrap: 'nowrap', alignItems: 'flex-start' } },
       ipPlot({ w: 360, h: 180, xr: [0, 4000], yr: [-.2, 1], xt: [0, 2000, 4000], yt: [0, .5, 1], xl: 'Relative distance (tokens)', yl: 'Dot of aligned q, k (normalized)',
         series: [{ x: xs, y: xs.map(D => S(base1, D)), c: '#9aa3ab', label: 'base 10⁴', lx: 30, ldy: -6 }, { x: xs, y: xs.map(D => S(inv, D)), c: '#8a2b1f', label: 'Qwen 5×10⁶', lx: 150, ldy: -8 }] }),
-      ipNote('Long-range decay: take q = k (perfectly aligned). The farther apart, the less the planes\' rotation angles agree, so the averaged dot product shrinks. Identical content thus scores higher when it is nearby. A larger base means lower frequencies and slower decay, which suits longer contexts (the extrapolation methods of Chapter 25 tune exactly these frequencies).', '330px'))));
+      ipNote('Long-range decay: take q = k (perfectly aligned). The farther apart, the less the planes\' rotation angles agree, so the averaged dot product shrinks. Identical content thus scores higher when it is nearby. A larger base means lower frequencies and slower decay, which suits longer contexts (the extrapolation methods of Chapter 26 tune exactly these frequencies).', '330px'))));
   }
   st.append(row, ins);
 };
@@ -4988,7 +5240,7 @@ FIG.cpMlp = (st, fig) => {
   }
   ins.append(at('2-2', null, h('div', { class: 'calc', style: { gap: '24px', flexWrap: 'nowrap', alignItems: 'flex-start' } },
     barRows([{ t: 'Attn', v: 12.58 }, { t: 'FFN', v: 37.75, hi: true }], { f: v => fmt(v, 1) + 'M', lw: 60, bw: 220 }),
-    ipNote('Per layer here: the 4 attention projections hold ≈ 12.6M parameters and the 3 FFN matrices ≈ 37.8M, 3/4 of the layer. Research finds the FFN acts like a key-value memory: each row of W<sub>gate</sub>, W<sub>up</sub> detects an input pattern (key), and the matching column of W<sub>down</sub> writes the corresponding information back to the residual stream (value); much factual knowledge is stored here. MoE (Chapter 23) replaces this block with multiple experts.', '420px'))));
+    ipNote('Per layer here: the 4 attention projections hold ≈ 12.6M parameters and the 3 FFN matrices ≈ 37.8M, 3/4 of the layer. Research finds the FFN acts like a key-value memory: each row of W<sub>gate</sub>, W<sub>up</sub> detects an input pattern (key), and the matching column of W<sub>down</sub> writes the corresponding information back to the residual stream (value); much factual knowledge is stored here. MoE (Chapter 24) replaces this block with multiple experts.', '420px'))));
   st.append(row, ins);
 };
 

@@ -219,9 +219,9 @@
   "zh": "奖励函数有漏洞，模型找到了不解题也能拿分的办法：比如判题器只检查「答案里是否出现正确选项」，模型就把所有选项都写上；奖励模型偏爱某种格式或长度。",
   "en": "The reward function has a loophole, and the model has found a way to score without solving: e.g., the grader only checks whether the correct option appears in the answer, so the model writes every option; or the reward model favors some format or length."
  },
- "333daeac": {
-  "zh": "用严格的留出集和人工抽查盯住真实能力；修判题器，上线前做奖励单测（第 20 章）；奖励模型要定期更新并配合 KL 约束；出现异常模式就回滚。",
-  "en": "Track real ability with a strict held-out set and manual spot checks; fix the grader and run reward unit tests before training (Chapter 20); update the reward model regularly and pair it with a KL constraint; roll back when abnormal patterns appear."
+ "97d9401a": {
+  "zh": "用严格的留出集和人工抽查盯住真实能力；修判题器，上线前做奖励单测（第 21 章）；奖励模型要定期更新并配合 KL 约束；出现异常模式就回滚。",
+  "en": "Track real ability with a strict held-out set and manual spot checks; fix the grader and run reward unit tests before training (Chapter 21); update the reward model regularly and pair it with a KL constraint; roll back when abnormal patterns appear."
  },
  "a6dd5118": {
   "zh": "回答长度快速增长、撞到 8192 的上限；之后被截断的回答拿不到分，奖励和准确率反而下降。",
@@ -243,9 +243,9 @@
   "zh": "前面一切正常，某一步之后奖励骤降到接近 0，熵突然飙升（输出变成乱码），长度冲到上限。",
   "en": "All is normal until, after some step, reward plunges to near 0, entropy shoots up (output turns to gibberish) and length hits the cap."
  },
- "553e42c3": {
-  "zh": "推理引擎与训练引擎算出的概率不一致，重要性比率失真（第 33 章）；数据落后当前策略太多（异步过度）；学习率或批大小不合适；数值精度问题。",
-  "en": "Probabilities computed by the inference and training engines disagree, distorting the importance ratio (Chapter 33); data lags the current policy too much (excessive asynchrony); unsuitable learning rate or batch size; numerical precision issues."
+ "0044fc7f": {
+  "zh": "推理引擎与训练引擎算出的概率不一致，重要性比率失真（第 34 章）；数据落后当前策略太多（异步过度）；学习率或批大小不合适；数值精度问题。",
+  "en": "Probabilities computed by the inference and training engines disagree, distorting the importance ratio (Chapter 34); data lags the current policy too much (excessive asynchrony); unsuitable learning rate or batch size; numerical precision issues."
  },
  "3e4bd8af": {
   "zh": "用训练引擎重算 π_old，监控两边 log π 之差；截断重要性权重；限制异步落后的步数；降学习率；从崩溃前的检查点恢复。",
@@ -315,9 +315,9 @@
   "zh": "按调用次数或「检索到相关文档」给了过程奖励，模型学会刷分；没有调用预算，或预算过于宽松。",
   "en": "A process reward was given per call or for “retrieving a relevant document”, and the model learned to farm it; there is no call budget, or the budget is too loose."
  },
- "bdcc3ded": {
-  "zh": "去掉按次数给的奖励；设调用预算，超出部分递增扣分；奖励只看最终结果和系统状态（图 20.3 的奖励单测）。",
-  "en": "Remove per-call rewards; set a call budget with escalating penalties beyond it; reward only the final outcome and system state (the reward unit tests of Figure 20.3)."
+ "79630d9e": {
+  "zh": "去掉按次数给的奖励；设调用预算，超出部分递增扣分；奖励只看最终结果和系统状态（图 21.3 的奖励单测）。",
+  "en": "Remove per-call rewards; set a call budget with escalating penalties beyond it; reward only the final outcome and system state (the reward unit tests of Figure 21.3)."
  },
  "8f6ac1d4": {
   "zh": "反弹",
@@ -327,9 +327,9 @@
   "zh": "格式错误先降后升，成功率随之下降，调用次数看起来正常。",
   "en": "Format errors fall, then rise again, success drops with them, and call counts look normal."
  },
- "7688da03": {
-  "zh": "工具结果没有从损失里屏蔽，模型在学着生成回执里的文本（图 20.1）；训练与推理用的对话模板不一致（工具调用标记、角色名不同）；格式扣分太轻，被其他奖励盖过。",
-  "en": "Tool results are not masked from the loss, so the model is learning to generate the text of the replies (Figure 20.1); training and inference use different chat templates (different tool-call markers or role names); the format penalty is too light and drowned out by other rewards."
+ "98775424": {
+  "zh": "工具结果没有从损失里屏蔽，模型在学着生成回执里的文本（图 21.1）；训练与推理用的对话模板不一致（工具调用标记、角色名不同）；格式扣分太轻，被其他奖励盖过。",
+  "en": "Tool results are not masked from the loss, so the model is learning to generate the text of the replies (Figure 21.1); training and inference use different chat templates (different tool-call markers or role names); the format penalty is too light and drowned out by other rewards."
  },
  "485ea00a": {
   "zh": "检查损失掩码；统一训练与推理的模板和解析器；对格式错误给明确的扣分；从反弹前的检查点恢复。",

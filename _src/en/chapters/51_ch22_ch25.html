@@ -1,5 +1,5 @@
-<section class="ch" id="c23" data-toc="23|Mixture of Experts (MoE)" data-tag="必会">
-<header><div class="chno">Chapter 23 <span class="badge must">Core</span></div>
+<section class="ch" id="c24" data-toc="24|Mixture of Experts (MoE)" data-tag="必会">
+<header><div class="chno">Chapter 24 <span class="badge must">Core</span></div>
 <h3 class="title">Ten times the parameters at the same compute?</h3></header>
 <p class="lead">In a dense model every token passes through all parameters. MoE replaces each layer's FFN with a set of experts plus a router that picks a few experts per token: the total parameter count is large (large knowledge capacity), while each token uses only a small part (small compute). The hard part is training: the router easily pushes all tokens to a few experts.</p>
 
@@ -11,7 +11,7 @@
 <li data-t="Load balancing"><p>Count the tokens each expert receives. The classic approach adds an auxiliary loss that pushes probability away from overloaded experts.</p></li>
 <li data-t="Aux-loss-free"><p>DeepSeek-V3 gives each expert a bias used only for selection, nudged up or down each step by load, with no extra loss. The figure is a simulation.</p></li>
 </ol>
-<figcaption><b>Figure 23.1</b> MoE routing and load balancing. Hidden states are this model's real tensors; router weights and the training process in step 5 are simulated.</figcaption>
+<figcaption><b>Figure 24.1</b> MoE routing and load balancing. Hidden states are this model's real tensors; router weights and the training process in step 5 are simulated.</figcaption>
 </figure>
 
 <details class="code">
@@ -47,8 +47,8 @@ bias += step_size * sign(load.mean() - load)</code></pre>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c24" data-toc="24|Looped Transformers" data-tag="了解">
-<header><div class="chno">Chapter 24 <span class="badge know">Optional</span></div>
+<section class="ch" id="c25" data-toc="25|Looped Transformers" data-tag="了解">
+<header><div class="chno">Chapter 25 <span class="badge know">Optional</span></div>
 <h3 class="title">Reuse the same layers over and over: does that buy deeper reasoning?</h3></header>
 <p class="lead">MoE works on “width”: many parameters, each token using only a part. Looped Transformers (looped / recurrent-depth Transformers) work on “depth”: store only a few layers' parameters and run the same block several times at inference. Unrolled, it computes as much as a deeper ordinary model with far fewer parameters; more importantly, the loop count can be raised at inference to think a few more steps in latent space without generating more tokens.</p>
 
@@ -61,7 +61,7 @@ bias += step_size * sign(load.mean() - load)</code></pre>
 <li data-t="Adaptive depth"><p>Tokens differ in difficulty. The Universal Transformer halts per position with ACT, MoR uses a router to assign loop counts per token, and Ouro learns an exit gate.</p></li>
 <li data-t="Training"><p>Random loop counts let the model adapt to many depths; truncated backprop keeps memory from growing with the loop count.</p></li>
 </ol>
-<figcaption><b>Figure 24.1</b> Looped Transformers. The multi-hop lookup in step 4 is a real attention computation (one-hot entity vectors, hand-set keys and values); per-token loop counts in step 5 and training settings in step 6 are illustrative; Huginn's numbers come from its paper.</figcaption>
+<figcaption><b>Figure 25.1</b> Looped Transformers. The multi-hop lookup in step 4 is a real attention computation (one-hot entity vectors, hand-set keys and values); per-token loop counts in step 5 and training settings in step 6 are illustrative; Huginn's numbers come from its paper.</figcaption>
 </figure>
 
 <details class="code">
@@ -104,8 +104,8 @@ loss = cross_entropy(forward(x, r), y)</code></pre>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c25" data-toc="25|Long context: RoPE extrapolation" data-tag="必会">
-<header><div class="chno">Chapter 25 <span class="badge must">Core</span></div>
+<section class="ch" id="c26" data-toc="26|Long context: RoPE extrapolation" data-tag="必会">
+<header><div class="chno">Chapter 26 <span class="badge must">Core</span></div>
 <h3 class="title">Trained on 32K. How do we read 128K?</h3></header>
 <p class="lead">RoPE encodes position with rotations at different frequencies (Chapter 2). Applied directly to text longer than in training, some rotation planes reach angles never seen during training. All extrapolation methods essentially rescale these frequencies; they differ in which planes are scaled and by how much. The figure uses this model's real 64 rotation frequencies, assuming a training length of 32K and a target of 128K (s = 4).</p>
 
@@ -117,7 +117,7 @@ loss = cross_entropy(forward(x, r), y)</code></pre>
 <li data-t="NTK"><p>Enlarge the base: fast planes barely change, slow planes shrink to about 1/s. Extrapolates somewhat even without fine-tuning.</p></li>
 <li data-t="YaRN"><p>Treat planes piecewise by how many turns they complete within the training length, and add an attention temperature. The default in today's mainstream models.</p></li>
 </ol>
-<figcaption><b>Figure 25.1</b> Comparing RoPE extrapolation methods. Frequencies are this model's inv_freq (base ≈ 5 × 10<sup>6</sup>); the 32K training length is a demonstration assumption, as Qwen3-VL natively supports 256K.</figcaption>
+<figcaption><b>Figure 26.1</b> Comparing RoPE extrapolation methods. Frequencies are this model's inv_freq (base ≈ 5 × 10<sup>6</sup>); the 32K training length is a demonstration assumption, as Qwen3-VL natively supports 256K.</figcaption>
 </figure>
 
 <details class="code">
@@ -141,8 +141,8 @@ turns = new_angle / (2 * pi)</code></pre>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c26" data-toc="26|Speculative decoding and MTP" data-tag="必会">
-<header><div class="chno">Chapter 26 <span class="badge must">Core</span></div>
+<section class="ch" id="c27" data-toc="27|Speculative decoding and MTP" data-tag="必会">
+<header><div class="chno">Chapter 27 <span class="badge must">Core</span></div>
 <h3 class="title">One forward pass yields one token. Can it yield several?</h3></header>
 <p class="lead">During decoding most of the GPU's compute sits idle: each step computes one token, the time goes to reading weights, and computing 1 position is almost as slow as computing 5. Speculative decoding lets a cheap draft guess a few tokens, then the large model verifies them all in one forward pass. With an accept–reject rule, the output distribution is exactly the same as the large model generating one token at a time. The target distribution below is this model's real output when continuing 「一只小猫的叫声是“」.</p>
 
@@ -155,7 +155,7 @@ turns = new_angle / (2 * pi)</code></pre>
 <li data-t="Expected speedup"><p>Each target forward pass yields (1 − α<sup>k+1</sup>)/(1 − α) tokens on average. Click the buttons to change the acceptance rate and draft length.</p></li>
 <li data-t="MTP"><p>DeepSeek-V3 predicts one extra token during training and uses that module as the draft at inference, with no separate model.</p></li>
 </ol>
-<figcaption><b>Figure 26.1</b> Speculative decoding. The target distribution is this model's real output (top 5 candidates plus “other”); the draft distribution and random numbers u are illustrative.</figcaption>
+<figcaption><b>Figure 27.1</b> Speculative decoding. The target distribution is this model's real output (top 5 candidates plus “other”); the draft distribution and random numbers u are illustrative.</figcaption>
 </figure>
 
 <details class="code">
@@ -185,8 +185,8 @@ turns = new_angle / (2 * pi)</code></pre>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c27" data-toc="27|Serving: paging, batching and quantization" data-tag="必会">
-<header><div class="chno">Chapter 27 <span class="badge must">Core</span></div>
+<section class="ch" id="c28" data-toc="28|Serving: paging, batching and quantization" data-tag="必会">
+<header><div class="chno">Chapter 28 <span class="badge must">Core</span></div>
 <h3 class="title">How can one GPU serve more people at once?</h3></header>
 <p class="lead">Beyond the speed of a single request, a serving system cares about throughput: how many requests one GPU can run at once. The usual limits are KV-cache memory and the idle waiting caused by requests of different lengths. PagedAttention fixes memory fragmentation, continuous batching fixes the waiting, and quantization shrinks both weights and cache.</p>
 
@@ -197,7 +197,7 @@ turns = new_angle / (2 * pi)</code></pre>
 <li data-t="Prefix sharing"><p>Several answers to the same prompt share the prompt's physical blocks and copy only where they diverge. GRPO sampling and multi-turn chat both benefit.</p></li>
 <li data-t="Continuous batching"><p>At every decoding step finished requests can leave and new ones join, instead of waiting for the longest request in the batch.</p></li>
 </ol>
-<figcaption><b>Figure 27.1</b> PagedAttention and continuous batching. Request lengths and physical block positions are examples.</figcaption>
+<figcaption><b>Figure 28.1</b> PagedAttention and continuous batching. Request lengths and physical block positions are examples.</figcaption>
 </figure>
 
 <details class="code">
@@ -225,7 +225,7 @@ for physical in table:
 <li data-t="INT4 per group"><p>One scale per 32 numbers: an outlier affects only its own group, and the error drops sharply.</p></li>
 <li data-t="Summary"><p>Weights drop from 4.3 GB to about 1.2 GB; FP8 halves the KV cache. How the mainstream methods each handle outliers.</p></li>
 </ol>
-<figcaption><b>Figure 27.2</b> Quantization error. The quantized data is the real k vector (128 dims) of 「猫」 (cat) at layer 20; error bars and the numbers in the text are computed live in the browser.</figcaption>
+<figcaption><b>Figure 28.2</b> Quantization error. The quantized data is the real k vector (128 dims) of 「猫」 (cat) at layer 20; error bars and the numbers in the text are computed live in the browser.</figcaption>
 </figure>
 
 <details class="code">
@@ -243,11 +243,11 @@ error = abs(restored - x).max()</code></pre>
 
 <table class="t">
 <tr><th>Technique</th><th>What it saves</th><th>Examples</th></tr>
-<tr><td>GQA / MLA</td><td>KV cache per token</td><td>Qwen, LLaMA / DeepSeek (Chapter 21)</td></tr>
-<tr><td>FlashAttention</td><td>Attention memory traffic</td><td>Nearly all training and inference frameworks (Chapter 22)</td></tr>
+<tr><td>GQA / MLA</td><td>KV cache per token</td><td>Qwen, LLaMA / DeepSeek (Chapter 22)</td></tr>
+<tr><td>FlashAttention</td><td>Attention memory traffic</td><td>Nearly all training and inference frameworks (Chapter 23)</td></tr>
 <tr><td>PagedAttention, prefix caching</td><td>KV memory fragmentation, recomputation</td><td>vLLM, SGLang</td></tr>
 <tr><td>Continuous batching</td><td>Idle waiting between requests</td><td>vLLM, SGLang, TensorRT-LLM</td></tr>
-<tr><td>Speculative decoding, MTP</td><td>Decoding steps</td><td>EAGLE, Medusa, DeepSeek-V3 (Chapter 26)</td></tr>
+<tr><td>Speculative decoding, MTP</td><td>Decoding steps</td><td>EAGLE, Medusa, DeepSeek-V3 (Chapter 27)</td></tr>
 <tr><td>Quantization</td><td>Bytes of weights and cache</td><td>GPTQ, AWQ, SmoothQuant, FP8</td></tr>
 <tr><td>Prefill–decode disaggregation</td><td>Interference between the two phases</td><td>Put compute-bound prefill and memory-bound decode on different GPUs</td></tr>
 </table>

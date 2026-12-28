@@ -1,11 +1,11 @@
 <div class="partHead" id="p6" data-name="Ⅵ　Training & Inference Systems">
   <div class="pn">PART VI</div>
   <h2>Training and inference systems (Infra): how a model trains and runs on many GPUs</h2>
-  <p>Every chapter so far assumed “it fits on one GPU”. A real model cannot fit even its parameters plus optimizer on one GPU, and training uses tens to tens of thousands of GPUs. This part first accounts for where memory goes, then looks at four ways to split the work: data parallelism (including ZeRO), tensor parallelism, pipeline parallelism and expert parallelism, and how they are laid out on machines. It then maps these splits, along with mixed precision, gradient accumulation, recomputation and communication overlap, onto concrete switches in DeepSpeed, FSDP and Megatron, and finally turns to system problems specific to RL training. All numbers are still computed from the public configurations of this book's model and its siblings. Inference-side systems (paged cache, continuous batching, quantization, speculative decoding) are in Chapters 26 and 27.</p>
+  <p>Every chapter so far assumed “it fits on one GPU”. A real model cannot fit even its parameters plus optimizer on one GPU, and training uses tens to tens of thousands of GPUs. This part first accounts for where memory goes, then looks at four ways to split the work: data parallelism (including ZeRO), tensor parallelism, pipeline parallelism and expert parallelism, and how they are laid out on machines. It then maps these splits, along with mixed precision, gradient accumulation, recomputation and communication overlap, onto concrete switches in DeepSpeed, FSDP and Megatron, and finally turns to system problems specific to RL training. All numbers are still computed from the public configurations of this book's model and its siblings. Inference-side systems (paged cache, continuous batching, quantization, speculative decoding) are in Chapters 27 and 28.</p>
 </div>
 
-<section class="ch" id="c28" data-toc="28|Memory budget and mixed precision" data-tag="必会">
-<header><div class="chno">Chapter 28 <span class="badge start">Start</span><span class="badge must">Core</span></div>
+<section class="ch" id="c29" data-toc="29|Memory budget and mixed precision" data-tag="必会">
+<header><div class="chno">Chapter 29 <span class="badge start">Start</span><span class="badge must">Core</span></div>
 <h3 class="title">Why does training a 2B model need over 30 GB of memory?</h3></header>
 <p class="lead">Inference only needs room for the weights; training also needs gradients, optimizer states and the activations saved during the forward pass. With mixed precision each parameter takes a fixed 16 bytes, while activations grow with sequence length. The figure below adds them up item by item; you can switch the model size, sequence length and how activations are handled.</p>
 
@@ -17,7 +17,7 @@
 <li data-t="Activations"><p>Intermediate results of the forward pass are kept for the backward pass and grow with sequence length; the attention scores grow with its square, and FlashAttention does not store them.</p></li>
 <li data-t="Recomputation"><p>Store only each layer's input and recompute the layer during backward: activations shrink sharply at about one third more compute.</p></li>
 </ol>
-<figcaption><b>Figure 28.1</b> What training memory consists of. 16 bytes per parameter assumes mixed precision + Adam; activations follow the estimate in the Megatron paper (standard GPT architecture, batch size 1) and are only an order-of-magnitude reference for SwiGLU and GQA.</figcaption>
+<figcaption><b>Figure 29.1</b> What training memory consists of. 16 bytes per parameter assumes mixed precision + Adam; activations follow the estimate in the Megatron paper (standard GPT architecture, batch size 1) and are only an order-of-magnitude reference for SwiGLU and GQA.</figcaption>
 </figure>
 
 <details class="code">
@@ -47,7 +47,7 @@ print(persistent / 1e9)              <span class="c"># 27.52</span></code></pre>
 <li data-t="Grad accumulation"><p>When memory fits only a small batch, run several micro-batches in a row before one update; the first micro-batches skip gradient synchronization.</p></li>
 <li data-t="Global-norm clipping"><p>When gradients are spread over several GPUs, the norm must be aggregated before clipping.</p></li>
 </ol>
-<figcaption><b>Figure 28.2</b> What one training step consists of. Values, rounding and clipping factors for each format are computed live in the browser; BF16, FP16 and FP8 are simulated with IEEE-style round-to-nearest.</figcaption>
+<figcaption><b>Figure 29.2</b> What one training step consists of. Values, rounding and clipping factors for each format are computed live in the browser; BF16, FP16 and FP8 are simulated with IEEE-style round-to-nearest.</figcaption>
 </figure>
 
 <details class="code">
@@ -77,8 +77,8 @@ print(persistent / 1e9)              <span class="c"># 27.52</span></code></pre>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c29" data-toc="29|Data parallelism and ZeRO" data-tag="必会">
-<header><div class="chno">Chapter 29 <span class="badge must">Core</span></div>
+<section class="ch" id="c30" data-toc="30|Data parallelism and ZeRO" data-tag="必会">
+<header><div class="chno">Chapter 30 <span class="badge must">Core</span></div>
 <h3 class="title">Training on 8 GPUs: how are gradients combined? Must every GPU hold a full model?</h3></header>
 <p class="lead">Data parallelism is the simplest: every GPU holds a full model and eats different data, and gradients are averaged after the backward pass. The averaging step is called all-reduce; below we first work through ring all-reduce step by step with 4 GPUs and 4 numbers.</p>
 
@@ -90,7 +90,7 @@ print(persistent / 1e9)              <span class="c"># 27.52</span></code></pre>
 <li data-t="Cost"><p>Each GPU sends only about 2× the gradient size, almost independent of the GPU count.</p></li>
 <li data-t="Overlap with backward"><p>Gradients are all-reduced in buckets, so communication for later layers overlaps with computation for earlier ones.</p></li>
 </ol>
-<figcaption><b>Figure 29.1</b> Ring all-reduce. The 4 numbers stand for a full gradient cut into 4 chunks; each step is simulated live in the browser. Bandwidth is estimated from H100 NVLink and 400 Gb/s NICs.</figcaption>
+<figcaption><b>Figure 30.1</b> Ring all-reduce. The 4 numbers stand for a full gradient cut into 4 chunks; each step is simulated live in the browser. Bandwidth is estimated from H100 NVLink and 400 Gb/s NICs.</figcaption>
 </figure>
 
 <details class="code">
@@ -115,7 +115,7 @@ global_grad = concat(shards, dim=0)</code></pre>
 <li data-t="ZeRO-2"><p>Shard the gradients too: reduce-scatter replaces all-reduce, and each GPU receives only the gradient shard it owns. Communication is unchanged.</p></li>
 <li data-t="ZeRO-3 / FSDP"><p>Shard the parameters as well: all-gather a layer on demand and free it after use. Communication grows by half, and memory falls linearly with the GPU count.</p></li>
 </ol>
-<figcaption><b>Figure 29.2</b> Memory and communication of DDP and the three ZeRO stages. Per-GPU memory counts only parameters, gradients and optimizer states, at 16 bytes per parameter.</figcaption>
+<figcaption><b>Figure 30.2</b> Memory and communication of DDP and the three ZeRO stages. Per-GPU memory counts only parameters, gradients and optimizer states, at 16 bytes per parameter.</figcaption>
 </figure>
 
 <details class="code">
@@ -136,7 +136,7 @@ global_grad = concat(shards, dim=0)</code></pre>
 
 <figure class="anim" data-fig="fsdpOverlap"><div class="stage"></div>
 <ol class="cap"><li data-t=""><p>Switch the model, layout and tokens per GPU. Both timelines use the same scale: the top one gathers, then computes; the bottom one gathers the next layer while computing this one. The red line marks the end of a step.</p></li></ol>
-<figcaption><b>Figure 29.3</b> Timeline of one FSDP / ZeRO-3 step. Compute is estimated at 50% of the H100's 989 TFLOPS BF16 peak, with per-layer compute 2 × params × tokens (doubled for backward), ignoring attention's quadratic term; intra-node at NVLink 450 GB/s, inter-node at a 400 Gb/s NIC per GPU; HSDP shards within a node and replicates across nodes.</figcaption>
+<figcaption><b>Figure 30.3</b> Timeline of one FSDP / ZeRO-3 step. Compute is estimated at 50% of the H100's 989 TFLOPS BF16 peak, with per-layer compute 2 × params × tokens (doubled for backward), ignoring attention's quadratic term; intra-node at NVLink 450 GB/s, inter-node at a 400 Gb/s NIC per GPU; HSDP shards within a node and replicates across nodes.</figcaption>
 </figure>
 
 <details class="code">

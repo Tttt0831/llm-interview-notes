@@ -1,88 +1,93 @@
-<section class="ch" id="c20" data-toc="20|Agentic RL：多轮工具调用的强化学习" data-tag="必会">
+<section class="ch" id="c20" data-toc="20|Agent 开发与 Harness 工程" data-tag="必会">
 <header><div class="chno">第 20 章 <span class="badge must">必会</span></div>
-<h3 class="title">模型会调用工具了，怎样让它在整个任务上越做越好？</h3></header>
-<p class="lead">第三部分的强化学习只有一步：给一个问题，模型答一段，打分。Agent 的一次任务是一条多轮轨迹：模型写一段、调用工具、读结果、再写一段，最后交付。Agentic RL 就是在这种轨迹上做强化学习。常见流程分三段：先用人工或教师模型的示范轨迹做 SFT，让模型学会工具格式和基本套路（冷启动）；再在模拟环境里让它自己完成任务、按结果打分，用 GRPO 等方法更新；可选地再用更强的教师做在线蒸馏。下面沿用这一部分的任务：「第二针什么时候打？周六上午能约吗？」</p>
+<h3 class="title">助手要交给连锁医院用了：Agent 开发和 Harness 工程师各做什么？</h3></header>
+<p class="lead">前五章讲的是一次对话里发生了什么。把这个宠物助手交给一家连锁宠物医院、每天接待真实用户时，工作会分成两类。一类决定助手<b>该做什么</b>：任务边界、工具、提示词、业务规则，这是 Agent 开发。另一类保证它<b>每次都照做、出了错查得到、改了能验证</b>：运行时、模拟环境、评测、追踪，这是 Harness 工程。Harness 原意是马具：模型是马，马具把它的力气接到车上，也限制它往哪里走。本章跟着上线第一周就会碰到的一个问题走一遍：有用户被约到了门店不营业的周日。</p>
 
-<figure class="anim" data-fig="agenticTraj"><div class="stage"></div>
+<div class="box"><b class="h">Harness 的两层意思</b>
+<ul>
+<li><b>运行时 harness</b>（agent harness，也叫 scaffold）：让模型能当 Agent 用的那套程序。组装上下文、执行工具、权限与确认、超时与幂等、检查点、记录 trace。第 15–19 章里「运行程序」做的事都属于它。</li>
+<li><b>评测 harness</b>（evaluation harness）：成批地跑用例，每次都从同一个起点开始，记录完整轨迹，用评分器检查轨迹和最终状态，汇总后和上一版比较。第 21 章训练用的环境和奖励，基本就是它。</li>
+</ul>
+<p class="note">Anthropic 的《Demystifying evals for AI agents》区分了这两种 harness。OpenAI 2026 年的《Harness engineering》把这类工程师的主要工作概括为三件事：设计环境、写清意图、搭反馈回路。岗位名称各公司不同，小团队里常常是同一个人兼做两边。</p>
+</div>
+
+<figure class="anim" data-fig="roles"><div class="stage"></div>
 <ol class="cap">
-<li data-t="轨迹"><p>一条轨迹由三种片段交替组成：提示、模型生成的思考与工具调用、环境返回的工具结果，最后是回答。工具结果常常比模型自己写的还长。</p></li>
-<li data-t="损失掩码"><p>只有模型生成的 token 参与损失（以及比率和 KL）；提示和工具结果的掩码为 0。否则模型会被训练去「生成」工具结果。</p></li>
-<li data-t="组内比较"><p>同一个任务采样 4 条轨迹，按最终结果打分，组内标准化得到优势，只复制给每条轨迹里模型生成的 token。</p></li>
-<li data-t="信用分配"><p>整条轨迹一个分数，说不清是哪一轮的功劳或过错。可以补少量按轮的过程奖励，但要防止被钻空子。</p></li>
-<li data-t="OPD"><p>在线蒸馏：学生自己生成，教师在每个位置给出概率，逐 token 的对数概率差就是反馈，不必等整条轨迹结束。</p></li>
+<li data-t="四层"><p>从上到下：用户和业务方、Agent 应用、Harness、模型与业务系统。模型和业务系统是现成的，门店排班系统是一套只有 HTTP 接口的老系统。中间两层是这个团队自己写的。</p></li>
+<li data-t="Agent 开发"><p>决定助手做什么：写系统提示和业务规则，把排班系统包装成工具，规定什么时候必须让用户确认、什么时候转人工。工具说明是模型对工具的全部了解（第 15 章），所以写工具说明和写提示词是同一类工作。</p></li>
+<li data-t="运行时"><p>保证每一次调用都安全：参数校验、超时与幂等（第 19 章）、写操作前的确认、上下文预算与压缩（第 18 章）、检查点，以及把每一步写进 trace。这些规则写在代码里，不靠模型「记得」。</p></li>
+<li data-t="评测"><p>保证每一次改动都可验证：用例集、模拟诊所（接口和真实系统一样，状态可以重置）、评分器、回归门禁。改一句提示词、换一个模型版本，都要先过这一关。</p></li>
+<li data-t="交界"><p>两边靠三样东西协作：<b>工具契约</b>、<b>trace</b> 和<b>用例</b>。图中框出的是它们所在的位置。</p></li>
 </ol>
-<figcaption><b>图 20.1</b>一条多轮轨迹怎样变成训练信号。各段 token 数按第 15、19 章的模板估算，4 条轨迹、奖励和教师概率为示意；掩码比例、优势在浏览器里实时计算。</figcaption>
+<figcaption><b>图 20.1</b>一个上线的 Agent 分四层，中间两层分别由 Agent 开发和 Harness 工程负责。search_kb、book_visit 沿用第 15–19 章。</figcaption>
+</figure>
+
+<p>分工看起来清楚，真正的协作发生在出问题的时候。下面是上线第一周的一个问题，按天和岗位摊开（门店、日期和次数为示意）。</p>
+
+<figure class="anim" data-fig="bugWeek"><div class="stage"></div>
+<ol class="cap">
+<li data-t="发现"><p>周一，12 号店打来电话：周日有 3 位用户按预约到店，可这家店冬季周日休息。Harness 工程师先按门店和预约日期从 trace 里筛出这 3 次对话，每一次模型调用、工具调用和返回值都在里面。</p></li>
+<li data-t="定位"><p>读 trace 的第一件事是分类：是模型拿到了正确信息却做错了，还是给它的信息本身就是错的？这里 check_slots 返回了周日的两个空档，模型照着推荐，等用户确认后才预约，每一步都合规。问题出在工具：排班系统不知道门店公告里写的休息日。上线前的评测也测不出来，因为模拟诊所里根本没有休息日。</p></li>
+<li data-t="修复"><p>两边同时动手。Agent 开发：让 check_slots 合并休息日，并在工具说明里写明；book_visit 在服务端拒绝休息日，就算模型出错也写不进去；系统提示加一条「门店休息时推荐最近的营业门店」。Harness：模拟诊所加入休息日，3 条 trace 脱敏后改写成 4 条用例，再加一个评分器，检查预约日期那天门店是否营业。</p></li>
+<li data-t="评测"><p>周三跑全部用例，每条 5 次。休息日用例全过，但「改约」里有两条从 5/5 掉到 2/5 和 1/5：用户明确说了「还是 12 号店」，模型却按新规则换到了 7 号店。门禁拦下这一版（图 20.3）。Agent 开发把规则改成「先说明休息，问用户是否换店」。</p></li>
+<li data-t="上线"><p>周四再跑一遍，没有错误写入、没有回归，门禁通过。先在 10% 的门店灰度一天，Harness 盯线上指标：错约数、转人工率、预约后取消率。指标正常，周五全量。</p></li>
+<li data-t="沉淀"><p>这一周最重要的产出不是那几行修复，而是 4 条新用例：以后谁改提示词、换模型、改工具，都会自动在这 4 条上检查一遍。每个线上问题都变成一条用例，这就是反馈回路。</p></li>
+</ol>
+<figcaption><b>图 20.2</b>一个线上问题从发现到沉淀的一周，两条泳道是两个岗位。门店、日期和次数为示意。</figcaption>
+</figure>
+
+<p>门禁做的事很简单：同一批用例，新旧两版各跑 k 次，按规则比较。难的是规则本身：什么算失败，什么算回归，哪种失败一次都不能有。</p>
+
+<figure class="anim" data-fig="evalGate"><div class="stage"></div>
+<ol class="cap">
+<li data-t="v1 复现"><p>先把新用例放到线上版本 v1 上跑：4 条休息日用例几乎全错，而且大多是错误写入（✗），问题复现了。先复现再修，否则修完无法确认是自己修好的。</p></li>
+<li data-t="v2 修复"><p>休息日全过，可「改约」里有两条从 5/5 掉到 2/5 和 1/5，失败都是未经同意换店。整体通过率比 v1 高，门禁还是不放行：它看的不只是平均数。</p></li>
+<li data-t="v3 再修"><p>换店前先问用户。错误写入为 0，没有回归，整体通过率不低于 v1，门禁通过，进入灰度。</p></li>
+<li data-t="为什么跑 5 次"><p>框出的两条用例 5 次里有 1 次没完成（–）。只跑一次的话，有时看到 ✓、有时看到 –，两版之间的差别会被运气淹没。上线看 pass^k（图 19.2），门禁也要按多次运行来判断。</p></li>
+</ol>
+<figcaption><b>图 20.3</b>评测门禁。24 条用例，每条跑 5 次，结果为示意；通过率、回归和门禁结论在浏览器里按规则实时计算。点上方按钮切换版本。</figcaption>
 </figure>
 
 <details class="code">
-<summary><span>伪代码</span>只对策略生成的 token 反传</summary>
+<summary><span>伪代码</span>评测 harness：跑用例、打分、过门禁</summary>
 <div class="in">
-<p>每个片段标明来源。完整轨迹作为输入，模型主动生成的工具参数也要算损失，工具返回的结果只提供上下文。</p>
-<pre tabindex="0"><code>ids, active = [], []
-for span in trajectory:
-    ids.extend(span.ids)
-    active.extend([span.generated_by_policy] * len(span.ids))
-mask = tensor(active[1:], dtype=bool)
-scores = policy(ids)[:-1]
-logp = gather_target_logp(scores, ids[1:])
-if mask.any():
-    loss = -stop_gradient(advantage) * logp[mask].mean()</code></pre>
-<p class="check"><b>对照看</b>这里用一个标量优势演示单条轨迹的策略梯度。检查工具结果的第一个 token 应被屏蔽，下一次模型回答的第一个 token 应被保留。</p>
+<p>每次运行都从同一个起点重建模拟诊所。评分器读最终状态，例如数据库里有没有那张预约单，而不只看模型最后说了什么。</p>
+<pre tabindex="0"><code>def run_suite(agent, cases, k=5):
+    results = defaultdict(list)
+    for case in cases:
+        for trial in range(k):
+            env = SimClinic(case.fixtures, seed=trial)
+            trace = agent.run(case.user_turns, env, budget=case.budget)
+            grades = [g(trace, env.state) for g in case.graders]
+            results[case.id].append(worst(grades))   # PASS / SOFT / HARD
+            save_trace(case.id, trial, trace)
+    return results
+
+def gate(new, old):
+    hard = sum(r.count(HARD) for r in new.values())
+    ok = lambda res, c: res[c].count(PASS)
+    regress = [c for c in new if c in old and ok(old, c) &gt;= 4
+               and ok(new, c) &lt;= ok(old, c) - 2]
+    return hard == 0 and not regress and pass_rate(new) &gt;= pass_rate(old)</code></pre>
+<p class="check"><b>对照看</b>回归只看旧版本上本来稳定（至少 4/5）的用例。v1 上本来就失败的休息日用例不算回归，但仍受「错误写入为 0」约束。回归阈值要按 k 和用例的波动来定，定得太低会把随机波动误报成回归。</p>
 </div>
 </details>
 
-<figure class="anim" data-fig="agenticRollout"><div class="stage"></div>
-<ol class="cap">
-<li data-t="按轮同步"><p>所有轨迹一起生成、一起等工具：每轮都要等最慢的那条，工具在跑时 GPU 闲着。</p></li>
-<li data-t="异步"><p>每条轨迹独立推进，发出工具调用就让出 GPU，结果返回再排进连续批处理。</p></li>
-<li data-t="环境"><p>训练环境要能安全地被调用成千上万次：写操作走模拟接口、结果可复现、沙箱隔离、奖励由程序验证。</p></li>
-</ol>
-<figcaption><b>图 20.2</b>多轮 rollout 的时间线。各段耗时为示意，时长与生成占比为实际统计。</figcaption>
-</figure>
-
-<figure class="anim" data-fig="agenticReward"><div class="stage"></div>
-<ol class="cap">
-<li data-t="分项奖励"><p>答案、引用、预约状态分项检查，全部由程序完成；违反写操作规则扣得比「没做」更多。</p></li>
-<li data-t="奖励单测"><p>先写一组应当怎样排序的轨迹（包括钻空子的），确认奖励给出的排序符合预期，再开始训练。</p></li>
-</ol>
-<figcaption><b>图 20.3</b>奖励的设计与测试。分项权重与 6 条测试轨迹为示意，得分与排序在浏览器里实时计算。</figcaption>
-</figure>
-
-<p>多轮训练还要多盯几条和工具有关的曲线：调用次数、格式错误、被截断的比例。</p>
-
-<figure class="anim" data-fig="agentDiag"><div class="stage"></div>
-<ol class="cap">
-<li data-t="正常"><p>成功率上升；调用次数先增后回落到够用；格式错误很快消失；截断很少。</p></li>
-<li data-t="不用工具"><p>调用降到 0，成功率停在不查证也能达到的水平。</p></li>
-<li data-t="刷调用"><p>调用次数一路上涨，成功率不涨，截断增多。</p></li>
-<li data-t="格式错误反弹"><p>格式错误先降后升，成功率随之下降。</p></li>
-<li data-t="上下文爆满"><p>轨迹越来越长，截断比例上升，后期成功率下降。</p></li>
-</ol>
-<figcaption><b>图 20.4</b>Agentic RL 训练曲线：正常与常见异常。曲线按典型形态合成，只作示意；灰色虚线是正常曲线。</figcaption>
-</figure>
-
 <table class="t">
-<tr><th>工作</th><th>环境与工具</th><th>值得记住的设计</th></tr>
-<tr><td>WebGPT（2021）、ReAct（2022）、Toolformer（2023）</td><td>浏览器、搜索、计算器等</td><td>先模仿人工浏览、用提示示范「想一步做一步」、自监督地筛出有用的调用：工具使用的起点</td></tr>
-<tr><td>Search-R1（2025）</td><td>搜索引擎</td><td>检索结果插进推理过程，从损失里屏蔽；只用答案对错做奖励</td></tr>
-<tr><td>ReTool、ToRL（2025）</td><td>代码解释器</td><td>推理中途写代码执行、读结果再继续；解释器输出同样屏蔽</td></tr>
-<tr><td>SWE-RL、DeepSWE（2025）</td><td>代码仓库 + 测试</td><td>每条轨迹独立的容器；以测试是否通过（或与参考补丁的相似度）为奖励</td></tr>
-<tr><td>OpenAI Deep Research（2025）</td><td>浏览原文、Python 分析</td><td>多步强化学习训练浏览与数据分析，交付带引用的报告</td></tr>
+<tr><th></th><th>Agent 开发</th><th>Harness 工程</th></tr>
+<tr><td>回答的问题</td><td>助手该做什么、怎么说、调哪些工具</td><td>它每次都照做吗？出了错查得到吗？改了能验证吗？</td></tr>
+<tr><td>主要产出</td><td>系统提示与业务规则；工具的定义、说明与实现；确认和转人工的流程；回答与引用格式</td><td>运行时（上下文组装、工具执行、权限与确认、幂等、检查点）；模拟环境；用例集与评分器；回归门禁；trace 与线上监控</td></tr>
+<tr><td>每天看的东西</td><td>失败的 trace、用户反馈、业务方的新需求</td><td>评测报告、用例覆盖了哪些流程、线上指标与告警、评分器有没有误判</td></tr>
+<tr><td>衡量指标</td><td>任务完成率、转人工率、用户满意度</td><td>pass^k、错误写入次数（目标是 0）、回归数、跑一轮评测的时间和成本</td></tr>
+<tr><td>典型的坑</td><td>修好一类问题，同时弄坏另一类（本章的换店）</td><td>模拟环境和真实系统不一致（本章的休息日）；评分器只看回答，不看最终状态</td></tr>
+<tr><td>对应章节</td><td>第 15 章工具调用、第 16 章工具定义、第 17 章检索质量、第 18 章编排</td><td>第 15 章循环与兜底、第 18 章上下文与检查点、第 19 章幂等与评测、第 21 章训练环境与奖励</td></tr>
 </table>
 
-<div class="box"><b class="h">做 Agentic RL 的准备清单</b>
-<ul>
-<li><b>任务</b>：能从固定的起点复现、能由程序判对错的题目；训练集和验收集按来源分组，同一任务的改写放在同一侧。</li>
-<li><b>环境</b>：每条轨迹独立的工作区或模拟系统，工具权限、时间预算一致；记录工具调用、回执、最终状态和结束原因。</li>
-<li><b>SFT 示范</b>：从干净起点回放能通过检查的人工或教师轨迹，剔除虚报完成、改测试的样本。</li>
-<li><b>奖励</b>：分项、可执行，并先用「奖励单测」检查排序。</li>
-<li><b>验收</b>：在没见过的任务上，统一工具与预算，比较提示词基线、SFT、RL 的完全通过率、成本和失败类型。</li>
-</ul></div>
-
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
-<dt>为什么工具结果一定要从损失里屏蔽？</dt><dd>工具结果是环境给的观测，不是策略选的动作。算进策略梯度，相当于奖励模型「生成」了检索结果：正优势时它会学着自己编工具输出，负优势时又去压低本来正确的观测。比率和 KL 也只该在模型的 token 上算。</dd>
-<dt>多轮 RL 和单轮 RL 在算法上有本质区别吗？</dt><dd>目标函数基本相同（GRPO、PPO 都能直接用），区别主要在工程：轨迹里混着环境 token 要掩码，长度和轮数变化很大，rollout 要和外部工具交互（延迟、失败、副作用），奖励要检查最终状态。信用分配随轮数变长而更难。</dd>
-<dt>训练时调用的「预约」接口如果是真的会怎样？</dt><dd>会产生成千上万张真实预约单。训练必须用模拟环境：同样的接口和返回格式，状态在每条轨迹开始时重置，奖励读模拟系统的最终状态。真实系统只在验收和上线后使用，并保留第 19 章的确认与幂等机制。</dd>
-<dt>SFT 示范够多了，为什么还要 RL？</dt><dd>SFT 只学到示范者走过的路，没见过自己犯的错（比如格式写错后怎样恢复、证据不够时要不要再查）。RL 让模型在自己的轨迹上试错，按结果强化有效的策略；在线蒸馏则在自己的轨迹上请教师逐步纠正，两者都是 on-policy 的。</dd>
+<dt>线上出了错，第一步做什么？</dt><dd>拿到这次对话的 trace，先分类再修。模型拿到了正确信息却做错了：改提示词或工具说明，或者把这一步改成代码判断。工具或数据本身错了：修工具和业务系统，本章的休息日就是这种。Harness 出错：例如超时后重试多写了一张单，或者压缩时丢了用户的更正。业务规则本来就没定义清楚：找业务方确认。分完类，把它改写成用例，先在当前版本上复现，再修。</dd>
+<dt>什么放在 harness 里硬保证，什么交给模型？</dt><dd>出错代价不可接受、又能用规则判断的，写进代码：写操作前确认、休息日不能约、用户只能操作自己的宠物。需要理解语言、规则写不全的，交给模型：用户到底想约哪天、要不要追问。本章的修复两层都做了：工具结果排除休息日，让模型拿到对的信息；book_visit 在服务端校验，就算模型出错也写不进去。</dd>
+<dt>Harness 工程师和后端工程师有什么区别？</dt><dd>后端的调用方是确定的程序，要保证每个合法请求都得到正确结果。Harness 的调用方是一个会随机出错的模型：既要保证模型出错时系统仍然安全（确认、幂等、权限、预算），又要能度量模型的行为（评测、trace）。harness 的很多工作量在评测和模拟环境上，这是普通后端没有的。</dd>
+<dt>用例从哪里来？多少条才够？</dt><dd>三个来源：上线前按业务流程写的核心用例；线上失败的 trace，脱敏后改写；每个失败再造几条变体（换门店、换日期、换说法）。条数上，先保证每类业务流程、每次出过的事故都有覆盖，几十到几百条起步。比条数更要紧的是评分器可靠：定期抽查评分器的判定和人工判断是否一致。</dd>
+<dt>评测 harness 和 Agentic RL 有什么关系？</dt><dd>是同一套东西：模拟诊所就是 RL 的环境，评分器就是奖励函数，用例就是训练和验收的任务（第 21 章）。训练任务和门禁用例要分开，否则训练会把门禁「刷」过去，门禁就说明不了上线后的表现。</dd>
 </dl></div></details>
 </section>

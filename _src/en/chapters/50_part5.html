@@ -4,8 +4,8 @@
   <p>The model of Part I runs, but it is a few steps short of industrial deployment: at long context the KV cache outgrows the weights, attention memory grows with the square of length, a bigger model means proportionally more compute, making the model “think deeper” means more layers and parameters, and decoding emits one token at a time. This part covers the improvements mainstream models adopt for these problems, still using the Part I sentence 「一只小猫的叫声是“」 (“A kitten's cry is ‘”) and the real configuration and tensors of Qwen3-VL-2B. For each one we first say what it saves, then work through one computation in full.</p>
 </div>
 
-<section class="ch" id="c21" data-toc="21|KV compression: MHA → GQA → MLA" data-tag="必会">
-<header><div class="chno">Chapter 21 <span class="badge must">Core</span></div>
+<section class="ch" id="c22" data-toc="22|KV compression: MHA → GQA → MLA" data-tag="必会">
+<header><div class="chno">Chapter 22 <span class="badge must">Core</span></div>
 <h3 class="title">The KV cache is bigger than the model. Can we store less?</h3></header>
 <p class="lead">Chapter 4 computed it: this model's KV cache is 112 KB per token, and one 32K-token sequence takes 3.5 GB, close to the weights themselves. Every decoding step reads the whole cache, so a bigger cache means tighter memory and slower decoding. The four attention variants differ only in “how many copies of K and V are stored, and how”. The figure below compares them at the same model size; the red box marks what changed.</p>
 
@@ -16,7 +16,7 @@
 <li data-t="GQA"><p>Grouped-query attention (this model): every 2 query heads share one group, 8 groups in total. Click the buttons to change the group count and watch the cache.</p></li>
 <li data-t="MLA"><p>Multi-head latent attention (DeepSeek): caches only a 512-dim latent vector and a 64-dim shared positional key; each head's K and V are reconstructed when needed.</p></li>
 </ol>
-<figcaption><b>Figure 21.1</b> KV cache of the four attention variants. Sizes use this model (28 layers, 16 query heads, 128 dims per head); MLA's 512 + 64 come from DeepSeek-V2/V3.</figcaption>
+<figcaption><b>Figure 22.1</b> KV cache of the four attention variants. Sizes use this model (28 layers, 16 query heads, 128 dims per head); MLA's 512 + 64 come from DeepSeek-V2/V3.</figcaption>
 </figure>
 
 <details class="code">
@@ -44,7 +44,7 @@ mla = 32768 * 28 * (512 + 64) * 2 / (1024**3)</code></pre>
 <li data-t="Absorb"><p>q·(W<sub>UK</sub> c) = (W<sub>UK</sub><sup>T</sup> q)·c: fold the up-projection into W<sub>Q</sub> and dot directly with the cached c; W<sub>UV</sub> is folded into W<sub>O</sub> likewise.</p></li>
 <li data-t="Decoupled RoPE"><p>RoPE's rotation sitting in between would break absorption, so positional information goes through a separate 64-dim key k<sup>R</sup> shared by all heads, which is also cached.</p></li>
 </ol>
-<figcaption><b>Figure 21.2</b> MLA's low-rank compression and matrix absorption. Hand calculation uses a toy example with a 3-dim latent and 2-dim heads; the two paths agree to every digit.</figcaption>
+<figcaption><b>Figure 22.2</b> MLA's low-rank compression and matrix absorption. Hand calculation uses a toy example with a 3-dim latent and 2-dim heads; the two paths agree to every digit.</figcaption>
 </figure>
 
 <details class="code">
@@ -71,8 +71,8 @@ assert allclose(direct, absorbed)</code></pre>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c22" data-toc="22|FlashAttention" data-tag="必会">
-<header><div class="chno">Chapter 22 <span class="badge must">Core</span></div>
+<section class="ch" id="c23" data-toc="23|FlashAttention" data-tag="必会">
+<header><div class="chno">Chapter 23 <span class="badge must">Core</span></div>
 <h3 class="title">Attention computes N × N scores. Can we avoid storing them?</h3></header>
 <p class="lead">The multiplications in attention are not slow; what is slow is writing the N × N score matrix to memory and reading it back. FlashAttention splits Q, K and V into tiles that fit in on-chip SRAM, computes softmax and the weighted sum within each tile, and writes back only the result. The difficulty is that softmax needs the row's maximum and sum, while a tile shows only part of the row: online softmax solves this. Below we work through it by hand with the real scores of the Chapter 2 head (layer 20, head 13) over 7 tokens.</p>
 
@@ -84,7 +84,7 @@ assert allclose(direct, absorbed)</code></pre>
 <li data-t="Same result"><p>The final o / l equals full-row softmax times V to every digit: FlashAttention is exact, not an approximation.</p></li>
 <li data-t="Cost"><p>Extra memory drops from O(N²) to O(N). Click the buttons to see how much is stored at different lengths.</p></li>
 </ol>
-<figcaption><b>Figure 22.1</b> FlashAttention's tiling and online softmax. Scores, softmax weights and v are this model's real computation on the sentence; 2 keys per tile only to make hand calculation easy.</figcaption>
+<figcaption><b>Figure 23.1</b> FlashAttention's tiling and online softmax. Scores, softmax weights and v are this model's real computation on the sentence; 2 keys per tile only to make hand calculation easy.</figcaption>
 </figure>
 
 <details class="code">

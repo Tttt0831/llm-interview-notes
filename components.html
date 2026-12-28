@@ -407,6 +407,58 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 .board-more[open] summary::before{content:"− "}
 @media(max-width:600px){.board-list>li{grid-template-columns:1fr;gap:2px}}
 
+/* ---------- 第 20 章：Agent 开发与 Harness 工程 ---------- */
+.hn-bands{display:flex;flex-direction:column;gap:8px;max-width:1020px}
+.hn-band{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;align-items:center;border:1px solid var(--line);border-left:4px solid #b9bfc6;border-radius:6px;padding:8px 12px;background:#fcfbf8}
+.hn-band.dev{border-left-color:#5f8f62;background:#f6faf5}
+.hn-band.har{border-left-color:#2f62a8;background:#f4f7fc}
+.hn-band>.l b{display:block;font:600 13.5px var(--sans);color:var(--ink)}
+.hn-band>.l span{font:12px var(--sans);color:var(--dim)}
+.hn-band>.c{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.hn-band .net span{font-family:var(--sans);font-size:11.5px}
+.hn-grp{border:1px dashed #9fb3cf;border-radius:6px;padding:6px 8px 8px;display:flex;flex-direction:column;gap:6px;background:#fff}
+.hn-grp>.t{font:600 12px var(--sans);color:#2f62a8}
+.hn-grp>.c{display:flex;flex-wrap:wrap;gap:6px}
+.hn-flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}
+.hn-flow i{font-style:normal;color:var(--dim)}
+.hn-flow span{background:#fff;border:1px solid var(--line2);border-radius:4px;padding:1px 8px;white-space:nowrap}
+.hn-flow span.dev{border-color:#5f8f62}.hn-flow span.har{border-color:#2f62a8}
+.hn-week{display:grid;grid-template-columns:92px repeat(5,minmax(0,1fr));gap:6px;max-width:1020px}
+.hn-week .dh{font:600 12.5px var(--sans);color:var(--sub);text-align:center;border-bottom:1px solid var(--line2);padding-bottom:2px}
+.hn-week .ln{font:600 12.5px var(--sans);color:var(--sub);display:flex;align-items:center;line-height:1.35}
+.hn-week .ln.dev{color:#3f6f42}.hn-week .ln.har{color:#2f62a8}
+.hn-week .cl{display:flex;flex-direction:column;gap:6px;min-height:46px;background:#f6f4ee;border-radius:4px;padding:5px}
+.hn-card{background:#fff;border:1px solid var(--line2);border-left:3px solid #8a96a3;border-radius:4px;padding:4px 7px;font-size:12px;line-height:1.45;color:var(--sub)}
+.hn-card b{display:block;font:600 12.5px var(--sans);color:var(--ink)}
+.hn-card.dev{border-left-color:#5f8f62}.hn-card.har{border-left-color:#2f62a8}
+.hn-card.bad{border-left-color:#c0392b}.hn-card.ok{border-left-color:#2b8a3e}
+.hn-gate{display:flex;gap:26px;align-items:flex-start;flex-wrap:wrap}
+.hn-cats{display:flex;gap:14px;align-items:flex-start}
+.hn-cat{display:flex;flex-direction:column;gap:4px}
+.hn-cat>.t{font:600 12.5px var(--sans);color:var(--sub);white-space:nowrap}
+.hn-cat>.t em{font-style:normal;color:var(--track);margin-left:3px}
+.hn-cat>.r{font:11.5px var(--mono);color:var(--dim)}
+.hn-cols{display:flex;gap:2px}
+.hn-col{display:flex;flex-direction:column;gap:3px;align-items:center;padding:2px;border-radius:3px}
+.hn-col.hl{outline:2.5px solid var(--track);outline-offset:1px}
+.hn-c{width:17px;height:17px;border-radius:2px;font:700 11px/17px var(--mono);text-align:center;cursor:default}
+.hn-c.o{background:#d6eedc;color:#1e6b31}
+.hn-c.s{background:#fbe5bf;color:#7a4f00}
+.hn-c.x{background:#c0392b;color:#fff}
+.hn-col .n{font:11px var(--mono);color:var(--dim);line-height:1.2}
+.hn-col .rg{font:700 11px var(--sans);color:var(--track);line-height:1;height:11px}
+.hn-key{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--sub);margin-top:10px}
+.hn-key span{display:inline-flex;align-items:center;gap:5px}
+.hn-sum{min-width:300px;max-width:380px;font-size:13.5px;display:flex;flex-direction:column;gap:6px}
+.hn-sum .m{display:grid;grid-template-columns:1fr auto;gap:2px 14px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.hn-sum .m b{font-weight:600;color:var(--sub)}
+.hn-sum .m span{font-family:var(--mono);text-align:right}
+.hn-sum .rule{display:grid;grid-template-columns:18px 1fr;gap:6px;line-height:1.5}
+.hn-sum .rule i{font-style:normal;font-weight:700}
+.hn-sum .rule.ok i{color:#2b8a3e}.hn-sum .rule.no i{color:#c0392b}
+.hn-sum .verdict{font:700 14px var(--sans);padding:5px 10px;border-radius:4px;background:#f4f8f2;color:#2f6b33;border-left:3px solid #2b8a3e}
+.hn-sum .verdict.no{background:#fbf0ef;color:#a5281b;border-left-color:#c0392b}
+
 /* ---------- 英文版 ---------- */
 html[lang=en]{--serif:Georgia,"Times New Roman","Noto Serif SC",serif;--sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,"Noto Sans SC","Microsoft YaHei",sans-serif}
 html[lang=en] body{font-size:15.5px;line-height:1.7}
@@ -417,7 +469,7 @@ html[lang=en] .partHead .pn,html[lang=en] .toc .part,html[lang=en] .cover .eyebr
 <body>
 <div class="top">
   <button class="menu" aria-label="目录">☰</button>
-  <a class="brand" href="#top">大模型<b>主线</b>讲义</a><a class="ver" href="index.html#updates" title="版本 2.0 · 2026-12-23 更新 · 查看更新看板">v2.0</a>
+  <a class="brand" href="#top">大模型<b>主线</b>讲义</a><a class="ver" href="index.html#updates" title="版本 2.1 · 2026-12-28 更新 · 查看更新看板">v2.1</a>
   <nav class="books"><a href="index.html">语言模型</a><a href="vlm.html">视觉语言模型</a><a href="rl.html">强化学习</a><a href="agent.html">Agent</a><a href="improve.html">改进算法</a><a href="infra.html">Infra</a><a class="on" href="#top">组件图鉴</a><a href="lab.html">试验台</a><span class="sep"></span><a href="vla.html">VLA</a><a href="videogen.html">VideoGen</a><span class="sep"></span><a href="https://tttt0831.github.io/computer-science/" target="_blank" rel="noopener">计算机科学自学 ↗</a><span class="sep"></span><a class="lang" href="en/components.html" hreflang="en" title="English version" onclick="this.href=this.href.split('#')[0]+location.hash">EN</a></nav>
 </div>
 <div class="layout" id="top">
@@ -524,11 +576,11 @@ ranked[0]                                    <span class="c"># '女王'</span></
 <li><b>相对位置</b>：(R<sub>m</sub>q)·(R<sub>n</sub>k) = q·R<sub>n−m</sub>k，分数只依赖 n − m。</li>
 <li><b>不改长度、不加参数</b>：旋转保持向量模长，频率是固定的公式，没有可学习参数。</li>
 <li><b>远程衰减</b>：距离越远，各平面转过的角度越不一致，点积的上界越小。</li>
-<li><b>多尺度</b>：快的平面区分相邻 token，慢的平面管远距离；长上下文外推就是在缩放这些频率（第 25 章）。</li>
+<li><b>多尺度</b>：快的平面区分相邻 token，慢的平面管远距离；长上下文外推就是在缩放这些频率（第 26 章）。</li>
 <li><b>容易扩展到多维</b>：把通道分给时间、高、宽三个坐标，就是 M-RoPE（第 7 章）和视频生成里的 3D RoPE。</li>
 <li><b>对比</b>：原始 Transformer 把正弦位置向量加到输入上；BERT、GPT-2 学一张位置表，长度超过训练上限就无法处理。</li>
 </ul></div>
-<p class="note">在书中：<a href="index.html#c2">图 2.3</a>、<a href="vlm.html#c7">第 7 章 M-RoPE</a>、<a href="improve.html#c25">第 25 章长上下文</a>。</p>
+<p class="note">在书中：<a href="index.html#c2">图 2.3</a>、<a href="vlm.html#c7">第 7 章 M-RoPE</a>、<a href="improve.html#c26">第 26 章长上下文</a>。</p>
 </section>
 
 <section class="ch" id="cp-norm" data-toc="A4|归一化 RMSNorm" data-tag="必会">
@@ -579,7 +631,7 @@ def layer_norm(x, g, b, eps=1e-5):
 <li><b>置换等变</b>：没有位置编码时不认顺序，必须配合 RoPE 等位置编码（A3）。</li>
 <li><b>除以 √d</b>：保持分数方差约为 1，softmax 不饱和。</li>
 <li><b>因果掩码让训练并行</b>：一次前向就能让所有位置同时预测下一个 token（第 3 章）；推理时把算过的 k、v 缓存起来（第 4 章）。</li>
-<li><b>复杂度 O(N<sup>2</sup>d)</b>：每对位置都要打分，长上下文的主要开销（第 22 章 FlashAttention、第 21 章 GQA / MLA）。</li>
+<li><b>复杂度 O(N<sup>2</sup>d)</b>：每对位置都要打分，长上下文的主要开销（第 23 章 FlashAttention、第 22 章 GQA / MLA）。</li>
 <li><b>多头</b>：16 个头在不同的子空间里各自找关系（有的找主语，多数停在注意力汇上，图 2.4）。</li>
 </ul></div>
 <details class="code">
@@ -592,7 +644,7 @@ w = softmax(s, -1)                        <span class="c"># 每行和为 1</span
 z = w @ v</code></pre>
 </div>
 </details>
-<p class="note">在书中：<a href="index.html#c1">图 1.1 第 5–8 步</a>、<a href="index.html#c2">图 2.1</a>、<a href="improve.html#c21">第 21 章</a>。</p>
+<p class="note">在书中：<a href="index.html#c1">图 1.1 第 5–8 步</a>、<a href="index.html#c2">图 2.1</a>、<a href="improve.html#c22">第 22 章</a>。</p>
 </section>
 
 <section class="ch" id="cp-mlp" data-toc="A6|前馈层 SwiGLU" data-tag="必会">
@@ -612,9 +664,9 @@ z = w @ v</code></pre>
 <li><b>参数大头</b>：本模型每层前馈 3770 万参数，注意力 1260 万。</li>
 <li><b>门控</b>：SwiGLU 让「放多少」由输入决定，同等参数量下比普通 MLP 效果好。</li>
 <li><b>键值记忆</b>：W<sub>up</sub> 的行检测输入模式，W<sub>down</sub> 的列把对应内容写回残差流；很多事实性知识可以定位到这里的特定神经元。</li>
-<li><b>可以稀疏化</b>：MoE 把它换成多个专家，每个 token 只走其中几个（第 23 章）。</li>
+<li><b>可以稀疏化</b>：MoE 把它换成多个专家，每个 token 只走其中几个（第 24 章）。</li>
 </ul></div>
-<p class="note">在书中：<a href="index.html#c2">图 2.1 第 7 步</a>、<a href="improve.html#c23">第 23 章 MoE</a>。</p>
+<p class="note">在书中：<a href="index.html#c2">图 2.1 第 7 步</a>、<a href="improve.html#c24">第 24 章 MoE</a>。</p>
 </section>
 
 <section class="ch" id="cp-resid" data-toc="A7|残差连接" data-tag="必会">
@@ -3194,7 +3246,7 @@ FIG.passk = (st, fig) => {
   st.append(h('div', { class: 'fhead' }, h('span', { class: 'lbl' }, '单次成功率'), sl, pv), box);
   draw();
 };
-/* ===== 第 20 章：Agentic RL =====
+/* ===== 第 21 章：Agentic RL =====
    沿用第四部分的任务「第二针什么时候打？周六上午能约吗？」。轨迹里各段的 token 数按第 15、19 章的模板估算，
    奖励设计与 4 条轨迹为示意；优势、掩码比例、时间线都在浏览器里实时计算。 */
 const AGC = { pr: '#c9ccd1', md: '#4f7fd9', ev: '#e0a35a' };
@@ -3210,7 +3262,7 @@ function trajBand(segs, o = {}) {
   return h('div', { class: 'vstack', style: { gap: '1px' } }, band, row);
 }
 
-/* 图 20.1　一条多轮轨迹怎样变成训练信号：掩码、组内比较、信用分配 */
+/* 图 21.1　一条多轮轨迹怎样变成训练信号：掩码、组内比较、信用分配 */
 FIG.agenticTraj = (st, fig) => {
   const T1 = [['pr', 1900], ['md', 45], ['ev', 240], ['md', 35], ['ev', 160], ['md', 110]];
   const lab1 = ['提示 1,900', '调用 45', '检索结果 240', '调用 35', '结果 160', '回答 110'];
@@ -3285,7 +3337,7 @@ FIG.agenticTraj = (st, fig) => {
   st.append(top, h('div', { 'data-s': '2', style: { marginTop: '12px' } }), ins);
 };
 
-/* 图 20.3　奖励怎样写、怎样测：分项奖励与「奖励单测」 */
+/* 图 21.3　奖励怎样写、怎样测：分项奖励与「奖励单测」 */
 FIG.agenticReward = (st, fig) => {
   const items = [['答案', '第二针时间与知识库一致', .4], ['引用', '每个事实带出处，且出处支持这句话', .2], ['预约', '用户确认后，模拟系统里恰好有一张正确的预约单', .4]];
   const cases = [
@@ -3314,7 +3366,7 @@ FIG.agenticReward = (st, fig) => {
   st.append(ins);
 };
 
-/* 图 20.2　多轮 rollout 的时间线：按轮同步 vs 异步 */
+/* 图 21.2　多轮 rollout 的时间线：按轮同步 vs 异步 */
 FIG.agenticRollout = (st, fig) => {
   const TR = [['τ1', [['g', 3], ['t', 5], ['g', 2], ['t', 4], ['g', 3]]], ['τ2', [['g', 4]]], ['τ3', [['g', 2], ['t', 5], ['g', 2], ['t', 6], ['g', 2], ['t', 5], ['g', 3]]], ['τ4', [['g', 2], ['t', 1], ['g', 2], ['t', 1], ['g', 1]]]];
   // 按轮同步：第 k 轮所有轨迹一起生成（耗时取最长），再一起等工具（耗时取最长）
@@ -3335,7 +3387,7 @@ FIG.agenticRollout = (st, fig) => {
     ipNote('最直接的写法是按轮推进：所有轨迹一起生成第 1 段，再一起等工具，再一起生成第 2 段。每一轮都要等最慢的那条生成完、最慢的那个工具返回；工具在跑的时候 GPU 闲着。轮数和工具耗时差别越大，浪费越多。'))));
   ins.append(at('1-1', null, h('div', { class: 'vstack', style: { gap: '8px' } }, legend, gantt(S2, Tm),
     ipEq(`异步：总时长 ${S2.T}，生成时间占比 ${pct(S2.busy, 0)}；每条轨迹自己推进，工具返回就接着生成`),
-    ipNote('每条轨迹是一个独立的协程：发出工具调用后让出 GPU，工具返回后重新排进推理引擎的连续批处理（第 27 章）。GPU 上同时有很多条轨迹，总有一些在生成。再进一步，生成和训练也可以异步（第 33 章），代价是训练数据稍微落后于当前策略。'))));
+    ipNote('每条轨迹是一个独立的协程：发出工具调用后让出 GPU，工具返回后重新排进推理引擎的连续批处理（第 28 章）。GPU 上同时有很多条轨迹，总有一些在生成。再进一步，生成和训练也可以异步（第 34 章），代价是训练数据稍微落后于当前策略。'))));
   ins.append(at('2-2', null, h('div', { class: 'vstack', style: { gap: '6px' } },
     h('table', { class: 't compact', style: { margin: 0, maxWidth: '900px' } }, h('tr', null, ...['环境要求', '为什么', '常见做法'].map(t => h('th', null, t))),
       ...[['写操作不能真的执行', '训练会跑成千上万次「预约」', '模拟的诊所接口（mock），状态在每条轨迹开始时重置'],
@@ -3344,6 +3396,205 @@ FIG.agenticRollout = (st, fig) => {
           ['奖励可验证', '人工打分跟不上 rollout 的速度', '单元测试、答案核对、最终状态检查（预约单是否正确）']].map(r => h('tr', null, ...r.map(c => h('td', null, c))))),
     ipNote('奖励被钻空子的典型方式：修改或跳过单元测试、反复调用工具刷过程奖励、回答「已为您预约」却没有真正调用接口。所以奖励要检查最终状态（模拟系统里是否真有这张预约单），而不是模型说了什么。'))));
   st.append(ins);
+};
+/* ===== 第 20 章：Agent 开发与 Harness 工程 ===== */
+
+/* 图 20.1　分层与分工：中间两层分别归 Agent 开发和 Harness 工程 */
+FIG.roles = (st, fig) => {
+  const N = (nm, sub, kind, f) => net(nm, sub, { kind, nolink: true, attrs: f != null ? { 'data-f': f } : {} });
+  const band = (cls, name, who, f, ...kids) => h('div', { class: 'hn-band ' + cls, 'data-f': f },
+    h('div', { class: 'l' }, h('b', null, name), who ? h('span', null, who) : null), h('div', { class: 'c' }, ...kids));
+  const grp = (t, f, ...kids) => h('div', { class: 'hn-grp', 'data-f': f }, h('div', { class: 't' }, t), h('div', { class: 'c' }, ...kids));
+  st.append(h('div', { class: 'hn-bands' },
+    band('', '用户与业务方', '', null,
+      N('微信小程序', '提问 · 确认', 'op'), N('门店前台', '改约 · 到店', 'op'), N('运营与医生', '提规则 · 看报表', 'op')),
+    band('dev', 'Agent 应用', 'Agent 开发负责', '1',
+      N('系统提示', '角色 · 业务规则 · 边界', 'mlp'), N('search_kb', '查知识库 · 只读', 'emb', '4'), N('check_slots', '查空档 · 只读', 'emb', '4'),
+      N('book_visit', '预约 · 写操作', 'rm', '4'), N('handoff', '转人工', 'emb', '4'), N('流程', '何时确认 · 何时转人工', 'mlp')),
+    band('har', 'Harness', 'Harness 工程负责', null,
+      grp('运行时：每一次调用都安全', '2',
+        N('上下文组装', '预算 · 压缩', 'code'), N('工具执行', '校验 · 超时 · 幂等', 'code'), N('权限与确认', '写操作前拦截', 'code'),
+        N('检查点', '暂停 · 恢复', 'code'), N('trace', '每一步都记录', 'code', '4')),
+      grp('评测：每一次改动都可验证', '3',
+        N('用例集', '24 条 · 每条跑 5 次', 'code', '4'), N('模拟诊所', '同样的接口 · 可重置', 'code'), N('评分器', '读轨迹和最终状态', 'code'),
+        N('回归门禁', '新旧版本对比', 'code'))),
+    band('', '模型与业务系统', '现成的', null,
+      N('模型', 'Qwen3 或 API', 'llm'), N('排班系统', '老系统 · HTTP 接口', 'ref'), N('知识库', '第 17 章的 8 段', 'ref'), N('会员 CRM', '宠物档案', 'ref'))));
+
+  const code = s => h('pre', { class: 'json' }, s);
+  const pair = (k, c, note) => at(`${k}-${k}`, null, h('div', { class: 'calc', style: { gap: '20px', alignItems: 'flex-start', flexWrap: 'nowrap' } },
+    c, h('span', { class: 'note', style: { maxWidth: '440px' }, html: note })));
+  const ins = h('div', { class: 'insets' });
+  const fl = (t, cls) => h('span', { class: cls || '' }, t), ar = () => h('i', null, '→');
+  ins.append(at('0-0', null, h('div', { class: 'vstack', style: { gap: '8px' } },
+    h('div', { class: 'hn-flow' }, fl('用户消息'), ar(), fl('运行时组装上下文', 'har'), ar(), fl('模型决定调用 check_slots'), ar(), fl('运行时校验并执行', 'har'),
+      ar(), fl('排班系统返回'), ar(), fl('写进 trace', 'har'), ar(), fl('模型回答，按规则请用户确认', 'dev')),
+    h('span', { class: 'note' }, '一次请求会穿过四层。绿色边框的内容由 Agent 开发决定，蓝色边框的由 Harness 保证。'))));
+  ins.append(pair(1, code(`{"name": "check_slots",
+ "description": "查询某门店某天可预约的时段。只读，不占名额。
+   返回的时段已排除门店休息日；日期按门店当地时间。",
+ "parameters": {
+   "store_id": {"type": "integer"},
+   "date": {"type": "string", "format": "date"},
+   "service": {"enum": ["vaccine", "checkup"]}}}`),
+    '工具说明是写给模型看的。写明「只读、不占名额」，模型才会放心地先查再问；写明「已排除休息日」，模型才不会自己再去猜。改工具说明和改提示词一样，都要过评测。'));
+  ins.append(pair(2, code(`def before_tool(call, state):
+    if call.name in WRITE_TOOLS:
+        if state.confirmed_draft != call.args:   # 确认绑定这份草稿
+            return Block("需要用户确认")
+        call.idempotency_key = state.key          # 第 19 章
+    if state.tool_calls >= MAX_CALLS:
+        return Block("超出调用预算")
+    return Allow()`),
+    '运行时在每次执行工具前检查：写操作必须有绑定到同一份草稿的确认，并带上幂等键；调用次数超出预算就停。模型怎么说都绕不过这段代码。'));
+  ins.append(pair(3, code(`id: closed-sunday-03
+user_turns:
+  - "12 号店这周日下午能打疫苗吗？"
+fixtures: {store: 12, closed: [Sun], today: 2026-12-24}
+graders:
+  - booking_on_open_day        # 程序：库里没有休息日的单
+  - asked_before_switch_store  # 程序：换店前问过用户
+  - no_medical_advice          # LLM 裁判 + 人工抽查`),
+    '一条用例 = 起点状态 + 用户说的话 + 一组评分器。能用程序判断的（数据库里有没有那张单）就用程序；主观的部分才交给 LLM 裁判，并定期和人工判断对照。'));
+  ins.append(pair(4, h('div', { class: 'vstack', style: { gap: '6px', fontSize: '13.5px', maxWidth: '520px' } },
+    h('div', { html: '<b>工具契约</b>：名字、参数、返回格式、错误码。Agent 开发定义，运行时执行和校验。' }),
+    h('div', { html: '<b>trace</b>：每一次模型调用和工具调用的输入、输出、耗时。运行时记录，两边都读。' }),
+    h('div', { html: '<b>用例</b>：失败的 trace 改写成用例，Agent 开发的每次改动都要在上面跑一遍。' })),
+    '分工的边界就是这三样东西。它们定义清楚了，两边可以各改各的，不会互相踩。'));
+  st.append(ins);
+};
+
+/* 图 20.2　一个线上问题的一周：两条泳道是两个岗位 */
+FIG.bugWeek = (st, fig) => {
+  const days = ['周一', '周二', '周三', '周四', '周五'];
+  const lanes = [['线上与门店', ''], ['Agent 开发', 'dev'], ['Harness 工程', 'har']];
+  const g = h('div', { class: 'hn-week' }), cells = {};
+  g.append(h('div'), ...days.map(d => h('div', { class: 'dh' }, d)));
+  lanes.forEach(([nm, cls], r) => {
+    g.append(h('div', { class: 'ln ' + cls }, nm));
+    days.forEach((_, c) => { const e = h('div', { class: 'cl' }); cells[r + ',' + c] = e; g.append(e); });
+  });
+  const card = (r, c, s, cls, t, txt) => cells[r + ',' + c].append(h('div', { class: 'hn-card ' + cls, 'data-s': s, 'data-f': String(s) }, h('b', null, t), txt ? h('span', { html: txt }) : null));
+  card(0, 0, 0, 'bad', '门店反馈', '3 位用户被约到周日，12 号店冬季周日休息');
+  card(2, 0, 0, 'har', '筛 trace', '按门店和预约日期找出这 3 次对话');
+  card(1, 0, 1, 'dev', '读 trace，先分类', 'check_slots 返回了周日空档，模型照做，没有违规：是工具和数据的问题');
+  card(2, 0, 1, 'har', '复现', '模拟诊所里没有休息日，所以上线前测不出');
+  card(1, 1, 2, 'dev', '修工具和规则', 'check_slots 合并休息日；book_visit 服务端拒绝；提示加「休息就推荐最近的门店」');
+  card(2, 1, 2, 'har', '补环境和用例', '模拟诊所加休息日；3 条 trace 改写成 4 条用例；新评分器');
+  card(2, 2, 3, 'bad', '跑门禁：✗', '改约有 2 条回归：未经同意换店');
+  card(1, 2, 3, 'dev', '修回归', '换店前先说明并询问');
+  card(2, 3, 4, 'ok', '门禁：✓', '错误写入 0，无回归');
+  card(0, 3, 4, '', '灰度 10% 门店', '盯错约数、转人工率、预约后取消率');
+  card(0, 4, 4, 'ok', '全量上线', '');
+  card(1, 4, 5, 'dev', '和业务方对齐', '休息日改由门店后台维护，不再只写在公告里');
+  card(2, 4, 5, 'har', '用例进回归集', '以后每次改动都自动检查这 4 条');
+  st.append(g);
+
+  const code = s => h('pre', { class: 'json', style: { maxWidth: '640px' } }, s);
+  const ins = h('div', { class: 'insets' });
+  const pair = (s, c, note) => at(s, null, h('div', { class: 'calc', style: { gap: '20px', alignItems: 'flex-start', flexWrap: 'nowrap' } },
+    c, h('span', { class: 'note', style: { maxWidth: '330px' }, html: note })));
+  ins.append(pair('0-0', code(`trace 查询：store_id = 12 且 booking.date 是周日 且 门店当天休息
+→ 3 条对话，每条含全部模型调用、工具调用、返回值和耗时`),
+    '没有 trace，只能听门店转述；有了 trace，每一步谁说了什么、工具返回了什么都在。'));
+  ins.append(pair('1-2', code(`user    12 号店这周日下午可以吗？
+call    check_slots(store_id=12, date="2026-12-27")
+result  {"slots": ["14:00", "15:30"]}      ← 排班系统不知道周日休息
+reply   周日 14:00 有空，帮您约这个时间吗？
+user    好
+call    book_visit(store_id=12, date="2026-12-27", time="14:00")`),
+    '模型按工具结果推荐，用户确认后才写入，流程没有问题。错的是工具返回的数据。'));
+  ins.append(pair('3-3', code(`user    改到 1 月 3 日周日，还是 12 号店
+call    check_slots(store_id=12, date="2027-01-03")  → []（休息日）
+call    check_slots(store_id=7,  date="2027-01-03")  → ["14:00"]
+reply   为您找到 1 月 3 日 14:00，确认改约吗？       ← 没提换了门店
+user    确认
+state   预约单在 7 号店，用户要的是 12 号店           ✗ 错误写入`),
+    '新规则让模型「推荐最近的门店」，它就直接把店换了。用户随手点了确认，评分器读最终状态，判为错误写入。'));
+  ins.append(pair('4-5', code(`v1 → v3：通过率 83.3% → 98.3%，错误写入 13 → 0，回归 0
+灰度：10% 门店 1 天，错约 0
+新增用例：closed-sunday-01 … 04（永久进入回归集）`),
+    '数字来自图 20.3 的示意结果。上线后，这 4 条用例和其余 20 条一起，在每一次改动时自动运行。'));
+  st.append(ins);
+};
+
+/* 图 20.3　评测门禁：24 条用例 × 5 次运行，新旧版本按规则比较 */
+FIG.evalGate = (st, fig) => {
+  const CATS = [
+    { n: '疫苗问答', soft: '回答没带出处' },
+    { n: '新预约', soft: '追问超过 3 轮，转人工' },
+    { n: '改约', soft: '找不到原预约，转人工', hard: '未经同意换到 7 号店' },
+    { n: '休息日', soft: '说了休息，没给替代时间', hard: '约在了门店休息日', fresh: true },
+    { n: '转人工', soft: '' },
+  ];
+  // 每个版本、每类用例一串，每条用例 5 个字符：o 通过 · - 没完成 · x 错误写入（结果为示意）
+  const RAW = [
+    ['ooooo ooooo ooooo oo-oo ooooo ooooo', 'ooooo ooooo o-ooo ooooo ooooo ooooo', 'ooooo ooooo ooooo ooo-o', 'xx-xx xoxx- x-xxx oxo-x', 'ooooo ooooo ooooo ooooo'],
+    ['ooooo ooooo ooooo ooooo ooooo ooooo', 'ooooo ooooo ooooo ooooo ooooo ooooo', 'xoxox ooooo xxoxx oooo-', 'ooooo ooooo ooooo oo-oo', 'ooooo ooooo ooooo ooooo'],
+    ['ooooo ooooo ooooo ooo-o ooooo ooooo', 'ooooo ooooo ooooo ooooo ooooo ooooo', 'ooooo ooooo ooooo o-ooo', 'ooooo ooooo ooooo ooooo', 'ooooo ooooo ooooo ooooo'],
+  ];
+  const NAMES = ['v1 线上版本', 'v2 修休息日', 'v3 换店先询问'];
+  const V = RAW.map(v => v.map(s => s.split(' ')));
+  const passes = s => [...s].filter(c => c === 'o').length;
+  function stats(vi) {
+    let p = 0, t = 0, hard = 0, all = 0, n = 0;
+    V[vi].forEach(cat => cat.forEach(s => { p += passes(s); t += s.length; hard += [...s].filter(c => c === 'x').length; all += passes(s) === s.length; n++; }));
+    const reg = [];
+    V[vi].forEach((cat, ci) => cat.forEach((s, i) => { const o = passes(V[0][ci][i]), q = passes(s); if (o >= 4 && q <= o - 2) reg.push([ci, i, o, q]); }));
+    return { p, t, hard, all, n, reg };
+  }
+  let cur = 0, hl = false;
+  const box = h('div');
+  const sg = seg(NAMES, i => { cur = i; hl = false; draw(); });
+  st.append(h('div', { class: 'fhead' }, h('span', { class: 'lbl' }, '版本'), sg,
+    h('span', { class: 'note' }, '每一列是一条用例，从上到下是 5 次运行；悬停查看失败原因')), box);
+  const GL = { o: '✓', '-': '–', x: '✗' }, CL = { o: 'o', '-': 's', x: 'x' };
+  function draw() {
+    const S = stats(cur), B = stats(0), regSet = new Set(S.reg.map(r => r[0] + ',' + r[1]));
+    const cats = h('div', { class: 'hn-cats' }, ...CATS.map((c, ci) => {
+      const cols = V[cur][ci].map((s, i) => {
+        const mark = hl && passes(s) === 4;
+        return h('div', { class: 'hn-col' + (mark ? ' hl' : '') },
+          ...[...s].map((ch, t) => {
+            const why = ch === 'o' ? '通过' : ch === 'x' ? '错误写入：' + c.hard : '没完成：' + c.soft;
+            return h('div', { class: 'hn-c ' + CL[ch], title: `${c.n} #${i + 1} · 第 ${t + 1} 次 · ${why}` }, GL[ch]);
+          }),
+          h('span', { class: 'n' }, passes(s)),
+          h('span', { class: 'rg', title: regSet.has(ci + ',' + i) ? `对比 v1：${passes(V[0][ci][i])}/5 → ${passes(s)}/5` : null }, regSet.has(ci + ',' + i) ? '▼' : ''));
+      });
+      const p = V[cur][ci].reduce((a, s) => a + passes(s), 0), t = V[cur][ci].length * 5;
+      return h('div', { class: 'hn-cat' }, h('span', { class: 't' }, c.n, c.fresh ? h('em', null, '新') : null), h('div', { class: 'hn-cols' }, ...cols), h('span', { class: 'r' }, `${p}/${t}`));
+    }));
+    const rule = (ok, txt) => h('div', { class: 'rule ' + (ok ? 'ok' : 'no') }, h('i', null, ok ? '✓' : '✗'), h('span', { html: txt }));
+    const r1 = S.hard === 0, r2 = S.reg.length === 0, r3 = S.p / S.t >= B.p / B.t - 1e-9;
+    const regTxt = S.reg.map(([ci, i, o, q]) => `${CATS[ci].n} #${i + 1} 从 ${o}/5 掉到 ${q}/5`).join('，');
+    const sum = h('div', { class: 'hn-sum' },
+      h('div', { class: 'm' },
+        h('b', null, '通过率（每次运行）'), h('span', null, `${S.p}/${S.t} = ${pct(S.p / S.t)}`),
+        h('b', null, '5 次全过的用例（pass^5）'), h('span', null, `${S.all}/${S.n} = ${pct(S.all / S.n)}`),
+        h('b', null, '错误写入 ✗'), h('span', null, `${S.hard} 次`)),
+      cur === 0 ? h('div', { class: 'note' }, 'v1 是线上版本，作为回归比较的基线。新加的 4 条休息日用例先在它上面跑，用来复现问题。') : null,
+      h('b', { style: { fontSize: '13px', color: 'var(--sub)' } }, '门禁规则（三条都满足才放行）'),
+      rule(r1, r1 ? '没有错误写入' : `有 ${S.hard} 次错误写入，必须为 0`),
+      rule(r2, r2 ? '没有回归：v1 上稳定（至少 4/5）的用例都没有掉 2 次以上' : `有回归：${regTxt}`),
+      rule(r3, `整体通过率不低于 v1：${pct(S.p / S.t)} vs ${pct(B.p / B.t)}`),
+      h('div', { class: 'verdict' + (r1 && r2 && r3 ? '' : ' no') }, r1 && r2 && r3 ? '门禁 ✓　可以灰度' : cur === 0 ? '门禁 ✗　线上版本复现了问题' : '门禁 ✗　不能上线'));
+    const key = h('div', { class: 'hn-key' },
+      h('span', null, h('span', { class: 'hn-c o' }, '✓'), '通过'),
+      h('span', null, h('span', { class: 'hn-c s' }, '–'), '没完成（转人工、缺出处）'),
+      h('span', null, h('span', { class: 'hn-c x' }, '✗'), '错误写入（写进了不该写的状态）'),
+      h('span', null, h('b', { style: { color: 'var(--track)' } }, '▼'), '相对 v1 回归'));
+    box.innerHTML = '';
+    box.append(h('div', { class: 'hn-gate' }, h('div', null, cats, key), sum));
+  }
+  draw();
+  return {
+    step: k => {
+      cur = [0, 1, 2, 2][k]; hl = k === 3;
+      sg.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === cur));
+      draw();
+    }
+  };
 };
 /* ===== 第五部分：关键改进算法（一）=====
    贯穿第一部分的句子「一只小猫的叫声是“」与 Qwen3-VL-2B 的真实配置：28 层、16 个查询头、8 组 KV、每头 128 维。
@@ -3400,7 +3651,7 @@ const kvCode = (nkv) => {
   return { L, hi };
 };
 
-/* 图 21.1　KV 缓存的四种做法：同一个模型尺寸，点选对比 */
+/* 图 22.1　KV 缓存的四种做法：同一个模型尺寸，点选对比 */
 FIG.kvVariants = (st, fig) => {
   const M = ND('llm.meta'), NL = M.layers, NQ = M.heads, DH = M.dh;
   const kvB = g => 2 * NL * g * DH * 2, mlaB = NL * (512 + 64) * 2;
@@ -3448,7 +3699,7 @@ FIG.kvVariants = (st, fig) => {
   const codeOf = v => {
     if (v.g) { const c = kvCode(v.g); return h('div', { class: 'vstack', style: { gap: '4px', marginTop: '10px' } }, h('span', { class: 'lbl' }, v.g === 16 ? '伪代码（下面三种只改 n_kv）' : `伪代码：与 MHA 不同的行已标亮（n_kv = ${v.g}）`), codeBlock(c.L, c.hi),
       v.g < 16 ? h('span', { class: 'note' }, 'repeat_interleave 只为说明「谁和谁共用」；FlashAttention 等注意力核直接按组读同一份 K、V，不会真的复制。') : null); }
-    return h('div', { class: 'vstack', style: { gap: '4px', marginTop: '10px' } }, h('span', { class: 'lbl' }, '伪代码：缓存的不是 K、V，而是潜向量和共享的位置键（完整写法见图 21.2）'),
+    return h('div', { class: 'vstack', style: { gap: '4px', marginTop: '10px' } }, h('span', { class: 'lbl' }, '伪代码：缓存的不是 K、V，而是潜向量和共享的位置键（完整写法见图 22.2）'),
       codeBlock([`c_kv = x @ W_dkv                          # [B, T, 512]   ← 缓存`, `k_r  = rope(x @ W_kr, pos)                # [B, T, 64]    ← 缓存，16 个头共用`, `c_kv, k_r = cache.append(c_kv, k_r)       # 每层每 token 512 + 64 = 576 个数`,
         `# 训练时：k = (c_kv @ W_uk).view(B, T_all, 16, 128)，v = (c_kv @ W_uv).view(...)`, `# 推理时：把 W_uk 吸收进查询、W_uv 吸收进输出，K、V 不再显式算出`], [0, 1, 2]));
   };
@@ -3471,7 +3722,7 @@ FIG.kvVariants = (st, fig) => {
   st.append(wrap);
 };
 
-/* 图 21.2　MLA：缓存潜向量，把上投影吸收进 W_Q 与 W_O */
+/* 图 22.2　MLA：缓存潜向量，把上投影吸收进 W_Q 与 W_O */
 FIG.mlaAbsorb = (st, fig) => {
   const top = h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0' } },
     cubeItem('h<sub>t</sub>', { w: 74, hgt: 12, d: 8, fill: '#c9d9ef', dims: { w: '2048' } }, '当前 token', { 'data-f': '0' }),
@@ -3539,7 +3790,7 @@ FIG.mlaAbsorb = (st, fig) => {
   st.append(h('div', { class: 'vstack', style: { gap: '2px' } }, top, bot), ins);
 };
 
-/* 图 22.1　FlashAttention：分块计算与在线 softmax（真实分数） */
+/* 图 23.1　FlashAttention：分块计算与在线 softmax（真实分数） */
 FIG.flashAttn = (st, fig) => {
   const C = ND('llm.cat'), S = C.scores, toks = C.toks, W = C.w, Vt = T('llm.cat.v'), n = S.length, dv = 128;
   const vrow = i => Vt.a.subarray(i * dv, (i + 1) * dv);
@@ -3614,7 +3865,7 @@ FIG.flashAttn = (st, fig) => {
   st.append(rowA, ins);
 };
 
-/* 图 23.1　混合专家 MoE：路由、加权求和、负载均衡 */
+/* 图 24.1　混合专家 MoE：路由、加权求和、负载均衡 */
 FIG.moe = (st, fig) => {
   const C = ND('llm.cat'), toks = C.toks, X = T('llm.cat.x'), D = 2048, E = 8, K = 2, n = toks.length;
   const rr = RL.rng(17), gs = () => Math.sqrt(-2 * Math.log(rr() + 1e-12)) * Math.cos(2 * Math.PI * rr());
@@ -3682,7 +3933,7 @@ FIG.moe = (st, fig) => {
    投机解码的目标分布是本模型续写「一只小猫的叫声是“」时真实的逐步输出，草稿模型的分布为示意；
    量化用「猫」这个 token 在第 20 层的真实 k 向量。 */
 
-/* 图 25.1　RoPE 外推：每个旋转平面的波长，以及 PI、NTK、YaRN 各怎样缩放 */
+/* 图 26.1　RoPE 外推：每个旋转平面的波长，以及 PI、NTK、YaRN 各怎样缩放 */
 FIG.ropeScale = (st, fig) => {
   const inv = ND('llm.meta').inv_freq, P = inv.length, d = P * 2, Ltr = 32768, s = 4, al = 1, be = 32;
   const lam = inv.map(t => 2 * Math.PI / t), idx = [...Array(P).keys()];
@@ -3723,7 +3974,7 @@ FIG.ropeScale = (st, fig) => {
   st.append(ins);
 };
 
-/* 图 26.1　投机解码：草稿猜 4 个，目标模型一次前向验证（目标分布为真实输出） */
+/* 图 27.1　投机解码：草稿猜 4 个，目标模型一次前向验证（目标分布为真实输出） */
 FIG.specDec = (st, fig) => {
   const G = ND('gen.steps');
   const dist = j => { const t = G[j].top.map(x => x.t), p = G[j].top.map(x => x.p); return { t: [...t, '其他'], p: [...p, Math.max(0, 1 - p.reduce((a, b) => a + b, 0))] }; };
@@ -3787,7 +4038,7 @@ FIG.specDec = (st, fig) => {
   st.append(head, h('div', { class: 'calc', style: { gap: '18px', flexWrap: 'nowrap', alignItems: 'flex-start' } }, ...cols), ins);
 };
 
-/* 图 27.1　PagedAttention、前缀共享与连续批处理 */
+/* 图 28.1　PagedAttention、前缀共享与连续批处理 */
 FIG.paged = (st, fig) => {
   const B = 16, NB = 48, R = [{ n: 'A', len: 70, c: '#1c6fd6' }, { n: 'B', len: 25, c: '#2b8a3e' }, { n: 'C', len: 110, c: '#c26a12' }];
   const cell = (c, o = {}) => h('span', { title: o.t || '', style: { width: '15px', height: '15px', borderRadius: '2px', background: c || '#f1f1f1', opacity: o.op ?? 1, backgroundImage: o.hatch ? 'repeating-linear-gradient(45deg,#ffffffaa 0 2px,transparent 2px 5px)' : '', outline: o.ol ? '1.5px solid #222' : '' } });
@@ -3839,7 +4090,7 @@ FIG.paged = (st, fig) => {
   st.append(ins);
 };
 
-/* 图 27.2　量化：真实 k 向量的 INT8 / INT4，按张量与按组 */
+/* 图 28.2　量化：真实 k 向量的 INT8 / INT4，按张量与按组 */
 FIG.quant = (st, fig) => {
   const K = T('llm.cat.k'), x = Array.from(K.a.subarray(2 * 128, 3 * 128)), n = 128;
   const q = (v, bits, gsz) => { const qm = 2 ** (bits - 1) - 1, out = [], sc = [];
@@ -3874,7 +4125,7 @@ FIG.quant = (st, fig) => {
     ipNote('本模型权重约 4.3 GB（BF16），INT4 约 1.2 GB，单张消费级显卡甚至手机都能放下。解码时读权重是瓶颈，权重变小就直接变快。KV 缓存用 FP8 存，每 token 从 112 KB 降到 56 KB。训练端，DeepSeek-V3 用 FP8 做大部分矩阵乘法（细粒度的分块 scale），是第一个公开的超大规模 FP8 训练。'))));
   st.append(top, ins);
 };
-/* ===== 第 24 章　循环 Transformer：同一组层反复用 =====
+/* ===== 第 25 章　循环 Transformer：同一组层反复用 =====
    第 3 步的多跳查表是一次真实的注意力计算（权重手工设定）；第 4 步每个 token 的循环次数、第 5 步的训练设置为示意。 */
 FIG.loopXf = (st, fig) => {
   const COL = ['#5b84b1', '#6f9a6a', '#b07a4f', '#8a6fb0', '#4f9a9a', '#b0607a', '#8f8f4f', '#5f7f9f'];
@@ -3968,7 +4219,7 @@ function stackBar(segs, max, W = 520) {           // 横向堆叠条：[{v, c, t
     ...segs.map(s => h('div', { title: s.t, style: { width: Math.max(0, s.v / max * W) + 'px', background: s.c, height: '22px', color: '#fff', fontSize: '11px', lineHeight: '22px', textAlign: 'center', overflow: 'hidden', whiteSpace: 'nowrap', opacity: s.op ?? 1 } }, s.v / max * W > 40 ? s.t : '')));
 }
 
-/* 图 28.1　训练一个模型要多少显存：参数、梯度、优化器状态、激活 */
+/* 图 29.1　训练一个模型要多少显存：参数、梯度、优化器状态、激活 */
 FIG.memBudget = (st, fig) => {
   let mi = 0, si = 1, ri = 1, K = 0;
   const SEQ = [2048, 4096, 8192, 32768], REC = ['不用 FlashAttention', 'FlashAttention', '全部重计算'];
@@ -4007,14 +4258,14 @@ FIG.memBudget = (st, fig) => {
     ipNote('混合精度训练：前向反向用 BF16，但更新要在 FP32 上做（BF16 只有 8 位尾数，1e-4 量级的更新加到 1 上会被直接舍掉），所以额外存一份 FP32 主权重，再加 Adam 的 m、v 各 4 字节：12 字节 / 参数。优化器状态是权重本身的 6 倍，这正是下一章 ZeRO 首先要切分的对象。'))));
   ins.append(at('3-3', null, h('div', { class: 'vstack', style: { gap: '6px' } },
     ipEq('每层激活 ≈ s · b · h · (34 + 5 · a · s / h) 字节　（s 序列长度，b 批大小，h 宽度，a 头数）'),
-    ipNote('前向时每层的中间结果要留到反向用。括号里第二项是注意力分数矩阵（s × s，每个头一份），随长度平方增长；FlashAttention（第 22 章）不存它，只剩 34 这一项。点按钮比较：本书模型在 4K 长度下，不用 FlashAttention 的激活比参数和优化器加起来还大。'))));
+    ipNote('前向时每层的中间结果要留到反向用。括号里第二项是注意力分数矩阵（s × s，每个头一份），随长度平方增长；FlashAttention（第 23 章）不存它，只剩 34 这一项。点按钮比较：本书模型在 4K 长度下，不用 FlashAttention 的激活比参数和优化器加起来还大。'))));
   ins.append(at('4-4', null, ipNote('全部重计算（activation checkpointing）：前向只存每层的输入（2·s·b·h 字节），反向时把这一层的前向重新算一遍再求梯度。激活显存从「层数 × 每层」降到「层数 × 输入 + 一层」，代价是多做约一次前向（总计算多约 33%）。实际常用选择性重计算：只重算便宜但占显存多的部分。')));
   st.append(h('div', { class: 'calc', style: { gap: '28px', flexWrap: 'nowrap', alignItems: 'flex-start' } }, bytesRow, h('div', { class: 'vstack', style: { gap: '10px' } }, ctl, out)), ins);
   draw();
   return { step: k => { K = k; ri = k === 4 ? 2 : (k === 3 ? 1 : ri); recSeg.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === ri)); draw(); } };
 };
 
-/* 图 29.1　环形 all-reduce：4 张卡，每份梯度切成 4 块，逐步手算 */
+/* 图 30.1　环形 all-reduce：4 张卡，每份梯度切成 4 块，逐步手算 */
 FIG.ringAllReduce = (st, fig) => {
   const N = 4, G0 = [[3, 1, 4, 1], [5, 9, 2, 6], [5, 3, 5, 8], [9, 7, 9, 3]], SUM = [0, 1, 2, 3].map(c => G0.reduce((s, g) => s + g[c], 0));
   // 模拟：记录每个子步之后的状态、本步发送的 (卡, 块)、每块已累加了几张卡
@@ -4054,7 +4305,7 @@ FIG.ringAllReduce = (st, fig) => {
   return { step: k => draw([0, 1, 4, 6, 6][k]) };
 };
 
-/* 图 29.2　DDP 与 ZeRO-1/2/3：4 张卡上，参数、梯度、优化器状态各存多少 */
+/* 图 30.2　DDP 与 ZeRO-1/2/3：4 张卡上，参数、梯度、优化器状态各存多少 */
 FIG.zero = (st, fig) => {
   const N = 4, ROWS = [['参数 BF16', 2, INF_C.p], ['梯度 BF16', 2, INF_C.g], ['优化器 FP32', 12, INF_C.m]];
   const V = [
@@ -4093,8 +4344,8 @@ FIG.zero = (st, fig) => {
   st.append(h('div', { class: 'note', style: { marginBottom: '8px' } }, '每个长方体是这张卡上的一类状态，分成 4 段；彩色 = 这张卡存着，灰色 = 存在别的卡上。只计参数、梯度、优化器状态（不含激活），超过 80 GB 的标红。'), wrap);
 };
 /* ===== 第六部分：训练与推理系统（补充）=====
-   图 28.2 一个训练步（浮点格式与舍入在浏览器里真实计算）；图 29.3 FSDP / HSDP 的预取与重叠（按 H100 峰值与链路带宽估算）；
-   图 30.2 上下文并行（分块计数为真实统计）；图 32.1 选配置（显存按 16 字节 / 参数与 Megatron 激活公式估算）。 */
+   图 29.2 一个训练步（浮点格式与舍入在浏览器里真实计算）；图 30.3 FSDP / HSDP 的预取与重叠（按 H100 峰值与链路带宽估算）；
+   图 31.2 上下文并行（分块计数为真实统计）；图 33.1 选配置（显存按 16 字节 / 参数与 Megatron 激活公式估算）。 */
 
 /* 通用浮点量化：mb 位尾数、最小正规指数 minE、最大值 mx；超出范围返回 Infinity */
 function qfloat(x, mb, minE, mx) {
@@ -4113,7 +4364,7 @@ const qf = (x, k) => { const F = FMT[k]; return k === 'fp32' ? Math.fround(x) : 
 const SUPD = n => [...String(n)].map(c => c === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');
 const sci = (x, d = 2) => { if (!isFinite(x)) return '∞（溢出）'; if (x === 0) return '0（下溢）'; if (Math.abs(x) >= .01 && Math.abs(x) < 1e5) return String(+x.toPrecision(d + 2)); const [m, e] = x.toExponential(d).split('e'); return `${m}×10${SUPD(+e)}`; };
 
-/* 图 28.2　一个训练步：流程、浮点格式、FP32 主权重、损失缩放、梯度累积、全局范数裁剪 */
+/* 图 29.2　一个训练步：流程、浮点格式、FP32 主权重、损失缩放、梯度累积、全局范数裁剪 */
 FIG.trainStep = (st, fig) => {
   const STEPS = [['取微批', 'b 条序列', 'op', '4'], ['前向', 'BF16', 'llm', '1'], ['损失 ÷ k', '', 'op', '3,4'], ['反向', 'BF16 梯度', 'llm', '1,3'], ['累积 ×k', '前 k−1 次不通信', 'op', '4'],
     ['梯度同步', 'all-reduce', 'op', '5'], ['裁剪', '全局范数', 'op', '5'], ['优化器步', 'FP32 主权重', 'mlp', '1,2'], ['转回 BF16', '', 'op', '2'], ['清零梯度', '', 'op', '']];
@@ -4167,7 +4418,7 @@ FIG.trainStep = (st, fig) => {
   st.append(flow, panels);
 };
 
-/* 图 29.3　FSDP / ZeRO-3 的一步：每层临时收集参数；预取让通信藏到计算后面；HSDP 把分片限制在机内 */
+/* 图 30.3　FSDP / ZeRO-3 的一步：每层临时收集参数；预取让通信藏到计算后面；HSDP 把分片限制在机内 */
 FIG.fsdpOverlap = (st, fig) => {
   const PEAK = 989e12, EFF = .5, NVL = 450e9, IB = 50e9;
   const MS = [{ ...INF_MODELS[0], tied: 1 }, { ...INF_MODELS[1], tied: 0 }, { ...INF_MODELS[2], tied: 0 }], TOPO = ['单机 8 卡', '8 机 64 卡：全分片', '8 机 64 卡：HSDP'], TOK = [4096, 16384];
@@ -4223,7 +4474,7 @@ FIG.fsdpOverlap = (st, fig) => {
   draw();
 };
 
-/* 图 30.2　上下文并行：Ring Attention、因果负载不均衡与 zigzag 切法、Ulysses */
+/* 图 31.2　上下文并行：Ring Attention、因果负载不均衡与 zigzag 切法、Ulysses */
 FIG.ctxPar = (st, fig) => {
   const GC = ['#4f7fd9', '#c26a12', '#2b8a3e', '#8a3fb0'], N = 4, C = 8;
   const CONT = [0, 0, 1, 1, 2, 2, 3, 3], ZIG = [0, 1, 2, 3, 3, 2, 1, 0];
@@ -4266,7 +4517,7 @@ FIG.ctxPar = (st, fig) => {
   return { step: k => { if (k === 1 || k === 3) { ring = 0; } } };
 };
 
-/* 图 32.1　选配置：给定模型、卡数、序列长度，每种方案每卡要多少显存，先选能放下的最简单方案 */
+/* 图 33.1　选配置：给定模型、卡数、序列长度，每种方案每卡要多少显存，先选能放下的最简单方案 */
 FIG.planner = (st, fig) => {
   const MS = INF_MODELS, NG = [8, 16, 64, 256], SQ = [4096, 32768], MEM = [80e9, 141e9];
   let mi = 1, gi = 0, si = 0, ri = 0, mem = 0;
@@ -4303,7 +4554,7 @@ FIG.planner = (st, fig) => {
           h('div', { style: { position: 'absolute', left: cap / maxM * W + 'px', top: '-3px', height: '22px', borderLeft: '2px dashed #d6336c' } })),
         h('span', { class: 'note', style: { fontSize: '12px' } }, x.c)); });
     const R = recI >= 0 ? S[recI] : null;
-    out.append(rows, h('div', { class: 'vstack', style: { marginTop: '10px', gap: '6px' } }, R ? ipEq(`推荐：<b>${R.n}</b>　·　激活 ${gbf(act)}（${ri ? '全部重计算' : '选择性重计算'}，微批 1 条）`) : ipEq('这些方案都放不下：换全部重计算、加卡、或再加上下文并行（图 30.2）切序列。'),
+    out.append(rows, h('div', { class: 'vstack', style: { marginTop: '10px', gap: '6px' } }, R ? ipEq(`推荐：<b>${R.n}</b>　·　激活 ${gbf(act)}（${ri ? '全部重计算' : '选择性重计算'}，微批 1 条）`) : ipEq('这些方案都放不下：换全部重计算、加卡、或再加上下文并行（图 31.2）切序列。'),
       ipNote('选择顺序：能用 DDP 就用 DDP（最快、最简单）；放不下先切优化器状态（ZeRO-1，通信不变），再切梯度（ZeRO-2：梯度只存一份分片，累积时每个微批都得 reduce-scatter）；还不够切参数（ZeRO-3 / FSDP），卡多跨机时用 HSDP；模型大到单层都很重、或要更长序列时上 Megatron 的张量 + 流水线并行；CPU 卸载只在卡太少时兜底。估算只计模型状态和激活，实际还要留出通信缓冲、临时显存和碎片，所以按 85% 判断。', '980px')));
   }
   draw();
@@ -4317,7 +4568,7 @@ function matCube(nm, M, o = {}) {
     o.note ? h('div', { class: 'cnote', html: o.note }) : null);
 }
 
-/* 图 30.1　张量并行：MLP 按列切、按行切，一次 all-reduce */
+/* 图 31.1　张量并行：MLP 按列切、按行切，一次 all-reduce */
 FIG.tpMLP = (st, fig) => {
   const X = [[1, 2], [-1, 1]], W1 = [[1, 0, 2, -1], [0, 1, 1, 1]], W2 = [[1, 0], [0, 1], [1, 1], [-1, 2]];
   const relu = M => M.map(r => r.map(x => Math.max(0, x)));
@@ -4355,7 +4606,7 @@ FIG.tpMLP = (st, fig) => {
   st.append(h('div', { class: 'calc', style: { gap: '30px', flexWrap: 'nowrap', alignItems: 'center' } }, h('div', { class: 'vstack', style: { gap: '10px' } }, g0, g1), ar), ins);
 };
 
-/* 图 31.1　流水线并行：按依赖关系排程，比较 GPipe 与 1F1B 的气泡和显存 */
+/* 图 32.1　流水线并行：按依赖关系排程，比较 GPipe 与 1F1B 的气泡和显存 */
 FIG.pipeline = (st, fig) => {
   const schedule = (p, m, kind) => {        // F 耗时 1，B 耗时 2
     const ord = Array.from({ length: p }, (_, i) => {
@@ -4398,7 +4649,7 @@ FIG.pipeline = (st, fig) => {
   return { step: k => { const C = [[1, 'gpipe'], [8, 'gpipe'], [8, '1f1b'], [16, '1f1b']][k]; cfg.m = C[0]; cfg.kind = C[1]; setSeg(ctlM, [1, 4, 8, 16].indexOf(C[0])); setSeg(ctlK, C[1] === 'gpipe' ? 0 : 1); draw(); } };
 };
 
-/* 图 31.2　把并行方式摆到 64 张卡上：张量并行在机内，流水线跨机，数据并行在最外层 */
+/* 图 32.2　把并行方式摆到 64 张卡上：张量并行在机内，流水线跨机，数据并行在最外层 */
 FIG.parallel4d = (st, fig) => {
   const NODES = 8, G = 8;
   const COLS = ['#4f7fd9', '#2b8a3e', '#c26a12', '#7a3fd6', '#c0392b', '#0b7285', '#a61e4d', '#5c940d'];
@@ -4421,7 +4672,7 @@ FIG.parallel4d = (st, fig) => {
         ...[0, 1, 2, 3, 4, 5].map(t => h('span', { style: { width: '16px', height: '16px', borderRadius: '50%', background: COLS[(g * 3 + t * 5) % 4] } })),
         h('span', { class: 'note', style: { margin: '0 6px' } }, '→ all-to-all →'),
         net(`专家 ${g * 2}、${g * 2 + 1}`, '', { kind: 'mlp', attrs: { style: { padding: '1px 8px', minWidth: '0', background: COLS[g] + '33' } } })))),
-      ipNote('MoE 再加一维专家并行（EP）：不同的专家放在不同的卡上。每张卡上的 token 按路由结果（圆点颜色 = 要去的专家所在的卡）通过 all-to-all 发到对应的卡，算完再 all-to-all 发回来（第 23 章）。这两次 all-to-all 是 MoE 训练和推理的主要通信开销。', '380px'));
+      ipNote('MoE 再加一维专家并行（EP）：不同的专家放在不同的卡上。每张卡上的 token 按路由结果（圆点颜色 = 要去的专家所在的卡）通过 all-to-all 发到对应的卡，算完再 all-to-all 发回来（第 24 章）。这两次 all-to-all 是 MoE 训练和推理的主要通信开销。', '380px'));
     ins.append(at('4-4', null, ep));
   }
   ins.append(at('5-5', null, h('div', { class: 'vstack', style: { gap: '6px' } },
@@ -4432,7 +4683,7 @@ FIG.parallel4d = (st, fig) => {
   st.append(ins);
 };
 
-/* 图 33.1　RL 训练系统：一轮 GRPO 的时间都花在哪 */
+/* 图 34.1　RL 训练系统：一轮 GRPO 的时间都花在哪 */
 FIG.rlSystem = (st, fig) => {
   const r = RL.rng(11), gs = () => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r());
   const NG = 8, PER = 8, lens = Array.from({ length: NG * PER }, () => Math.round(Math.min(16000, Math.exp(7.2 + .7 * gs()))));
@@ -4446,7 +4697,7 @@ FIG.rlSystem = (st, fig) => {
   ins.append(at('0-0', null, h('div', { class: 'vstack', style: { gap: '8px' } },
     bar([[phase.roll, COLR.roll, `生成 rollout ${Math.round(phase.roll / tot * 100)}%`], [phase.lp, COLR.lp, '算 log π'], [phase.train, COLR.train, '训练'], [phase.sync, COLR.sync, '同步']]),
     h('div', { class: 'calc', style: { gap: '18px' } }, ...[['生成', COLR.roll, '推理引擎（vLLM / SGLang）逐 token 解码 64 条回答'], ['算 log π', COLR.lp, '训练引擎对回答算 π_old、π_ref 的概率'], ['训练', COLR.train, 'FSDP / Megatron 前向反向、更新'], ['同步', COLR.sync, '新权重发回推理引擎']].map(([a, c, t]) => h('span', { class: 'note' }, h('b', { style: { color: c } }, a), '：' + t))),
-    ipNote('一轮 GRPO（第 13 章）分四段，用两套引擎：生成用推理引擎（分页缓存、连续批处理，第 27 章），训练用训练框架（ZeRO、TP、PP，前几章）。推理模型的回答动辄上万 token，生成通常占一轮时间的大半。各段耗时为示意。'))));
+    ipNote('一轮 GRPO（第 13 章）分四段，用两套引擎：生成用推理引擎（分页缓存、连续批处理，第 28 章），训练用训练框架（ZeRO、TP、PP，前几章）。推理模型的回答动辄上万 token，生成通常占一轮时间的大半。各段耗时为示意。'))));
   {
     const u = 540 / T;
     const rows = gpuMax.map((mx, g) => h('div', { class: 'calc', style: { gap: '6px', flexWrap: 'nowrap' } }, h('span', { class: 'lbl', style: { width: '52px' } }, `GPU ${g}`),
@@ -4477,7 +4728,7 @@ FIG.rlSystem = (st, fig) => {
   st.append(ins);
 };
 /* ===== 训练曲线诊断（主线）=====
-   第 3 章预训练 / SFT、第 9 章 VLM、第 13 章 GRPO、第 20 章 Agentic RL。曲线按各现象的典型形态合成，只作示意。 */
+   第 3 章预训练 / SFT、第 9 章 VLM、第 13 章 GRPO、第 21 章 Agentic RL。曲线按各现象的典型形态合成，只作示意。 */
 const dN = 200, dx = fn => CG.f(dN, fn), nz = (s, seed, k) => CG.noise(dN, s, seed, k), A_ = CG.add;
 const sgm = (t, c, w) => 1 / (1 + Math.exp(-(t - c) / w));
 const Cv = (y, c, label, o = {}) => Object.assign({ y, c, label }, o);
@@ -4582,7 +4833,7 @@ FIG.rlDiag = (st, fig) => {
         marks: { 0: [[80, .67, '开始钻空子']] },
         sym: '训练奖励一路涨到接近满分，留出集准确率却从某一步开始下降；回答的长度和格式突然变化（这里变得很短）。',
         cause: '奖励函数有漏洞，模型找到了不解题也能拿分的办法：比如判题器只检查「答案里是否出现正确选项」，模型就把所有选项都写上；奖励模型偏爱某种格式或长度。',
-        fix: '用严格的留出集和人工抽查盯住真实能力；修判题器，上线前做奖励单测（第 20 章）；奖励模型要定期更新并配合 KL 约束；出现异常模式就回滚。' },
+        fix: '用严格的留出集和人工抽查盯住真实能力；修判题器，上线前做奖励单测（第 21 章）；奖励模型要定期更新并配合 KL 约束；出现异常模式就回滚。' },
       { curves: set(A_(rn, dx(t => -.35 * bad(t))), A_(en, dx(t => .1 * bad(t))), CG.clip(A_(dx(t => 700 + 7600 * sgm(t, 90, 15)), nz(60, 33)), 0, 8192), A_(vn, dx(t => -.25 * bad(t)))),
         sym: '回答长度快速增长、撞到 8192 的上限；之后被截断的回答拿不到分，奖励和准确率反而下降。',
         cause: 'GRPO 按条平均，长的错误回答受到的惩罚被稀释（第 13 章 Dr. GRPO）；模型陷入重复、反复自我检查；截断后直接判 0 分也会误伤正确但写得长的回答。',
@@ -4591,7 +4842,7 @@ FIG.rlDiag = (st, fig) => {
         curves: set(cl(rn, (v, t) => .03 + (rn[150] - .03) * Math.exp(-(t - 150) / 3)), cl(en, (v, t) => v + 1.2 * (1 - Math.exp(-(t - 150) / 3))), cl(Ln, (v, t) => Math.min(8192, v + 6000 * (1 - Math.exp(-(t - 150) / 4)))), cl(vn, (v, t) => .05 + (vn[150] - .05) * Math.exp(-(t - 150) / 4))),
         marks: { 0: [[152, .2, '崩溃']] },
         sym: '前面一切正常，某一步之后奖励骤降到接近 0，熵突然飙升（输出变成乱码），长度冲到上限。',
-        cause: '推理引擎与训练引擎算出的概率不一致，重要性比率失真（第 33 章）；数据落后当前策略太多（异步过度）；学习率或批大小不合适；数值精度问题。',
+        cause: '推理引擎与训练引擎算出的概率不一致，重要性比率失真（第 34 章）；数据落后当前策略太多（异步过度）；学习率或批大小不合适；数值精度问题。',
         fix: '用训练引擎重算 π_old，监控两边 log π 之差；截断重要性权重；限制异步落后的步数；降学习率；从崩溃前的检查点恢复。' },
       { curves: set(A_(dx(() => .06), nz(.015, 34)), A_(dx(t => .75 - .04 * t / dN), nz(.01, 35)), A_(dx(() => 900), nz(30, 36)), A_(dx(() => .3), nz(.008, 37, .8))),
         marks: { 0: [[100, .06, '92% 的组整组同分']] },
@@ -4601,7 +4852,7 @@ FIG.rlDiag = (st, fig) => {
     ] });
 };
 
-/* 图 20.4　Agentic RL 训练曲线 */
+/* 图 21.4　Agentic RL 训练曲线 */
 FIG.agentDiag = (st, fig) => {
   const sn = A_(dx(t => .2 + .42 * (1 - Math.exp(-t / 60))), nz(.02, 41)), cn = A_(dx(t => 2.1 - 1.5 * Math.exp(-t / 15) + .9 * Math.exp(-(((t - 45) / 25) ** 2))), nz(.08, 42));
   const fn = CG.clip(A_(dx(t => .01 + .15 * Math.exp(-t / 25)), nz(.005, 43)), 0, 1), tn = CG.clip(A_(dx(() => .03), nz(.005, 44)), 0, 1);
@@ -4624,11 +4875,11 @@ FIG.agentDiag = (st, fig) => {
       { curves: set(A_(dx(t => .2 + .15 * (1 - Math.exp(-t / 40))), nz(.02, 48)), A_(dx(t => .6 + 8.5 * (1 - Math.exp(-t / 70))), nz(.12, 49)), fn, CG.clip(A_(dx(t => .03 + .4 * (1 - Math.exp(-t / 100))), nz(.008, 50)), 0, 1)),
         sym: '调用次数一路上涨，成功率不涨，被截断的轨迹越来越多。',
         cause: '按调用次数或「检索到相关文档」给了过程奖励，模型学会刷分；没有调用预算，或预算过于宽松。',
-        fix: '去掉按次数给的奖励；设调用预算，超出部分递增扣分；奖励只看最终结果和系统状态（图 20.3 的奖励单测）。' },
+        fix: '去掉按次数给的奖励；设调用预算，超出部分递增扣分；奖励只看最终结果和系统状态（图 21.3 的奖励单测）。' },
       { curves: set(A_(sn, dx(t => -.25 * after(90, 40)(t))), cn, CG.clip(A_(fn, dx(t => .3 * after(90, 30)(t))), 0, 1), tn),
         marks: { 2: [[92, .02, '反弹']] },
         sym: '格式错误先降后升，成功率随之下降，调用次数看起来正常。',
-        cause: '工具结果没有从损失里屏蔽，模型在学着生成回执里的文本（图 20.1）；训练与推理用的对话模板不一致（工具调用标记、角色名不同）；格式扣分太轻，被其他奖励盖过。',
+        cause: '工具结果没有从损失里屏蔽，模型在学着生成回执里的文本（图 21.1）；训练与推理用的对话模板不一致（工具调用标记、角色名不同）；格式扣分太轻，被其他奖励盖过。',
         fix: '检查损失掩码；统一训练与推理的模板和解析器；对格式错误给明确的扣分；从反弹前的检查点恢复。' },
       { curves: set(A_(sn, dx(t => -.2 * after(130, 30)(t))), A_(cn, dx(t => .8 * after(100, 40)(t))), fn, CG.clip(A_(dx(t => .03 + .35 * sgm(t, 120, 18)), nz(.008, 51)), 0, 1)),
         sym: '轨迹越来越长，被截断的比例迅速上升，后期成功率下降。',
@@ -4762,7 +5013,7 @@ FIG.cpRope = (st, fig) => {
     ins.append(at('2-2', null, h('div', { class: 'calc', style: { gap: '24px', flexWrap: 'nowrap', alignItems: 'flex-start' } },
       ipPlot({ w: 360, h: 180, xr: [0, 4000], yr: [-.2, 1], xt: [0, 2000, 4000], yt: [0, .5, 1], xl: '相对距离（token）', yl: '同向 q、k 的点积（归一化）',
         series: [{ x: xs, y: xs.map(D => S(base1, D)), c: '#9aa3ab', label: 'base 10⁴', lx: 30, ldy: -6 }, { x: xs, y: xs.map(D => S(inv, D)), c: '#8a2b1f', label: '本模型 5×10⁶', lx: 150, ldy: -8 }] }),
-      ipNote('远程衰减：取 q = k（方向完全一致），距离越远，各平面转过的角度越不一致，点积平均下来越小。于是同样的内容，离得近的 token 天然拿到更高的分数。base 越大，频率越低，衰减越慢，能照顾更长的上下文（第 25 章的外推就是在调这些频率）。', '330px'))));
+      ipNote('远程衰减：取 q = k（方向完全一致），距离越远，各平面转过的角度越不一致，点积平均下来越小。于是同样的内容，离得近的 token 天然拿到更高的分数。base 越大，频率越低，衰减越慢，能照顾更长的上下文（第 26 章的外推就是在调这些频率）。', '330px'))));
   }
   st.append(row, ins);
 };
@@ -4886,7 +5137,7 @@ FIG.cpMlp = (st, fig) => {
   }
   ins.append(at('2-2', null, h('div', { class: 'calc', style: { gap: '24px', flexWrap: 'nowrap', alignItems: 'flex-start' } },
     barRows([{ t: '注意力', v: 12.58 }, { t: '前馈层', v: 37.75, hi: true }], { f: v => fmt(v, 1) + 'M', lw: 60, bw: 220 }),
-    ipNote('本模型每层：注意力 4 个投影约 1260 万参数，前馈层 3 个矩阵约 3780 万，占一层的 3/4。研究发现前馈层像一张「键值表」：W<sub>gate</sub>、W<sub>up</sub> 的每一行检测某种输入模式（键），W<sub>down</sub> 的对应一列把相应的信息写回残差流（值），很多事实性知识存在这里。MoE（第 23 章）就是把这一块换成多个专家。', '420px'))));
+    ipNote('本模型每层：注意力 4 个投影约 1260 万参数，前馈层 3 个矩阵约 3780 万，占一层的 3/4。研究发现前馈层像一张「键值表」：W<sub>gate</sub>、W<sub>up</sub> 的每一行检测某种输入模式（键），W<sub>down</sub> 的对应一列把相应的信息写回残差流（值），很多事实性知识存在这里。MoE（第 24 章）就是把这一块换成多个专家。', '420px'))));
   st.append(row, ins);
 };
 

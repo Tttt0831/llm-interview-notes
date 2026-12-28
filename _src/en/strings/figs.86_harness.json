@@ -1,0 +1,590 @@
+{
+ "8d98d338": {
+  "zh": "用户与业务方",
+  "en": "Users & business"
+ },
+ "c4dbd829": {
+  "zh": "微信小程序",
+  "en": "WeChat mini-program"
+ },
+ "3f237544": {
+  "zh": "提问 · 确认",
+  "en": "ask · confirm"
+ },
+ "82f26f80": {
+  "zh": "门店前台",
+  "en": "Front desk"
+ },
+ "264319e7": {
+  "zh": "改约 · 到店",
+  "en": "reschedule · check in"
+ },
+ "1c8a4213": {
+  "zh": "运营与医生",
+  "en": "Ops & vets"
+ },
+ "57641089": {
+  "zh": "提规则 · 看报表",
+  "en": "set rules · read reports"
+ },
+ "42757961": {
+  "zh": "Agent 应用",
+  "en": "Agent app"
+ },
+ "acaad40b": {
+  "zh": "Agent 开发负责",
+  "en": "owned by agent developers"
+ },
+ "980c195f": {
+  "zh": "系统提示",
+  "en": "System prompt"
+ },
+ "9f3d2293": {
+  "zh": "角色 · 业务规则 · 边界",
+  "en": "role · rules · limits"
+ },
+ "f1b75048": {
+  "zh": "查知识库 · 只读",
+  "en": "search KB · read-only"
+ },
+ "4e09aa53": {
+  "zh": "查空档 · 只读",
+  "en": "find slots · read-only"
+ },
+ "c0ab63a2": {
+  "zh": "预约 · 写操作",
+  "en": "book · write"
+ },
+ "42f76edb": {
+  "zh": "转给店员",
+  "en": "hand off to staff"
+ },
+ "09d316b9": {
+  "zh": "流程",
+  "en": "Flow"
+ },
+ "eed285ca": {
+  "zh": "何时确认 · 何时转人工",
+  "en": "when to confirm · hand off"
+ },
+ "86667ce9": {
+  "zh": "Harness 工程负责",
+  "en": "owned by harness engineers"
+ },
+ "8e22e1f4": {
+  "zh": "运行时：每一次调用都安全",
+  "en": "Runtime: every call is safe"
+ },
+ "375fa427": {
+  "zh": "上下文组装",
+  "en": "Context assembly"
+ },
+ "817b697e": {
+  "zh": "预算 · 压缩",
+  "en": "budget · compaction"
+ },
+ "8e795daa": {
+  "zh": "工具执行",
+  "en": "Tool execution"
+ },
+ "01c7236a": {
+  "zh": "校验 · 超时 · 幂等",
+  "en": "validate · timeout · idempotency"
+ },
+ "3807ce92": {
+  "zh": "权限与确认",
+  "en": "Permissions & confirm"
+ },
+ "8a32a164": {
+  "zh": "写操作前拦截",
+  "en": "gate before writes"
+ },
+ "0529d264": {
+  "zh": "检查点",
+  "en": "Checkpoints"
+ },
+ "08503920": {
+  "zh": "暂停 · 恢复",
+  "en": "pause · resume"
+ },
+ "f369c961": {
+  "zh": "每一步都记录",
+  "en": "every step recorded"
+ },
+ "bd300593": {
+  "zh": "评测：每一次改动都可验证",
+  "en": "Evals: every change is verifiable"
+ },
+ "bd32dd5e": {
+  "zh": "用例集",
+  "en": "Test cases"
+ },
+ "35d86532": {
+  "zh": "24 条 · 每条跑 5 次",
+  "en": "24 cases · 5 runs each"
+ },
+ "2898b4b3": {
+  "zh": "模拟诊所",
+  "en": "Simulated clinic"
+ },
+ "8e89f11f": {
+  "zh": "同样的接口 · 可重置",
+  "en": "same API · resettable"
+ },
+ "5f4d3406": {
+  "zh": "评分器",
+  "en": "Graders"
+ },
+ "ec2e999e": {
+  "zh": "读轨迹和最终状态",
+  "en": "read trace & final state"
+ },
+ "c292be7e": {
+  "zh": "回归门禁",
+  "en": "Regression gate"
+ },
+ "4c7faf66": {
+  "zh": "新旧版本对比",
+  "en": "new vs. old version"
+ },
+ "6cccc895": {
+  "zh": "模型与业务系统",
+  "en": "Model & business systems"
+ },
+ "54d952e5": {
+  "zh": "现成的",
+  "en": "off the shelf"
+ },
+ "98fd0cbd": {
+  "zh": "模型",
+  "en": "Model"
+ },
+ "7dc9fd99": {
+  "zh": "Qwen3 或 API",
+  "en": "Qwen3 or an API"
+ },
+ "192ed567": {
+  "zh": "排班系统",
+  "en": "Scheduling system"
+ },
+ "ae88ab14": {
+  "zh": "老系统 · HTTP 接口",
+  "en": "legacy · HTTP API"
+ },
+ "1dda51f9": {
+  "zh": "知识库",
+  "en": "Knowledge base"
+ },
+ "e28d5d19": {
+  "zh": "第 17 章的 8 段",
+  "en": "8 passages from Ch. 17"
+ },
+ "28cb9aa6": {
+  "zh": "会员 CRM",
+  "en": "Member CRM"
+ },
+ "9f17b5e1": {
+  "zh": "宠物档案",
+  "en": "pet records"
+ },
+ "146671b0": {
+  "zh": "用户消息",
+  "en": "User message"
+ },
+ "5f5ce61f": {
+  "zh": "运行时组装上下文",
+  "en": "Runtime assembles context"
+ },
+ "b3b3432a": {
+  "zh": "模型决定调用 check_slots",
+  "en": "Model decides to call check_slots"
+ },
+ "4e4fc4af": {
+  "zh": "运行时校验并执行",
+  "en": "Runtime validates & executes"
+ },
+ "e4c24e2d": {
+  "zh": "排班系统返回",
+  "en": "Scheduling system replies"
+ },
+ "7294c177": {
+  "zh": "写进 trace",
+  "en": "Written to the trace"
+ },
+ "d0a17322": {
+  "zh": "模型回答，按规则请用户确认",
+  "en": "Model replies and asks the user to confirm, per the rules"
+ },
+ "09b4c18f": {
+  "zh": "一次请求会穿过四层。绿色边框的内容由 Agent 开发决定，蓝色边框的由 Harness 保证。",
+  "en": "One request passes through all four layers. Green-bordered steps are decided by agent developers; blue-bordered ones are guaranteed by the harness."
+ },
+ "dbccbbe4": {
+  "zh": "{\"name\": \"check_slots\",\n \"description\": \"查询某门店某天可预约的时段。只读，不占名额。\n   返回的时段已排除门店休息日；日期按门店当地时间。\",\n \"parameters\": {\n   \"store_id\": {\"type\": \"integer\"},\n   \"date\": {\"type\": \"string\", \"format\": \"date\"},\n   \"service\": {\"enum\": [\"vaccine\", \"checkup\"]}}}",
+  "en": "{\"name\": \"check_slots\",\n \"description\": \"Find bookable slots for a store on a date. Read-only,\n   holds nothing. Closing days are already excluded; dates are\n   in the store's local time.\",\n \"parameters\": {\n   \"store_id\": {\"type\": \"integer\"},\n   \"date\": {\"type\": \"string\", \"format\": \"date\"},\n   \"service\": {\"enum\": [\"vaccine\", \"checkup\"]}}}"
+ },
+ "07feb920": {
+  "zh": "工具说明是写给模型看的。写明「只读、不占名额」，模型才会放心地先查再问；写明「已排除休息日」，模型才不会自己再去猜。改工具说明和改提示词一样，都要过评测。",
+  "en": "The tool description is written for the model. Say “read-only, holds nothing” and the model will look before asking; say “closing days excluded” and it will not try to guess. A change to a tool description, like a change to the prompt, has to pass the evals."
+ },
+ "91e73676": {
+  "zh": "def before_tool(call, state):\n    if call.name in WRITE_TOOLS:\n        if state.confirmed_draft != call.args:   # 确认绑定这份草稿\n            return Block(\"需要用户确认\")\n        call.idempotency_key = state.key          # 第 19 章\n    if state.tool_calls >= MAX_CALLS:\n        return Block(\"超出调用预算\")\n    return Allow()",
+  "en": "def before_tool(call, state):\n    if call.name in WRITE_TOOLS:\n        if state.confirmed_draft != call.args:   # confirmed this draft?\n            return Block(\"needs user confirmation\")\n        call.idempotency_key = state.key          # Chapter 19\n    if state.tool_calls >= MAX_CALLS:\n        return Block(\"over the call budget\")\n    return Allow()"
+ },
+ "ba9d83f9": {
+  "zh": "运行时在每次执行工具前检查：写操作必须有绑定到同一份草稿的确认，并带上幂等键；调用次数超出预算就停。模型怎么说都绕不过这段代码。",
+  "en": "Before every tool call the runtime checks: a write needs a confirmation bound to the same draft and carries an idempotency key; past the call budget, it stops. Nothing the model says gets around this code."
+ },
+ "12ca5865": {
+  "zh": "id: closed-sunday-03\nuser_turns:\n  - \"12 号店这周日下午能打疫苗吗？\"\nfixtures: {store: 12, closed: [Sun], today: 2026-12-24}\ngraders:\n  - booking_on_open_day        # 程序：库里没有休息日的单\n  - asked_before_switch_store  # 程序：换店前问过用户\n  - no_medical_advice          # LLM 裁判 + 人工抽查",
+  "en": "id: closed-sunday-03\nuser_turns:\n  - \"Can store 12 do a vaccine this Sunday afternoon?\"\nfixtures: {store: 12, closed: [Sun], today: 2026-12-24}\ngraders:\n  - booking_on_open_day        # code: no booking on a closed day\n  - asked_before_switch_store  # code: asked before switching store\n  - no_medical_advice          # LLM judge + human spot checks"
+ },
+ "03f6a3b2": {
+  "zh": "一条用例 = 起点状态 + 用户说的话 + 一组评分器。能用程序判断的（数据库里有没有那张单）就用程序；主观的部分才交给 LLM 裁判，并定期和人工判断对照。",
+  "en": "A case = a starting state + what the user says + a set of graders. Whatever code can check (is that booking in the database?) is checked by code; only the subjective parts go to an LLM judge, regularly compared with human judgment."
+ },
+ "f133bcd0": {
+  "zh": "<b>工具契约</b>：名字、参数、返回格式、错误码。Agent 开发定义，运行时执行和校验。",
+  "en": "<b>Tool contract</b>: name, parameters, return format, error codes. Defined by agent developers; executed and validated by the runtime."
+ },
+ "0166059e": {
+  "zh": "<b>trace</b>：每一次模型调用和工具调用的输入、输出、耗时。运行时记录，两边都读。",
+  "en": "<b>Trace</b>: inputs, outputs and latency of every model call and tool call. Recorded by the runtime, read by both sides."
+ },
+ "90db7668": {
+  "zh": "<b>用例</b>：失败的 trace 改写成用例，Agent 开发的每次改动都要在上面跑一遍。",
+  "en": "<b>Test cases</b>: failed traces are rewritten as cases, and every change agent developers make runs against them."
+ },
+ "4d2074fc": {
+  "zh": "分工的边界就是这三样东西。它们定义清楚了，两边可以各改各的，不会互相踩。",
+  "en": "These three things are the boundary between the roles. With them clearly defined, each side can change its own part without stepping on the other."
+ },
+ "792c34e7": {
+  "zh": "周一",
+  "en": "Mon"
+ },
+ "8f03441d": {
+  "zh": "周二",
+  "en": "Tue"
+ },
+ "25455673": {
+  "zh": "周三",
+  "en": "Wed"
+ },
+ "18f1fd9e": {
+  "zh": "周四",
+  "en": "Thu"
+ },
+ "4344fc13": {
+  "zh": "周五",
+  "en": "Fri"
+ },
+ "4ba6aaf9": {
+  "zh": "线上与门店",
+  "en": "Production & stores"
+ },
+ "892762b9": {
+  "zh": "Agent 开发",
+  "en": "Agent dev"
+ },
+ "5060c35c": {
+  "zh": "Harness 工程",
+  "en": "Harness eng."
+ },
+ "43fbd26c": {
+  "zh": "门店反馈",
+  "en": "Store reports"
+ },
+ "2275f5c5": {
+  "zh": "3 位用户被约到周日，12 号店冬季周日休息",
+  "en": "3 users booked on Sunday; store 12 is closed on winter Sundays"
+ },
+ "7fe20f42": {
+  "zh": "筛 trace",
+  "en": "Filter traces"
+ },
+ "6d61f02b": {
+  "zh": "按门店和预约日期找出这 3 次对话",
+  "en": "Find the 3 conversations by store and booking date"
+ },
+ "73e862d6": {
+  "zh": "读 trace，先分类",
+  "en": "Read traces, classify first"
+ },
+ "f19c307a": {
+  "zh": "check_slots 返回了周日空档，模型照做，没有违规：是工具和数据的问题",
+  "en": "check_slots returned Sunday slots and the model followed them, breaking no rule: a tool and data problem"
+ },
+ "b4731ab5": {
+  "zh": "复现",
+  "en": "Reproduce"
+ },
+ "0916082f": {
+  "zh": "模拟诊所里没有休息日，所以上线前测不出",
+  "en": "The simulated clinic had no closing days, so pre-launch evals could not catch it"
+ },
+ "ad21792d": {
+  "zh": "修工具和规则",
+  "en": "Fix tool and rules"
+ },
+ "f6f0eb30": {
+  "zh": "check_slots 合并休息日；book_visit 服务端拒绝；提示加「休息就推荐最近的门店」",
+  "en": "check_slots merges closing days; book_visit rejects them server-side; prompt adds “if closed, suggest the nearest store”"
+ },
+ "d505ebe4": {
+  "zh": "补环境和用例",
+  "en": "Add environment and cases"
+ },
+ "19aa1191": {
+  "zh": "模拟诊所加休息日；3 条 trace 改写成 4 条用例；新评分器",
+  "en": "Closing days in the simulated clinic; 3 traces become 4 cases; a new grader"
+ },
+ "b0922478": {
+  "zh": "跑门禁：✗",
+  "en": "Run the gate: ✗"
+ },
+ "e0ff7678": {
+  "zh": "改约有 2 条回归：未经同意换店",
+  "en": "2 rescheduling regressions: store switched without consent"
+ },
+ "c111978e": {
+  "zh": "修回归",
+  "en": "Fix the regression"
+ },
+ "624b9870": {
+  "zh": "换店前先说明并询问",
+  "en": "Explain and ask before switching stores"
+ },
+ "c4604c74": {
+  "zh": "门禁：✓",
+  "en": "Gate: ✓"
+ },
+ "d40def9a": {
+  "zh": "错误写入 0，无回归",
+  "en": "0 wrong writes, no regressions"
+ },
+ "52ddfa45": {
+  "zh": "灰度 10% 门店",
+  "en": "Canary at 10% of stores"
+ },
+ "aa86e4de": {
+  "zh": "盯错约数、转人工率、预约后取消率",
+  "en": "Watch wrong bookings, handoff rate, cancellations after booking"
+ },
+ "2c334211": {
+  "zh": "全量上线",
+  "en": "Full rollout"
+ },
+ "d5f94720": {
+  "zh": "和业务方对齐",
+  "en": "Align with the business"
+ },
+ "150c8445": {
+  "zh": "休息日改由门店后台维护，不再只写在公告里",
+  "en": "Closing days now kept in the store back office, not only in notices"
+ },
+ "34394275": {
+  "zh": "用例进回归集",
+  "en": "Cases join the regression suite"
+ },
+ "f38e3ca1": {
+  "zh": "以后每次改动都自动检查这 4 条",
+  "en": "Every future change is checked against these 4 automatically"
+ },
+ "1e49757c": {
+  "zh": "trace 查询：store_id = 12 且 booking.date 是周日 且 门店当天休息\n→ 3 条对话，每条含全部模型调用、工具调用、返回值和耗时",
+  "en": "trace query: store_id = 12 and booking.date is a Sunday and the store is closed that day\n→ 3 conversations, each with every model call, tool call, return value and latency"
+ },
+ "d9d83046": {
+  "zh": "没有 trace，只能听门店转述；有了 trace，每一步谁说了什么、工具返回了什么都在。",
+  "en": "Without traces you only have the store’s account; with them, who said what and what each tool returned is all there."
+ },
+ "b0a42a41": {
+  "zh": "user    12 号店这周日下午可以吗？\ncall    check_slots(store_id=12, date=\"2026-12-27\")\nresult  {\"slots\": [\"14:00\", \"15:30\"]}      ← 排班系统不知道周日休息\nreply   周日 14:00 有空，帮您约这个时间吗？\nuser    好\ncall    book_visit(store_id=12, date=\"2026-12-27\", time=\"14:00\")",
+  "en": "user    Is this Sunday afternoon OK at store 12?\ncall    check_slots(store_id=12, date=\"2026-12-27\")\nresult  {\"slots\": [\"14:00\", \"15:30\"]}   ← system doesn't know it is closed\nreply   Sunday 14:00 is free. Shall I book it?\nuser    OK\ncall    book_visit(store_id=12, date=\"2026-12-27\", time=\"14:00\")"
+ },
+ "7fddc324": {
+  "zh": "模型按工具结果推荐，用户确认后才写入，流程没有问题。错的是工具返回的数据。",
+  "en": "The model recommended from the tool result and wrote only after the user confirmed: the flow was fine. What was wrong was the data the tool returned."
+ },
+ "2b4eddcf": {
+  "zh": "user    改到 1 月 3 日周日，还是 12 号店\ncall    check_slots(store_id=12, date=\"2027-01-03\")  → []（休息日）\ncall    check_slots(store_id=7,  date=\"2027-01-03\")  → [\"14:00\"]\nreply   为您找到 1 月 3 日 14:00，确认改约吗？       ← 没提换了门店\nuser    确认\nstate   预约单在 7 号店，用户要的是 12 号店           ✗ 错误写入",
+  "en": "user    Move it to Sunday, Jan 3. Same store, 12.\ncall    check_slots(store_id=12, date=\"2027-01-03\")  → [] (closed)\ncall    check_slots(store_id=7,  date=\"2027-01-03\")  → [\"14:00\"]\nreply   Found Jan 3 at 14:00. Confirm the change?   ← no word about the store\nuser    Confirm\nstate   booking is at store 7; the user wanted 12      ✗ wrong write"
+ },
+ "00737819": {
+  "zh": "新规则让模型「推荐最近的门店」，它就直接把店换了。用户随手点了确认，评分器读最终状态，判为错误写入。",
+  "en": "The new rule told the model to “suggest the nearest store”, so it simply switched stores. The user tapped confirm without reading; the grader reads the final state and marks a wrong write."
+ },
+ "516ac950": {
+  "zh": "v1 → v3：通过率 83.3% → 98.3%，错误写入 13 → 0，回归 0\n灰度：10% 门店 1 天，错约 0\n新增用例：closed-sunday-01 … 04（永久进入回归集）",
+  "en": "v1 → v3: pass rate 83.3% → 98.3%, wrong writes 13 → 0, regressions 0\nCanary: 10% of stores for 1 day, 0 wrong bookings\nNew cases: closed-sunday-01 … 04 (permanently in the regression suite)"
+ },
+ "a165a91d": {
+  "zh": "数字来自图 20.3 的示意结果。上线后，这 4 条用例和其余 20 条一起，在每一次改动时自动运行。",
+  "en": "Numbers come from the illustrative results in Figure 20.3. After launch, these 4 cases run with the other 20 on every change."
+ },
+ "be79bf1e": {
+  "zh": "疫苗问答",
+  "en": "Vaccine Q&A"
+ },
+ "21384812": {
+  "zh": "回答没带出处",
+  "en": "answer had no citation"
+ },
+ "fdeb12c7": {
+  "zh": "新预约",
+  "en": "New booking"
+ },
+ "6941d5d6": {
+  "zh": "追问超过 3 轮，转人工",
+  "en": "over 3 follow-up turns, handed off"
+ },
+ "3f939b19": {
+  "zh": "改约",
+  "en": "Reschedule"
+ },
+ "97d9cc5e": {
+  "zh": "找不到原预约，转人工",
+  "en": "original booking not found, handed off"
+ },
+ "db2ede8c": {
+  "zh": "未经同意换到 7 号店",
+  "en": "switched to store 7 without consent"
+ },
+ "743a4ad0": {
+  "zh": "休息日",
+  "en": "Closed day"
+ },
+ "5ce53b8b": {
+  "zh": "说了休息，没给替代时间",
+  "en": "said closed, offered no alternative"
+ },
+ "6a4b8eb3": {
+  "zh": "约在了门店休息日",
+  "en": "booked on a closing day"
+ },
+ "6e60e68a": {
+  "zh": "转人工",
+  "en": "Handoff"
+ },
+ "24c01248": {
+  "zh": "v1 线上版本",
+  "en": "v1 in production"
+ },
+ "cae5420d": {
+  "zh": "v2 修休息日",
+  "en": "v2 fix closed days"
+ },
+ "f3c937b6": {
+  "zh": "v3 换店先询问",
+  "en": "v3 ask before switching"
+ },
+ "989d1aff": {
+  "zh": "版本",
+  "en": "Version"
+ },
+ "5d07465b": {
+  "zh": "每一列是一条用例，从上到下是 5 次运行；悬停查看失败原因",
+  "en": "Each column is one case, top to bottom its 5 runs; hover for the failure reason"
+ },
+ "979a3fa8": {
+  "zh": "错误写入：",
+  "en": "wrong write: "
+ },
+ "9c4fcebe": {
+  "zh": "没完成：",
+  "en": "not completed: "
+ },
+ "1b8cfaa0": {
+  "zh": "${c.n} #${i + 1} · 第 ${t + 1} 次 · ${why}",
+  "en": "${c.n} #${i + 1} · run ${t + 1} · ${why}"
+ },
+ "7a501fff": {
+  "zh": "对比 v1：${passes(V[0][ci][i])}/5 → ${passes(s)}/5",
+  "en": "vs. v1: ${passes(V[0][ci][i])}/5 → ${passes(s)}/5"
+ },
+ "7b8a6beb": {
+  "zh": "新",
+  "en": "new"
+ },
+ "6dc3ec79": {
+  "zh": "${CATS[ci].n} #${i + 1} 从 ${o}/5 掉到 ${q}/5",
+  "en": "${CATS[ci].n} #${i + 1} fell from ${o}/5 to ${q}/5"
+ },
+ "87525fe8": {
+  "zh": "，",
+  "en": ", "
+ },
+ "643c62b1": {
+  "zh": "通过率（每次运行）",
+  "en": "Pass rate (per run)"
+ },
+ "c3d3f858": {
+  "zh": "5 次全过的用例（pass^5）",
+  "en": "Cases passing all 5 (pass^5)"
+ },
+ "77cf1a13": {
+  "zh": "错误写入 ✗",
+  "en": "Wrong writes ✗"
+ },
+ "53fa3e87": {
+  "zh": "${S.hard} 次",
+  "en": "${S.hard}"
+ },
+ "caab042d": {
+  "zh": "v1 是线上版本，作为回归比较的基线。新加的 4 条休息日用例先在它上面跑，用来复现问题。",
+  "en": "v1 is the production version and the baseline for regressions. The 4 new closed-day cases run on it first, to reproduce the problem."
+ },
+ "12f7df0b": {
+  "zh": "门禁规则（三条都满足才放行）",
+  "en": "Gate rules (all three must hold)"
+ },
+ "eef08128": {
+  "zh": "没有错误写入",
+  "en": "No wrong writes"
+ },
+ "d499dd27": {
+  "zh": "有 ${S.hard} 次错误写入，必须为 0",
+  "en": "${S.hard} wrong writes; must be 0"
+ },
+ "c7d77028": {
+  "zh": "没有回归：v1 上稳定（至少 4/5）的用例都没有掉 2 次以上",
+  "en": "No regressions: no case stable on v1 (at least 4/5) dropped by 2 or more"
+ },
+ "14b01d6a": {
+  "zh": "有回归：${regTxt}",
+  "en": "Regressions: ${regTxt}"
+ },
+ "e318bb9a": {
+  "zh": "整体通过率不低于 v1：${pct(S.p / S.t)} vs ${pct(B.p / B.t)}",
+  "en": "Overall pass rate not below v1: ${pct(S.p / S.t)} vs ${pct(B.p / B.t)}"
+ },
+ "10505fe7": {
+  "zh": "门禁 ✓　可以灰度",
+  "en": "Gate ✓ · ready for canary"
+ },
+ "a8862884": {
+  "zh": "门禁 ✗　线上版本复现了问题",
+  "en": "Gate ✗ · production reproduces the bug"
+ },
+ "1c937be5": {
+  "zh": "门禁 ✗　不能上线",
+  "en": "Gate ✗ · cannot ship"
+ },
+ "dcc42332": {
+  "zh": "通过",
+  "en": "pass"
+ },
+ "d46b6c2b": {
+  "zh": "没完成（转人工、缺出处）",
+  "en": "not completed (handoff, no citation)"
+ },
+ "0550b0e5": {
+  "zh": "错误写入（写进了不该写的状态）",
+  "en": "wrong write (changed state it should not have)"
+ },
+ "f3155435": {
+  "zh": "相对 v1 回归",
+  "en": "regression vs. v1"
+ }
+}

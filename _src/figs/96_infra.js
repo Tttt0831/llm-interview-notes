@@ -14,7 +14,7 @@ function stackBar(segs, max, W = 520) {           // 横向堆叠条：[{v, c, t
     ...segs.map(s => h('div', { title: s.t, style: { width: Math.max(0, s.v / max * W) + 'px', background: s.c, height: '22px', color: '#fff', fontSize: '11px', lineHeight: '22px', textAlign: 'center', overflow: 'hidden', whiteSpace: 'nowrap', opacity: s.op ?? 1 } }, s.v / max * W > 40 ? s.t : '')));
 }
 
-/* 图 28.1　训练一个模型要多少显存：参数、梯度、优化器状态、激活 */
+/* 图 29.1　训练一个模型要多少显存：参数、梯度、优化器状态、激活 */
 FIG.memBudget = (st, fig) => {
   let mi = 0, si = 1, ri = 1, K = 0;
   const SEQ = [2048, 4096, 8192, 32768], REC = ['不用 FlashAttention', 'FlashAttention', '全部重计算'];
@@ -53,14 +53,14 @@ FIG.memBudget = (st, fig) => {
     ipNote('混合精度训练：前向反向用 BF16，但更新要在 FP32 上做（BF16 只有 8 位尾数，1e-4 量级的更新加到 1 上会被直接舍掉），所以额外存一份 FP32 主权重，再加 Adam 的 m、v 各 4 字节：12 字节 / 参数。优化器状态是权重本身的 6 倍，这正是下一章 ZeRO 首先要切分的对象。'))));
   ins.append(at('3-3', null, h('div', { class: 'vstack', style: { gap: '6px' } },
     ipEq('每层激活 ≈ s · b · h · (34 + 5 · a · s / h) 字节　（s 序列长度，b 批大小，h 宽度，a 头数）'),
-    ipNote('前向时每层的中间结果要留到反向用。括号里第二项是注意力分数矩阵（s × s，每个头一份），随长度平方增长；FlashAttention（第 22 章）不存它，只剩 34 这一项。点按钮比较：本书模型在 4K 长度下，不用 FlashAttention 的激活比参数和优化器加起来还大。'))));
+    ipNote('前向时每层的中间结果要留到反向用。括号里第二项是注意力分数矩阵（s × s，每个头一份），随长度平方增长；FlashAttention（第 23 章）不存它，只剩 34 这一项。点按钮比较：本书模型在 4K 长度下，不用 FlashAttention 的激活比参数和优化器加起来还大。'))));
   ins.append(at('4-4', null, ipNote('全部重计算（activation checkpointing）：前向只存每层的输入（2·s·b·h 字节），反向时把这一层的前向重新算一遍再求梯度。激活显存从「层数 × 每层」降到「层数 × 输入 + 一层」，代价是多做约一次前向（总计算多约 33%）。实际常用选择性重计算：只重算便宜但占显存多的部分。')));
   st.append(h('div', { class: 'calc', style: { gap: '28px', flexWrap: 'nowrap', alignItems: 'flex-start' } }, bytesRow, h('div', { class: 'vstack', style: { gap: '10px' } }, ctl, out)), ins);
   draw();
   return { step: k => { K = k; ri = k === 4 ? 2 : (k === 3 ? 1 : ri); recSeg.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === ri)); draw(); } };
 };
 
-/* 图 29.1　环形 all-reduce：4 张卡，每份梯度切成 4 块，逐步手算 */
+/* 图 30.1　环形 all-reduce：4 张卡，每份梯度切成 4 块，逐步手算 */
 FIG.ringAllReduce = (st, fig) => {
   const N = 4, G0 = [[3, 1, 4, 1], [5, 9, 2, 6], [5, 3, 5, 8], [9, 7, 9, 3]], SUM = [0, 1, 2, 3].map(c => G0.reduce((s, g) => s + g[c], 0));
   // 模拟：记录每个子步之后的状态、本步发送的 (卡, 块)、每块已累加了几张卡
@@ -100,7 +100,7 @@ FIG.ringAllReduce = (st, fig) => {
   return { step: k => draw([0, 1, 4, 6, 6][k]) };
 };
 
-/* 图 29.2　DDP 与 ZeRO-1/2/3：4 张卡上，参数、梯度、优化器状态各存多少 */
+/* 图 30.2　DDP 与 ZeRO-1/2/3：4 张卡上，参数、梯度、优化器状态各存多少 */
 FIG.zero = (st, fig) => {
   const N = 4, ROWS = [['参数 BF16', 2, INF_C.p], ['梯度 BF16', 2, INF_C.g], ['优化器 FP32', 12, INF_C.m]];
   const V = [

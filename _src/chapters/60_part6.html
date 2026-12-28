@@ -1,11 +1,11 @@
 <div class="partHead" id="p6" data-name="Ⅵ　训练与推理系统">
   <div class="pn">第六部分</div>
   <h2>训练与推理系统（Infra）：模型怎样在很多张卡上训起来、跑起来</h2>
-  <p>前面每一章都假设「一张卡算得下」。真实的模型一张卡连参数加优化器都放不下，训练要用几十到上万张卡。这一部分先算清楚显存都花在哪，再看四种切法：数据并行（含 ZeRO）、张量并行、流水线并行、专家并行，以及它们怎样摆到机器上；然后把这些切法和混合精度、梯度累积、重计算、通信重叠等常用方法对应到 DeepSpeed、FSDP、Megatron 的具体开关；最后看强化学习训练特有的系统问题。所有数字仍按本书模型和同系列模型的公开配置计算。推理侧的系统（分页缓存、连续批处理、量化、投机解码）见第 26、27 章。</p>
+  <p>前面每一章都假设「一张卡算得下」。真实的模型一张卡连参数加优化器都放不下，训练要用几十到上万张卡。这一部分先算清楚显存都花在哪，再看四种切法：数据并行（含 ZeRO）、张量并行、流水线并行、专家并行，以及它们怎样摆到机器上；然后把这些切法和混合精度、梯度累积、重计算、通信重叠等常用方法对应到 DeepSpeed、FSDP、Megatron 的具体开关；最后看强化学习训练特有的系统问题。所有数字仍按本书模型和同系列模型的公开配置计算。推理侧的系统（分页缓存、连续批处理、量化、投机解码）见第 27、28 章。</p>
 </div>
 
-<section class="ch" id="c28" data-toc="28|显存账本与混合精度" data-tag="必会">
-<header><div class="chno">第 28 章 <span class="badge start">起点</span><span class="badge must">必会</span></div>
+<section class="ch" id="c29" data-toc="29|显存账本与混合精度" data-tag="必会">
+<header><div class="chno">第 29 章 <span class="badge start">起点</span><span class="badge must">必会</span></div>
 <h3 class="title">一个 2B 的模型，训练时为什么要 30 GB 以上的显存？</h3></header>
 <p class="lead">推理只需要放下权重；训练还要放下梯度、优化器状态和前向时留下的激活。混合精度下每个参数固定占 16 字节，激活则随序列长度增长。下图一项项加上去，可以切换模型大小、序列长度和激活的处理方式。</p>
 
@@ -17,7 +17,7 @@
 <li data-t="激活"><p>前向的中间结果要留到反向用，随序列长度增长；注意力分数一项随长度平方增长，FlashAttention 不存它。</p></li>
 <li data-t="重计算"><p>只存每层的输入，反向时重算这一层：激活大幅减少，计算多约三分之一。</p></li>
 </ol>
-<figcaption><b>图 28.1</b>训练显存的组成。每参数 16 字节按混合精度 + Adam 计算；激活按 Megatron 论文的估算公式（标准 GPT 结构、批大小 1），对 SwiGLU、GQA 只作量级参考。</figcaption>
+<figcaption><b>图 29.1</b>训练显存的组成。每参数 16 字节按混合精度 + Adam 计算；激活按 Megatron 论文的估算公式（标准 GPT 结构、批大小 1），对 SwiGLU、GQA 只作量级参考。</figcaption>
 </figure>
 
 <details class="code">
@@ -47,7 +47,7 @@ print(persistent / 1e9)              <span class="c"># 27.52</span></code></pre>
 <li data-t="梯度累积"><p>显存只够放小批次时，连续跑几个微批再更新一次；前几个微批不做梯度同步。</p></li>
 <li data-t="全局范数裁剪"><p>梯度分布在多张卡上时，范数必须先汇总再裁剪。</p></li>
 </ol>
-<figcaption><b>图 28.2</b>一个训练步的组成。各格式的数值、舍入和裁剪系数在浏览器里真实计算；BF16、FP16、FP8 按 IEEE 式舍入到最近值模拟。</figcaption>
+<figcaption><b>图 29.2</b>一个训练步的组成。各格式的数值、舍入和裁剪系数在浏览器里真实计算；BF16、FP16、FP8 按 IEEE 式舍入到最近值模拟。</figcaption>
 </figure>
 
 <details class="code">
@@ -77,8 +77,8 @@ print(persistent / 1e9)              <span class="c"># 27.52</span></code></pre>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c29" data-toc="29|数据并行与 ZeRO" data-tag="必会">
-<header><div class="chno">第 29 章 <span class="badge must">必会</span></div>
+<section class="ch" id="c30" data-toc="30|数据并行与 ZeRO" data-tag="必会">
+<header><div class="chno">第 30 章 <span class="badge must">必会</span></div>
 <h3 class="title">8 张卡一起训练，梯度怎样合起来？每张卡非得存一整份模型吗？</h3></header>
 <p class="lead">数据并行最简单：每张卡一份完整的模型，吃不同的数据，反向后把梯度求平均。求平均这一步叫 all-reduce，下面先用 4 张卡、4 个数把环形 all-reduce 一步步算出来。</p>
 
@@ -90,7 +90,7 @@ print(persistent / 1e9)              <span class="c"># 27.52</span></code></pre>
 <li data-t="代价"><p>每张卡只发送约 2 倍梯度大小的数据，与卡数几乎无关。</p></li>
 <li data-t="与反向重叠"><p>梯度按桶分批 all-reduce，后面层的通信和前面层的计算同时进行。</p></li>
 </ol>
-<figcaption><b>图 29.1</b>环形 all-reduce。4 个数代表切成 4 块的整份梯度；每一步在浏览器里实时模拟。带宽按 H100 的 NVLink 与 400 Gb/s 网卡估算。</figcaption>
+<figcaption><b>图 30.1</b>环形 all-reduce。4 个数代表切成 4 块的整份梯度；每一步在浏览器里实时模拟。带宽按 H100 的 NVLink 与 400 Gb/s 网卡估算。</figcaption>
 </figure>
 
 <details class="code">
@@ -115,7 +115,7 @@ global_grad = concat(shards, dim=0)</code></pre>
 <li data-t="ZeRO-2"><p>再切梯度：用 reduce-scatter 代替 all-reduce，每张卡只收自己负责的那份梯度。通信量不变。</p></li>
 <li data-t="ZeRO-3 / FSDP"><p>参数也切：用到某一层时临时 all-gather，算完就释放。通信量增加一半，显存随卡数线性下降。</p></li>
 </ol>
-<figcaption><b>图 29.2</b>DDP 与 ZeRO 三个阶段的显存与通信。每卡显存只计参数、梯度、优化器状态，按 16 字节 / 参数计算。</figcaption>
+<figcaption><b>图 30.2</b>DDP 与 ZeRO 三个阶段的显存与通信。每卡显存只计参数、梯度、优化器状态，按 16 字节 / 参数计算。</figcaption>
 </figure>
 
 <details class="code">
@@ -136,7 +136,7 @@ global_grad = concat(shards, dim=0)</code></pre>
 
 <figure class="anim" data-fig="fsdpOverlap"><div class="stage"></div>
 <ol class="cap"><li data-t=""><p>切换模型、布局和每卡 token 数。上下两条时间线同一比例：上面先收集再计算，下面边算这一层边收集下一层。红线是一步结束的时刻。</p></li></ol>
-<figcaption><b>图 29.3</b>FSDP / ZeRO-3 一步的时间线。计算按 H100 BF16 峰值 989 TFLOPS 的 50% 估算，每层计算量按 2 × 参数量 × token 数（反向加倍），不计注意力的平方项；机内按 NVLink 450 GB/s、机间按每卡 400 Gb/s 网卡估算；HSDP 为机内分片、机间复制。</figcaption>
+<figcaption><b>图 30.3</b>FSDP / ZeRO-3 一步的时间线。计算按 H100 BF16 峰值 989 TFLOPS 的 50% 估算，每层计算量按 2 × 参数量 × token 数（反向加倍），不计注意力的平方项；机内按 NVLink 450 GB/s、机间按每卡 400 Gb/s 网卡估算；HSDP 为机内分片、机间复制。</figcaption>
 </figure>
 
 <details class="code">

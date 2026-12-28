@@ -99,9 +99,9 @@
   "zh": "每层激活 ≈ s · b · h · (34 + 5 · a · s / h) 字节　（s 序列长度，b 批大小，h 宽度，a 头数）",
   "en": "Activations per layer ≈ s · b · h · (34 + 5 · a · s / h) bytes　(s sequence length, b batch size, h width, a heads)"
  },
- "6c35cd60": {
-  "zh": "前向时每层的中间结果要留到反向用。括号里第二项是注意力分数矩阵（s × s，每个头一份），随长度平方增长；FlashAttention（第 22 章）不存它，只剩 34 这一项。点按钮比较：本书模型在 4K 长度下，不用 FlashAttention 的激活比参数和优化器加起来还大。",
-  "en": "Each layer's intermediate results from the forward pass are kept for the backward pass. The second term in parentheses is the attention score matrix (s × s, one per head), growing with the square of length; FlashAttention (Chapter 22) does not store it, leaving only the 34 term. Click to compare: at 4K length, this book's model without FlashAttention needs more activation memory than parameters and optimizer combined."
+ "5b31d192": {
+  "zh": "前向时每层的中间结果要留到反向用。括号里第二项是注意力分数矩阵（s × s，每个头一份），随长度平方增长；FlashAttention（第 23 章）不存它，只剩 34 这一项。点按钮比较：本书模型在 4K 长度下，不用 FlashAttention 的激活比参数和优化器加起来还大。",
+  "en": "Each layer's intermediate results from the forward pass are kept for the backward pass. The second term in parentheses is the attention score matrix (s × s, one per head), growing with the square of length; FlashAttention (Chapter 23) does not store it, leaving only the 34 term. Click to compare: at 4K length, this book's model without FlashAttention needs more activation memory than parameters and optimizer combined."
  },
  "f15dbf5f": {
   "zh": "全部重计算（activation checkpointing）：前向只存每层的输入（2·s·b·h 字节），反向时把这一层的前向重新算一遍再求梯度。激活显存从「层数 × 每层」降到「层数 × 输入 + 一层」，代价是多做约一次前向（总计算多约 33%）。实际常用选择性重计算：只重算便宜但占显存多的部分。",

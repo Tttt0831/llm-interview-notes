@@ -73,11 +73,11 @@ ranked[0]                                    <span class="c"># '女王' (queen)<
 <li><b>Relative position</b>: (R<sub>m</sub>q)·(R<sub>n</sub>k) = q·R<sub>n−m</sub>k, so the score depends only on n − m.</li>
 <li><b>No change in length, no parameters</b>: rotation preserves the vector norm, and the frequencies follow a fixed formula with nothing learnable.</li>
 <li><b>Long-range decay</b>: the farther apart, the less the angles turned by different planes agree, and the smaller the upper bound of the dot product.</li>
-<li><b>Multi-scale</b>: fast planes distinguish neighboring tokens, slow planes handle long range; long-context extrapolation rescales these frequencies (Chapter 25).</li>
+<li><b>Multi-scale</b>: fast planes distinguish neighboring tokens, slow planes handle long range; long-context extrapolation rescales these frequencies (Chapter 26).</li>
 <li><b>Extends easily to several dimensions</b>: assign channels to time, height and width coordinates and you get M-RoPE (Chapter 7) and the 3D RoPE of video generation.</li>
 <li><b>Comparison</b>: the original Transformer adds sinusoidal position vectors to the input; BERT and GPT-2 learn a position table and cannot handle lengths beyond the training limit.</li>
 </ul></div>
-<p class="note">In the book: <a href="index.html#c2">Figure 2.3</a>, <a href="vlm.html#c7">Chapter 7 M-RoPE</a>, <a href="improve.html#c25">Chapter 25 long context</a>.</p>
+<p class="note">In the book: <a href="index.html#c2">Figure 2.3</a>, <a href="vlm.html#c7">Chapter 7 M-RoPE</a>, <a href="improve.html#c26">Chapter 26 long context</a>.</p>
 </section>
 
 <section class="ch" id="cp-norm" data-toc="A4|Normalization: RMSNorm" data-tag="必会">
@@ -128,7 +128,7 @@ def layer_norm(x, g, b, eps=1e-5):
 <li><b>Permutation equivariance</b>: without positional encoding it ignores order, so it must be paired with an encoding such as RoPE (A3).</li>
 <li><b>Divide by √d</b>: keeps score variance near 1 so softmax does not saturate.</li>
 <li><b>The causal mask makes training parallel</b>: one forward pass lets every position predict its next token at once (Chapter 3); at inference, computed k and v are cached (Chapter 4).</li>
-<li><b>Complexity O(N<sup>2</sup>d)</b>: every pair of positions is scored, the main cost of long context (Chapter 22 FlashAttention, Chapter 21 GQA / MLA).</li>
+<li><b>Complexity O(N<sup>2</sup>d)</b>: every pair of positions is scored, the main cost of long context (Chapter 23 FlashAttention, Chapter 22 GQA / MLA).</li>
 <li><b>Multiple heads</b>: 16 heads each look for relations in their own subspace (some find the subject, most rest on the attention sink, Figure 2.4).</li>
 </ul></div>
 <details class="code">
@@ -141,7 +141,7 @@ w = softmax(s, -1)                        <span class="c"># each row sums to 1</
 z = w @ v</code></pre>
 </div>
 </details>
-<p class="note">In the book: <a href="index.html#c1">Figure 1.1 steps 5–8</a>, <a href="index.html#c2">Figure 2.1</a>, <a href="improve.html#c21">Chapter 21</a>.</p>
+<p class="note">In the book: <a href="index.html#c1">Figure 1.1 steps 5–8</a>, <a href="index.html#c2">Figure 2.1</a>, <a href="improve.html#c22">Chapter 22</a>.</p>
 </section>
 
 <section class="ch" id="cp-mlp" data-toc="A6|Feed-forward: SwiGLU" data-tag="必会">
@@ -161,9 +161,9 @@ z = w @ v</code></pre>
 <li><b>Bulk of the parameters</b>: 37.7M feed-forward parameters per layer in this model, versus 12.6M for attention.</li>
 <li><b>Gating</b>: SwiGLU lets the input decide “how much to let through”, outperforming a plain MLP at equal parameter count.</li>
 <li><b>Key-value memory</b>: rows of W<sub>up</sub> detect input patterns, and columns of W<sub>down</sub> write the matching content back to the residual stream; much factual knowledge can be localized to specific neurons here.</li>
-<li><b>Can be sparsified</b>: MoE replaces it with several experts, and each token goes through only a few (Chapter 23).</li>
+<li><b>Can be sparsified</b>: MoE replaces it with several experts, and each token goes through only a few (Chapter 24).</li>
 </ul></div>
-<p class="note">In the book: <a href="index.html#c2">Figure 2.1 step 7</a>, <a href="improve.html#c23">Chapter 23 MoE</a>.</p>
+<p class="note">In the book: <a href="index.html#c2">Figure 2.1 step 7</a>, <a href="improve.html#c24">Chapter 24 MoE</a>.</p>
 </section>
 
 <section class="ch" id="cp-resid" data-toc="A7|Residual connections" data-tag="必会">

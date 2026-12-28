@@ -103,9 +103,9 @@
   "zh": "专家 ${g * 2}、${g * 2 + 1}",
   "en": "Experts ${g * 2}, ${g * 2 + 1}"
  },
- "06aac9ad": {
-  "zh": "MoE 再加一维专家并行（EP）：不同的专家放在不同的卡上。每张卡上的 token 按路由结果（圆点颜色 = 要去的专家所在的卡）通过 all-to-all 发到对应的卡，算完再 all-to-all 发回来（第 23 章）。这两次 all-to-all 是 MoE 训练和推理的主要通信开销。",
-  "en": "MoE adds one more dimension, expert parallelism (EP): different experts live on different GPUs. Each GPU's tokens are sent by routing result (dot color = the GPU holding the target expert) via all-to-all to the right GPU, and sent back by another all-to-all after computing (Chapter 23). These two all-to-alls are the main communication cost of MoE training and inference."
+ "52bd8fd3": {
+  "zh": "MoE 再加一维专家并行（EP）：不同的专家放在不同的卡上。每张卡上的 token 按路由结果（圆点颜色 = 要去的专家所在的卡）通过 all-to-all 发到对应的卡，算完再 all-to-all 发回来（第 24 章）。这两次 all-to-all 是 MoE 训练和推理的主要通信开销。",
+  "en": "MoE adds one more dimension, expert parallelism (EP): different experts live on different GPUs. Each GPU's tokens are sent by routing result (dot color = the GPU holding the target expert) via all-to-all to the right GPU, and sent back by another all-to-all after computing (Chapter 24). These two all-to-alls are the main communication cost of MoE training and inference."
  },
  "675a2540": {
   "zh": "规模",
@@ -179,9 +179,9 @@
   "zh": "：",
   "en": ": "
  },
- "2be95435": {
-  "zh": "一轮 GRPO（第 13 章）分四段，用两套引擎：生成用推理引擎（分页缓存、连续批处理，第 27 章），训练用训练框架（ZeRO、TP、PP，前几章）。推理模型的回答动辄上万 token，生成通常占一轮时间的大半。各段耗时为示意。",
-  "en": "One round of GRPO (Chapter 13) has four phases on two engines: generation on an inference engine (paged cache, continuous batching, Chapter 27), training on a training framework (ZeRO, TP, PP, previous chapters). Reasoning models' answers often run over ten thousand tokens, so generation usually takes most of a round. Phase durations are illustrative."
+ "3208a9fe": {
+  "zh": "一轮 GRPO（第 13 章）分四段，用两套引擎：生成用推理引擎（分页缓存、连续批处理，第 28 章），训练用训练框架（ZeRO、TP、PP，前几章）。推理模型的回答动辄上万 token，生成通常占一轮时间的大半。各段耗时为示意。",
+  "en": "One round of GRPO (Chapter 13) has four phases on two engines: generation on an inference engine (paged cache, continuous batching, Chapter 28), training on a training framework (ZeRO, TP, PP, previous chapters). Reasoning models' answers often run over ten thousand tokens, so generation usually takes most of a round. Phase durations are illustrative."
  },
  "80315136": {
   "zh": "最长 ${nf(mx)}",
