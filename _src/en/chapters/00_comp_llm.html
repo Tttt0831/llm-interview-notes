@@ -73,11 +73,11 @@ ranked[0]                                    <span class="c"># '女王' (queen)<
 <li><b>Relative position</b>: (R<sub>m</sub>q)·(R<sub>n</sub>k) = q·R<sub>n−m</sub>k, so the score depends only on n − m.</li>
 <li><b>No change in length, no parameters</b>: rotation preserves the vector norm, and the frequencies follow a fixed formula with nothing learnable.</li>
 <li><b>Long-range decay</b>: the farther apart, the less the angles turned by different planes agree, and the smaller the upper bound of the dot product.</li>
-<li><b>Multi-scale</b>: fast planes distinguish neighboring tokens, slow planes handle long range; long-context extrapolation rescales these frequencies (Chapter 26).</li>
+<li><b>Multi-scale</b>: fast planes distinguish neighboring tokens, slow planes handle long range; long-context extrapolation rescales these frequencies (Chapter 27).</li>
 <li><b>Extends easily to several dimensions</b>: assign channels to time, height and width coordinates and you get M-RoPE (Chapter 7) and the 3D RoPE of video generation.</li>
 <li><b>Comparison</b>: the original Transformer adds sinusoidal position vectors to the input; BERT and GPT-2 learn a position table and cannot handle lengths beyond the training limit.</li>
 </ul></div>
-<p class="note">In the book: <a href="index.html#c2">Figure 2.3</a>, <a href="vlm.html#c7">Chapter 7 M-RoPE</a>, <a href="improve.html#c26">Chapter 26 long context</a>.</p>
+<p class="note">In the book: <a href="index.html#c2">Figure 2.3</a>, <a href="vlm.html#c7">Chapter 7 M-RoPE</a>, <a href="improve.html#c27">Chapter 27 long context</a>.</p>
 </section>
 
 <section class="ch" id="cp-norm" data-toc="A4|Normalization: RMSNorm" data-tag="必会">

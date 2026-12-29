@@ -1,0 +1,874 @@
+{
+ "0a0ce84d": {
+  "zh": "图像",
+  "en": "Image"
+ },
+ "facbe403": {
+  "zh": "图块特征",
+  "en": "Patch features"
+ },
+ "fbbafec9": {
+  "zh": "喵",
+  "en": "meow"
+ },
+ "0a6e5ec2": {
+  "zh": "缩放到 336×336",
+  "en": "resized to 336×336"
+ },
+ "275dbf94": {
+  "zh": "冻结 · 取倒数第二层",
+  "en": "frozen · second-to-last layer"
+ },
+ "83c13224": {
+  "zh": "24×24 块",
+  "en": "24×24 patches"
+ },
+ "e48df5c2": {
+  "zh": "2 层 · GELU",
+  "en": "2 layers · GELU"
+ },
+ "7c3c2d63": {
+  "zh": "一块一个",
+  "en": "one per patch"
+ },
+ "a3a08d4e": {
+  "zh": "拼进输入序列",
+  "en": "Spliced into input"
+ },
+ "d961fbea": {
+  "zh": "和文字一起自注意力",
+  "en": "self-attends with text"
+ },
+ "a718fbd4": {
+  "zh": "256 块 + CLS",
+  "en": "256 patches + CLS"
+ },
+ "1c8b61e3": {
+  "zh": "32 条查询 · 1.88 亿参数",
+  "en": "32 queries · 188M params"
+ },
+ "96a15a43": {
+  "zh": "查询输出",
+  "en": "Query outputs"
+ },
+ "c1ad95a7": {
+  "zh": "固定 32 个",
+  "en": "always 32"
+ },
+ "adc68722": {
+  "zh": "任意张数",
+  "en": "any number"
+ },
+ "2db8b3e8": {
+  "zh": "冻结",
+  "en": "frozen"
+ },
+ "451b1366": {
+  "zh": "多",
+  "en": "many"
+ },
+ "cbb6026e": {
+  "zh": "随分辨率变",
+  "en": "by resolution"
+ },
+ "49734103": {
+  "zh": "64 条潜变量 · 6 层",
+  "en": "64 latents · 6 layers"
+ },
+ "f97325db": {
+  "zh": "每张图 64 个",
+  "en": "64 per image"
+ },
+ "c0138470": {
+  "zh": "插在冻结的 LM 层之间",
+  "en": "between frozen LM layers"
+ },
+ "5351ccc1": {
+  "zh": "冻结 · 文字走自注意力",
+  "en": "frozen"
+ },
+ "6f48167a": {
+  "zh": "按宽高比切图",
+  "en": "tiled by aspect ratio"
+ },
+ "0b29c9c8": {
+  "zh": "动态切图",
+  "en": "Dynamic tiling"
+ },
+ "1bd81ded": {
+  "zh": "448 子图 + 缩略图",
+  "en": "448 tiles + thumbnail"
+ },
+ "ca653659": {
+  "zh": "每张",
+  "en": "per tile"
+ },
+ "7eeeb3ba": {
+  "zh": "32×32 块",
+  "en": "32×32 patches"
+ },
+ "91cbc250": {
+  "zh": "2×2 → 通道",
+  "en": "2×2 → channels"
+ },
+ "7592aa56": {
+  "zh": "每张子图",
+  "en": "per tile"
+ },
+ "f79aaf90": {
+  "zh": "补齐到 30 的倍数",
+  "en": "padded to a multiple of 30"
+ },
+ "ad27af76": {
+  "zh": "切成 30×30 图块",
+  "en": "Cut into 30×30 patches"
+ },
+ "dd9720f7": {
+  "zh": "每行末尾加 |NEWLINE|",
+  "en": "|NEWLINE| at the end of each row"
+ },
+ "cc3201a8": {
+  "zh": "原始像素",
+  "en": "Raw pixels"
+ },
+ "fc10274a": {
+  "zh": "324 块 + 18 换行",
+  "en": "324 patches + 18 newlines"
+ },
+ "c3a8c467": {
+  "zh": "图块 token",
+  "en": "Patch tokens"
+ },
+ "86222bb8": {
+  "zh": "没有 ViT",
+  "en": "no ViT"
+ },
+ "54b3fc94": {
+  "zh": "Fuyu-8B 解码器",
+  "en": "Fuyu-8B decoder"
+ },
+ "aa042dac": {
+  "zh": "图像和文字共用",
+  "en": "shared by image and text"
+ },
+ "7c1dd734": {
+  "zh": "VQ 图像分词器",
+  "en": "VQ image tokenizer"
+ },
+ "aba43749": {
+  "zh": "码本 8192",
+  "en": "codebook 8192"
+ },
+ "1890d1fa": {
+  "zh": "离散 ID",
+  "en": "Discrete IDs"
+ },
+ "cd3396b4": {
+  "zh": "32×32 个整数",
+  "en": "32×32 integers"
+ },
+ "9d295121": {
+  "zh": "共享词表",
+  "en": "Shared vocabulary"
+ },
+ "8816cad0": {
+  "zh": "文字 + 图像码字",
+  "en": "text + image codes"
+ },
+ "d6932063": {
+  "zh": "一个 Transformer",
+  "en": "One Transformer"
+ },
+ "9125e785": {
+  "zh": "从头图文混合训练",
+  "en": "trained from scratch on mixed data"
+ },
+ "176081b1": {
+  "zh": "文字 token",
+  "en": "text tokens"
+ },
+ "96f8b5eb": {
+  "zh": "或图像 token",
+  "en": "or image tokens"
+ },
+ "b89be206": {
+  "zh": "阶段（LLaVA，2023）",
+  "en": "Stage (LLaVA, 2023)"
+ },
+ "54b8a90b": {
+  "zh": "数据",
+  "en": "Data"
+ },
+ "f4cfde56": {
+  "zh": "训练哪些参数",
+  "en": "What is trained"
+ },
+ "72f8f9fa": {
+  "zh": "1 特征对齐",
+  "en": "1 Feature alignment"
+ },
+ "105f29c9": {
+  "zh": "从 CC3M 筛出 59.5 万图文对，任务是「简短描述这张图」",
+  "en": "595K image-text pairs filtered from CC3M; the task is “briefly describe this image”"
+ },
+ "1a337a75": {
+  "zh": "只训投影层",
+  "en": "Projection only"
+ },
+ "b3ab6790": {
+  "zh": "2 视觉指令微调",
+  "en": "2 Visual instruction tuning"
+ },
+ "c6efae5d": {
+  "zh": "纯文本 GPT-4 看图片的描述和框，写出 15.8 万条：对话 5.8 万、详细描述 2.3 万、复杂推理 7.7 万",
+  "en": "Text-only GPT-4 reads image captions and boxes and writes 158K samples: 58K conversations, 23K detailed descriptions, 77K complex reasoning"
+ },
+ "4a65bb3d": {
+  "zh": "投影层 + LLM，ViT 冻结",
+  "en": "Projection + LLM, ViT frozen"
+ },
+ "989d1aff": {
+  "zh": "版本",
+  "en": "Version"
+ },
+ "2409c7a9": {
+  "zh": "视觉编码器 · 分辨率",
+  "en": "Vision encoder · resolution"
+ },
+ "338d7ff6": {
+  "zh": "视觉 token",
+  "en": "Visual tokens"
+ },
+ "97f66959": {
+  "zh": "CLIP · 224，线性投影",
+  "en": "CLIP · 224, linear projection"
+ },
+ "d4578133": {
+  "zh": "CLIP · 336，2 层 MLP",
+  "en": "CLIP · 336, 2-layer MLP"
+ },
+ "e05e1837": {
+  "zh": "AnyRes：4 张 336 子图 + 1 张缩略图",
+  "en": "AnyRes: 4 tiles of 336 + 1 thumbnail"
+ },
+ "ae2e8d61": {
+  "zh": "SigLIP · AnyRes 最多 9 块，超出就插值缩小",
+  "en": "SigLIP · AnyRes up to 9 tiles, interpolated down beyond that"
+ },
+ "b3429b8f": {
+  "zh": "每块 729",
+  "en": "729 per tile"
+ },
+ "dbfadaa4": {
+  "zh": "第 1 阶段只让投影层把 CLIP 特征「翻译」成 LLM 熟悉的分布；第 2 阶段才学会听指令。这就是第 9 章 S0 和后训练的雏形。",
+  "en": "Stage 1 only lets the projection “translate” CLIP features into a distribution the LLM knows; stage 2 is where it learns to follow instructions. This is the prototype of S0 and post-training in Chapter 9."
+ },
+ "ce0d2d44": {
+  "zh": "连接器几乎没变，提升主要来自数据、分辨率和更强的 LLM。512×512 的猫图在 LLaVA-NeXT 里选中 672×672 的网格，按 2,880 个 token 计。",
+  "en": "The connector barely changed; the gains come mostly from data, resolution and stronger LLMs. The 512×512 cat image picks the 672×672 grid in LLaVA-NeXT, counted as 2,880 tokens."
+ },
+ "4ca39faa": {
+  "zh": "阶段",
+  "en": "Stage"
+ },
+ "f7ee29e0": {
+  "zh": "接什么",
+  "en": "Connected to"
+ },
+ "941f0831": {
+  "zh": "目标",
+  "en": "Objective"
+ },
+ "33f493ca": {
+  "zh": "1 表示学习",
+  "en": "1 Representation learning"
+ },
+ "e8e82869": {
+  "zh": "冻结的图像编码器",
+  "en": "Frozen image encoder"
+ },
+ "4ec686d1": {
+  "zh": "ITC、ITM、ITG 三个目标共享一套 Q-Former，只换注意力掩码（图 10.2）",
+  "en": "ITC, ITM and ITG share one Q-Former and differ only in the attention mask (Figure 10.2)"
+ },
+ "de6a602e": {
+  "zh": "2 生成学习",
+  "en": "2 Generative learning"
+ },
+ "46c0946a": {
+  "zh": "再接冻结的 LLM",
+  "en": "Then a frozen LLM"
+ },
+ "138d309b": {
+  "zh": "32 个输出经线性层变成软提示，放在文字前面，按语言模型损失训练",
+  "en": "A linear layer turns the 32 outputs into soft prompts placed before the text, trained with the language-model loss"
+ },
+ "55bed891": {
+  "zh": "Q-Former + 线性层",
+  "en": "Q-Former + linear layer"
+ },
+ "67ae3e79": {
+  "zh": "查询只有 32 条，LLM 的输入只多 32 个位置。查询的输出必须在第 1 阶段就学会「把和文字有关的信息挑出来」，否则冻结的 LLM 读不懂。",
+  "en": "There are only 32 queries, so the LLM's input grows by just 32 positions. The query outputs must learn in stage 1 to “pick out text-relevant information”, or the frozen LLM cannot understand them."
+ },
+ "cce050c2": {
+  "zh": "可训练参数（BLIP-2 论文的对比）",
+  "en": "Trainable parameters (comparison in the BLIP-2 paper)"
+ },
+ "9fbea00a": {
+  "zh": "BLIP-2（ViT-g + FlanT5-XXL）",
+  "en": "BLIP-2 (ViT-g + FlanT5-XXL)"
+ },
+ "2d9793cb": {
+  "zh": "可训练参数少 54 倍，零样本 VQAv2 反而更高（65.0 对 56.3）。代价是信息全部挤过 32 个向量：OCR、计数、小物体这类要细节的任务吃亏。InstructBLIP 把指令也送进 Q-Former，让查询按问题去挑信息。",
+  "en": "54× fewer trainable parameters, yet higher zero-shot VQAv2 (65.0 vs 56.3). The price: all information squeezes through 32 vectors, so detail-heavy tasks like OCR, counting and small objects suffer. InstructBLIP also feeds the instruction into the Q-Former, so the queries pick information according to the question."
+ },
+ "3aa7180a": {
+  "zh": "图 1",
+  "en": "Img 1"
+ },
+ "54252317": {
+  "zh": "这",
+  "en": "This"
+ },
+ "e10bd9f0": {
+  "zh": "猫",
+  "en": "cat"
+ },
+ "26d0b00d": {
+  "zh": "图 2",
+  "en": "Img 2"
+ },
+ "327049aa": {
+  "zh": "那",
+  "en": "That"
+ },
+ "2fcbe72f": {
+  "zh": "狗",
+  "en": "dog"
+ },
+ "3f22b25e": {
+  "zh": " 的 64 个",
+  "en": ": 64"
+ },
+ "c5137b2b": {
+  "zh": "交叉注意力的掩码：每个文字 token 只看它前面最近的那张图",
+  "en": "Cross-attention mask: each text token sees only the most recent image before it"
+ },
+ "2ead6235": {
+  "zh": "深色 = 可以看。「那是狗」看不到图 1，但通过语言模型自己的自注意力仍能间接用到前文。这让训练时最多 5 张图的模型，推理时可以读更多图做少样本学习。",
+  "en": "Dark = visible. “That is dog” cannot see image 1, but can still use the earlier text indirectly through the language model's own self-attention. This lets a model trained with at most 5 images read more images at inference for few-shot learning."
+ },
+ "a49c7404": {
+  "zh": "y = x + tanh(α) · 交叉注意力(x)",
+  "en": "y = x + tanh(α) · cross-attention(x)"
+ },
+ "8a61b5a6": {
+  "zh": "α 初始化为 0：刚插进去的层输出为 0，模型和原来的语言模型完全一样，训练从「不看图」平滑地过渡到「看图」。前馈层也有同样的门。",
+  "en": "α starts at 0: a newly inserted layer outputs 0, so the model is exactly the original language model, and training moves smoothly from “not looking” to “looking”. The feed-forward layers have the same gate."
+ },
+ "34ad940b": {
+  "zh": "后来者",
+  "en": "Successors"
+ },
+ "cc6173d3": {
+  "zh": "<b>Llama 3.2 Vision</b>：每 4 层插一层交叉注意力，训练时语言模型参数完全不动，纯文本能力原样保留。",
+  "en": "<b>Llama 3.2 Vision</b>: one cross-attention layer every 4 layers; the language model's parameters are untouched in training, so text-only ability is fully preserved."
+ },
+ "b203e336": {
+  "zh": "<b>IDEFICS2</b>：实验发现两边都冻结时交叉注意力更好，放开训练后拼接更好，于是改用拼接。",
+  "en": "<b>IDEFICS2</b>: experiments found cross-attention better with both sides frozen and splicing better once unfrozen, so it switched to splicing."
+ },
+ "298fb4a0": {
+  "zh": "<b>NVLM</b>：同一套数据对比，交叉注意力处理高分辨率更省，拼接在 OCR 上更强；混合版把缩略图放进序列、子图走交叉注意力。",
+  "en": "<b>NVLM</b>: compared on the same data, cross-attention is cheaper at high resolution and splicing is stronger on OCR; the hybrid puts the thumbnail in the sequence and sends tiles through cross-attention."
+ },
+ "abae625c": {
+  "zh": "原图 ${W}×${H}",
+  "en": "Original ${W}×${H}"
+ },
+ "2fe55310": {
+  "zh": "${c}×${r} 网格 · 缩放到 ${c * 448}×${r * 448}",
+  "en": "${c}×${r} grid · resized to ${c * 448}×${r * 448}"
+ },
+ "843019e8": {
+  "zh": "+ 缩略图",
+  "en": "+ thumbnail"
+ },
+ "99bd7bff": {
+  "zh": "(${n}${thumb ? ' + 1' : ''}) × 256 = ${tok.toLocaleString()} 个视觉 token",
+  "en": "(${n}${thumb ? ' + 1' : ''}) × 256 = ${tok.toLocaleString()} visual tokens"
+ },
+ "b4a0a0af": {
+  "zh": "对照 Qwen3-VL 的原生分辨率：约 ${qwen(W, H).toLocaleString()} 个（每 32×32 像素一个，未超过 max_pixels 时）",
+  "en": "Compare Qwen3-VL's native resolution: about ${qwen(W, H).toLocaleString()} (one per 32×32 pixels, when under max_pixels)"
+ },
+ "89db5619": {
+  "zh": "原图尺寸",
+  "en": "Image size"
+ },
+ "e810bf5b": {
+  "zh": "规则：在 1–12 块的所有网格里找宽高比最接近原图的；比例一样时，原图面积超过网格面积的一半才选更大的网格。只有 1 块时不加缩略图。注意 1024×768 会被放大切成 12 块：token 数由宽高比决定，不完全由分辨率决定。每块 448×448 → 1024 个图块 → pixel shuffle 合并 2×2 → 256 个 token。",
+  "en": "Rule: among all grids of 1–12 tiles, find the one whose aspect ratio is closest to the image; on a tie in ratio, a larger grid is chosen only if the image area exceeds half the grid area. No thumbnail when there is only 1 tile. Note that 1024×768 is upscaled and cut into 12 tiles: the token count is set by the aspect ratio, not just the resolution. Each 448×448 tile → 1024 patches → pixel shuffle merges 2×2 → 256 tokens."
+ },
+ "e8850440": {
+  "zh": "输入",
+  "en": "Input"
+ },
+ "90342ecd": {
+  "zh": "图块",
+  "en": "Patches"
+ },
+ "156ab43e": {
+  "zh": "换行",
+  "en": "Newlines"
+ },
+ "bba03c12": {
+  "zh": "按行展开：每行末尾一个换行 token",
+  "en": "Unrolled by row: one newline token at the end of each row"
+ },
+ "5c03d51f": {
+  "zh": "每个 30×30×3 = 2700 维的像素块直接线性投影成一个 token，和第 5 章的切块嵌入一样，只是后面没有 ViT，所有「看懂」的工作都交给语言模型。好处：结构最简单，任意分辨率，推理时没有单独的视觉塔。代价：语言模型要从像素学起，需要大量训练；同等规模下效果通常不如接一个预训练 ViT。EVE、Pixtral 的 [IMG_BREAK] 换行标记也是同一个思路。",
+  "en": "Each 30×30×3 = 2700-dim pixel patch is linearly projected straight into one token, like the patch embedding of Chapter 5, except no ViT follows: all the “understanding” is left to the language model. Pros: the simplest structure, any resolution, no separate vision tower at inference. Cons: the language model has to learn from pixels and needs a lot of training; at the same scale it is usually worse than attaching a pre-trained ViT. EVE and Pixtral's [IMG_BREAK] row marker follow the same idea."
+ },
+ "9727456b": {
+  "zh": "连续视觉 token（前五条路线）",
+  "en": "Continuous visual tokens (first five designs)"
+ },
+ "558fef8c": {
+  "zh": "离散图像 token（Chameleon、Emu3）",
+  "en": "Discrete image tokens (Chameleon, Emu3)"
+ },
+ "6553d57e": {
+  "zh": "图像怎样进来",
+  "en": "How the image enters"
+ },
+ "55ba599f": {
+  "zh": "编码器输出的向量直接放进序列",
+  "en": "Encoder output vectors go straight into the sequence"
+ },
+ "d3143bb2": {
+  "zh": "VQ 分词器把图变成码本里的整数 ID，和文字 ID 一样查表",
+  "en": "A VQ tokenizer turns the image into integer codebook IDs, looked up like text IDs"
+ },
+ "bd875422": {
+  "zh": "能否生成图像",
+  "en": "Can it generate images?"
+ },
+ "ed17d355": {
+  "zh": "不能，只能读图",
+  "en": "No, it only reads images"
+ },
+ "787c9120": {
+  "zh": "能：模型输出图像 ID，再用 VQ 解码器还原成像素",
+  "en": "Yes: the model outputs image IDs, and a VQ decoder turns them back into pixels"
+ },
+ "30413b4f": {
+  "zh": "理解细节",
+  "en": "Fine detail"
+ },
+ "b5413507": {
+  "zh": "好：没有量化损失",
+  "en": "Good: no quantization loss"
+ },
+ "d25a5a62": {
+  "zh": "较弱：8192 个码字丢掉了细节，小字尤其吃亏",
+  "en": "Weaker: 8192 codes lose detail, small text especially"
+ },
+ "796e01d5": {
+  "zh": "训练",
+  "en": "Trained"
+ },
+ "32b893b4": {
+  "zh": "先有语言模型，再接视觉",
+  "en": "A language model first, then vision attached"
+ },
+ "9ca83f77": {
+  "zh": "从头图文混合训练，规模大时不稳定，Chameleon 加了 QK-Norm、z-loss",
+  "en": "Trained from scratch on mixed data, unstable at scale; Chameleon added QK-Norm and z-loss"
+ },
+ "b6e227f7": {
+  "zh": "「早融合」的好处是图文在同一个序列里可以任意交错输入和输出。理解要细节、生成要能还原像素，两件事需要的表示不一样，所以 Janus 把它们拆开：理解用 SigLIP 编码器，生成用 VQ 分词器，中间共用一个 Transformer。Qwen3.5、Gemini 的「原生多模态」指的是从预训练开始就图文混合，视觉仍然是连续向量。",
+  "en": "The upside of “early fusion” is that images and text can be freely interleaved in one sequence, as input and output. Understanding needs detail and generation needs to reconstruct pixels, and the two want different representations, so Janus splits them: a SigLIP encoder for understanding, a VQ tokenizer for generation, with one shared Transformer. The “native multimodality” of Qwen3.5 and Gemini means mixing images and text from pre-training on; vision is still continuous vectors."
+ },
+ "1b480140": {
+  "zh": "${l} ${ok(m, i, j) ? '可以' : '不能'}看 ${lab[j]}",
+  "en": "${l} ${ok(m, i, j) ? 'can' : 'cannot'} see ${lab[j]}"
+ },
+ "823aba75": {
+  "zh": "ITC 图文对比",
+  "en": "ITC image-text contrastive"
+ },
+ "09b09292": {
+  "zh": "单模态掩码：查询和文字互相看不见",
+  "en": "Unimodal mask: queries and text cannot see each other"
+ },
+ "14b0004b": {
+  "zh": "32 个查询输出分别和文本 [CLS] 算相似度，取最大的作为这对图文的分数，再做第 6 章那样的批内对比。互相看不见，才不会「偷看」答案。",
+  "en": "Each of the 32 query outputs is compared with the text [CLS]; the maximum is the pair's score, followed by in-batch contrast as in Chapter 6. Because they cannot see each other, the queries cannot “peek” at the answer."
+ },
+ "7fbcccbb": {
+  "zh": "ITM 图文匹配",
+  "en": "ITM image-text matching"
+ },
+ "97f14453": {
+  "zh": "双向掩码：所有 token 互相可见",
+  "en": "Bidirectional mask: all tokens see each other"
+ },
+ "9da0fd42": {
+  "zh": "判断这对图文是否匹配的二分类，每个查询输出接一个分类头，32 个结果取平均。负样本挑 ITC 里最像的那些（难负例），逼查询抓住细粒度的差别。",
+  "en": "A binary classification of whether the pair matches: each query output gets a classifier head and the 32 results are averaged. Negatives are the most similar pairs under ITC (hard negatives), forcing the queries to catch fine-grained differences."
+ },
+ "96fd7a03": {
+  "zh": "ITG 看图写文字",
+  "en": "ITG image-grounded generation"
+ },
+ "805d5694": {
+  "zh": "多模态因果掩码：文字看查询和前文，查询看不到文字",
+  "en": "Multimodal causal mask: text sees the queries and earlier text; queries cannot see text"
+ },
+ "0b639634": {
+  "zh": "按图生成描述。文字只能从查询那里拿到图像信息，所以查询必须把描述需要的东西都提取出来。第一个文本 token 换成 [DEC]，表示这是生成任务。",
+  "en": "Generate a caption from the image. Text can get image information only from the queries, so the queries must extract everything the caption needs. The first text token is replaced by [DEC] to mark a generation task."
+ },
+ "e2e4200d": {
+  "zh": "冻结的图像特征",
+  "en": "Frozen image features"
+ },
+ "6ad5a93a": {
+  "zh": "ViT-g 倒数第二层",
+  "en": "ViT-g second-to-last layer"
+ },
+ "ed74cf95": {
+  "zh": "Q-Former（BERT-base 初始化，12 层）",
+  "en": "Q-Former (initialized from BERT-base, 12 layers)"
+ },
+ "b007b795": {
+  "zh": "图像侧：32 条可学习查询 [32, 768]",
+  "en": "Image side: 32 learnable queries [32, 768]"
+ },
+ "aa79414f": {
+  "zh": "和文本侧共享参数",
+  "en": "parameters shared with text side"
+ },
+ "4a2185f6": {
+  "zh": "交叉注意力",
+  "en": "Cross-attention"
+ },
+ "6d013c20": {
+  "zh": "偶数层才有（6 层）· K、V 从 1408 维投到 768",
+  "en": "even layers only (6) · K, V projected 1408 → 768"
+ },
+ "6253eb5a": {
+  "zh": "前馈层（查询专用）",
+  "en": "Feed-forward (queries only)"
+ },
+ "588bad7e": {
+  "zh": "768 → 3072 → 768 · 从 BERT 复制初始化",
+  "en": "768 → 3072 → 768 · copied from BERT at init"
+ },
+ "aa935295": {
+  "zh": "文本侧：描述文字 [L, 768]",
+  "en": "Text side: caption [L, 768]"
+ },
+ "2a9d80ad": {
+  "zh": "自注意力",
+  "en": "Self-attention"
+ },
+ "ac068226": {
+  "zh": "和图像侧共享参数",
+  "en": "parameters shared with image side"
+ },
+ "f64b685f": {
+  "zh": "前馈层（文本专用）",
+  "en": "Feed-forward (text only)"
+ },
+ "f3b9c54c": {
+  "zh": "传给第 2 阶段",
+  "en": "passed to stage 2"
+ },
+ "761dfe22": {
+  "zh": "查询和文字拼成一个序列进同一个自注意力层，谁能看谁由掩码决定；出了自注意力再分开，各走各的前馈层，只有查询会去读图。每层都是 BERT 的后置 LayerNorm（加完残差再归一化）。第 1 阶段同时优化三个目标，每个目标用一种掩码。",
+  "en": "Queries and text are concatenated into one sequence for the same self-attention layer, and the mask decides who sees whom; after self-attention they split, each through its own feed-forward layer, and only the queries read the image. Every layer uses BERT's post-LayerNorm (add the residual, then normalize). Stage 1 optimizes three objectives at once, each with its own mask."
+ },
+ "d4ff3306": {
+  "zh": "词嵌入 + 位置",
+  "en": "Embeddings"
+ },
+ "439e3bb1": {
+  "zh": "自注意力 × 12",
+  "en": "Self-attention × 12"
+ },
+ "615fd6f2": {
+  "zh": "4 个 ${H}×${H} 投影",
+  "en": "4 projections of ${H}×${H}"
+ },
+ "80f307c2": {
+  "zh": "文本前馈 × 12",
+  "en": "Text FFN × 12"
+ },
+ "030b6846": {
+  "zh": "查询前馈 × 12",
+  "en": "Query FFN × 12"
+ },
+ "8caeb626": {
+  "zh": "同上，单独一套",
+  "en": "same, a separate copy"
+ },
+ "f86958f5": {
+  "zh": "交叉注意力 × 6",
+  "en": "Cross-attention × 6"
+ },
+ "a7dd7127": {
+  "zh": "Q、O ${H}×${H}；K、V ${VW}×${H}",
+  "en": "Q, O ${H}×${H}; K, V ${VW}×${H}"
+ },
+ "0cc4d9df": {
+  "zh": "32 条查询",
+  "en": "32 queries"
+ },
+ "0240a353": {
+  "zh": "三个目标的输出头",
+  "en": "Output heads"
+ },
+ "b58407c8": {
+  "zh": "ITC 投影、ITM 分类、生成头",
+  "en": "ITC projections, ITM classifier, LM head"
+ },
+ "65edb512": {
+  "zh": "逐项数参数（按 BERT-base 配置；粉色是 BERT 原来没有的部分）",
+  "en": "Counting parameters item by item (BERT-base config; pink = not in the original BERT)"
+ },
+ "78532729": {
+  "zh": "合计 ≈ ${fmt(tot / 1e6, 1)}M",
+  "en": "Total ≈ ${fmt(tot / 1e6, 1)}M"
+ },
+ "2fbfe21f": {
+  "zh": "论文报告 188M，逐项估算差不到 1%。其中 BERT-base 原有的部分 ${fmt(bert / 1e6, 1)}M，新加的查询前馈、交叉注意力和查询共 ${fmt((ffn * NL + xa * 6 + NQ * H) / 1e6, 1)}M。",
+  "en": "The paper reports 188M; the item-by-item estimate is within 1%. Of this, the parts BERT-base already had are ${fmt(bert / 1e6, 1)}M; the added query FFNs, cross-attention and queries total ${fmt((ffn * NL + xa * 6 + NQ * H) / 1e6, 1)}M."
+ },
+ "c791bac6": {
+  "zh": "32 条查询本身只有 2.5 万个参数，它们的作用是当「容器」：每条查询读图后携带的内容由前面那些层决定。交叉注意力的 K、V 投影最大，因为它们的输入是 1408 维的 ViT-g 特征。",
+  "en": "The 32 queries themselves are only 25K parameters; they act as “containers”, and what each carries after reading the image is decided by the layers above. The cross-attention K, V projections are the largest because their input is the 1408-dim ViT-g features."
+ },
+ "a0ebb832": {
+  "zh": "查询输出 Z",
+  "en": "Query outputs Z"
+ },
+ "67411ee8": {
+  "zh": "线性层",
+  "en": "Linear layer"
+ },
+ "b9c90e02": {
+  "zh": "软提示",
+  "en": "Soft prompts"
+ },
+ "a0cd56d2": {
+  "zh": "解码器 LLM（OPT）",
+  "en": "Decoder LLM (OPT)"
+ },
+ "611a6500": {
+  "zh": "图",
+  "en": "The"
+ },
+ "0869071c": {
+  "zh": "中",
+  "en": "image"
+ },
+ "30160a21": {
+  "zh": "是",
+  "en": "is"
+ },
+ "9402a964": {
+  "zh": "→ 直接按语言模型损失续写",
+  "en": "→ continue with the language-model loss"
+ },
+ "6939909d": {
+  "zh": "编码器-解码器（FlanT5）",
+  "en": "Encoder-decoder (FlanT5)"
+ },
+ "0ff7e0bd": {
+  "zh": "32 个软提示",
+  "en": "32 soft prompts"
+ },
+ "75a7762d": {
+  "zh": "前半句",
+  "en": "first half"
+ },
+ "2d752fa0": {
+  "zh": "进编码器 →",
+  "en": "into the encoder →"
+ },
+ "08eaebaf": {
+  "zh": "后半句",
+  "en": "second half"
+ },
+ "cdb72725": {
+  "zh": "由解码器生成",
+  "en": "generated by the decoder"
+ },
+ "0ece040b": {
+  "zh": "线性层 768 → d 的参数",
+  "en": "Parameters of the 768 → d linear layer"
+ },
+ "833e8212": {
+  "zh": " d = ${d}：${fmt((768 * d + d) / 1e6, 2)}M",
+  "en": " d = ${d}: ${fmt((768 * d + d) / 1e6, 2)}M"
+ },
+ "ea5f9888": {
+  "zh": "LLM 全程冻结，只训 Q-Former 和线性层。第 1 阶段已经让查询输出「贴近文字」，第 2 阶段只需把它对齐到 LLM 的输入空间，所以冻结的 LLM 也能读懂。换一个 LLM 只要重训这一步，Q-Former 的第 1 阶段可以复用。",
+  "en": "The LLM stays frozen throughout; only the Q-Former and the linear layer are trained. Stage 1 already made the query outputs “close to text”, so stage 2 only has to align them with the LLM's input space, and even a frozen LLM can understand them. Switching to another LLM only needs this step retrained; stage 1 of the Q-Former can be reused."
+ },
+ "89597fe4": {
+  "zh": "${t} · 4 条查询 + 5 个文本 token 示意",
+  "en": "${t} · 4 queries + 5 text tokens, illustrative"
+ },
+ "e5824ffd": {
+  "zh": "查询发出的注意力",
+  "en": "Attention from queries"
+ },
+ "f14f4ae4": {
+  "zh": "文字发出的注意力",
+  "en": "Attention from text"
+ },
+ "6ec868e0": {
+  "zh": "被掩掉",
+  "en": "Masked"
+ },
+ "a765f92c": {
+  "zh": "每帧 S = ${S} 个特征、宽 d = ${D}（示例配置）；单张图就是 T = 1",
+  "en": "S = ${S} features per frame, width d = ${D} (example configuration); a single image is T = 1"
+ },
+ "b73994b3": {
+  "zh": "${T} 帧",
+  "en": "${T} frames"
+ },
+ "d03b5e81": {
+  "zh": "每帧 ${S} 个特征 · 色条是时间嵌入",
+  "en": "${S} features per frame · strip = time embedding"
+ },
+ "777266f8": {
+  "zh": "帧数 T",
+  "en": "Frames T"
+ },
+ "67ce6e62": {
+  "zh": "输入特征 T·S",
+  "en": "Input features T·S"
+ },
+ "94a61f37": {
+  "zh": "每层注意力矩阵",
+  "en": "Attention matrix per layer"
+ },
+ "84495f89": {
+  "zh": "Resampler 6 层",
+  "en": "Resampler, 6 layers"
+ },
+ "960286a0": {
+  "zh": "对照：6 层自注意力读全部特征",
+  "en": "Compare: 6 layers of self-attention over all features"
+ },
+ "137a076b": {
+  "zh": "语言模型要读的视觉向量",
+  "en": "Visual vectors the LM reads"
+ },
+ "1da42a08": {
+  "zh": "${G(trfF(n))}（${fmt(trfF(n) / resF(n), 1)} 倍）",
+  "en": "${G(trfF(n))} (${fmt(trfF(n) / resF(n), 1)}×)"
+ },
+ "5032e3d1": {
+  "zh": "${R}（不压缩是 ${n.toLocaleString()}）",
+  "en": "${R} (uncompressed: ${n.toLocaleString()})"
+ },
+ "f8e269f3": {
+  "zh": "Resampler 的计算随 T·S 线性增长，大头是每层给全部特征算 K、V 投影；注意力矩阵只有 ${R} 行，不会出现 (T·S)² 项。更要紧的是最后一列：语言模型每一层交叉注意力只读 ${R} 个向量，视频再长也一样。代价是所有帧都挤进这 ${R} 个向量，长视频里的细节和先后顺序要靠时间嵌入和潜变量自己记住。",
+  "en": "Resampler compute grows linearly with T·S, dominated by computing K, V projections over all features in each layer; the attention matrix has only ${R} rows, so no (T·S)² term appears. More important is the last column: each cross-attention layer in the language model reads only ${R} vectors, however long the video. The price is that all frames squeeze into these ${R} vectors, and details and temporal order in long videos must be remembered through the time embeddings and the latents themselves."
+ },
+ "102feda9": {
+  "zh": "x_f 展平",
+  "en": "x_f flattened"
+ },
+ "baf4c152": {
+  "zh": "+ 时间嵌入",
+  "en": "+ time embedding"
+ },
+ "ff1bc04d": {
+  "zh": "每帧一个 e_t，帧内共用",
+  "en": "one e_t per frame, shared within it"
+ },
+ "7fe3ec92": {
+  "zh": "展平",
+  "en": "Flatten"
+ },
+ "a7fc9608": {
+  "zh": "只加时间嵌入，不加空间位置嵌入：论文发现加了没有帮助，卷积编码器的特征本身已经带着位置信息。训练时每段视频取 8 帧，推理时可以取到 30 帧，时间嵌入按需插值。单张图就是 T = 1 的特例。",
+  "en": "Only time embeddings, no spatial position embeddings: the paper found the latter did not help, since convolutional encoder features already carry position information. Training takes 8 frames per video; inference can take up to 30, with the time embeddings interpolated. A single image is the special case T = 1."
+ },
+ "e50415c7": {
+  "zh": "潜变量 x",
+  "en": "Latents x"
+ },
+ "4a6caec4": {
+  "zh": "64 条，学出来的参数",
+  "en": "64, learned parameters"
+ },
+ "8c39326d": {
+  "zh": "一层 × ${NL}，每层参数不同",
+  "en": "One layer × ${NL}, each with its own parameters"
+ },
+ "dcfd19ee": {
+  "zh": "一层",
+  "en": "One layer"
+ },
+ "c5725ed9": {
+  "zh": "注意力",
+  "en": "Attention"
+ },
+ "41c5df9e": {
+  "zh": "Q = x　K = V = [x_f ; x]",
+  "en": "Q = x　K = V = [x_f ; x]"
+ },
+ "3b2dbfd4": {
+  "zh": "前馈层",
+  "en": "Feed-forward"
+ },
+ "e9c22e90": {
+  "zh": "两处都是残差：x = x + attn(…)，x = x + ffw(x)",
+  "en": "Both are residual: x = x + attn(…), x = x + ffw(x)"
+ },
+ "ded698ae": {
+  "zh": "输出",
+  "en": "Output"
+ },
+ "3d989e79": {
+  "zh": "与 T、S 无关",
+  "en": "independent of T and S"
+ },
+ "c98250ca": {
+  "zh": "门控交叉注意力",
+  "en": "Gated cross-attention"
+ },
+ "04c2792b": {
+  "zh": "当 K、V，不进输入序列",
+  "en": "as K, V; not in the input sequence"
+ },
+ "b33420bb": {
+  "zh": "一层的注意力矩阵：${R} 行（查询）× ${(N + R).toLocaleString()} 列（键）",
+  "en": "One layer's attention matrix: ${R} rows (queries) × ${(N + R).toLocaleString()} columns (keys)"
+ },
+ "45437c68": {
+  "zh": "读视觉特征：${N.toLocaleString()} 列",
+  "en": "Reading visual features: ${N.toLocaleString()} columns"
+ },
+ "baa972b0": {
+  "zh": "潜变量互相看：${R} 列",
+  "en": "Latents see each other: ${R} columns"
+ },
+ "c8d7b93a": {
+  "zh": "键和值把视觉特征和潜变量拼在一起，同一个 softmax 里既读图、又让潜变量互相交换信息，省掉了一层单独的自注意力。原版 Perceiver 是交叉注意力和潜变量自注意力两步交替。",
+  "en": "Keys and values concatenate the visual features with the latents, so one softmax both reads the image and lets the latents exchange information, saving a separate self-attention layer. The original Perceiver alternates cross-attention and latent self-attention as two steps."
+ },
+ "70b8daa3": {
+  "zh": "拖动帧数：输入从 ${S} 到 ${(30 * S).toLocaleString()} 个特征，输出永远是 ${R} × ${D}。图片和视频都变成同样大小的一块，交给语言模型里的门控交叉注意力去读；同一段序列里有几张图，就有几块 ${R} 个向量。和 Q-Former 不同，它全程不碰文字，只靠语言模型的损失端到端训练，论文消融里比同等规模的 MLP 和普通 Transformer 都好。",
+  "en": "Drag the frame count: the input goes from ${S} to ${(30 * S).toLocaleString()} features, and the output is always ${R} × ${D}. Images and videos all become a block of the same size for the gated cross-attention in the language model to read; a sequence with several images has one block of ${R} vectors per image. Unlike the Q-Former, it never touches text and is trained end to end by the language-model loss alone; in the paper's ablation it beat an MLP and a plain Transformer of the same scale."
+ }
+}

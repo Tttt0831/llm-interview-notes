@@ -98,14 +98,139 @@ loss = cross_entropy(forward(x, r), y)</code></pre>
 
 <details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
 <dt>What does a looped model save, and what not?</dt><dd>It saves parameters: weights in memory, storage and distribution scale with the number of distinct layers. It does not save compute: unrolled, every iteration is a full layer, so FLOPs scale with unrolled depth; the KV cache grows with unrolled depth, and latency rises linearly with the loop count. So it suits settings where parameters (memory, bandwidth) are scarce and compute is spare, such as on-device.</dd>
-<dt>Looping and chain of thought (CoT) both “compute a few more steps”. How do they differ?</dt><dd>CoT writes intermediate steps as tokens, each step passing through the whole model; it is readable and trainable with RL, but slow to generate and consumes context. Looping iterates in latent space, producing no tokens and using no context, but the intermediate process is hard to interpret. Ouro's authors argue that looped reasoning traces are more consistent with final answers; an independent analysis (Lu et al., 2025) found Huginn gains little on GSM8K from extra iterations, far less than explicit CoT. The two can be combined.</dd>
+<dt>Looping and chain of thought (CoT) both “compute a few more steps”. How do they differ?</dt><dd>CoT writes intermediate steps as tokens, each step passing through the whole model; it is readable and trainable with RL, but slow to generate and consumes context. Looping iterates in latent space, producing no tokens and using no context, but the intermediate process is hard to interpret. Ouro's authors argue that looped reasoning traces are more consistent with final answers; an independent analysis (Lu et al., 2025) found Huginn gains little on GSM8K from extra iterations, far less than explicit CoT. The two can be combined; Chapter 26 explains why CoT works.</dd>
 <dt>Why does looping help reasoning but not store more knowledge?</dt><dd>In Ouro's experiments, each parameter stores about 2 bits of knowledge with or without looping: knowledge capacity is set by parameter count. But multi-hop composition (look up A, then use A to look up B) needs depth, and looping supplies depth, so the ability to use knowledge improves. The multi-hop lookup in the figure is exactly this intuition: the table (parameters) is unchanged, and each extra round takes one more hop.</dd>
 <dt>Why randomize the loop count during training?</dt><dd>A model trained with a fixed r works well only at that r; running extra iterations at inference makes it drift. Random r, together with input injection and noise initialization, teaches the model a convergent iterative map, so at inference it can add iterations for harder problems or stop early via the exit gate.</dd>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c26" data-toc="26|Long context: RoPE extrapolation" data-tag="必会">
+<section class="ch" id="c26" data-toc="26|Chain of thought & test-time compute" data-tag="必会">
 <header><div class="chno">Chapter 26 <span class="badge must">Core</span></div>
+<h3 class="title">Why does a model get stronger when it writes out steps before answering? How else can more inference compute buy better answers?</h3></header>
+<p class="lead">The looped Transformer of Chapter 25 runs a few extra rounds in latent space. Chain of thought (CoT) takes another road: it writes the intermediate steps as tokens. It changes no parameters and no architecture, only how the model generates, yet it has been one of the most effective ways to improve reasoning since 2022, and it is the basis of reasoning models such as o1 and DeepSeek-R1. This chapter first answers “why it works”, then walks through the improvements in chronological order, and finally covers how to allocate compute at inference time.</p>
+
+<h4>Why writing it out makes the model stronger</h4>
+<p>Back to Chapter 2: a token passes through a fixed 28 layers from input to output. Attention lets it read every earlier position, but layer l can only read what earlier positions computed at layer l − 1, so within one forward pass the longest serial chain of computation available at the answer position is 28 layers, however hard the question. The figure below uses a “shell game” puzzle: each swap depends on the result of the previous one, and with enough swaps a fixed 28 layers is not enough. Write each step's result as a token, and that result becomes a new input that is computed again from layer 1, so the serial depth grows with the number of tokens written.</p>
+
+<figure class="anim" data-fig="cotDepth"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Fixed depth"><p>When answering directly, once the question is read, the answer position must produce the result in a single forward pass. Pink is the compute available to the answer position: 28 layers, no more, no less.</p></li>
+<li data-t="A serial problem"><p>Each swap needs the position after the previous swap, so k swaps need k relayed updates. Drag the slider: as k grows, the depth of a direct answer stays the same, while the depth available after writing out intermediate states grows with it.</p></li>
+<li data-t="Write it down"><p>Each “→B” written becomes the input of the next position: the top-layer output of one column is sampled into a token and computed again from layer 1 of the next column (pink wires). Intermediate results are stored in tokens, and every later step can read them back exactly.</p></li>
+<li data-t="The depth budget"><p>For this book's model: writing T thinking tokens gives a longest serial path of 28 × (T + 1) layers; the cost is T times the decoding compute and KV cache.</p></li>
+<li data-t="Theory"><p>Results on expressive power: a Transformer that writes no intermediate steps can only do highly parallel computation; the more steps it may write, the larger the class of problems it can express.</p></li>
+</ol>
+<figcaption><b>Figure 26.1</b> How chain of thought adds serial computation. Layer count, parameter count and KV cache follow this book's model; the shell-game puzzle and the grids illustrate computational dependencies, not real activations.</figcaption>
+</figure>
+
+<div class="box"><b class="h">Five reasons chain of thought works</b>
+<ul>
+<li><b>Serial depth</b>: the number of serial steps in one forward pass is fixed (Figure 26.1). Each extra token written is one more full 28-layer forward pass, and that pass can read the results written before it. In theory, a constant-depth Transformer that writes no intermediate steps falls in the circuit class TC⁰ and cannot do computations that must proceed one step after another; allowed polynomially many steps, it can express every problem solvable in polynomial time (Feng et al. 2023; Merrill and Sabharwal 2024; Li et al. 2024).</li>
+<li><b>External working memory</b>: hidden states are rewritten at every layer, so intermediate results are hard to carry intact to later layers. Written as tokens, they stay in the KV cache, and every later step can read them back exactly through attention. Early scratchpad work (Nye et al. 2021) had the model write out the intermediate carries of multi-digit addition.</li>
+<li><b>Splitting one big leap into small hops</b>: jumping straight from the question to “April 13” is a combination that almost never appears in training data, while each small step such as “23 + 21 = 44” or “March has 31 days” has been seen countless times in pre-training. Prystawski et al. (2023) proved that when training data consists of locally related fragments, reasoning step by step through intermediate variables estimates distant variables more accurately than estimating them directly. This also explains why CoT is an ability that emerges “naturally” after pre-training.</li>
+<li><b>Compute that follows difficulty</b>: a direct answer gives hard and easy questions the same one token of compute. CoT lets the model decide how much to write, and hard questions get more steps. Reasoning models push this to the extreme, writing hundreds to tens of thousands of tokens depending on difficulty.</li>
+<li><b>Steps can be checked, voted on and corrected</b>: written steps can be reread by the model itself (“wait, March has 31 days”), scored step by step by an external verifier, and sampled several times to vote. All of these are the basis of the improvements below.</li>
+</ul></div>
+
+<p>It does not always work. Wei et al. (2022) found that prompting-only CoT becomes clearly effective only at around 100B parameters; small models write fluent but wrong steps, and errors accumulate along the way. Today's small models benefit from CoT mainly because they were trained on reasoning data written by large models. Sprague et al. (2024) pooled experiments from over a hundred papers: CoT's gains concentrate on math and symbolic reasoning and are small on knowledge QA and commonsense judgments; on MMLU nearly all the gain comes from questions containing an equals sign. The written reasoning is also not necessarily what the model actually relies on: Turpin et al. (2023) made the correct answer always A in the few-shot examples, the model's choices were biased by it, yet its reasoning never mentioned this. Finally, every thinking token costs latency, context and money, and thinking too much about simple questions (overthinking) is a common problem of reasoning models.</p>
+
+<h4>Improvements: from a one-line prompt to reinforcement learning</h4>
+<p>The figure below demonstrates seven approaches on the same date problem. The first three change only how the model is used at inference; the later ones start training dedicated verifiers or training the model's reasoning directly. The figure shows the Chinese original; the problem asks: “A puppy gets its first shot on March 2 and one more every 21 days, three in total. On what date is the third shot?”</p>
+
+<figure class="anim" data-fig="cotMethods"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Direct answer"><p>One forward pass gives the answer, and the carry across the month boundary is easy to get wrong.</p></li>
+<li data-t="CoT"><p>Wei et al. (2022) wrote out the reasoning in few-shot examples; Kojima et al. (2022) found that just adding “Let's think step by step” also works (zero-shot CoT).</p></li>
+<li data-t="Self-consistency"><p>Wang et al. (2022): sample several reasoning chains for the same question and take a majority vote over the answers. Different paths reaching the same answer make that answer more reliable.</p></li>
+<li data-t="Tree of thoughts"><p>Yao et al. (2023): turn reasoning into search. Each step generates a few candidate thoughts, the model evaluates them itself, only promising branches are expanded, and dead ends are backtracked.</p></li>
+<li data-t="Process reward"><p>Lightman et al. (2023): train a verifier that scores every step (a PRM) and use it to pick the best of several candidates or to prune during search.</p></li>
+<li data-t="Long-CoT RL"><p>o1 (2024), DeepSeek-R1 (2025): reinforcement learning with verifiable rewards; the model learns on its own to write long reasoning, including checking its work, finding errors and switching approaches.</p></li>
+<li data-t="Write a program"><p>Gao et al. (PAL), Chen et al. (PoT) (2022): have the model write the computation as code and run it in an interpreter. Reasoning sets up the equations; the program does the arithmetic.</p></li>
+</ol>
+<figcaption><b>Figure 26.2</b> Seven approaches to the same problem. The reasoning text, samples and PRM scores are hand-written illustrations; vote counts are tallied in the browser, and the date in the last step is computed live by the browser.</figcaption>
+</figure>
+
+<table class="t">
+<tr><th>Method</th><th>How</th><th>Training needed?</th><th>Headline result (original paper)</th></tr>
+<tr><td>Few-shot CoT (2022)</td><td>Write the reasoning in the examples</td><td>No</td><td>PaLM 540B on GSM8K: 17.9% → 56.9%</td></tr>
+<tr><td>Zero-shot CoT (2022)</td><td>Add “Let's think step by step”</td><td>No</td><td>text-davinci-002 on MultiArith: 17.7% → 78.7%</td></tr>
+<tr><td>Self-consistency (2022)</td><td>Sample several chains, majority vote</td><td>No</td><td>PaLM 540B on GSM8K: 56.5% → 74.4% (40 samples)</td></tr>
+<tr><td>Least-to-most (2022)</td><td>First decompose into subproblems from easy to hard, then solve them in order; later subproblems can use earlier answers</td><td>No</td><td>SCAN length generalization: CoT 16.2%, it 99.7%</td></tr>
+<tr><td>PAL / PoT (2022)</td><td>Write the computation as code for an interpreter</td><td>No (needs an execution environment)</td><td>Codex on GSM8K: CoT 65.6% → 72.0%</td></tr>
+<tr><td>Tree of thoughts, ToT (2023)</td><td>BFS/DFS search over “thoughts”, with self-evaluation, pruning and backtracking</td><td>No</td><td>Game of 24, GPT-4: CoT 4% → 74%</td></tr>
+<tr><td>STaR (2022)</td><td>Let the model write its own reasoning and fine-tune on the ones that got the answer right; for wrong ones, give the answer and have it write a plausible rationale to learn from; repeat for a few rounds</td><td>Yes (bootstrapped fine-tuning)</td><td>GPT-J 6B on CommonsenseQA approaches a fine-tuned model 30× larger</td></tr>
+<tr><td>Process reward, PRM (2023)</td><td>A verifier that scores each step, used for best-of-N or search</td><td>Yes (verifier)</td><td>MATH subset, best-of-1860: PRM 78.2%, ORM 72.4%, majority vote 69.6%</td></tr>
+<tr><td>Long-CoT RL (2024–2025)</td><td>Verifiable rewards + GRPO and similar (Chapter 13); reasoning length grows on its own during training</td><td>Yes (large-scale RL)</td><td>DeepSeek-R1-Zero on AIME 2024: 15.6% → 71.0% (86.7% with 64-sample voting)</td></tr>
+<tr><td>Budget control, s1 (2025)</td><td>Fine-tune on 1,000 long-reasoning samples; at inference append “Wait” when it wants to stop, force an end when over budget</td><td>Yes (small SFT)</td><td>AIME 2024: 50% → 57% (forced extra thinking)</td></tr>
+<tr><td>Latent CoT, Coconut (2024)</td><td>Feed the last-layer hidden state straight back as the next input, without decoding it into a token</td><td>Yes</td><td>More accurate than CoT with fewer tokens on logic problems that need search (ProsQA)</td></tr>
+</table>
+
+<p>The table reads as three stages. <b>2022 was prompt engineering</b>: people found that writing steps helps, then used voting, decomposition and calling programs to use it better, none of which needs training. <b>2023 began training verifiers</b>: outcome reward models look only at the final answer, process reward models score every step, and both are used for selection and search. The hard part of a PRM is that step-level labels are expensive; Math-Shepherd and similar work use Monte Carlo estimates instead: continue from a step several times and score the step by the fraction of continuations that reach the right answer. <b>From 2024 on, reasoning itself is trained</b>: o1 and DeepSeek-R1 use reinforcement learning with verifiable rewards. Nobody taught the model to “check your work” or “backtrack”; those behaviors were reinforced because they earn more reward. R1-Zero's response length grew from a few hundred tokens to over ten thousand during training, which the paper calls an “aha moment”. R1 also found that distilling a large model's long reasoning into small models works better, and costs far less, than running RL on the small models directly.</p>
+
+<h4>Test-time compute: is thinking longer worth it?</h4>
+<p>Spending more compute at inference goes in two directions: <b>parallel</b>, sampling many chains and then voting or verifying; and <b>serial</b>, writing longer reasoning and checking and revising it. Voting looks as if more is always better, but it only amplifies the mode: when the most common answer is wrong, more samples make the wrong choice more certain. The figure below computes majority-vote accuracy exactly from the multinomial distribution; try the two sliders.</p>
+
+<figure class="anim" data-fig="cotVote"><div class="stage"></div>
+<ol class="cap">
+<li data-t="The mode is right"><p>A single sample is right 45% of the time, the most common wrong answer 25%, and the other wrong answers all differ. Majority-vote accuracy rises with N, close to 100% at 64 samples.</p></li>
+<li data-t="The mode is wrong"><p>A single sample is right 30% of the time, and one common mistake takes 40% (say, always treating March as 30 days). Majority-vote accuracy falls with N: the more votes, the more certainly it picks the wrong answer.</p></li>
+<li data-t="Room for a verifier"><p>The gray dashed pass@N is “at least one of N is right”, the upper bound of best-of-N with a perfect verifier. The gap between it and majority voting can only be recovered with a verifier (unit tests, an answer checker, a PRM).</p></li>
+</ol>
+<figcaption><b>Figure 26.3</b> Majority voting vs pass@N. Samples are assumed independent; the probabilities of the correct answer, one common wrong answer, and other mutually distinct wrong answers are p, q and 1 − p − q; ties are broken at random. Curves are computed exactly from the multinomial distribution in the browser.</figcaption>
+</figure>
+
+<p>Parallel or serial? Snell et al. (2024) conclude: allocate by difficulty. For easy questions, letting the model revise its answer a few times (serial) pays off more; for hard ones, PRM-guided parallel search is better. With compute allocated optimally by difficulty, it takes over 4 times less compute than a fixed best-of-N. On questions where the small model already has some success rate, the same amount of inference compute can beat a model 14 times larger; but on hard questions it cannot solve at all, no amount of inference compute beats switching to a larger model. OpenAI's introduction of o1 showed curves of the same shape: accuracy grows roughly log-linearly with both RL compute at training time and thinking length at inference time.</p>
+<p>In practice, thinking length must be controllable. Qwen3 puts thinking and non-thinking modes in one model, switched with /think, /no_think or enable_thinking, and supports a thinking budget: when the budget is reached, a wrap-up sentence is inserted to force the thinking to end. Claude's extended thinking sets a cap with budget_tokens. s1's budget forcing controls both ends: if the model wants to stop too early, its end marker is replaced with “Wait” to make it continue; past the cap, thinking is forced to end. On the training side, add a length penalty to the reward, or, like Kimi k1.5, distill a long-reasoning model's ability into a short-reasoning one (long2short).</p>
+
+<details class="code">
+<summary><span>Pseudocode</span>Self-consistency voting and PRM-weighted best-of-N</summary>
+<div class="in">
+<p>Sample n reasoning chains for the same question. prm.step_scores returns a score for each step; extract_answer returns None when no answer can be extracted.</p>
+<pre tabindex="0"><code>def solve(question, n=16):
+    chains = [model.sample(cot_prompt(question), temperature=0.8) for _ in range(n)]
+    answers = [extract_answer(c) for c in chains]
+    valid = [(a, c) for a, c in zip(answers, chains) if a is not None]
+    votes = Counter(a for a, _ in valid)
+    by_vote = votes.most_common(1)[0][0]                 <span class="c"># self-consistency: majority vote</span>
+    weighted = defaultdict(float)
+    for a, c in valid:
+        weighted[a] += min(prm.step_scores(question, c))  <span class="c"># a chain scores as its weakest step</span>
+    by_prm = max(weighted, key=weighted.get)
+    return by_vote, by_prm</code></pre>
+<p class="check"><b>Check</b>With n = 1 both results reduce to plain CoT. If all scores are equal, the weighted vote equals the majority vote. Taking the weakest step is one of Lightman et al.'s choices; the product of step scores also works. If the temperature is too low, the chains are nearly identical and voting is meaningless.</p>
+</div>
+</details>
+
+<details class="code">
+<summary><span>Pseudocode</span>Budget control: append “Wait” if too short, force an end if too long</summary>
+<div class="in">
+<p>Written after s1's budget forcing. Generation stops at &lt;/think&gt;, and the returned tokens exclude the end marker.</p>
+<pre tabindex="0"><code>def think(prompt, min_tok, max_tok):
+    out = []
+    while len(out) &lt; max_tok:
+        out += model.generate(prompt + out, stop="&lt;/think&gt;", max_new=max_tok - len(out))
+        if len(out) &gt;= min_tok:
+            break                                  <span class="c"># thought enough: allowed to end</span>
+        out += tokenize("Wait,")                   <span class="c"># wants to stop too early: replace the end marker with Wait</span>
+    return out + tokenize("&lt;/think&gt;")            <span class="c"># also forced to end here at the cap</span></code></pre>
+<p class="check"><b>Check</b>With min_tok = 0 this code is just “truncate at the cap”, which is how Qwen3's thinking budget is used. When forcing an end, appending a sentence such as “Time is limited; here is the answer” is more robust than a hard cut.</p>
+</div>
+</details>
+
+<details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
+<dt>In one sentence: why does chain of thought improve results?</dt><dd>The compute depth of one forward pass is fixed; writing intermediate results as tokens stores them in external memory, and every step runs another full forward pass on top of the earlier results, so serial computation grows with the token count. It also splits a big step that is rare in training data into common small steps.</dd>
+<dt>Why does CoT often not help small models, or even hurt?</dt><dd>With prompting alone, the steps small models write read fluently but are often wrong, and one wrong step ruins everything after it, which is worse than just guessing. Wei et al. found that prompting-only CoT pays off clearly only at around 100B parameters. Today's small reasoning models are trained (distilled) on long reasoning data from large models; in the DeepSeek-R1 report, distillation into small models clearly beats running RL on them directly.</dd>
+<dt>Is the reasoning CoT writes the model's real reasoning process?</dt><dd>Not necessarily. Turpin et al. changed the model's answers with biased examples, and the reasoning never mentioned the bias; Lanham et al. found that on some tasks truncating or corrupting the reasoning leaves the answer unchanged. The reasoning text is still useful: OpenAI's research found that monitoring the reasoning can catch a model “reward hacking”, but once the monitor's verdict is used directly to optimize the reasoning, the model learns to hide its intent. So the usual advice is not to put optimization pressure on the reasoning content itself.</dd>
+<dt>When does self-consistency not help?</dt><dd>First, when the most common answer is itself wrong (Figure 26.3): voting only amplifies it. Second, open-ended outputs cannot be matched exactly; you need to let the model pick the most consistent response itself (universal self-consistency) or use a scoring model. Third, when samples lack diversity: at too low a temperature the chains are nearly identical, as if only one were sampled.</dd>
+<dt>How do the long chains of thought of o1 and R1 differ from CoT in a prompt?</dt><dd>Prompted CoT has the model write a few steps in the format of the examples: short and essentially a straight line. Long chains of thought are trained with reinforcement learning: the model decomposes the problem, checks its work, backtracks when it finds an error and tries other methods, often over thousands to tens of thousands of tokens, adjusting the length to the difficulty automatically. The former elicits existing ability; the latter trains new reasoning behavior through reward.</dd>
+<dt>Why do responses get longer and longer during RL training?</dt><dd>Under verifiable rewards, longer responses that check more often are more likely to be right, so that behavior is reinforced. R1-Zero's response length kept rising during training, and accuracy rose with it. In addition, GRPO normalizes by each response's length, so the longer a wrong response, the smaller the penalty per token, which further encourages length (the length bias in Chapter 13, Figure 13.2).</dd>
+<dt>How do you keep a reasoning model from overthinking?</dt><dd>At inference: thinking budgets, routing by difficulty (easy questions go to non-thinking mode), and stopping early once answers converge a few times. In training: a length penalty in the reward, or preferring the shorter of several correct answers to the same question; distilling long reasoning into short (Kimi k1.5's long2short). Evaluations should report both accuracy and average thinking tokens.</dd>
+<dt>How do CoT, looped Transformers and Coconut relate?</dt><dd>All three add serial computation. CoT works in token space: readable and trainable with RL, but slow and context-hungry. The looped Transformer (Chapter 25) runs extra rounds inside each token and produces no tokens. Coconut feeds the last-layer hidden state back as the next input and “thinks” in continuous space; one vector can hold several candidate paths at once, which suits problems that need search, at the cost of being hard to supervise and interpret.</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c27" data-toc="27|Long context: RoPE extrapolation" data-tag="必会">
+<header><div class="chno">Chapter 27 <span class="badge must">Core</span></div>
 <h3 class="title">Trained on 32K. How do we read 128K?</h3></header>
 <p class="lead">RoPE encodes position with rotations at different frequencies (Chapter 2). Applied directly to text longer than in training, some rotation planes reach angles never seen during training. All extrapolation methods essentially rescale these frequencies; they differ in which planes are scaled and by how much. The figure uses this model's real 64 rotation frequencies, assuming a training length of 32K and a target of 128K (s = 4).</p>
 
@@ -117,7 +242,7 @@ loss = cross_entropy(forward(x, r), y)</code></pre>
 <li data-t="NTK"><p>Enlarge the base: fast planes barely change, slow planes shrink to about 1/s. Extrapolates somewhat even without fine-tuning.</p></li>
 <li data-t="YaRN"><p>Treat planes piecewise by how many turns they complete within the training length, and add an attention temperature. The default in today's mainstream models.</p></li>
 </ol>
-<figcaption><b>Figure 26.1</b> Comparing RoPE extrapolation methods. Frequencies are this model's inv_freq (base ≈ 5 × 10<sup>6</sup>); the 32K training length is a demonstration assumption, as Qwen3-VL natively supports 256K.</figcaption>
+<figcaption><b>Figure 27.1</b> Comparing RoPE extrapolation methods. Frequencies are this model's inv_freq (base ≈ 5 × 10<sup>6</sup>); the 32K training length is a demonstration assumption, as Qwen3-VL natively supports 256K.</figcaption>
 </figure>
 
 <details class="code">
@@ -141,8 +266,8 @@ turns = new_angle / (2 * pi)</code></pre>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c27" data-toc="27|Speculative decoding and MTP" data-tag="必会">
-<header><div class="chno">Chapter 27 <span class="badge must">Core</span></div>
+<section class="ch" id="c28" data-toc="28|Speculative decoding and MTP" data-tag="必会">
+<header><div class="chno">Chapter 28 <span class="badge must">Core</span></div>
 <h3 class="title">One forward pass yields one token. Can it yield several?</h3></header>
 <p class="lead">During decoding most of the GPU's compute sits idle: each step computes one token, the time goes to reading weights, and computing 1 position is almost as slow as computing 5. Speculative decoding lets a cheap draft guess a few tokens, then the large model verifies them all in one forward pass. With an accept–reject rule, the output distribution is exactly the same as the large model generating one token at a time. The target distribution below is this model's real output when continuing 「一只小猫的叫声是“」.</p>
 
@@ -155,7 +280,7 @@ turns = new_angle / (2 * pi)</code></pre>
 <li data-t="Expected speedup"><p>Each target forward pass yields (1 − α<sup>k+1</sup>)/(1 − α) tokens on average. Click the buttons to change the acceptance rate and draft length.</p></li>
 <li data-t="MTP"><p>DeepSeek-V3 predicts one extra token during training and uses that module as the draft at inference, with no separate model.</p></li>
 </ol>
-<figcaption><b>Figure 27.1</b> Speculative decoding. The target distribution is this model's real output (top 5 candidates plus “other”); the draft distribution and random numbers u are illustrative.</figcaption>
+<figcaption><b>Figure 28.1</b> Speculative decoding. The target distribution is this model's real output (top 5 candidates plus “other”); the draft distribution and random numbers u are illustrative.</figcaption>
 </figure>
 
 <details class="code">
@@ -185,8 +310,8 @@ turns = new_angle / (2 * pi)</code></pre>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c28" data-toc="28|Serving: paging, batching and quantization" data-tag="必会">
-<header><div class="chno">Chapter 28 <span class="badge must">Core</span></div>
+<section class="ch" id="c29" data-toc="29|Serving: paging, batching and quantization" data-tag="必会">
+<header><div class="chno">Chapter 29 <span class="badge must">Core</span></div>
 <h3 class="title">How can one GPU serve more people at once?</h3></header>
 <p class="lead">Beyond the speed of a single request, a serving system cares about throughput: how many requests one GPU can run at once. The usual limits are KV-cache memory and the idle waiting caused by requests of different lengths. PagedAttention fixes memory fragmentation, continuous batching fixes the waiting, and quantization shrinks both weights and cache.</p>
 
@@ -197,7 +322,7 @@ turns = new_angle / (2 * pi)</code></pre>
 <li data-t="Prefix sharing"><p>Several answers to the same prompt share the prompt's physical blocks and copy only where they diverge. GRPO sampling and multi-turn chat both benefit.</p></li>
 <li data-t="Continuous batching"><p>At every decoding step finished requests can leave and new ones join, instead of waiting for the longest request in the batch.</p></li>
 </ol>
-<figcaption><b>Figure 28.1</b> PagedAttention and continuous batching. Request lengths and physical block positions are examples.</figcaption>
+<figcaption><b>Figure 29.1</b> PagedAttention and continuous batching. Request lengths and physical block positions are examples.</figcaption>
 </figure>
 
 <details class="code">
@@ -225,7 +350,7 @@ for physical in table:
 <li data-t="INT4 per group"><p>One scale per 32 numbers: an outlier affects only its own group, and the error drops sharply.</p></li>
 <li data-t="Summary"><p>Weights drop from 4.3 GB to about 1.2 GB; FP8 halves the KV cache. How the mainstream methods each handle outliers.</p></li>
 </ol>
-<figcaption><b>Figure 28.2</b> Quantization error. The quantized data is the real k vector (128 dims) of 「猫」 (cat) at layer 20; error bars and the numbers in the text are computed live in the browser.</figcaption>
+<figcaption><b>Figure 29.2</b> Quantization error. The quantized data is the real k vector (128 dims) of 「猫」 (cat) at layer 20; error bars and the numbers in the text are computed live in the browser.</figcaption>
 </figure>
 
 <details class="code">
@@ -247,7 +372,7 @@ error = abs(restored - x).max()</code></pre>
 <tr><td>FlashAttention</td><td>Attention memory traffic</td><td>Nearly all training and inference frameworks (Chapter 23)</td></tr>
 <tr><td>PagedAttention, prefix caching</td><td>KV memory fragmentation, recomputation</td><td>vLLM, SGLang</td></tr>
 <tr><td>Continuous batching</td><td>Idle waiting between requests</td><td>vLLM, SGLang, TensorRT-LLM</td></tr>
-<tr><td>Speculative decoding, MTP</td><td>Decoding steps</td><td>EAGLE, Medusa, DeepSeek-V3 (Chapter 27)</td></tr>
+<tr><td>Speculative decoding, MTP</td><td>Decoding steps</td><td>EAGLE, Medusa, DeepSeek-V3 (Chapter 28)</td></tr>
 <tr><td>Quantization</td><td>Bytes of weights and cache</td><td>GPTQ, AWQ, SmoothQuant, FP8</td></tr>
 <tr><td>Prefill–decode disaggregation</td><td>Interference between the two phases</td><td>Put compute-bound prefill and memory-bound decode on different GPUs</td></tr>
 </table>

@@ -478,6 +478,106 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 .hn-sum .verdict{font:700 14px var(--sans);padding:5px 10px;border-radius:4px;background:#f4f8f2;color:#2f6b33;border-left:3px solid #2b8a3e}
 .hn-sum .verdict.no{background:#fbf0ef;color:#a5281b;border-left-color:#c0392b}
 
+/* ---------- 第 17 章：文本块怎么切 ---------- */
+.ck-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;max-width:1020px}
+.ck-card{background:#fff;border:1px solid var(--line2);border-left:3px solid #8fb0d6;border-radius:4px;padding:4px 9px 5px;font-size:13px;line-height:1.6;min-width:0}
+.ck-card.win{border-color:var(--track);border-left-color:var(--track);box-shadow:0 0 0 1px var(--track)}
+.ck-card.dim{border-left-color:#b9bfc6;background:#fcfbf8}
+.ck-hd{display:flex;align-items:center;gap:8px;font:12px var(--sans);color:var(--dim);flex-wrap:wrap}
+.ck-hd b{color:var(--ink);font-weight:600}
+.ck-bar{display:inline-block;width:70px;height:7px;background:#eef0f2;border-radius:2px;overflow:hidden;flex:none}
+.ck-bar i{display:block;height:100%;background:#5b84b1}
+.ck-card.win .ck-bar i,.ck-sent.win .ck-bar i{background:var(--track)}
+.ck-rk{color:var(--track);font-weight:600}
+.ck-ok{color:#2b8a3e;font-weight:600;margin-left:auto}
+.ck-t{color:var(--ink);word-break:break-all}
+.ck-pre{color:#2f62a8;background:#eef3fb;border-radius:2px;padding:0 3px;margin-right:2px}
+.ck-gl{font-size:12px;color:var(--dim);line-height:1.45;margin-top:2px}
+mark.ck-ans{background:#fde8ef;color:#b0245a;font-weight:600;padding:0 1px;border-radius:2px}
+mark.ck-ans.cut{background:none;border-bottom:2px dashed #c0392b;color:#c0392b}
+.ck-sum{display:flex;gap:6px 16px;flex-wrap:wrap;align-items:baseline;font-size:13.5px;padding:5px 10px;border-radius:4px;border-left:3px solid;max-width:1000px}
+.ck-sum.ok{background:#f4f8f2;border-color:#2b8a3e}.ck-sum.no{background:#fbf0ef;border-color:#c0392b}
+.ck-sum b{font-weight:600}
+.ck-page{width:460px;font:12.5px/1.6 var(--sans);background:#fff;border:1px solid var(--line2);border-radius:3px;padding:8px 12px;box-shadow:2px 2px 0 #ece9e1;word-break:break-all}
+.ck-page .ck-junk,s.ck-junk{color:#a0a7ae;text-decoration:line-through;font-style:italic}
+.ck-rule{display:grid;grid-template-columns:74px 1fr;gap:8px;font-size:13px;line-height:1.55}
+.ck-rule b{font-weight:600;color:#2f62a8}
+.ck-adj{display:flex;gap:6px;align-items:flex-end;padding-top:4px}
+.ck-ab{display:flex;flex-direction:column;align-items:center;gap:2px;width:46px;font-size:11px;color:var(--dim)}
+.ck-ab i{display:block;width:22px;background:#8fb0d6;border-radius:2px 2px 0 0}
+.ck-ab.cut i{background:#c0392b}
+.ck-ab em{font-style:normal;font-weight:600;color:#2f62a8;height:15px;white-space:nowrap}
+.ck-ab.cut em{color:#c0392b}
+.ck-sent{display:grid;grid-template-columns:46px 70px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;padding:1px 6px;border-radius:3px;max-width:560px}
+.ck-sent.win{outline:2px solid var(--track)}
+
+/* ---------- 第 18 章：上下文换页 ---------- */
+.pg-wrap{position:relative;width:960px;padding:18px 0 20px}
+.pg-bar{display:flex;height:34px;border:1px solid var(--line2);border-radius:3px;overflow:hidden;background:repeating-linear-gradient(90deg,#f6f4ef 0 6px,#fff 6px 12px);width:960px;box-sizing:border-box}
+.pg-blk{flex:none;height:100%;box-shadow:inset -1px 0 0 #fff;font:600 11px/34px var(--sans);color:#fff;text-align:center;white-space:nowrap;overflow:hidden}
+.pg-blk.stub{color:#8a2b4a}
+.pg-wm{position:absolute;top:8px;bottom:8px;border-left:2px dashed}
+.pg-wm span{position:absolute;top:-9px;left:4px;font:600 11px var(--sans);white-space:nowrap}
+.pg-wm.hi{border-color:#c0392b;color:#c0392b}.pg-wm.lo{border-color:#2b8a3e;color:#2b8a3e}
+.pg-wm.lo span{top:auto;bottom:-10px}
+.pg-end{position:absolute;top:12px;bottom:12px;border-left:2px solid var(--ink)}
+.pg-end span{position:absolute;bottom:-14px;left:-10px;font:600 11px var(--mono)}
+.pg-disk{display:flex;flex-direction:column;gap:6px;width:400px;background:#f6f4ee;border:1px solid var(--line2);border-radius:6px;padding:8px 10px;font-size:12.5px}
+.pg-disk b{font-weight:600;color:var(--sub);font-size:12px}
+.pg-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.pg-chip{background:#fff;border:1px solid var(--line2);border-radius:3px;padding:0 6px;font:11.5px var(--sans);white-space:nowrap}
+.pg-chip.back{border-color:var(--track);color:var(--track);font-weight:600}
+
+/* ---------- 第 26 章：思维链 ---------- */
+.cd-grid{display:flex;align-items:flex-end;gap:12px}
+.cd-col{display:flex;flex-direction:column;align-items:center;gap:2px}
+.cd-col .tok{margin-top:4px;font-size:12px;padding:0 4px;white-space:nowrap}
+.cd-cell{width:40px;height:13px;border-radius:2px;background:#e3eaf2}
+.cd-cell.hot{background:#f2b8c8}
+.cd-axis{align-items:flex-end;margin-right:2px}
+.cd-axis span{height:13px;font:10.5px/13px var(--sans);color:var(--dim);white-space:nowrap}
+.cd-axis .lbl{height:auto;margin-top:6px}
+.cd-lad{display:grid;grid-template-columns:200px 1fr;gap:10px;border-left:4px solid;background:#fff;border-radius:3px;padding:5px 12px;font-size:13.5px;box-shadow:0 0 0 1px var(--line)}
+.cd-lad b{font-weight:600}
+.cm-meta{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13px;color:var(--sub);max-width:1000px}
+.cm-meta b{font-weight:600;color:var(--accent);margin-right:6px}
+.cm-chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;max-width:1000px}
+.cm-step{background:#f3f8f3;border:1px solid #cfe0cf;border-radius:4px;padding:2px 8px}
+.cm-chain.long .cm-step{background:#fbfaf7;border-color:var(--line)}
+.cm-wait{color:var(--track)}
+.cm-ok{color:#2b8a3e;font-weight:700;white-space:nowrap}
+.cm-bad{color:#c0392b;font-weight:700;white-space:nowrap}
+.cm-samp{display:grid;grid-template-columns:30px 300px auto;gap:8px;font-size:13px;align-items:center}
+.cm-samp .n{font:600 12px var(--mono);color:var(--dim)}
+.cm-tl,.cm-tl ul{list-style:none;margin:0;padding:0}
+.cm-tl ul{padding-left:30px}
+.cm-tl li{position:relative;padding:4px 0}
+.cm-tl .cm-node{display:inline-flex}
+.cm-tl ul>li::before{content:'';position:absolute;left:-18px;top:0;bottom:0;border-left:1.5px solid #c3c9cf}
+.cm-tl ul>li:last-child::before{bottom:auto;height:18px}
+.cm-tl ul>li::after{content:'';position:absolute;left:-18px;top:18px;width:14px;border-top:1.5px solid #c3c9cf}
+.cm-node{border:1.5px solid var(--line2);border-radius:6px;padding:3px 10px;font-size:13px;background:#fff;display:flex;gap:8px;align-items:center}
+.cm-node em{font-style:normal;font:600 11px var(--sans);padding:0 5px;border-radius:3px;background:#eef0f2;color:var(--sub);white-space:nowrap}
+.cm-node.good{border-color:#2b8a3e}.cm-node.good em{background:#d6eedc;color:#1e6b31}
+.cm-node.cut{border-color:#c0392b;opacity:.6}.cm-node.cut>span{text-decoration:line-through}.cm-node.cut em{background:#f8d7d3;color:#a5281b}
+.cm-node.win{border-color:var(--track);box-shadow:0 0 0 1px var(--track)}
+.cm-node.root{background:#f6f4ee}
+.cm-prm{border:1px solid var(--line2);border-radius:6px;padding:8px 10px;background:#fff;display:flex;flex-direction:column;gap:4px;width:460px}
+.cm-prm.win{border-color:var(--track);box-shadow:0 0 0 1px var(--track)}
+.cm-ps{display:grid;grid-template-columns:1fr 90px 40px;gap:8px;align-items:center;font-size:13px}
+.cm-sbar{display:block;height:8px;background:#eef0f2;border-radius:2px;overflow:hidden}
+.cm-sbar i{display:block;height:100%}
+
+/* ---------- 第 10 章：Perceiver Resampler ---------- */
+.pr-frames{display:flex;gap:4px;align-items:center}
+.pr-fr{position:relative;width:30px;height:30px;padding:2px 2px 2px 7px;border:1px solid #b9c5d3;border-radius:3px;background:#eef2f6;display:grid;grid-template-columns:repeat(4,1fr);gap:1px}
+.pr-fr>i{position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:3px 0 0 3px}
+.pr-fr>b{background:#8fb0d6;border-radius:1px}
+.pr-more{font:600 12px var(--mono);color:var(--sub)}
+.pr-att{display:flex;height:40px;border:1px solid #c9c4b8;border-radius:2px;overflow:hidden}
+.pr-att>.vis{background:repeating-linear-gradient(90deg,#8fb0d6 0 2px,#dde6f0 2px 7px)}
+.pr-att>.lat{background:#d9a99c}
+
 /* ---------- 英文版 ---------- */
 html[lang=en]{--serif:Georgia,"Times New Roman","Noto Serif SC",serif;--sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,"Noto Sans SC","Microsoft YaHei",sans-serif}
 html[lang=en] body{font-size:15.5px;line-height:1.7}
@@ -488,7 +588,7 @@ html[lang=en] .partHead .pn,html[lang=en] .toc .part,html[lang=en] .cover .eyebr
 <body>
 <div class="top">
   <button class="menu" aria-label="目录">☰</button>
-  <a class="brand" href="#top"><b>VLA</b> 讲义</a><a class="ver" href="index.html#updates" title="版本 2.1 · 2026-12-28 更新 · 查看更新看板">v2.1</a>
+  <a class="brand" href="#top"><b>VLA</b> 讲义</a><a class="ver" href="index.html#updates" title="版本 2.2 · 2026-12-29 更新 · 查看更新看板">v2.2</a>
   <nav class="books"><a href="index.html">语言模型</a><a href="vlm.html">视觉语言模型</a><a href="rl.html">强化学习</a><a href="agent.html">Agent</a><a href="improve.html">改进算法</a><a href="infra.html">Infra</a><a href="components.html">组件图鉴</a><a href="lab.html">试验台</a><span class="sep"></span><a class="on" href="#top">VLA</a><a href="videogen.html">VideoGen</a><span class="sep"></span><a class="sis" href="https://tttt0831.github.io/computer-science/" target="_blank" rel="noopener" title="姊妹站：程序设计、组成原理、操作系统、网络、PyTorch、工程实践">计算机科学自学 ↗</a><span class="sep"></span><a class="lang" href="en/vla.html" hreflang="en" title="English version" onclick="this.href=this.href.split('#')[0]+location.hash">EN</a></nav>
 </div>
 <div class="layout" id="top">

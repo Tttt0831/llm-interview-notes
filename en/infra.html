@@ -478,6 +478,106 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 .hn-sum .verdict{font:700 14px var(--sans);padding:5px 10px;border-radius:4px;background:#f4f8f2;color:#2f6b33;border-left:3px solid #2b8a3e}
 .hn-sum .verdict.no{background:#fbf0ef;color:#a5281b;border-left-color:#c0392b}
 
+/* ---------- 第 17 章：文本块怎么切 ---------- */
+.ck-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;max-width:1020px}
+.ck-card{background:#fff;border:1px solid var(--line2);border-left:3px solid #8fb0d6;border-radius:4px;padding:4px 9px 5px;font-size:13px;line-height:1.6;min-width:0}
+.ck-card.win{border-color:var(--track);border-left-color:var(--track);box-shadow:0 0 0 1px var(--track)}
+.ck-card.dim{border-left-color:#b9bfc6;background:#fcfbf8}
+.ck-hd{display:flex;align-items:center;gap:8px;font:12px var(--sans);color:var(--dim);flex-wrap:wrap}
+.ck-hd b{color:var(--ink);font-weight:600}
+.ck-bar{display:inline-block;width:70px;height:7px;background:#eef0f2;border-radius:2px;overflow:hidden;flex:none}
+.ck-bar i{display:block;height:100%;background:#5b84b1}
+.ck-card.win .ck-bar i,.ck-sent.win .ck-bar i{background:var(--track)}
+.ck-rk{color:var(--track);font-weight:600}
+.ck-ok{color:#2b8a3e;font-weight:600;margin-left:auto}
+.ck-t{color:var(--ink);word-break:break-all}
+.ck-pre{color:#2f62a8;background:#eef3fb;border-radius:2px;padding:0 3px;margin-right:2px}
+.ck-gl{font-size:12px;color:var(--dim);line-height:1.45;margin-top:2px}
+mark.ck-ans{background:#fde8ef;color:#b0245a;font-weight:600;padding:0 1px;border-radius:2px}
+mark.ck-ans.cut{background:none;border-bottom:2px dashed #c0392b;color:#c0392b}
+.ck-sum{display:flex;gap:6px 16px;flex-wrap:wrap;align-items:baseline;font-size:13.5px;padding:5px 10px;border-radius:4px;border-left:3px solid;max-width:1000px}
+.ck-sum.ok{background:#f4f8f2;border-color:#2b8a3e}.ck-sum.no{background:#fbf0ef;border-color:#c0392b}
+.ck-sum b{font-weight:600}
+.ck-page{width:460px;font:12.5px/1.6 var(--sans);background:#fff;border:1px solid var(--line2);border-radius:3px;padding:8px 12px;box-shadow:2px 2px 0 #ece9e1;word-break:break-all}
+.ck-page .ck-junk,s.ck-junk{color:#a0a7ae;text-decoration:line-through;font-style:italic}
+.ck-rule{display:grid;grid-template-columns:74px 1fr;gap:8px;font-size:13px;line-height:1.55}
+.ck-rule b{font-weight:600;color:#2f62a8}
+.ck-adj{display:flex;gap:6px;align-items:flex-end;padding-top:4px}
+.ck-ab{display:flex;flex-direction:column;align-items:center;gap:2px;width:46px;font-size:11px;color:var(--dim)}
+.ck-ab i{display:block;width:22px;background:#8fb0d6;border-radius:2px 2px 0 0}
+.ck-ab.cut i{background:#c0392b}
+.ck-ab em{font-style:normal;font-weight:600;color:#2f62a8;height:15px;white-space:nowrap}
+.ck-ab.cut em{color:#c0392b}
+.ck-sent{display:grid;grid-template-columns:46px 70px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;padding:1px 6px;border-radius:3px;max-width:560px}
+.ck-sent.win{outline:2px solid var(--track)}
+
+/* ---------- 第 18 章：上下文换页 ---------- */
+.pg-wrap{position:relative;width:960px;padding:18px 0 20px}
+.pg-bar{display:flex;height:34px;border:1px solid var(--line2);border-radius:3px;overflow:hidden;background:repeating-linear-gradient(90deg,#f6f4ef 0 6px,#fff 6px 12px);width:960px;box-sizing:border-box}
+.pg-blk{flex:none;height:100%;box-shadow:inset -1px 0 0 #fff;font:600 11px/34px var(--sans);color:#fff;text-align:center;white-space:nowrap;overflow:hidden}
+.pg-blk.stub{color:#8a2b4a}
+.pg-wm{position:absolute;top:8px;bottom:8px;border-left:2px dashed}
+.pg-wm span{position:absolute;top:-9px;left:4px;font:600 11px var(--sans);white-space:nowrap}
+.pg-wm.hi{border-color:#c0392b;color:#c0392b}.pg-wm.lo{border-color:#2b8a3e;color:#2b8a3e}
+.pg-wm.lo span{top:auto;bottom:-10px}
+.pg-end{position:absolute;top:12px;bottom:12px;border-left:2px solid var(--ink)}
+.pg-end span{position:absolute;bottom:-14px;left:-10px;font:600 11px var(--mono)}
+.pg-disk{display:flex;flex-direction:column;gap:6px;width:400px;background:#f6f4ee;border:1px solid var(--line2);border-radius:6px;padding:8px 10px;font-size:12.5px}
+.pg-disk b{font-weight:600;color:var(--sub);font-size:12px}
+.pg-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.pg-chip{background:#fff;border:1px solid var(--line2);border-radius:3px;padding:0 6px;font:11.5px var(--sans);white-space:nowrap}
+.pg-chip.back{border-color:var(--track);color:var(--track);font-weight:600}
+
+/* ---------- 第 26 章：思维链 ---------- */
+.cd-grid{display:flex;align-items:flex-end;gap:12px}
+.cd-col{display:flex;flex-direction:column;align-items:center;gap:2px}
+.cd-col .tok{margin-top:4px;font-size:12px;padding:0 4px;white-space:nowrap}
+.cd-cell{width:40px;height:13px;border-radius:2px;background:#e3eaf2}
+.cd-cell.hot{background:#f2b8c8}
+.cd-axis{align-items:flex-end;margin-right:2px}
+.cd-axis span{height:13px;font:10.5px/13px var(--sans);color:var(--dim);white-space:nowrap}
+.cd-axis .lbl{height:auto;margin-top:6px}
+.cd-lad{display:grid;grid-template-columns:200px 1fr;gap:10px;border-left:4px solid;background:#fff;border-radius:3px;padding:5px 12px;font-size:13.5px;box-shadow:0 0 0 1px var(--line)}
+.cd-lad b{font-weight:600}
+.cm-meta{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13px;color:var(--sub);max-width:1000px}
+.cm-meta b{font-weight:600;color:var(--accent);margin-right:6px}
+.cm-chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;max-width:1000px}
+.cm-step{background:#f3f8f3;border:1px solid #cfe0cf;border-radius:4px;padding:2px 8px}
+.cm-chain.long .cm-step{background:#fbfaf7;border-color:var(--line)}
+.cm-wait{color:var(--track)}
+.cm-ok{color:#2b8a3e;font-weight:700;white-space:nowrap}
+.cm-bad{color:#c0392b;font-weight:700;white-space:nowrap}
+.cm-samp{display:grid;grid-template-columns:30px 300px auto;gap:8px;font-size:13px;align-items:center}
+.cm-samp .n{font:600 12px var(--mono);color:var(--dim)}
+.cm-tl,.cm-tl ul{list-style:none;margin:0;padding:0}
+.cm-tl ul{padding-left:30px}
+.cm-tl li{position:relative;padding:4px 0}
+.cm-tl .cm-node{display:inline-flex}
+.cm-tl ul>li::before{content:'';position:absolute;left:-18px;top:0;bottom:0;border-left:1.5px solid #c3c9cf}
+.cm-tl ul>li:last-child::before{bottom:auto;height:18px}
+.cm-tl ul>li::after{content:'';position:absolute;left:-18px;top:18px;width:14px;border-top:1.5px solid #c3c9cf}
+.cm-node{border:1.5px solid var(--line2);border-radius:6px;padding:3px 10px;font-size:13px;background:#fff;display:flex;gap:8px;align-items:center}
+.cm-node em{font-style:normal;font:600 11px var(--sans);padding:0 5px;border-radius:3px;background:#eef0f2;color:var(--sub);white-space:nowrap}
+.cm-node.good{border-color:#2b8a3e}.cm-node.good em{background:#d6eedc;color:#1e6b31}
+.cm-node.cut{border-color:#c0392b;opacity:.6}.cm-node.cut>span{text-decoration:line-through}.cm-node.cut em{background:#f8d7d3;color:#a5281b}
+.cm-node.win{border-color:var(--track);box-shadow:0 0 0 1px var(--track)}
+.cm-node.root{background:#f6f4ee}
+.cm-prm{border:1px solid var(--line2);border-radius:6px;padding:8px 10px;background:#fff;display:flex;flex-direction:column;gap:4px;width:460px}
+.cm-prm.win{border-color:var(--track);box-shadow:0 0 0 1px var(--track)}
+.cm-ps{display:grid;grid-template-columns:1fr 90px 40px;gap:8px;align-items:center;font-size:13px}
+.cm-sbar{display:block;height:8px;background:#eef0f2;border-radius:2px;overflow:hidden}
+.cm-sbar i{display:block;height:100%}
+
+/* ---------- 第 10 章：Perceiver Resampler ---------- */
+.pr-frames{display:flex;gap:4px;align-items:center}
+.pr-fr{position:relative;width:30px;height:30px;padding:2px 2px 2px 7px;border:1px solid #b9c5d3;border-radius:3px;background:#eef2f6;display:grid;grid-template-columns:repeat(4,1fr);gap:1px}
+.pr-fr>i{position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:3px 0 0 3px}
+.pr-fr>b{background:#8fb0d6;border-radius:1px}
+.pr-more{font:600 12px var(--mono);color:var(--sub)}
+.pr-att{display:flex;height:40px;border:1px solid #c9c4b8;border-radius:2px;overflow:hidden}
+.pr-att>.vis{background:repeating-linear-gradient(90deg,#8fb0d6 0 2px,#dde6f0 2px 7px)}
+.pr-att>.lat{background:#d9a99c}
+
 /* ---------- 英文版 ---------- */
 html[lang=en]{--serif:Georgia,"Times New Roman","Noto Serif SC",serif;--sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,"Noto Sans SC","Microsoft YaHei",sans-serif}
 html[lang=en] body{font-size:15.5px;line-height:1.7}
@@ -488,18 +588,18 @@ html[lang=en] .partHead .pn,html[lang=en] .toc .part,html[lang=en] .cover .eyebr
 <body>
 <div class="top">
   <button class="menu" aria-label="Contents">☰</button>
-  <a class="brand" href="#top">Illustrated <b>LLM</b> Notes</a><a class="ver" href="index.html#updates" title="Version 2.1 · updated 2026-12-28 · see what is new">v2.1</a>
+  <a class="brand" href="#top">Illustrated <b>LLM</b> Notes</a><a class="ver" href="index.html#updates" title="Version 2.2 · updated 2026-12-29 · see what is new">v2.2</a>
   <nav class="books"><a href="index.html">LLM</a><a href="vlm.html">VLM</a><a href="rl.html">RL</a><a href="agent.html">Agent</a><a href="improve.html">Improvements</a><a class="on" href="#top">Infra</a><a href="components.html">Components</a><a href="lab.html">Lab</a><span class="sep"></span><a href="vla.html">VLA</a><a href="videogen.html">VideoGen</a><span class="sep"></span><a class="sis" href="https://tttt0831.github.io/computer-science/" target="_blank" rel="noopener" title="Sister site (in Chinese): programming, computer organization, OS, networking, PyTorch, engineering practice">CS Self-Study ↗</a><span class="sep"></span><a class="lang" href="../infra.html" hreflang="zh-CN" title="切换到中文版" onclick="this.href=this.href.split('#')[0]+location.hash">中文</a></nav>
 </div>
 <div class="layout" id="top">
 <aside class="toc">
 <div class="part">Ⅵ　Training & Inference Systems</div>
-<a href="#c29"><span class="n">29</span>Memory budget and mixed precision<span class="tag">Core</span></a>
-<a href="#c30"><span class="n">30</span>Data parallelism and ZeRO<span class="tag">Core</span></a>
-<a href="#c31"><span class="n">31</span>Tensor, sequence and context parallelism<span class="tag">Core</span></a>
-<a href="#c32"><span class="n">32</span>Pipeline parallelism and combining dimensions<span class="tag">Core</span></a>
-<a href="#c33"><span class="n">33</span>Training frameworks and common techniques<span class="tag">Core</span></a>
-<a href="#c34"><span class="n">34</span>RL training systems<span class="tag">Core</span></a>
+<a href="#c30"><span class="n">30</span>Memory budget and mixed precision<span class="tag">Core</span></a>
+<a href="#c31"><span class="n">31</span>Data parallelism and ZeRO<span class="tag">Core</span></a>
+<a href="#c32"><span class="n">32</span>Tensor, sequence and context parallelism<span class="tag">Core</span></a>
+<a href="#c33"><span class="n">33</span>Pipeline parallelism and combining dimensions<span class="tag">Core</span></a>
+<a href="#c34"><span class="n">34</span>Training frameworks and common techniques<span class="tag">Core</span></a>
+<a href="#c35"><span class="n">35</span>RL training systems<span class="tag">Core</span></a>
 <div class="legend">
   <div><span class="sw" style="background:var(--text-bg);outline:1px solid var(--text)"></span>Text token</div>
   <div><span class="sw" style="background:var(--vis-bg);outline:1px solid var(--vis)"></span>Visual token</div>
@@ -516,11 +616,11 @@ html[lang=en] .partHead .pn,html[lang=en] .toc .part,html[lang=en] .cover .eyebr
 <div class="partHead" id="p6" data-name="Ⅵ　Training & Inference Systems">
   <div class="pn">PART VI</div>
   <h2>Training and inference systems (Infra): how a model trains and runs on many GPUs</h2>
-  <p>Every chapter so far assumed “it fits on one GPU”. A real model cannot fit even its parameters plus optimizer on one GPU, and training uses tens to tens of thousands of GPUs. This part first accounts for where memory goes, then looks at four ways to split the work: data parallelism (including ZeRO), tensor parallelism, pipeline parallelism and expert parallelism, and how they are laid out on machines. It then maps these splits, along with mixed precision, gradient accumulation, recomputation and communication overlap, onto concrete switches in DeepSpeed, FSDP and Megatron, and finally turns to system problems specific to RL training. All numbers are still computed from the public configurations of this book's model and its siblings. Inference-side systems (paged cache, continuous batching, quantization, speculative decoding) are in Chapters 27 and 28.</p>
+  <p>Every chapter so far assumed “it fits on one GPU”. A real model cannot fit even its parameters plus optimizer on one GPU, and training uses tens to tens of thousands of GPUs. This part first accounts for where memory goes, then looks at four ways to split the work: data parallelism (including ZeRO), tensor parallelism, pipeline parallelism and expert parallelism, and how they are laid out on machines. It then maps these splits, along with mixed precision, gradient accumulation, recomputation and communication overlap, onto concrete switches in DeepSpeed, FSDP and Megatron, and finally turns to system problems specific to RL training. All numbers are still computed from the public configurations of this book's model and its siblings. Inference-side systems (paged cache, continuous batching, quantization, speculative decoding) are in Chapters 28 and 29.</p>
 </div>
 
-<section class="ch" id="c29" data-toc="29|Memory budget and mixed precision" data-tag="必会">
-<header><div class="chno">Chapter 29 <span class="badge start">Start</span><span class="badge must">Core</span></div>
+<section class="ch" id="c30" data-toc="30|Memory budget and mixed precision" data-tag="必会">
+<header><div class="chno">Chapter 30 <span class="badge start">Start</span><span class="badge must">Core</span></div>
 <h3 class="title">Why does training a 2B model need over 30 GB of memory?</h3></header>
 <p class="lead">Inference only needs room for the weights; training also needs gradients, optimizer states and the activations saved during the forward pass. With mixed precision each parameter takes a fixed 16 bytes, while activations grow with sequence length. The figure below adds them up item by item; you can switch the model size, sequence length and how activations are handled.</p>
 
@@ -532,7 +632,7 @@ html[lang=en] .partHead .pn,html[lang=en] .toc .part,html[lang=en] .cover .eyebr
 <li data-t="Activations"><p>Intermediate results of the forward pass are kept for the backward pass and grow with sequence length; the attention scores grow with its square, and FlashAttention does not store them.</p></li>
 <li data-t="Recomputation"><p>Store only each layer's input and recompute the layer during backward: activations shrink sharply at about one third more compute.</p></li>
 </ol>
-<figcaption><b>Figure 29.1</b> What training memory consists of. 16 bytes per parameter assumes mixed precision + Adam; activations follow the estimate in the Megatron paper (standard GPT architecture, batch size 1) and are only an order-of-magnitude reference for SwiGLU and GQA.</figcaption>
+<figcaption><b>Figure 30.1</b> What training memory consists of. 16 bytes per parameter assumes mixed precision + Adam; activations follow the estimate in the Megatron paper (standard GPT architecture, batch size 1) and are only an order-of-magnitude reference for SwiGLU and GQA.</figcaption>
 </figure>
 
 <details class="code">
@@ -562,7 +662,7 @@ print(persistent / 1e9)              <span class="c"># 27.52</span></code></pre>
 <li data-t="Grad accumulation"><p>When memory fits only a small batch, run several micro-batches in a row before one update; the first micro-batches skip gradient synchronization.</p></li>
 <li data-t="Global-norm clipping"><p>When gradients are spread over several GPUs, the norm must be aggregated before clipping.</p></li>
 </ol>
-<figcaption><b>Figure 29.2</b> What one training step consists of. Values, rounding and clipping factors for each format are computed live in the browser; BF16, FP16 and FP8 are simulated with IEEE-style round-to-nearest.</figcaption>
+<figcaption><b>Figure 30.2</b> What one training step consists of. Values, rounding and clipping factors for each format are computed live in the browser; BF16, FP16 and FP8 are simulated with IEEE-style round-to-nearest.</figcaption>
 </figure>
 
 <details class="code">
@@ -592,8 +692,8 @@ print(persistent / 1e9)              <span class="c"># 27.52</span></code></pre>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c30" data-toc="30|Data parallelism and ZeRO" data-tag="必会">
-<header><div class="chno">Chapter 30 <span class="badge must">Core</span></div>
+<section class="ch" id="c31" data-toc="31|Data parallelism and ZeRO" data-tag="必会">
+<header><div class="chno">Chapter 31 <span class="badge must">Core</span></div>
 <h3 class="title">Training on 8 GPUs: how are gradients combined? Must every GPU hold a full model?</h3></header>
 <p class="lead">Data parallelism is the simplest: every GPU holds a full model and eats different data, and gradients are averaged after the backward pass. The averaging step is called all-reduce; below we first work through ring all-reduce step by step with 4 GPUs and 4 numbers.</p>
 
@@ -605,7 +705,7 @@ print(persistent / 1e9)              <span class="c"># 27.52</span></code></pre>
 <li data-t="Cost"><p>Each GPU sends only about 2× the gradient size, almost independent of the GPU count.</p></li>
 <li data-t="Overlap with backward"><p>Gradients are all-reduced in buckets, so communication for later layers overlaps with computation for earlier ones.</p></li>
 </ol>
-<figcaption><b>Figure 30.1</b> Ring all-reduce. The 4 numbers stand for a full gradient cut into 4 chunks; each step is simulated live in the browser. Bandwidth is estimated from H100 NVLink and 400 Gb/s NICs.</figcaption>
+<figcaption><b>Figure 31.1</b> Ring all-reduce. The 4 numbers stand for a full gradient cut into 4 chunks; each step is simulated live in the browser. Bandwidth is estimated from H100 NVLink and 400 Gb/s NICs.</figcaption>
 </figure>
 
 <details class="code">
@@ -630,7 +730,7 @@ global_grad = concat(shards, dim=0)</code></pre>
 <li data-t="ZeRO-2"><p>Shard the gradients too: reduce-scatter replaces all-reduce, and each GPU receives only the gradient shard it owns. Communication is unchanged.</p></li>
 <li data-t="ZeRO-3 / FSDP"><p>Shard the parameters as well: all-gather a layer on demand and free it after use. Communication grows by half, and memory falls linearly with the GPU count.</p></li>
 </ol>
-<figcaption><b>Figure 30.2</b> Memory and communication of DDP and the three ZeRO stages. Per-GPU memory counts only parameters, gradients and optimizer states, at 16 bytes per parameter.</figcaption>
+<figcaption><b>Figure 31.2</b> Memory and communication of DDP and the three ZeRO stages. Per-GPU memory counts only parameters, gradients and optimizer states, at 16 bytes per parameter.</figcaption>
 </figure>
 
 <details class="code">
@@ -651,7 +751,7 @@ global_grad = concat(shards, dim=0)</code></pre>
 
 <figure class="anim" data-fig="fsdpOverlap"><div class="stage"></div>
 <ol class="cap"><li data-t=""><p>Switch the model, layout and tokens per GPU. Both timelines use the same scale: the top one gathers, then computes; the bottom one gathers the next layer while computing this one. The red line marks the end of a step.</p></li></ol>
-<figcaption><b>Figure 30.3</b> Timeline of one FSDP / ZeRO-3 step. Compute is estimated at 50% of the H100's 989 TFLOPS BF16 peak, with per-layer compute 2 × params × tokens (doubled for backward), ignoring attention's quadratic term; intra-node at NVLink 450 GB/s, inter-node at a 400 Gb/s NIC per GPU; HSDP shards within a node and replicates across nodes.</figcaption>
+<figcaption><b>Figure 31.3</b> Timeline of one FSDP / ZeRO-3 step. Compute is estimated at 50% of the H100's 989 TFLOPS BF16 peak, with per-layer compute 2 × params × tokens (doubled for backward), ignoring attention's quadratic term; intra-node at NVLink 450 GB/s, inter-node at a 400 Gb/s NIC per GPU; HSDP shards within a node and replicates across nodes.</figcaption>
 </figure>
 
 <details class="code">
@@ -678,8 +778,8 @@ optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4)</code></pre>
 <dt>How is the global batch size computed?</dt><dd>Global batch = per-GPU micro-batch × gradient accumulation steps × data-parallel degree. Keeping the global batch fixed while adding GPUs means fewer accumulation steps; when the global batch changes, the learning rate usually needs retuning too.</dd>
 </dl></div></details>
 </section>
-<section class="ch" id="c31" data-toc="31|Tensor, sequence and context parallelism" data-tag="必会">
-<header><div class="chno">Chapter 31 <span class="badge must">Core</span></div>
+<section class="ch" id="c32" data-toc="32|Tensor, sequence and context parallelism" data-tag="必会">
+<header><div class="chno">Chapter 32 <span class="badge must">Core</span></div>
 <h3 class="title">A layer's matrices are too big. Can we cut them so several GPUs compute together?</h3></header>
 <p class="lead">Tensor parallelism cuts the matrices of one layer across several GPUs; each computes a part, and communication combines the results. The key is how to cut: done right, a whole MLP needs only one communication. Below we compute by hand with 2 GPUs and 2 × 2 matrices and verify that the split computation matches the unsplit one exactly.</p>
 
@@ -692,7 +792,7 @@ optimizer = torch.optim.AdamW(model.parameters(), lr=3e-4)</code></pre>
 <li data-t="Attention"><p>Attention is split by heads: half the heads per GPU, with the output projection split by rows, again one all-reduce.</p></li>
 <li data-t="Comms & sequence parallel"><p>Each layer needs 4 all-reduces across forward and backward, with volume proportional to activations, so TP stays within a node. Sequence parallelism additionally splits LayerNorm and similar parts along the sequence.</p></li>
 </ol>
-<figcaption><b>Figure 31.1</b> Megatron-style tensor parallelism. Matrix multiplications are computed live in the browser; ReLU replaces SwiGLU to keep hand calculation simple.</figcaption>
+<figcaption><b>Figure 32.1</b> Megatron-style tensor parallelism. Matrix multiplications are computed live in the browser; ReLU replaces SwiGLU to keep hand calculation simple.</figcaption>
 </figure>
 
 <details class="code">
@@ -720,7 +820,7 @@ assert allclose(Y, relu(X @ W1) @ W2)</code></pre>
 <li data-t="zigzag"><p>Cut the sequence into 2N chunks; GPU i takes chunk i and the i-th from the end, so every GPU does the same work.</p></li>
 <li data-t="Ulysses"><p>Another approach: all-to-all turns “split by sequence” into “split by heads”, and attention runs over the full sequence locally.</p></li>
 </ol>
-<figcaption><b>Figure 31.2</b> Context parallelism. 4 GPUs, sequence cut into 8 chunks; each cell is a Q × K<sup>T</sup> block, with real block counts (diagonal blocks count 0.5).</figcaption>
+<figcaption><b>Figure 32.2</b> Context parallelism. 4 GPUs, sequence cut into 8 chunks; each cell is a Q × K<sup>T</sup> block, with real block counts (diagonal blocks count 0.5).</figcaption>
 </figure>
 
 <details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
@@ -729,8 +829,8 @@ assert allclose(Y, relu(X @ W1) @ W2)</code></pre>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c32" data-toc="32|Pipeline parallelism and combining dimensions" data-tag="必会">
-<header><div class="chno">Chapter 32 <span class="badge must">Core</span></div>
+<section class="ch" id="c33" data-toc="33|Pipeline parallelism and combining dimensions" data-tag="必会">
+<header><div class="chno">Chapter 33 <span class="badge must">Core</span></div>
 <h3 class="title">Hundreds of layers, thousands of GPUs: how do the parallelisms combine?</h3></header>
 <p class="lead">Pipeline parallelism splits by layers: each GPU owns a run of consecutive layers, and only boundary activations pass between GPUs, so communication is small and can cross machines. The difficulty is idle time (bubbles) caused by dependencies. The figure below schedules live from the dependencies; you can switch the schedule and the number of micro-batches.</p>
 
@@ -741,7 +841,7 @@ assert allclose(Y, relu(X @ W1) @ W2)</code></pre>
 <li data-t="1F1B"><p>After warmup, forward and backward alternate: the bubble is unchanged, and each GPU holds at most 4 sets of activations.</p></li>
 <li data-t="Bubble formula"><p>Bubble fraction (p − 1)/(m + p − 1): smaller with more micro-batches. Interleaved schedules and DualPipe compress it further.</p></li>
 </ol>
-<figcaption><b>Figure 32.1</b> Pipeline schedules. Forward takes 1 unit, backward 2; each cell is scheduled live in the browser from the dependencies, and bubbles and activation counts are actual tallies.</figcaption>
+<figcaption><b>Figure 33.1</b> Pipeline schedules. Forward takes 1 unit, backward 2; each cell is scheduled live in the browser from the dependencies, and bubbles and activation counts are actual tallies.</figcaption>
 </figure>
 
 <details class="code">
@@ -768,7 +868,7 @@ for m in [1, 8, 16]:
 <li data-t="Expert parallel"><p>MoE adds EP: experts sit on different GPUs, and tokens go there and back via two all-to-alls.</p></li>
 <li data-t="Real examples"><p>The actual configurations of Llama 3 405B and DeepSeek-V3, and the general order for choosing each dimension.</p></li>
 </ol>
-<figcaption><b>Figure 32.2</b> Layout of multi-dimensional parallelism. Bandwidth from H100 NVLink and 400 Gb/s NICs; the two examples come from their technical reports.</figcaption>
+<figcaption><b>Figure 33.2</b> Layout of multi-dimensional parallelism. Bandwidth from H100 NVLink and 400 Gb/s NICs; the two examples come from their technical reports.</figcaption>
 </figure>
 
 <details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
@@ -777,14 +877,14 @@ for m in [1, 8, 16]:
 </dl></div></details>
 </section>
 
-<section class="ch" id="c33" data-toc="33|Training frameworks and common techniques" data-tag="必会">
-<header><div class="chno">Chapter 33 <span class="badge must">Core</span></div>
+<section class="ch" id="c34" data-toc="34|Training frameworks and common techniques" data-tag="必会">
+<header><div class="chno">Chapter 34 <span class="badge must">Core</span></div>
 <h3 class="title">DeepSpeed, FSDP or Megatron? What do the common switches do?</h3></header>
 <p class="lead">The splits of the previous chapters all come down to a few framework switches in code. This chapter first picks a configuration by “the simplest scheme that fits”, then tabulates mainstream frameworks against common techniques, and finally gives three configurations you can adapt directly.</p>
 
 <figure class="anim" data-fig="planner"><div class="stage"></div>
 <ol class="cap"><li data-t=""><p>Switch the model, GPU count, sequence length and activation handling to see per-GPU memory for each scheme. ★ marks the simplest, fastest scheme that fits.</p></li></ol>
-<figcaption><b>Figure 33.1</b> Choosing a configuration. Model states at 16 bytes per parameter for mixed precision + Adam, activations from the Megatron estimate (micro-batch of 1, FlashAttention), and ZeRO-3 adds memory for temporarily gathering two layers' parameters; an order-of-magnitude reference only, so trust the framework's memory statistics in practice.</figcaption>
+<figcaption><b>Figure 34.1</b> Choosing a configuration. Model states at 16 bytes per parameter for mixed precision + Adam, activations from the Megatron estimate (micro-batch of 1, FlashAttention), and ZeRO-3 adds memory for temporarily gathering two layers' parameters; an order-of-magnitude reference only, so trust the framework's memory statistics in practice.</figcaption>
 </figure>
 
 <table class="t">
@@ -793,23 +893,23 @@ for m in [1, 8, 16]:
 <tr><td>DeepSpeed</td><td>Microsoft, config-file driven</td><td>ZeRO-1/2/3, CPU / NVMe offload, ZeRO++, Ulysses sequence parallelism</td><td>Training large models without changing model code, when memory is tight</td></tr>
 <tr><td>Megatron-LM / Megatron-Core</td><td>NVIDIA</td><td>Tensor + sequence parallelism, interleaved pipelines, context parallelism, expert parallelism, distributed optimizer, FP8</td><td>Pretraining at 10B+ parameters, chasing MFU</td></tr>
 <tr><td>torchtitan</td><td>PyTorch's official large-scale training reference</td><td>FSDP2 + TP + PP + CP combined, float8, torch.compile</td><td>Large-scale pretraining in native PyTorch</td></tr>
-<tr><td>veRL / OpenRLHF / TRL</td><td>RL post-training frameworks</td><td>Training side on FSDP, DeepSpeed or Megatron; generation on vLLM / SGLang</td><td>PPO, GRPO and the like (Chapter 34)</td></tr>
+<tr><td>veRL / OpenRLHF / TRL</td><td>RL post-training frameworks</td><td>Training side on FSDP, DeepSpeed or Megatron; generation on vLLM / SGLang</td><td>PPO, GRPO and the like (Chapter 35)</td></tr>
 <tr><td>Accelerate / HF Trainer</td><td>Wrapper layer</td><td>Switch between DDP, FSDP and DeepSpeed with the same code</td><td>Quick fine-tuning</td></tr>
 </table>
 
 <p>The table below lists the most common techniques and how to turn each on in the three frameworks. Most are independent of the parallelism scheme and can be stacked.</p>
 <table class="t">
 <tr><th>Technique</th><th>Saves / trades</th><th>DeepSpeed</th><th>PyTorch</th><th>Megatron</th></tr>
-<tr><td>BF16 mixed precision</td><td>Halves compute and memory; FP32 master weights keep updates from being lost (Figure 29.2)</td><td><code>"bf16": {"enabled": true}</code></td><td><code>autocast</code> / <code>MixedPrecisionPolicy</code></td><td><code>--bf16</code></td></tr>
+<tr><td>BF16 mixed precision</td><td>Halves compute and memory; FP32 master weights keep updates from being lost (Figure 30.2)</td><td><code>"bf16": {"enabled": true}</code></td><td><code>autocast</code> / <code>MixedPrecisionPolicy</code></td><td><code>--bf16</code></td></tr>
 <tr><td>Gradient accumulation</td><td>Trades time for batch size</td><td><code>gradient_accumulation_steps</code></td><td>Hand-written loop + <code>no_sync()</code></td><td>Derived from <code>--global-batch-size</code> and <code>--micro-batch-size</code></td></tr>
-<tr><td>Activation recomputation</td><td>Much less activation memory, about 1/3 more compute (Figure 29.1)</td><td><code>activation_checkpointing</code>, or the model's <code>gradient_checkpointing_enable()</code></td><td><code>torch.utils.checkpoint</code></td><td><code>--recompute-granularity selective|full</code></td></tr>
+<tr><td>Activation recomputation</td><td>Much less activation memory, about 1/3 more compute (Figure 30.1)</td><td><code>activation_checkpointing</code>, or the model's <code>gradient_checkpointing_enable()</code></td><td><code>torch.utils.checkpoint</code></td><td><code>--recompute-granularity selective|full</code></td></tr>
 <tr><td>Gradient clipping</td><td>Keeps a few huge gradients from wrecking training</td><td><code>gradient_clipping</code></td><td><code>clip_grad_norm_</code></td><td><code>--clip-grad</code></td></tr>
-<tr><td>Sharding (ZeRO)</td><td>Model states ÷ GPU count (Figure 30.2)</td><td><code>zero_optimization.stage</code></td><td><code>fully_shard</code></td><td><code>--use-distributed-optimizer</code> (shards optimizer states)</td></tr>
-<tr><td>Communication overlap</td><td>Hides communication behind computation (Figure 30.3)</td><td><code>overlap_comm</code></td><td>FSDP2 prefetches on a separate stream by default</td><td><code>--overlap-grad-reduce</code> <code>--overlap-param-gather</code></td></tr>
+<tr><td>Sharding (ZeRO)</td><td>Model states ÷ GPU count (Figure 31.2)</td><td><code>zero_optimization.stage</code></td><td><code>fully_shard</code></td><td><code>--use-distributed-optimizer</code> (shards optimizer states)</td></tr>
+<tr><td>Communication overlap</td><td>Hides communication behind computation (Figure 31.3)</td><td><code>overlap_comm</code></td><td>FSDP2 prefetches on a separate stream by default</td><td><code>--overlap-grad-reduce</code> <code>--overlap-param-gather</code></td></tr>
 <tr><td>CPU offload</td><td>Trades GPU memory for host memory and PCIe bandwidth; noticeably slower</td><td><code>offload_optimizer</code> / <code>offload_param</code></td><td><code>CPUOffloadPolicy</code></td><td>—</td></tr>
-<tr><td>Tensor + sequence parallel</td><td>Single layer too big, too many activations (Chapter 31)</td><td>Via Megatron-DeepSpeed</td><td>DTensor <code>parallelize_module</code></td><td><code>--tensor-model-parallel-size</code> <code>--sequence-parallel</code></td></tr>
-<tr><td>Pipeline parallel</td><td>Many layers, across machines (Chapter 32)</td><td><code>PipelineModule</code></td><td><code>torch.distributed.pipelining</code></td><td><code>--pipeline-model-parallel-size</code></td></tr>
-<tr><td>Context parallel</td><td>Very long sequences (Figure 31.2)</td><td>Ulysses (<code>DistributedAttention</code>)</td><td><code>context_parallel</code> (Ring)</td><td><code>--context-parallel-size</code></td></tr>
+<tr><td>Tensor + sequence parallel</td><td>Single layer too big, too many activations (Chapter 32)</td><td>Via Megatron-DeepSpeed</td><td>DTensor <code>parallelize_module</code></td><td><code>--tensor-model-parallel-size</code> <code>--sequence-parallel</code></td></tr>
+<tr><td>Pipeline parallel</td><td>Many layers, across machines (Chapter 33)</td><td><code>PipelineModule</code></td><td><code>torch.distributed.pipelining</code></td><td><code>--pipeline-model-parallel-size</code></td></tr>
+<tr><td>Context parallel</td><td>Very long sequences (Figure 32.2)</td><td>Ulysses (<code>DistributedAttention</code>)</td><td><code>context_parallel</code> (Ring)</td><td><code>--context-parallel-size</code></td></tr>
 <tr><td>FlashAttention and fused kernels</td><td>Save activations, cut memory traffic (Chapter 23)</td><td colspan="2">Model side: <code>attn_implementation="flash_attention_2"</code>, Liger Kernel, fused AdamW</td><td><code>--use-flash-attn</code></td></tr>
 <tr><td>Sequence packing</td><td>Removes padding so compute is not wasted on pad tokens</td><td colspan="2">Concatenate in the data pipeline; attention blocked per document (<code>cu_seqlens</code> of varlen FlashAttention), position ids reset per document</td><td><code>--reset-attention-mask</code> <code>--reset-position-ids</code></td></tr>
 <tr><td>Distributed checkpointing</td><td>Each GPU writes only its own shard, asynchronously if desired</td><td><code>save_checkpoint</code></td><td><code>torch.distributed.checkpoint</code></td><td><code>--ckpt-format torch_dist</code> <code>--async-save</code></td></tr>
@@ -842,7 +942,7 @@ for m in [1, 8, 16]:
 <details class="code">
 <summary><span>Config</span>Megatron: 64 GPUs, TP 8 × PP 4 × DP 2</summary>
 <div class="in">
-<p>Matches the layout of Figure 32.2: tensor parallelism within a node, pipeline across machines, data parallelism outermost.</p>
+<p>Matches the layout of Figure 33.2: tensor parallelism within a node, pipeline across machines, data parallelism outermost.</p>
 <pre tabindex="0"><code>torchrun --nnodes 8 --nproc_per_node 8 pretrain_gpt.py \
     --tensor-model-parallel-size 8 --sequence-parallel \
     --pipeline-model-parallel-size 4 --num-layers-per-virtual-pipeline-stage 2 \
@@ -850,14 +950,14 @@ for m in [1, 8, 16]:
     --micro-batch-size 1 --global-batch-size 1024 \
     --bf16 --use-flash-attn --recompute-granularity selective \
     --clip-grad 1.0 --ckpt-format torch_dist --async-save</code></pre>
-<p class="check"><b>Check</b>Data-parallel degree = 64 / (8 × 4) = 2, so each data-parallel group runs 1024 / 2 = 512 micro-batches per step, far more than the 4 pipeline stages: the bubble is tiny. <code>--num-layers-per-virtual-pipeline-stage</code> turns on the interleaved schedule, compressing the bubble further (Chapter 32).</p>
+<p class="check"><b>Check</b>Data-parallel degree = 64 / (8 × 4) = 2, so each data-parallel group runs 1024 / 2 = 512 micro-batches per step, far more than the 4 pipeline stages: the bubble is tiny. <code>--num-layers-per-virtual-pipeline-stage</code> turns on the interleaved schedule, compressing the bubble further (Chapter 33).</p>
 </div>
 </details>
 
 <details class="code">
 <summary><span>Config</span>veRL: GRPO, training on FSDP, generation on vLLM</summary>
 <div class="in">
-<p>Colocated on one 8-GPU node (Chapter 34): the same GPUs take turns generating and training.</p>
+<p>Colocated on one 8-GPU node (Chapter 35): the same GPUs take turns generating and training.</p>
 <pre tabindex="0"><code>python3 -m verl.trainer.main_ppo \
     algorithm.adv_estimator=grpo \
     data.train_batch_size=1024 \
@@ -884,8 +984,8 @@ for m in [1, 8, 16]:
 </dl></div></details>
 </section>
 
-<section class="ch" id="c34" data-toc="34|RL training systems" data-tag="必会">
-<header><div class="chno">Chapter 34 <span class="badge must">Core</span></div>
+<section class="ch" id="c35" data-toc="35|RL training systems" data-tag="必会">
+<header><div class="chno">Chapter 35 <span class="badge must">Core</span></div>
 <h3 class="title">Why is RL training harder to make fast than pretraining?</h3></header>
 <p class="lead">Pretraining has one kind of computation: forward plus backward. Each RL round first has the model generate its own answers (inference), then scores them, computes probabilities and trains, and finally sends the new weights back to generate the next batch. The optimal systems for the two kinds of computation are entirely different, and they must switch back and forth on the same GPUs. Below we follow one round of GRPO from Chapter 13 to see where the time goes.</p>
 
@@ -897,7 +997,7 @@ for m in [1, 8, 16]:
 <li data-t="Weight sync"><p>Every round, the new weights must be converted from the training layout to the inference layout and sent over; the bigger the model, the less negligible this is.</p></li>
 <li data-t="Asynchrony"><p>When data comes from a slightly older policy, the importance ratio and clipping correct for it; the maximum lag must be capped.</p></li>
 </ol>
-<figcaption><b>Figure 34.1</b> One round of GRPO from the systems view. Answer lengths are drawn at random from a log-normal distribution in the browser; phase durations are illustrative.</figcaption>
+<figcaption><b>Figure 35.1</b> One round of GRPO from the systems view. Answer lengths are drawn at random from a log-normal distribution in the browser; phase durations are illustrative.</figcaption>
 </figure>
 
 <details class="code">
@@ -2535,6 +2635,319 @@ FIG.qwenDelta = (st, fig) => {
     ipNote('Why not replace everything with DeltaNet? A fixed-size state always runs out of room eventually, and exact retrieval such as “copy a number from far back verbatim” still needs full attention. So 1 in every 4 layers keeps full attention as a backstop, while the other 3 use a constant-size state; with long contexts, memory and speed approach those of linear attention. Qwen3-Next introduced this 3:1 hybrid and Qwen3.5 keeps it.', '520px'))));
   st.append(row, ins);
 };
+/* ===== 第 10 章：其他主流路线 ===== */
+
+/* 图 10.1　六条路线画在同一条骨架上：图像 → 视觉编码 → 连接 → 语言模型。点选切换，下方是这条路线的关键机制。
+   token 数都按同一张 512×512 的图计算；InternVL 的切图在浏览器里按官方 dynamic_preprocess 的规则实时计算。 */
+FIG.vlmRoutes = (st, fig) => {
+  const imgItem = (note, w = 44) => h('div', { class: 'citem' }, h('div', { class: 'cn' }, 'Image'),
+    cube({ w, hgt: 44, d: 9, stack: [{ tex: 'cat512' }, { fill: '#58a55c' }, { fill: '#4f7fd9' }] }), h('div', { class: 'cnote' }, note));
+  const tokItem = (name, n, note, fill = 'var(--vis)') => cubeItem(name, { w: 44, hgt: 24, fill, dims: { h: n, w: 'd' } }, note);
+  const featItem = (n, d, note) => cubeItem('Patch features', { w: 36, hgt: 44, fill: '#8fb0d6', dims: { h: n, w: d } }, note);
+  const out = () => h('div', { class: 'citem' }, h('div', { class: 'cn' }, 'Output'), h('span', { style: { font: '700 22px var(--serif)', color: 'var(--accent)' } }, 'meow'));
+  const row = (...k) => h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0', justifyContent: 'center' } }, ...k);
+  const N = (a, b, kind, o = {}) => net(a, b, Object.assign({ kind }, o));
+  const R = [
+    row(imgItem('resized to 336×336'), car(), N('CLIP ViT-L/14', 'frozen · second-to-last layer', 'enc', { stack: true }), car(), featItem('576', '1024', '24×24 patches'),
+      car(), N('MLP projector', '2 layers · GELU', 'mlp'), car(), tokItem('Visual tokens', '576', 'one per patch'), car(), N('Spliced into input', 'self-attends with text', 'op', { nolink: true }), car(),
+      N('Vicuna', 'LLM', 'llm', { stack: true }), car(), out()),
+    row(imgItem('224×224'), car(), N('EVA ViT-g/14', 'frozen', 'enc', { stack: true }), car(), featItem('257', '1408', '256 patches + CLS'),
+      car(), N('Q-Former', '32 queries · 188M params', 'attn', { nolink: true }), car(), cubeItem('Query outputs', { w: 36, hgt: 20, fill: '#d9a99c', dims: { h: '32', w: '768' } }),
+      car(), N('Linear layer', '768 → d', 'lin'), car(), tokItem('Soft prompts', '32', 'always 32'), car(), N('OPT / FlanT5', 'frozen', 'llm', { stack: true }), car(), out()),
+    row(imgItem('any number'), car(), N('NFNet-F6', 'frozen', 'enc', { stack: true }), car(), featItem('many', '…', 'varies with resolution'),
+      car(), N('Perceiver Resampler', '64 latents · 6 layers', 'attn', { nolink: true }), car(), tokItem('Visual tokens', '64', '64 per image'),
+      car(), N('Gated cross-attention', 'between frozen LM layers', 'attn'), car(), N('Chinchilla', 'frozen · text self-attends', 'llm', { stack: true }), car(), out()),
+    row(imgItem('tiled by aspect ratio'), car(), N('Dynamic tiling', '448 tiles + thumbnail', 'op', { nolink: true }), car(), N('InternViT', '300M / 6B', 'enc', { stack: true }), car(),
+      featItem('1024', 'per tile', '32×32 patches'), car(), N('pixel shuffle', '2×2 → channels', 'op', { nolink: true }), car(), N('MLP', '', 'mlp'), car(),
+      tokItem('Visual tokens', '256', 'per tile'), car(), N('LLM', 'InternLM / Qwen', 'llm', { stack: true }), car(), out()),
+    row(imgItem('padded to a multiple of 30'), car(), N('Cut into 30×30 patches', '|NEWLINE| at the end of each row', 'op', { nolink: true }), car(), cubeItem('Raw pixels', { w: 40, hgt: 40, fill: '#c9d3dd', dims: { h: '342', w: '2700' } }, '324 patches + 18 newlines'),
+      car(), N('Linear layer', '2700 → d', 'lin'), car(), tokItem('Patch tokens', '342', 'no ViT'), car(), N('Fuyu-8B decoder', 'shared by image and text', 'llm', { stack: true }), car(), out()),
+    row(imgItem('512×512'), car(), N('VQ image tokenizer', 'codebook 8192', 'enc', { nolink: true }), car(), cubeItem('Discrete IDs', { w: 40, hgt: 40, fill: '#e3d2ec', dims: { h: '1024', w: '1' } }, '32×32 integers'),
+      car(), N('Shared vocabulary', 'text + image codes', 'emb'), car(), N('One Transformer', 'trained from scratch on mixed data', 'llm', { stack: true }), car(),
+      h('div', { class: 'citem' }, h('div', { class: 'cn' }, 'Output'), h('span', { style: { font: '13px var(--sans)', color: 'var(--accent)', textAlign: 'center', lineHeight: 1.4 } }, 'text tokens', h('br'), 'or image tokens'))),
+  ];
+  const wrap = h('div', { class: 'gstack' });
+  st.append(wrap);
+  R.forEach((sk, k) => {
+    const el = at(`${k}-${k}`, null, h('div', { class: 'vstack', style: { gap: '12px' } }, sk, h('div', { class: 'insets', style: { marginTop: '4px' } }, h('div', null, ROUTE_PANEL[k]()))));
+    el.style.gridArea = '1/1';
+    wrap.append(el);
+  });
+};
+
+const ROUTE_PANEL = [
+  // LLaVA：两阶段训练 + AnyRes
+  () => {
+    const t = h('table', { class: 't compact', style: { margin: 0 } },
+      h('tr', null, h('th', null, 'Stage (LLaVA, 2023)'), h('th', null, 'Data'), h('th', null, 'What is trained')),
+      h('tr', null, h('td', null, '1 Feature alignment'), h('td', null, '595K image-text pairs filtered from CC3M; the task is “briefly describe this image”'), h('td', null, 'Projection only')),
+      h('tr', null, h('td', null, '2 Visual instruction tuning'), h('td', null, 'Text-only GPT-4 reads image captions and boxes and writes 158K samples: 58K conversations, 23K detailed descriptions, 77K complex reasoning'), h('td', null, 'Projection + LLM, ViT frozen')));
+    const any = h('table', { class: 't compact', style: { margin: 0 } },
+      h('tr', null, h('th', null, 'Version'), h('th', null, 'Vision encoder · resolution'), h('th', null, 'Visual tokens')),
+      h('tr', null, h('td', null, 'LLaVA'), h('td', null, 'CLIP · 224, linear projection'), h('td', { class: 'num' }, '16×16 = 256')),
+      h('tr', null, h('td', null, 'LLaVA-1.5'), h('td', null, 'CLIP · 336, 2-layer MLP'), h('td', { class: 'num' }, '24×24 = 576')),
+      h('tr', { style: { background: '#fde8ef' } }, h('td', null, 'LLaVA-NeXT'), h('td', null, 'AnyRes: 4 tiles of 336 + 1 thumbnail'), h('td', { class: 'num' }, '5 × 576 = 2,880')),
+      h('tr', null, h('td', null, 'LLaVA-OneVision'), h('td', null, 'SigLIP · AnyRes up to 9 tiles, interpolated down beyond that'), h('td', { class: 'num' }, '729 per tile')));
+    return h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '22px', flexWrap: 'nowrap' } },
+      h('div', { class: 'vstack', style: { maxWidth: '520px' } }, t, h('span', { class: 'note' }, 'Stage 1 only lets the projection “translate” CLIP features into a distribution the LLM knows; stage 2 is where it learns to follow instructions. This is the prototype of S0 and post-training in Chapter 9.')),
+      h('div', { class: 'vstack' }, any, h('span', { class: 'note', style: { maxWidth: '430px' } }, 'The connector barely changed; the gains come mostly from data, resolution and stronger LLMs. The 512×512 cat image picks the 672×672 grid in LLaVA-NeXT, counted as 2,880 tokens.')));
+  },
+  // BLIP-2：两阶段，冻结两头
+  () => {
+    const t = h('table', { class: 't compact', style: { margin: 0 } },
+      h('tr', null, h('th', null, 'Stage'), h('th', null, 'Connected to'), h('th', null, 'Objective'), h('th', null, 'Trained')),
+      h('tr', null, h('td', null, '1 Representation learning'), h('td', null, 'Frozen image encoder'), h('td', null, 'ITC, ITM and ITG share one Q-Former and differ only in the attention mask (Figure 10.2)'), h('td', null, 'Q-Former')),
+      h('tr', null, h('td', null, '2 Generative learning'), h('td', null, 'Then a frozen LLM'), h('td', null, 'A linear layer turns the 32 outputs into soft prompts placed before the text, trained with the language-model loss'), h('td', null, 'Q-Former + linear layer')));
+    const bar = (lab, v, mx, col) => h('div', { class: 'calc', style: { gap: '8px', flexWrap: 'nowrap' } }, h('span', { style: { width: '170px', fontSize: '13px' } }, lab),
+      h('div', { style: { width: Math.max(3, v / mx * 220) + 'px', height: '12px', background: col, borderRadius: '2px' } }), h('span', { class: 'num' }, v >= 1e9 ? fmt(v / 1e9, 1) + 'B' : fmt(v / 1e6, 0) + 'M'));
+    return h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '22px', flexWrap: 'nowrap' } },
+      h('div', { class: 'vstack', style: { maxWidth: '560px' } }, t, h('span', { class: 'note' }, 'There are only 32 queries, so the LLM\'s input grows by just 32 positions. The query outputs must learn in stage 1 to “pick out text-relevant information”, or the frozen LLM cannot understand them.')),
+      h('div', { class: 'vstack', style: { gap: '4px' } }, h('span', { class: 'lbl' }, 'Trainable parameters (comparison in the BLIP-2 paper)'),
+        bar('Flamingo-80B', 10.2e9, 10.2e9, '#9aa3ab'), bar('BLIP-2 (ViT-g + FlanT5-XXL)', 188e6, 10.2e9, '#bf7a69'),
+        h('span', { class: 'note', style: { maxWidth: '420px' } }, '54× fewer trainable parameters, yet higher zero-shot VQAv2 (65.0 vs 56.3). The price: all information squeezes through 32 vectors, so detail-heavy tasks like OCR, counting and small objects suffer. InstructBLIP also feeds the instruction into the Q-Former, so the queries pick information according to the question.')));
+  },
+  // Flamingo：交错图文的掩码 + tanh 门
+  () => {
+    const seq = [['img', 'Img 1'], ['t', 'This'], ['t', 'is'], ['t', 'cat'], ['img', 'Img 2'], ['t', 'That'], ['t', 'is'], ['t', 'dog']];
+    const texts = seq.map((s, i) => [s, i]).filter(([s]) => s[0] === 't'), imgs = seq.map((s, i) => [s, i]).filter(([s]) => s[0] === 'img');
+    const g = h('div', { style: { display: 'grid', gridTemplateColumns: `40px repeat(${imgs.length}, 84px)`, gap: '3px', alignItems: 'center', fontSize: '12.5px' } });
+    g.append(h('span'), ...imgs.map(([s]) => h('span', { class: 'lbl', style: { textAlign: 'center' } }, s[1] + ': 64')));
+    for (const [s, i] of texts) {
+      const last = imgs.filter(([, j]) => j < i).pop();
+      g.append(h('span', { class: 'tok' }, s[1]), ...imgs.map(([, j]) => h('div', { style: { height: '20px', borderRadius: '3px', background: last && last[1] === j ? '#bf7a69' : '#f1ece8', border: '1px solid #e0d6d0' } })));
+    }
+    const gate = [0, .25, .5, 1, 2].map(a => h('tr', null, h('td', { class: 'num' }, fmt(a, 2)), h('td', { class: 'num' }, fmt(Math.tanh(a), 3))));
+    return h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '26px', flexWrap: 'nowrap' } },
+      h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, 'Cross-attention mask: each text token sees only the most recent image before it'), g,
+        h('span', { class: 'note', style: { maxWidth: '330px' } }, 'Dark = visible. “That is dog” cannot see image 1, but can still use the earlier text indirectly through the language model\'s own self-attention. This lets a model trained with at most 5 images read more images at inference for few-shot learning.')),
+      h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, 'y = x + tanh(α) · cross-attention(x)'),
+        h('table', { class: 't compact', style: { margin: 0 } }, h('tr', null, h('th', null, 'α'), h('th', null, 'tanh(α)')), ...gate),
+        h('span', { class: 'note', style: { maxWidth: '300px' } }, 'α starts at 0: a newly inserted layer outputs 0, so the model is exactly the original language model, and training moves smoothly from “not looking” to “looking”. The feed-forward layers have the same gate.')),
+      h('div', { class: 'vstack', style: { gap: '4px', maxWidth: '330px', fontSize: '13px', lineHeight: 1.6 } }, h('span', { class: 'lbl' }, 'Successors'),
+        h('div', { html: '<b>Llama 3.2 Vision</b>: one cross-attention layer every 4 layers; the language model\'s parameters are untouched in training, so text-only ability is fully preserved.' }),
+        h('div', { html: '<b>IDEFICS2</b>: experiments found cross-attention better with both sides frozen and splicing better once unfrozen, so it switched to splicing.' }),
+        h('div', { html: '<b>NVLM</b>: compared on the same data, cross-attention is cheaper at high resolution and splicing is stronger on OCR; the hybrid puts the thumbnail in the sequence and sends tiles through cross-attention.' })));
+  },
+  // InternVL：动态切图（按官方规则实时计算）
+  () => {
+    const SIZES = [[512, 512], [1024, 768], [800, 1300], [1344, 1344], [2000, 500]];
+    let k = 2;
+    const box = h('div');
+    function grid(W, H, maxN = 12, S = 448) {
+      const rs = [];
+      for (let n = 1; n <= maxN; n++) for (let i = 1; i <= n; i++) for (let j = 1; j <= n; j++) if (i * j <= maxN && !rs.some(r => r[0] === i && r[1] === j)) rs.push([i, j]);
+      rs.sort((a, b) => a[0] * a[1] - b[0] * b[1]);
+      const ar = W / H; let best = [1, 1], bd = Infinity;
+      for (const r of rs) {
+        const d = Math.abs(ar - r[0] / r[1]);
+        if (d < bd) { bd = d; best = r; } else if (d === bd && W * H > .5 * S * S * r[0] * r[1]) best = r;
+      }
+      return best;
+    }
+    const qwen = (W, H) => Math.max(1, Math.round(W / 32)) * Math.max(1, Math.round(H / 32));
+    function draw() {
+      const [W, H] = SIZES[k], [c, r] = grid(W, H), n = c * r, thumb = n > 1, tok = (n + (thumb ? 1 : 0)) * 256;
+      const sc = 150 / Math.max(c, r), cell = Math.min(42, sc);
+      const tiles = h('div', { style: { display: 'grid', gridTemplateColumns: `repeat(${c}, ${cell}px)`, gridTemplateRows: `repeat(${r}, ${cell}px)`, gap: '2px' } },
+        ...Array.from({ length: n }, (_, i) => h('div', { style: { background: '#cfe0f3', border: '1px solid #5b84b1', borderRadius: '2px', font: '10px var(--mono)', color: '#2f62a8', display: 'grid', placeItems: 'center' } }, i + 1)));
+      const ow = 150 * Math.min(1, W / H), oh = 150 * Math.min(1, H / W);
+      box.innerHTML = '';
+      box.append(h('div', { class: 'calc', style: { alignItems: 'center', gap: '16px', flexWrap: 'nowrap' } },
+        h('div', { class: 'vstack', style: { alignItems: 'center' } }, h('span', { class: 'lbl' }, `Original ${W}×${H}`), h('div', { style: { width: ow + 'px', height: oh + 'px', background: '#e8e4db', border: '1px solid var(--line2)' } })),
+        car(),
+        h('div', { class: 'vstack', style: { alignItems: 'center' } }, h('span', { class: 'lbl' }, `${c}×${r} grid · resized to ${c * 448}×${r * 448}`), tiles),
+        thumb ? h('div', { class: 'vstack', style: { alignItems: 'center' } }, h('span', { class: 'lbl' }, '+ thumbnail'), h('div', { style: { width: '42px', height: '42px', background: '#f3e3c7', border: '1px solid #c49a5a', borderRadius: '2px' } })) : null,
+        h('div', { class: 'vstack', style: { gap: '4px', marginLeft: '10px' } },
+          h('span', { class: 'big-eq', style: { fontSize: '13.5px' } }, `(${n}${thumb ? ' + 1' : ''}) × 256 = ${tok.toLocaleString()} visual tokens`),
+          h('span', { class: 'note' }, `Compare Qwen3-VL's native resolution: about ${qwen(W, H).toLocaleString()} (one per 32×32 pixels, when under max_pixels)`))));
+    }
+    draw();
+    return h('div', { class: 'vstack', style: { gap: '8px' } },
+      h('div', null, h('span', { class: 'lbl', style: { marginRight: '8px' } }, 'Image size'), seg(SIZES.map(([w, hh]) => `${w}×${hh}`), i => { k = i; draw(); }, k)), box,
+      h('span', { class: 'note', style: { maxWidth: '960px' } }, 'Rule: among all grids of 1–12 tiles, find the one whose aspect ratio is closest to the image; on a tie in ratio, a larger grid is chosen only if the image area exceeds half the grid area. No thumbnail when there is only 1 tile. Note that 1024×768 is upscaled and cut into 12 tiles: the token count is set by the aspect ratio, not just the resolution. Each 448×448 tile → 1024 patches → pixel shuffle merges 2×2 → 256 tokens.'));
+  },
+  // Fuyu：没有视觉编码器
+  () => {
+    const n = 6, g = h('div', { style: { display: 'grid', gridTemplateColumns: `repeat(${n}, 20px) 26px`, gap: '2px' } });
+    for (let r = 0; r < 4; r++) { for (let c = 0; c < n; c++) g.append(h('div', { style: { height: '20px', background: '#c9d3dd', borderRadius: '2px' } })); g.append(h('span', { class: 'tok sp', style: { fontSize: '11px', padding: '0 2px' } }, '↵')); }
+    const sizes = [[512, 512], [1024, 768], [1920, 1080]];
+    const tab = h('table', { class: 't compact', style: { margin: 0 } }, h('tr', null, h('th', null, 'Input'), h('th', null, 'Patches'), h('th', null, 'Newlines'), h('th', null, 'token')),
+      ...sizes.map(([w, hh]) => { const c = Math.ceil(w / 30), r = Math.ceil(hh / 30); return h('tr', null, h('td', { class: 'num' }, `${w}×${hh}`), h('td', { class: 'num' }, `${c}×${r}`), h('td', { class: 'num' }, r), h('td', { class: 'num' }, (c * r + r).toLocaleString())); }));
+    return h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '24px', flexWrap: 'nowrap' } },
+      h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, 'Unrolled by row: one newline token at the end of each row'), g), tab,
+      h('div', { class: 'note', style: { maxWidth: '420px' } }, 'Each 30×30×3 = 2700-dim pixel patch is linearly projected straight into one token, like the patch embedding of Chapter 5, except no ViT follows: all the “understanding” is left to the language model. Pros: the simplest structure, any resolution, no separate vision tower at inference. Cons: the language model has to learn from pixels and needs a lot of training; at the same scale it is usually worse than attaching a pre-trained ViT. EVE and Pixtral\'s [IMG_BREAK] row marker follow the same idea.'));
+  },
+  // Chameleon：离散图像 token
+  () => {
+    const t = h('table', { class: 't compact', style: { margin: 0 } },
+      h('tr', null, h('th', null, ''), h('th', null, 'Continuous visual tokens (first five designs)'), h('th', null, 'Discrete image tokens (Chameleon, Emu3)')),
+      h('tr', null, h('td', null, 'How the image enters'), h('td', null, 'Encoder output vectors go straight into the sequence'), h('td', null, 'A VQ tokenizer turns the image into integer codebook IDs, looked up like text IDs')),
+      h('tr', null, h('td', null, 'Can it generate images?'), h('td', null, 'No, it only reads images'), h('td', null, 'Yes: the model outputs image IDs, and a VQ decoder turns them back into pixels')),
+      h('tr', null, h('td', null, 'Fine detail'), h('td', null, 'Good: no quantization loss'), h('td', null, 'Weaker: 8192 codes lose detail, small text especially')),
+      h('tr', null, h('td', null, 'Trained'), h('td', null, 'A language model first, then vision attached'), h('td', null, 'Trained from scratch on mixed data, unstable at scale; Chameleon added QK-Norm and z-loss')));
+    return h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '22px', flexWrap: 'nowrap' } }, t,
+      h('div', { class: 'note', style: { maxWidth: '360px' } }, 'The upside of “early fusion” is that images and text can be freely interleaved in one sequence, as input and output. Understanding needs detail and generation needs to reconstruct pixels, and the two want different representations, so Janus splits them: a SigLIP encoder for understanding, a VQ tokenizer for generation, with one shared Transformer. The “native multimodality” of Qwen3.5 and Gemini means mixing images and text from pre-training on; vision is still continuous vectors.'));
+  },
+];
+
+/* 图 10.2　Q-Former 的一套参数、三种掩码。行 = 发出注意力的 token，列 = 被看的 token；深色 = 可以看 */
+FIG.qformer = (st, fig) => {
+  const Q = ['Q1', 'Q2', 'Q3', 'Q4'], T = ['T1', 'T2', 'T3', 'T4'];
+  const MODES = [null, null, 'itc', 'itm', 'itg'];
+  const ok = (m, i, j) => {           // i 看 j；前 4 个是查询，后 5 个是文本（第 1 个是 [CLS] 或 [DEC]）
+    const qi = i < 4, qj = j < 4;
+    if (m === 'itc') return qi === qj;
+    if (m === 'itm') return true;
+    if (qi) return qj;                // ITG：查询看不到文字
+    return qj || j <= i;              // 文字看全部查询 + 前面的文字
+  };
+  const box = h('div');
+  st.append(box);
+  function mask(m) {
+    const first = m === 'itg' ? '[DEC]' : '[CLS]', lab = [...Q, first, ...T];
+    const g = h('div', { style: { display: 'grid', gridTemplateColumns: `52px repeat(9, 26px)`, gap: '2px', alignItems: 'center' } });
+    g.append(h('span'), ...lab.map((l, j) => h('span', { style: { font: '600 10.5px var(--mono)', textAlign: 'center', color: j < 4 ? 'var(--q)' : 'var(--text)' } }, l)));
+    lab.forEach((l, i) => {
+      g.append(h('span', { style: { font: '600 11px var(--mono)', textAlign: 'right', paddingRight: '4px', color: i < 4 ? 'var(--q)' : 'var(--text)' } }, l));
+      lab.forEach((_, j) => g.append(h('div', { title: `${l} ${ok(m, i, j) ? 'can' : 'cannot'} see ${lab[j]}`, style: { height: '24px', borderRadius: '2px', background: ok(m, i, j) ? (i < 4 ? '#2b8a3e' : '#5b84b1') : '#f1efea', border: '1px solid #e3e0d8' } })));
+    });
+    return g;
+  }
+  const INFO = {
+    itc: ['ITC image-text contrastive', 'Unimodal mask: queries and text cannot see each other', 'Each of the 32 query outputs is compared with the text [CLS]; the maximum is the pair\'s score, followed by in-batch contrast as in Chapter 6. Because they cannot see each other, the queries cannot “peek” at the answer.'],
+    itm: ['ITM image-text matching', 'Bidirectional mask: all tokens see each other', 'A binary classification of whether the pair matches: each query output gets a classifier head and the 32 results are averaged. Negatives are the most similar pairs under ITC (hard negatives), forcing the queries to catch fine-grained differences.'],
+    itg: ['ITG image-grounded generation', 'Multimodal causal mask: text sees the queries and earlier text; queries cannot see text', 'Generate a caption from the image. Text can get image information only from the queries, so the queries must extract everything the caption needs. The first text token is replaced by [DEC] to mark a generation task.'],
+  };
+  function draw(k) {
+    box.innerHTML = '';
+    if (k === 0) {
+      box.append(h('div', { class: 'calc', style: { alignItems: 'center', gap: '0', flexWrap: 'nowrap' } },
+        cubeItem('Frozen image features', { w: 40, hgt: 48, fill: '#8fb0d6', dims: { h: '257', w: '1408' } }, 'ViT-g second-to-last layer'), car(),
+        h('div', { class: 'mcp-host', style: { padding: '10px 14px' } }, h('div', { class: 'mh' }, 'Q-Former (initialized from BERT-base, 12 layers)'),
+          h('div', { class: 'calc', style: { gap: '18px', flexWrap: 'nowrap', alignItems: 'flex-start' } },
+            h('div', { class: 'vstack', style: { alignItems: 'center', gap: '6px' } }, h('span', { class: 'lbl q' }, 'Image side: 32 learnable queries [32, 768]'),
+              net('Self-attention', 'parameters shared with text side', { kind: 'attn', nolink: true }), net('Cross-attention', 'even layers only (6) · K, V projected 1408 → 768', { kind: 'attn', nolink: true }), net('Feed-forward (queries only)', '768 → 3072 → 768 · copied from BERT at init', { kind: 'mlp', nolink: true })),
+            h('div', { class: 'vstack', style: { alignItems: 'center', gap: '6px' } }, h('span', { class: 'lbl' }, 'Text side: caption [L, 768]'),
+              net('Self-attention', 'parameters shared with image side', { kind: 'attn', nolink: true }), h('div', { style: { height: '38px' } }), net('Feed-forward (text only)', '768 → 3072 → 768', { kind: 'mlp', nolink: true })))),
+        car(), cubeItem('Query outputs Z', { w: 34, hgt: 22, fill: '#9cc39f', dims: { h: '32', w: '768' } }, 'passed to stage 2')),
+        h('div', { class: 'note', style: { marginTop: '8px', maxWidth: '940px' } }, 'Queries and text are concatenated into one sequence for the same self-attention layer, and the mask decides who sees whom; after self-attention they split, each through its own feed-forward layer, and only the queries read the image. Every layer uses BERT\'s post-LayerNorm (add the residual, then normalize). Stage 1 optimizes three objectives at once, each with its own mask.'));
+      return;
+    }
+    if (k === 1) {
+      // 按 BERT-base 配置逐项数参数：宽 768、前馈 3072、12 层、词表 30522 + [DEC]、位置 512；ViT-g 宽 1408
+      const H = 768, F = 3072, V = 30523, P = 512, NL = 12, VW = 1408, NQ = 32;
+      const ln = 2 * H, emb = V * H + P * H + ln, sa = 4 * (H * H + H) + ln, ffn = H * F + F + F * H + H + ln, xa = 2 * (H * H + H) + 2 * (VW * H + H) + ln;
+      const heads = 2 * (H * 256 + 256) + (H * 2 + 2) + (H * H + H + ln + V);
+      const rows = [{ t: 'Word + position emb.', v: emb, n: `(${V.toLocaleString()} + ${P}) × ${H}` }, { t: 'Self-attention × 12', v: sa * NL, n: `4 projections of ${H}×${H}` },
+        { t: 'Text FFN × 12', v: ffn * NL, n: `${H}→${F}→${H}` }, { t: 'Query FFN × 12', v: ffn * NL, n: 'same, a separate copy', hi: true },
+        { t: 'Cross-attention × 6', v: xa * 6, n: `Q, O ${H}×${H}; K, V ${VW}×${H}`, hi: true }, { t: '32 queries', v: NQ * H, n: `${NQ} × ${H}`, hi: true }, { t: 'Output heads', v: heads, n: 'ITC projections, ITM classifier, LM head' }];
+      const tot = rows.reduce((a, r) => a + r.v, 0), bert = emb + (sa + ffn) * NL;
+      box.append(h('div', { class: 'calc', style: { gap: '26px', flexWrap: 'nowrap', alignItems: 'flex-start' } },
+        h('div', { class: 'vstack', style: { gap: '6px' } }, h('span', { class: 'lbl' }, 'Counting parameters item by item (BERT-base config; pink = not in the original BERT)'),
+          barRows(rows.map(r => ({ t: r.t, v: r.v, hi: r.hi })), { f: v => fmt(v / 1e6, v < 1e6 ? 2 : 1) + 'M', lw: 120, bw: 220 }),
+          h('div', { style: { display: 'grid', gridTemplateColumns: '120px auto', gap: '2px 8px', fontSize: '12px', color: 'var(--sub)' } }, ...rows.flatMap(r => [h('span', { style: { textAlign: 'right' } }, r.t), h('span', { class: 'num' }, r.n)]))),
+        h('div', { class: 'vstack', style: { gap: '8px', maxWidth: '400px' } },
+          h('span', { class: 'big-eq', style: { fontSize: '14px' } }, `Total ≈ ${fmt(tot / 1e6, 1)}M`),
+          h('span', { class: 'note', style: { fontSize: '13.5px' } }, `The paper reports 188M; the item-by-item estimate is within 1%. Of this, the parts BERT-base already had are ${fmt(bert / 1e6, 1)}M; the added query FFNs, cross-attention and queries total ${fmt((ffn * NL + xa * 6 + NQ * H) / 1e6, 1)}M.`),
+          h('span', { class: 'note', style: { fontSize: '13.5px' } }, 'The 32 queries themselves are only 25K parameters; they act as “containers”, and what each carries after reading the image is decided by the layers above. The cross-attention K, V projections are the largest because their input is the 1408-dim ViT-g features.'))));
+      return;
+    }
+    if (k === 5) {
+      box.append(h('div', { class: 'calc', style: { alignItems: 'center', gap: '0', flexWrap: 'nowrap' } },
+        cubeItem('Query outputs Z', { w: 34, hgt: 22, fill: '#9cc39f', dims: { h: '32', w: '768' } }), link('Linear layer', '768 → d', { kind: 'lin' }),
+        cubeItem('Soft prompts', { w: 40, hgt: 22, fill: 'var(--vis)', dims: { h: '32', w: 'd' } }), car(),
+        h('div', { class: 'vstack', style: { gap: '6px' } },
+          h('div', { class: 'calc', style: { gap: '6px', flexWrap: 'nowrap' } }, h('span', { class: 'lab', style: { minWidth: '120px' } }, 'Decoder LLM (OPT)'), ...['32 soft prompts', 'The', 'image', 'is'].map((t, i) => h('span', { class: 'tok' + (i ? '' : ' vis') }, t)), h('span', { class: 'note' }, '→ continue with the language-model loss')),
+          h('div', { class: 'calc', style: { gap: '6px', flexWrap: 'nowrap' } }, h('span', { class: 'lab', style: { minWidth: '120px' } }, 'Encoder-decoder (FlanT5)'), h('span', { class: 'tok vis' }, '32 soft prompts'), h('span', { class: 'tok' }, 'first half'), h('span', { class: 'note' }, 'into the encoder →'), h('span', { class: 'tok' }, 'second half'), h('span', { class: 'note' }, 'generated by the decoder')))),
+        h('div', { class: 'calc', style: { gap: '18px', marginTop: '10px', fontSize: '12.5px' } }, h('span', { class: 'lbl' }, 'Parameters of the 768 → d linear layer'),
+          ...[['OPT-2.7B', 2560], ['OPT-6.7B', 4096], ['FlanT5-XL', 2048], ['FlanT5-XXL', 4096]].map(([n, d]) => h('span', null, h('b', null, n), ` d = ${d}: ${fmt((768 * d + d) / 1e6, 2)}M`))),
+        h('div', { class: 'note', style: { marginTop: '8px', maxWidth: '940px' } }, 'The LLM stays frozen throughout; only the Q-Former and the linear layer are trained. Stage 1 already made the query outputs “close to text”, so stage 2 only has to align them with the LLM\'s input space, and even a frozen LLM can understand them. Switching to another LLM only needs this step retrained; stage 1 of the Q-Former can be reused.'));
+      return;
+    }
+    const m = MODES[k], [t, sub, desc] = INFO[m];
+    box.append(h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '26px', flexWrap: 'nowrap' } },
+      h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, `${t} · 4 queries + 5 text tokens, illustrative`), mask(m)),
+      h('div', { class: 'vstack', style: { gap: '8px', maxWidth: '480px' } }, h('b', { style: { fontSize: '14px' } }, sub), h('span', { class: 'note', style: { fontSize: '13.5px' } }, desc),
+        h('div', { class: 'calc', style: { gap: '12px', fontSize: '12.5px' } },
+          h('span', null, h('span', { class: 'sw', style: { background: '#2b8a3e' } }), 'Attention from queries'),
+          h('span', null, h('span', { class: 'sw', style: { background: '#5b84b1' } }), 'Attention from text'),
+          h('span', null, h('span', { class: 'sw', style: { background: '#f1efea', border: '1px solid #cfcbc0' } }), 'Masked')))));
+  }
+  draw(0);
+  return { step: k => draw(k) };
+};
+
+/* 图 10.3　Perceiver Resampler：输入多少帧、多少特征，都读成 64 个向量。
+   结构按 Flamingo 论文附录的算法 1；每帧 256 个特征、宽 1024、前馈 4 倍是示例配置，计算量按它在浏览器里实时估算。 */
+FIG.perceiver = (st, fig) => {
+  const S = 256, D = 1024, R = 64, NL = 6;
+  let T = 8, k = 0;
+  const sl = h('input', { type: 'range', min: 1, max: 30, value: T, style: { width: '200px' } });
+  const lt = h('span', { class: 'num' });
+  const box = h('div');
+  st.append(h('div', { class: 'fhead' }, h('span', { class: 'lbl' }, 'Frames T'), sl, lt,
+    h('span', { class: 'note' }, `S = ${S} features per frame, width d = ${D} (example configuration); a single image is T = 1`)), box);
+  sl.addEventListener('input', () => { T = +sl.value; draw(); });
+  // 一次前向的乘加 ×2：K、V 投影要对全部 T·S + 64 行做；Q、O 投影和前馈只对 64 行做
+  const resF = N => NL * 2 * ((N + R) * 2 * D * D + R * 2 * D * D + 2 * R * (N + R) * D + R * 8 * D * D);
+  const trfF = N => NL * 2 * (N * 12 * D * D + 2 * N * N * D);
+  const G = v => fmt(v / 1e9, v < 1e10 ? 1 : 0) + ' GFLOP';
+  const frames = () => {
+    const n = Math.min(T, 8);
+    return h('div', { class: 'citem' }, h('div', { class: 'cn' }, `${T} frames`),
+      h('div', { class: 'pr-frames' }, ...Array.from({ length: n }, (_, t) => h('div', { class: 'pr-fr' },
+        h('i', { style: { background: `hsl(${12 + t * 22}, 62%, 55%)` } }), ...Array.from({ length: 16 }, () => h('b')))), T > n ? h('span', { class: 'pr-more' }, `… ${T}`) : null),
+      h('div', { class: 'cnote' }, `${S} features per frame · strip = time embedding`));
+  };
+  function draw() {
+    lt.textContent = T;
+    const N = T * S;
+    box.innerHTML = '';
+    if (k === 3) {
+      const Ts = [...new Set([1, 8, 30, T])].sort((a, b) => a - b);
+      box.append(h('div', { class: 'vstack', style: { gap: '8px' } },
+        h('table', { class: 't compact', style: { margin: 0 } },
+          h('tr', null, h('th', null, 'Frames T'), h('th', null, 'Input features T·S'), h('th', null, 'Attention matrix per layer'), h('th', null, 'Resampler, 6 layers'), h('th', null, 'Compare: 6 layers of self-attention over all features'), h('th', null, 'Visual vectors the LM reads')),
+          ...Ts.map(t => { const n = t * S; return h('tr', t === T ? { style: { background: '#fde8ef' } } : null,
+            h('td', { class: 'num' }, t), h('td', { class: 'num' }, n.toLocaleString()), h('td', { class: 'num' }, `${R} × ${(n + R).toLocaleString()}`),
+            h('td', { class: 'num' }, G(resF(n))), h('td', { class: 'num' }, `${G(trfF(n))} (${fmt(trfF(n) / resF(n), 1)}×)`), h('td', { class: 'num' }, `${R} (uncompressed: ${n.toLocaleString()})`)); })),
+        h('span', { class: 'note', style: { maxWidth: '940px' } }, `Resampler compute grows linearly with T·S, dominated by computing K, V projections over all features in each layer; the attention matrix has only ${R} rows, so no (T·S)² term appears. More important is the last column: each cross-attention layer in the language model reads only ${R} vectors, however long the video. The price is that all frames squeeze into these ${R} vectors, and details and temporal order in long videos must be remembered through the time embeddings and the latents themselves.`)));
+      return;
+    }
+    const xf = cubeItem('x_f flattened', { w: 30 + Math.min(110, Math.sqrt(N) * 1.3), hgt: 22, fill: '#8fb0d6', dims: { h: N.toLocaleString(), w: D } }, `[T·S, d]`);
+    const top = h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0', justifyContent: 'flex-start' } },
+      frames(), link('+ time embedding', 'one e_t per frame, shared within it', { kind: 'op', nolink: true }), link('Flatten', '[T, S, d] → [T·S, d]', { kind: 'op', nolink: true }), xf);
+    const parts = [top];
+    if (k === 0) parts.push(h('div', { class: 'note', style: { maxWidth: '940px', marginTop: '6px' } },
+      'Only time embeddings, no spatial position embeddings: the paper found the latter did not help, since convolutional encoder features already carry position information. Training takes 8 frames per video; inference can take up to 30, with the time embeddings interpolated. A single image is the special case T = 1.'));
+    if (k >= 1) {
+      const lat = cubeItem('Latents x', { w: 34, hgt: 22, fill: '#d9a99c', dims: { h: R, w: D } }, '64, learned parameters');
+      const layer = h('div', { class: 'mcp-host', style: { padding: '8px 12px' } }, h('div', { class: 'mh' }, k >= 2 ? `One layer × ${NL}, each with its own parameters` : 'One layer'),
+        h('div', { class: 'calc', style: { gap: '0', flexWrap: 'nowrap', alignItems: 'center' } },
+          net('Attention', 'Q = x　K = V = [x_f ; x]', { kind: 'attn', nolink: true }), car(), net('Feed-forward', 'd → 4d → d', { kind: 'mlp', nolink: true })),
+        h('span', { class: 'note', style: { marginTop: '4px', fontSize: '12px' } }, 'Both are residual: x = x + attn(…), x = x + ffw(x)'));
+      const row2 = h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0', justifyContent: 'flex-start', marginTop: '10px' } }, lat, car(), layer,
+        k >= 2 ? car() : null, k >= 2 ? cubeItem('Output', { w: 34, hgt: 22, fill: 'var(--vis)', dims: { h: R, w: D } }, 'independent of T and S') : null,
+        k >= 2 ? link('Gated cross-attention', 'as K, V; not in the input sequence', { kind: 'attn', nolink: true }) : null);
+      parts.push(row2);
+    }
+    if (k === 1) {
+      const W = 60 + 540 * (N + R) / (30 * S + R), wl = Math.max(6, W * R / (N + R));
+      parts.push(h('div', { class: 'vstack', style: { gap: '4px', marginTop: '10px' } },
+        h('span', { class: 'lbl' }, `One layer's attention matrix: ${R} rows (queries) × ${(N + R).toLocaleString()} columns (keys)`),
+        h('div', { class: 'pr-att', style: { width: W + 'px' } }, h('i', { class: 'vis', style: { flex: '1 1 auto' } }), h('i', { class: 'lat', style: { width: wl + 'px' } })),
+        h('div', { class: 'calc', style: { gap: '18px', fontSize: '12.5px' } },
+          h('span', null, h('span', { class: 'sw', style: { background: '#8fb0d6' } }), `Reading visual features: ${N.toLocaleString()} columns`),
+          h('span', null, h('span', { class: 'sw', style: { background: '#d9a99c' } }), `Latents see each other: ${R} columns`)),
+        h('span', { class: 'note', style: { maxWidth: '940px' } }, 'Keys and values concatenate the visual features with the latents, so one softmax both reads the image and lets the latents exchange information, saving a separate self-attention layer. The original Perceiver alternates cross-attention and latent self-attention as two steps.')));
+    }
+    if (k === 2) parts.push(h('div', { class: 'note', style: { maxWidth: '940px', marginTop: '8px' } },
+      `Drag the frame count: the input goes from ${S} to ${(30 * S).toLocaleString()} features, and the output is always ${R} × ${D}. Images and videos all become a block of the same size for the gated cross-attention in the language model to read; a sequence with several images has one block of ${R} vectors per image. Unlike the Q-Former, it never touches text and is trained end to end by the language-model loss alone; in the paper's ablation it beat an MLP and a plain Transformer of the same scale.`));
+    box.append(...parts);
+  }
+  draw();
+  return { step: i => { k = i; draw(); } };
+};
 /* ===== 第三部分：强化学习后训练 =====
    贯穿例子：第 5 章狗的照片，「图里动物的叫声是什么？用一个字回答。」
    起点是 Qwen3-VL-2B 的真实输出：汪 57.9%，呜 30.8%……
@@ -3281,7 +3694,7 @@ FIG.ctx = (st, fig) => {
   };
 };
 
-/* 图 18.2　从固定流程到状态图：同一个宠物助手，逐步加分支、并行和人工确认 */
+/* 图 18.3　从固定流程到状态图：同一个宠物助手，逐步加分支、并行和人工确认 */
 FIG.graph = (st, fig) => {
   const N = {};
   const node = (id, nm, sub, kind, cell, s, f) => { const e = net(nm, sub, { kind, attrs: { 'data-s': s, 'data-f': f } }); e.style.gridArea = cell; e.style.justifySelf = 'center'; N[id] = e; return e; };
@@ -3367,6 +3780,264 @@ FIG.passk = (st, fig) => {
   sl.addEventListener('input', () => { p = +sl.value; draw(); });
   st.append(h('div', { class: 'fhead' }, h('span', { class: 'lbl' }, 'Single-run success'), sl, pv), box);
   draw();
+};
+/* ===== 第 17、18 章补充：文本块怎么切、上下文换页 ===== */
+
+/* 图 17.2　同一份两页的诊所手册，六种切法。
+   相似度是本机 bge-small-zh-v1.5 的真实计算（extract/chunk_rag.py）；英文版正文保留中文原文，下面附译文。 */
+FIG.chunk = (st, fig) => {
+  const C = ND('chunk'), EN = (window.__SITE__ || {}).lang === 'en';
+  const zh = o => o.t_zh || o.t;
+  const ANS = C.queries.map(q => q.ans_zh || q.ans);
+  const NAMES = { fixed: `Fixed length ${C.size}`, overlap: `Fixed ${C.size} + overlap ${C.over}`, recursive: 'Recursive separators', section: 'By heading',
+    section_path: 'By heading + heading path', semantic: 'Semantic', small2big: 'Small-to-big retrieval' };
+  const STEP = [null, 'fixed', 'overlap', 'recursive', 'section', 'section_path', 'semantic', 'small2big', 'table'];
+  let qi = 0, k = 0;
+  const box = h('div');
+  st.append(h('div', { class: 'fhead' }, h('span', { class: 'lbl' }, 'Query'),
+    seg(C.queries.map(q => q.q), i => { qi = i; draw(); }),
+    h('span', { class: 'note' }, 'Similarity: bge-small-zh-v1.5, retrieval instruction before the query; pink frame = rank 1')), box);
+
+  // 文本里标出答案：完整出现画底色，只出现半截（被切开）画虚线
+  function marked(s, ans) {
+    const out = h('span');
+    const show = t => t.replace(/\n+/g, ' ↵ ');
+    const i = s.indexOf(ans);
+    if (i >= 0) { out.append(show(s.slice(0, i)), h('mark', { class: 'ck-ans' }, ans), show(s.slice(i + ans.length))); return out; }
+    for (let n = ans.length - 1; n >= 2; n--) {
+      if (s.endsWith(ans.slice(0, n))) { out.append(show(s.slice(0, s.length - n)), h('mark', { class: 'ck-ans cut' }, ans.slice(0, n) + ' ✂')); return out; }
+      if (s.startsWith(ans.slice(ans.length - n))) { out.append(h('mark', { class: 'ck-ans cut' }, '✂ ' + ans.slice(ans.length - n)), show(s.slice(n))); return out; }
+    }
+    out.append(show(s));
+    return out;
+  }
+  const rankOf = (sims, i) => 1 + sims.filter(x => x > sims[i]).length;
+  function card(c, i, sim, top, o = {}) {
+    const t = zh(c), has = t.includes(ANS[qi]);
+    return h('div', { class: 'ck-card' + (top ? ' win' : '') + (o.dim ? ' dim' : '') },
+      h('div', { class: 'ck-hd' }, h('b', null, `#${i + 1}`), h('span', null, `${c.n} token`),
+        sim != null ? h('span', { class: 'ck-bar' }, h('i', { style: { width: Math.max(2, (sim - .25) / .5 * 100) + '%' } })) : null,
+        sim != null ? h('span', { class: 'num' }, fmt(sim, 3)) : null,
+        o.rank ? h('span', { class: 'ck-rk' }, `rank ${o.rank}`) : null,
+        has ? h('span', { class: 'ck-ok' }, 'full answer') : null),
+      h('div', { class: 'ck-t' }, o.pre ? h('span', { class: 'ck-pre' }, o.pre) : null, marked(t, ANS[qi])),
+      EN && c.t_zh ? h('div', { class: 'ck-gl' }, c.t) : null);
+  }
+  function stats(key) {
+    const S = C.strategies[key], sims = S.sim[qi], top = sims.indexOf(Math.max(...sims));
+    const good = S.chunks.map((c, i) => zh(c).includes(ANS[qi]) ? i : -1).filter(i => i >= 0);
+    const best = good.length ? good.reduce((a, i) => sims[i] > sims[a] ? i : a, good[0]) : -1;
+    const avg = S.chunks.reduce((a, c) => a + c.n, 0) / S.chunks.length;
+    return { S, sims, top, best, avg, hit: good.includes(top) };
+  }
+  function strategy(key) {
+    const { S, sims, top, best, avg, hit } = stats(key);
+    const sum = h('div', { class: 'ck-sum' + (hit ? ' ok' : ' no') },
+      h('b', null, NAMES[key]), h('span', null, `${S.chunks.length} chunks · avg ${fmt(avg, 0)} tokens`),
+      h('span', null, `Rank 1: #${top + 1} (${fmt(sims[top], 3)})`),
+      h('span', null, best < 0 ? 'no chunk has the full answer' : hit ? 'rank 1 has the full answer ✓' : `#${best + 1} with the full answer ranks only ${rankOf(sims, best)} ✗`));
+    const cards = h('div', { class: 'ck-cards' }, ...S.chunks.map((c, i) => card(c, i, sims[i], i === top, { pre: S.prefix ? S.prefix[i] : null, rank: i === top ? 1 : null })));
+    return h('div', { class: 'vstack', style: { gap: '8px' } }, sum, cards);
+  }
+  function pages() {
+    const P = C.pages.map(p => zh(p)), H = C.header;
+    const pageEl = (txt, n) => {
+      const lines = txt.split('\n');
+      return h('div', { class: 'ck-page' }, ...lines.map((ln, j) => {
+        const junk = ln === H || /^第 \d 页 \/ 共 2 页$/.test(ln);
+        const brk = n === 0 && j === lines.length - 2, cont = n === 1 && j === 1;
+        return h('div', { class: junk ? 'ck-junk' : '' }, brk || cont ? marked(ln, ANS[0]) : (ln || ' '));
+      }));
+    };
+    const rc = C.raw_chunks, cut = rc.map((c, i) => /3 到\s*$|第 1 页|客户手册\n 4 周/.test(c.t) ? i : -1).filter(i => i >= 0);
+    const junkify = t => {
+      const out = h('span');
+      t.split(/(安心宠物医院 · 客户手册|安心宠物医院 ·|客户手册|第 \d 页 \/ 共 2 页)/).forEach((p, j) => out.append(j % 2 ? h('s', { class: 'ck-junk' }, p) : marked(p, ANS[0])));
+      return out;
+    };
+    const rules = [
+      ['Headers & footers', 'Lines repeated at the same place on every page (the clinic header 安心宠物医院 · 客户手册 and the page number 第 n 页) are deleted; page numbers go into metadata instead'],
+      ['Paragraphs across pages', 'If the last line of a page has no sentence-ending punctuation (。！？), join it with the first line of the next page: “3 到” + “4 周” (“3 to” + “4 weeks”)'],
+      ['Record the source', 'Each chunk carries {pages: 1–2, section: 2. Intervals}, so the answer can cite “handbook pp. 1–2”'],
+    ];
+    return h('div', { class: 'vstack', style: { gap: '10px' } },
+      h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '14px', flexWrap: 'nowrap' } },
+        h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, 'PDF page 1 (raw text, extracted page by page)'), pageEl(P[0], 0)),
+        h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, 'Page 2'), pageEl(P[1], 1))),
+      h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '14px', flexWrap: 'nowrap' } },
+        h('div', { class: 'vstack', style: { gap: '6px', flex: '1 1 0', minWidth: 0 } },
+          h('span', { class: 'lbl' }, `Joined as is and cut every ${C.size} characters: the answer “3 到 4 周” (3 to 4 weeks) is in no chunk`),
+          ...cut.map(i => h('div', { class: 'ck-card dim' }, h('div', { class: 'ck-hd' }, h('b', null, `#${i + 1}`), h('span', null, `chunk ${i + 1} of ${rc.length}`)),
+            h('div', { class: 'ck-t' }, junkify(rc[i].t))))),
+        h('div', { class: 'vstack', style: { gap: '6px', flex: '1 1 0', minWidth: 0 } },
+          h('span', { class: 'lbl' }, 'Clean before chunking'),
+          ...rules.map(([a, b]) => h('div', { class: 'ck-rule' }, h('b', null, a), h('span', null, b))),
+          h('div', { class: 'ck-card win' }, h('div', { class: 'ck-t' }, marked(C.sents[2].t_zh || C.sents[2].t, ANS[0])),
+            EN ? h('div', { class: 'ck-gl' }, C.sents[2].t) : null))));
+  }
+  function semantic() {
+    const A = C.adj, thr = C.thr, S = C.sents;
+    const secStart = S.map((s, i) => i > 0 && (s.sec_zh || s.sec) !== (S[i - 1].sec_zh || S[i - 1].sec));
+    const bars = h('div', { class: 'ck-adj' }, ...A.map((v, i) => {
+      const cutHere = v < thr;
+      return h('div', { class: 'ck-ab' + (cutHere ? ' cut' : '') + (secStart[i + 1] ? ' sec' : ''), title: `sentence ${i + 1} ↔ sentence ${i + 2}: ${fmt(v, 3)}` },
+        h('span', { class: 'num' }, fmt(v, 2)), h('i', { style: { height: Math.max(4, (v - .4) / .4 * 90) + 'px' } }),
+        h('span', null, `${i + 1}|${i + 2}`), h('em', null, secStart[i + 1] ? 'section' : cutHere ? 'cut' : ''));
+    }));
+    return h('div', { class: 'vstack', style: { gap: '10px' } },
+      h('div', { class: 'calc', style: { alignItems: 'flex-end', gap: '20px', flexWrap: 'nowrap' } },
+        h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, `Cosine similarity of neighboring sentences (10 sentences, threshold = 35th percentile = ${fmt(thr, 3)})`), bars),
+        h('div', { class: 'note', style: { maxWidth: '420px' } }, 'Red bars are below the threshold and get cut; bars marked “section” are section boundaries in the original. Similarity is high across all three section boundaries (1|2, 2|3, 3|4), while inside section 4, “wait 30 minutes | no bathing | if swelling appears” is cut into three chunks.')),
+      strategy('semantic'));
+  }
+  function small2big() {
+    const B = C.small2big, sims = B.sim[qi], top = sims.indexOf(Math.max(...sims)), par = B.parent[top];
+    const order = sims.map((s, i) => i).sort((a, b) => sims[b] - sims[a]);
+    const list = h('div', { class: 'vstack', style: { gap: '3px' } }, ...C.sents.map((s, i) => h('div', { class: 'ck-sent' + (i === top ? ' win' : '') },
+      h('span', { class: 'num' }, fmt(sims[i], 3)), h('span', { class: 'ck-bar' }, h('i', { style: { width: Math.max(2, (sims[i] - .25) / .5 * 100) + '%' } })),
+      h('span', { class: 'ck-st' }, marked(zh(s), ANS[qi])))));
+    const sec = C.strategies.section.chunks[par];
+    return h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '16px', flexWrap: 'nowrap' } },
+      h('div', { class: 'vstack', style: { gap: '6px' } }, h('span', { class: 'lbl' }, 'Index: 10 sentences, each prefixed with “title > section >” when encoded'), list,
+        h('span', { class: 'note', style: { maxWidth: '520px' } }, `Rank 1 ${fmt(sims[order[0]], 3)}, rank 2 ${fmt(sims[order[1]], 3)}, only ${fmt(sims[order[0]] - sims[order[1]], 3)} apart. The sentences are so short that their vectors carry little besides the heading path, so pair this with reranking (the “Rerank” row in this chapter's table).`)),
+      car(),
+      h('div', { class: 'vstack', style: { gap: '6px', maxWidth: '420px' } }, h('span', { class: 'lbl' }, 'Returned to the model: the whole section containing the hit'),
+        card(sec, par, null, true), h('span', { class: 'note' }, 'Small chunks for retrieval, precise; large chunks in the context, with all surrounding conditions. Parent-child links are recorded at indexing time.')));
+  }
+  function table() {
+    const keys = ['fixed', 'overlap', 'recursive', 'section', 'section_path', 'semantic'];
+    const hdr = h('tr', null, h('th', null, 'Method'), h('th', null, 'Chunks'), h('th', null, 'Avg tokens'), ...C.queries.map(q => h('th', null, q.q)));
+    const cellFor = (key, j) => { const save = qi; qi = j; const s = stats(key); qi = save; return h('td', { class: 'num', style: { color: s.hit ? '#2b8a3e' : '#c0392b' } }, `${s.hit ? '✓' : '✗'} ${fmt(s.sims[s.top], 3)}`); };
+    const rows = keys.map(key => { const s = stats(key); return h('tr', null, h('td', null, NAMES[key]), h('td', { class: 'num' }, s.S.chunks.length), h('td', { class: 'num' }, fmt(s.avg, 0)), ...C.queries.map((_, j) => cellFor(key, j))); });
+    const B = C.small2big, s2b = C.queries.map((_, j) => { const s = B.sim[j], t = s.indexOf(Math.max(...s)); return [zh(C.strategies.section.chunks[B.parent[t]]).includes(ANS[j]), s[t]]; });
+    rows.push(h('tr', null, h('td', null, NAMES.small2big), h('td', { class: 'num' }, `${C.sents.length} → 5`), h('td', { class: 'num' }, '—'),
+      ...s2b.map(([ok, v]) => h('td', { class: 'num', style: { color: ok ? '#2b8a3e' : '#c0392b' } }, `${ok ? '✓' : '✗'} ${fmt(v, 3)}`))));
+    return h('div', { class: 'vstack', style: { gap: '8px' } }, h('table', { class: 't compact', style: { margin: 0 } }, hdr, ...rows),
+      h('span', { class: 'note', style: { maxWidth: '900px' } }, '✓ means rank 1 contains the full answer; the number is rank 1\'s similarity. The first query is the hardest: the answer sentence “首针之后每隔 3 到 4 周加强一针” (after the first shot, a booster every 3 to 4 weeks) has no “puppy”, “vaccine” or “second shot”; its meaning rests on the section heading.'));
+  }
+  function draw() {
+    box.innerHTML = '';
+    const key = STEP[k];
+    box.append(k === 0 ? pages() : key === 'semantic' ? semantic() : key === 'small2big' ? small2big() : key === 'table' ? table() : strategy(key));
+  }
+  draw();
+  return { step: kk => { k = kk; draw(); } };
+};
+
+/* 图 18.2　上下文换页：窗口像内存，外部存储像磁盘。token 数为示意，与图 18.1 一致（窗口 8K） */
+FIG.ctxPage = (st, fig) => {
+  const WIN = 8000, HIGH = .8, LOW = .55, SYS = 1600, MEM = 300, IMG = 258, DLG = 180, TOOL = 340, STUB = 20, SUMM = 360, NOTE = 60;
+  const COL = { sys: '#9aa7b4', mem: '#b48ead', img: '#c26a12', note: '#6a9f6e', sum: '#d9b26f', dlg: '#5b84b1', tool: '#8fb0d6', stub: '#e7c4cf', back: '#d6336c' };
+  const box = h('div');
+  st.append(box);
+  // 每一步窗口里的块：[类型, 文字, token]
+  function state(k) {
+    const W = [['sys', 'system + tools', SYS], ['mem', 'memory', MEM], ['img', 'image', IMG]], disk = { log: [], tools: [] };
+    const turns = Array.from({ length: 9 }, (_, i) => i + 1);
+    if (k === 0) turns.forEach(t => W.push(['dlg', `turn ${t}`, DLG], ['tool', `r${t}`, TOOL]));
+    if (k === 1) turns.forEach(t => { if (t <= 6) { W.push(['dlg', `turn ${t}`, DLG], ['stub', `r${t}`, STUB]); disk.tools.push(`r${t}`); } else W.push(['dlg', `turn ${t}`, DLG], ['tool', `r${t}`, TOOL]); });
+    if (k >= 2) {
+      W.push(['note', 'notes', NOTE]);
+      W.push(['sum', 'summary of turns 1–6 · r1–r6 retrievable', SUMM]);
+      for (let t = 7; t <= 9; t++) W.push(['dlg', `turn ${t}`, DLG], ['tool', `r${t}`, TOOL]);
+      disk.tools = [1, 2, 3, 4, 5, 6].map(t => `r${t}`); disk.log = [1, 2, 3, 4, 5, 6].map(t => `turn ${t}`);
+      if (k >= 3) W.push(['dlg', 'turn 10', DLG], ['back', 'r2 paged in', TOOL]);
+    }
+    return { W, disk, used: W.reduce((a, b) => a + b[2], 0) };
+  }
+  function bar(S) {
+    const PX = 960 / WIN, row = h('div', { class: 'pg-bar' });
+    for (const [kd, t, n] of S.W) row.append(h('div', { class: 'pg-blk ' + kd, style: { width: n * PX + 'px', background: COL[kd] }, title: `${t}: ${n} tokens` }, n * PX > 34 ? t : ''));
+    const line = (f, txt, cls) => h('div', { class: 'pg-wm ' + cls, style: { left: f * WIN * PX + 'px' } }, h('span', null, txt));
+    return h('div', { class: 'pg-wrap' }, row, line(HIGH, `high mark ${Math.round(HIGH * 100)}%`, 'hi'), line(LOW, `low mark ${Math.round(LOW * 100)}%`, 'lo'),
+      h('div', { class: 'pg-end', style: { left: WIN * PX + 'px' } }, h('span', null, '8K')));
+  }
+  function disk(S, k) {
+    const chip = (t, cls) => h('span', { class: 'pg-chip ' + (cls || '') }, t);
+    return h('div', { class: 'pg-disk' },
+      h('div', null, h('b', null, 'Tool-result store'), h('div', { class: 'pg-chips' }, ...(S.disk.tools.length ? S.disk.tools.map(t => chip(t + ' · 340', k >= 3 && t === 'r2' ? 'back' : '')) : [h('span', { class: 'note' }, 'empty')]))),
+      h('div', null, h('b', null, 'Conversation log (full text, searchable)'), h('div', { class: 'pg-chips' }, ...(S.disk.log.length ? S.disk.log.map(t => chip(t)) : [h('span', { class: 'note' }, 'empty')]))),
+      h('div', null, h('b', null, 'Long-term memory'), h('div', { class: 'pg-chips' }, chip('dog: German Shepherd puppy'), chip('first shot last time: Dec 1'), chip('prefers Saturday mornings'))));
+  }
+  const code = s => h('pre', { class: 'json', style: { maxWidth: '520px' } }, s);
+  const notes = [
+    () => code(`End of turn 9: ${(SYS + MEM + IMG + 9 * (DLG + TOOL)).toLocaleString()} tokens used > high mark 6,400
+  stable prefix  system + tools 1,600 · long-term memory 300 · image 258
+  9 turns × (dialogue 180 + tool results 340)
+  one more turn and the 1,200 reserved for the answer won't fit`),
+    () => code(`{"role": "tool", "id": "r3",
+ "content": "[paged out] results of search_kb('booking rules'), 340 tokens.
+             call recall(\\"r3\\") for the original"}`),
+    () => code(`Notes (pinned, not summarized)
+  · user correction: booking moved to Saturday, not Sunday
+  · confirmed: branch No. 12, no change
+Summary of turns 1–6
+  looked up vaccine intervals (r2) and booking rules (r3); the user is comparing two Saturdays…
+  retrievable: r1 search_kb · r2 search_kb · r3 search_kb · …`),
+    () => code(`user   From what you found last time, what's the latest date for the third shot?
+call   recall(id="r2")            ← the summary kept r2's "page-table entry"
+tool   {"id": "r2", "content": "Core puppy vaccines… every 3 to 4 weeks…
+        the third shot should be completed after 16 weeks of age…"}
+reply  The third shot should come after 16 weeks of age… (citing r2)`),
+  ];
+  const caps = [
+    'Paging starts once usage passes the high mark, not when things truly no longer fit. First move what takes the most space and is easiest to get back.',
+    'Old tool results become 20-token stubs, and the originals go to the store. The id in a stub is the “page-table entry”: the model knows the content exists and how to get it back.',
+    'The dialogue of turns 1–6 is compressed into one summary, and the full text goes to the log. The user\'s decisions and corrections are first lifted into pinned “notes” so the summary cannot erase them. Stop only once below the low mark.',
+    'When the user asks about old content, the model calls recall with the id from the stub, and the original is appended at the end as a new tool result rather than put back in its old position: the prefix stays unchanged and the cache still hits.',
+  ];
+  // 第 5 步：40 轮里两种策略的占用和未命中缓存的 token（参数同上，浏览器里实时算）
+  function sim(policy) {
+    const FIX = SYS + MEM + IMG, N = 40, occ = [], miss = [], comp = [];
+    let hist = [], summ = 0;
+    const used = () => FIX + summ + hist.reduce((a, b) => a + b, 0);
+    for (let t = 0; t < N; t++) {
+      hist.push(DLG + TOOL);
+      let changed = false;
+      if (used() > HIGH * WIN) {
+        changed = true; comp.push(t);
+        if (policy === 'wm') { hist = hist.slice(-3); summ = SUMM; }
+        else while (used() > HIGH * WIN) hist.shift();
+      }
+      occ.push(used());
+      miss.push(changed ? used() - FIX : DLG + TOOL);
+    }
+    return { occ, miss, comp, tot: miss.reduce((a, b) => a + b, 0) };
+  }
+  function chart() {
+    const A = sim('wm'), B = sim('slide');
+    const p1 = cPlot({ w: 470, h: 190, xr: [0, 39], yr: [2000, 8000], yt: [2000, 4400, 6400, 8000], ytf: v => v.toLocaleString(), xt: [0, 10, 20, 30, 39], xtf: v => v + 1,
+      hl: [[HIGH * WIN, 'high mark'], [LOW * WIN, 'low mark']], series: [{ y: A.occ, c: '#2b8a3e' }, { y: B.occ, c: '#c0392b', dash: '4 3' }] });
+    const p2 = cPlot({ w: 470, h: 190, xr: [0, 39], yr: [0, 5000], yt: [0, 2500, 5000], ytf: v => v.toLocaleString(), xt: [0, 10, 20, 30, 39], xtf: v => v + 1,
+      series: [{ y: B.miss, c: '#c0392b', dash: '4 3' }, { y: A.miss, c: '#2b8a3e' }] });
+    const key = (c, dash, t) => h('span', { style: { fontSize: '12.5px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '6px' } },
+      h('i', { style: { width: '22px', borderTop: `2px ${dash ? 'dashed' : 'solid'} ${c}` } }), t);
+    return h('div', { class: 'vstack', style: { gap: '8px' } },
+      h('div', { class: 'calc', style: { gap: '18px' } }, key('#2b8a3e', false, 'Watermarks: above 80%, compress below 55% in one go'), key('#c0392b', true, 'Drop the oldest turn every turn')),
+      h('div', { class: 'calc', style: { gap: '22px', flexWrap: 'nowrap', alignItems: 'flex-start' } },
+        h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, 'Window usage (tokens) · x-axis is the turn'), p1),
+        h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, 'Tokens per turn that must be re-prefilled, missing the cache'), p2)),
+      h('div', { class: 'big-eq', style: { fontSize: '13.5px' } },
+        `Cache misses over 40 turns: watermarks ${A.tot.toLocaleString()} · drop oldest turn ${B.tot.toLocaleString()} (${fmt(B.tot / A.tot, 1)}×); prefix changes ${A.comp.length} vs ${B.comp.length}`),
+      h('span', { class: 'note', style: { maxWidth: '960px' } }, 'Each turn adds 520 tokens. The watermark policy compresses below 55% in one go once above 80% (keeping the last 3 turns verbatim + a 360-token summary), then only appends for several turns with the prefix unchanged. “Drop the oldest turn every turn” deletes the first turn every turn once the window is full; the first changed position sits right after the stable prefix, so the whole history must be re-prefilled, and the dropped content does not even get a summary.'));
+  }
+  function draw(k) {
+    box.innerHTML = '';
+    if (k === 4) { box.append(chart()); return; }
+    const S = state(k), pctUsed = S.used / WIN;
+    const legend = (c, t) => h('span', { style: { fontSize: '12.5px', whiteSpace: 'nowrap' } }, h('span', { class: 'sw', style: { background: c } }), t);
+    box.append(h('div', { class: 'vstack', style: { gap: '10px' } },
+      h('div', { class: 'calc', style: { gap: '10px' } }, h('span', { class: 'lbl' }, 'Context window (like RAM)'),
+        h('span', { class: 'num', style: { color: pctUsed > HIGH ? '#c0392b' : pctUsed > LOW ? '#9a6b00' : '#2b8a3e' } }, `Used ${S.used.toLocaleString()} / ${WIN.toLocaleString()} = ${pct(pctUsed, 0)}`)),
+      bar(S),
+      h('div', { class: 'calc', style: { gap: '12px' } }, legend(COL.sys, 'Stable prefix'), legend(COL.note, 'Notes (pinned)'), legend(COL.sum, 'Summary + page table'), legend(COL.dlg, 'Dialogue'),
+        legend(COL.tool, 'Tool results'), legend(COL.stub, 'Stubs'), legend(COL.back, 'Paged-in content')),
+      h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '18px', flexWrap: 'nowrap' } },
+        h('div', { class: 'vstack', style: { gap: '4px' } }, h('span', { class: 'lbl' }, 'External storage (like disk)'), disk(S, k)),
+        h('div', { class: 'vstack', style: { gap: '6px' } }, notes[k](), h('span', { class: 'note', style: { maxWidth: '520px' } }, caps[k])))));
+  }
+  draw(0);
+  return { step: k => draw(k) };
 };
 /* ===== 第 21 章：Agentic RL =====
    沿用第四部分的任务「第二针什么时候打？周六上午能约吗？」。轨迹里各段的 token 数按第 15、19 章的模板估算，
@@ -3509,7 +4180,7 @@ FIG.agenticRollout = (st, fig) => {
     ipNote('The most direct implementation advances by turns: all trajectories generate segment 1 together, wait for tools together, then generate segment 2 together. Every turn waits for the slowest generation and the slowest tool; while tools run the GPU idles. The more turn counts and tool latencies vary, the more is wasted.'))));
   ins.append(at('1-1', null, h('div', { class: 'vstack', style: { gap: '8px' } }, legend, gantt(S2, Tm),
     ipEq(`Asynchronous: total ${S2.T}, generating ${pct(S2.busy, 0)} of the time; each trajectory advances on its own and resumes as soon as its tool returns`),
-    ipNote('Each trajectory is an independent coroutine: it yields the GPU after issuing a tool call and rejoins the inference engine\'s continuous batching when the tool returns (Chapter 28). With many trajectories on the GPU, some are always generating. Going further, generation and training can also run asynchronously (Chapter 34), at the cost of training data lagging slightly behind the current policy.'))));
+    ipNote('Each trajectory is an independent coroutine: it yields the GPU after issuing a tool call and rejoins the inference engine\'s continuous batching when the tool returns (Chapter 29). With many trajectories on the GPU, some are always generating. Going further, generation and training can also run asynchronously (Chapter 35), at the cost of training data lagging slightly behind the current policy.'))));
   ins.append(at('2-2', null, h('div', { class: 'vstack', style: { gap: '6px' } },
     h('table', { class: 't compact', style: { margin: 0, maxWidth: '900px' } }, h('tr', null, ...['Requirement', 'Why', 'Common practice'].map(t => h('th', null, t))),
       ...[['Writes must not really execute', 'training runs thousands of “bookings”', 'a mock clinic API, state reset at the start of each trajectory'],
@@ -4056,7 +4727,7 @@ FIG.moe = (st, fig) => {
    投机解码的目标分布是本模型续写「一只小猫的叫声是“」时真实的逐步输出，草稿模型的分布为示意；
    量化用「猫」这个 token 在第 20 层的真实 k 向量。 */
 
-/* 图 26.1　RoPE 外推：每个旋转平面的波长，以及 PI、NTK、YaRN 各怎样缩放 */
+/* 图 27.1　RoPE 外推：每个旋转平面的波长，以及 PI、NTK、YaRN 各怎样缩放 */
 FIG.ropeScale = (st, fig) => {
   const inv = ND('llm.meta').inv_freq, P = inv.length, d = P * 2, Ltr = 32768, s = 4, al = 1, be = 32;
   const lam = inv.map(t => 2 * Math.PI / t), idx = [...Array(P).keys()];
@@ -4097,7 +4768,7 @@ FIG.ropeScale = (st, fig) => {
   st.append(ins);
 };
 
-/* 图 27.1　投机解码：草稿猜 4 个，目标模型一次前向验证（目标分布为真实输出） */
+/* 图 28.1　投机解码：草稿猜 4 个，目标模型一次前向验证（目标分布为真实输出） */
 FIG.specDec = (st, fig) => {
   const G = ND('gen.steps');
   const dist = j => { const t = G[j].top.map(x => x.t), p = G[j].top.map(x => x.p); return { t: [...t, 'other'], p: [...p, Math.max(0, 1 - p.reduce((a, b) => a + b, 0))] }; };
@@ -4161,7 +4832,7 @@ FIG.specDec = (st, fig) => {
   st.append(head, h('div', { class: 'calc', style: { gap: '18px', flexWrap: 'nowrap', alignItems: 'flex-start' } }, ...cols), ins);
 };
 
-/* 图 28.1　PagedAttention、前缀共享与连续批处理 */
+/* 图 29.1　PagedAttention、前缀共享与连续批处理 */
 FIG.paged = (st, fig) => {
   const B = 16, NB = 48, R = [{ n: 'A', len: 70, c: '#1c6fd6' }, { n: 'B', len: 25, c: '#2b8a3e' }, { n: 'C', len: 110, c: '#c26a12' }];
   const cell = (c, o = {}) => h('span', { title: o.t || '', style: { width: '15px', height: '15px', borderRadius: '2px', background: c || '#f1f1f1', opacity: o.op ?? 1, backgroundImage: o.hatch ? 'repeating-linear-gradient(45deg,#ffffffaa 0 2px,transparent 2px 5px)' : '', outline: o.ol ? '1.5px solid #222' : '' } });
@@ -4213,7 +4884,7 @@ FIG.paged = (st, fig) => {
   st.append(ins);
 };
 
-/* 图 28.2　量化：真实 k 向量的 INT8 / INT4，按张量与按组 */
+/* 图 29.2　量化：真实 k 向量的 INT8 / INT4，按张量与按组 */
 FIG.quant = (st, fig) => {
   const K = T('llm.cat.k'), x = Array.from(K.a.subarray(2 * 128, 3 * 128)), n = 128;
   const q = (v, bits, gsz) => { const qm = 2 ** (bits - 1) - 1, out = [], sc = [];
@@ -4326,6 +4997,186 @@ FIG.loopXf = (st, fig) => {
     at('2-2', null, h('div', { class: 'vstack', style: { gap: '6px' } }, ipEq('s<sub>0</sub> ~ noise,　s<sub>i</sub> = R( A·[s<sub>i−1</sub> ; e] ),　i = 1 … r,　output = C(s<sub>r</sub>)'),
       ipNote('e is the output of the prelude P. Each pass concatenates e with the previous state, maps it back to the original width with a linear layer A, then feeds R. Without injection, the input\'s information washes out after a few passes; with it, R behaves more like “rereading the question and revising the answer”.', '760px')))));
 };
+/* ===== 第 26 章：思维链 CoT 与测试时计算 ===== */
+
+/* 图 26.1　为什么写出来就能多算：一次前向的串行深度固定为 L，每写一个 token 就多一次完整前向。
+   层数取本模型的 28 层；猜杯子的题目是手写的示例。 */
+FIG.cotDepth = (st, fig) => {
+  const L = 28, ROWS = 7;
+  const SW = [['A', 'B'], ['B', 'C'], ['A', 'C'], ['A', 'B']];
+  const states = []; let ball = 'A';
+  for (const [x, y] of SW) { ball = ball === x ? y : ball === y ? x : ball; states.push(ball); }
+  const col = (label, cls, o = {}) => h('div', { class: 'cd-col ' + (cls || '') },
+    ...Array.from({ length: ROWS }, (_, r) => h('div', { class: 'cd-cell' + (o.hot ? ' hot' : '') + (o.hotRows && o.hotRows.includes(r) ? ' hot' : '') })),
+    h('span', { class: 'tok' + (o.tokCls ? ' ' + o.tokCls : '') }, label));
+  const layerAxis = () => h('div', { class: 'cd-col cd-axis' }, ...Array.from({ length: ROWS }, (_, r) => h('span', null, r === 0 ? `layer ${L}` : r === 3 ? '⋮' : r === ROWS - 1 ? 'layer 1' : '')), h('span', { class: 'lbl' }, 'input'));
+  const prompt = ['ball A', ...SW.map(([x, y]) => `${x}↔${y}`), 'where?'];
+
+  // A：直接回答
+  const ansA = col(ball, 'ans', { hot: true, tokCls: 'ans' });
+  const gA = h('div', { class: 'cd-grid' }, layerAxis(), ...prompt.map(t => col(t, 'p')), ansA);
+  // B：写出中间状态
+  const cots = states.map((s, i) => col('→' + s, 'cot', { hot: true, tokCls: 'gen' }));
+  const ansB = col(ball, 'ans', { hot: true, tokCls: 'ans' });
+  const gB = h('div', { class: 'cd-grid' }, layerAxis(), ...prompt.map(t => col(t, 'p')), ...cots, ansB);
+  // 连线：每一列的顶层输出 → 下一列的输入
+  const chain = [...cots, ansB];
+  for (let i = 0; i + 1 < chain.length; i++) fig.wire(chain[i].firstChild, chain[i + 1].querySelector('.tok'), { s: '2-2', from: 'r', to: 'l', color: '#d6336c', wd: 1.8 });
+
+  // 第 2 步：滑块，交换次数 vs 深度
+  let k = 4;
+  const sl = h('input', { type: 'range', min: 1, max: 64, value: k, style: { width: '240px' } });
+  const kbox = h('div');
+  const bar = (lab, v, mx, col, txt) => h('div', { class: 'calc', style: { gap: '8px', flexWrap: 'nowrap' } }, h('span', { style: { width: '150px', fontSize: '13px' } }, lab),
+    h('div', { style: { width: Math.max(3, Math.min(1, v / mx) * 520) + 'px', height: '14px', background: col, borderRadius: '2px' } }), h('span', { class: 'num' }, txt));
+  const drawK = () => {
+    const mx = Math.max(L, k * 8);
+    kbox.innerHTML = '';
+    kbox.append(h('div', { class: 'vstack', style: { gap: '6px' } },
+      bar('Serial updates needed', k, k, '#c0392b', `${k}: each swap needs the previous result`),
+      bar('Depth of a direct answer', L, Math.max(L, k * 4), '#9aa3ab', `${L} layers, independent of k`),
+      bar('After writing states', L * (k + 1), L * (k + 1), '#2b8a3e', `${L} × (${k} + 1) = ${(L * (k + 1)).toLocaleString()} layers`)));
+  };
+  sl.addEventListener('input', () => { k = +sl.value; drawK(); });
+  drawK();
+
+  // 第 3 步：深度和计算的账（本模型：28 层，语言模型约 1.7B 参数）
+  const N = 1.7e9, rows = [0, 20, 200, 2000, 20000];
+  const tab = h('table', { class: 't compact', style: { margin: 0 } },
+    h('tr', null, h('th', null, 'Thinking tokens T'), h('th', null, 'Longest serial path at the answer'), h('th', null, 'Extra compute ≈ 2 × params × T'), h('th', null, 'Extra KV cache')),
+    ...rows.map(T => h('tr', T === 200 ? { style: { background: '#fde8ef' } } : null, h('td', { class: 'num' }, T.toLocaleString()), h('td', { class: 'num' }, `${(L * (T + 1)).toLocaleString()} layers`),
+      h('td', { class: 'num' }, T ? `${fmt(2 * N * T / 1e12, T < 200 ? 2 : 1)} TFLOP` : '0'), h('td', { class: 'num' }, T ? `${(112 * T / 1024).toLocaleString(undefined, { maximumFractionDigits: 1 })} MB` : '0'))));
+
+  // 第 4 步：理论阶梯
+  const lad = [['No intermediate steps (constant depth)', 'TC⁰: highly parallel computation (counting, comparing, lookups); cannot do problems that must go “one step after another”, such as composing a long chain of permutations', '#9aa3ab'],
+    ['O(log n) steps', 'Only slightly more than TC⁰', '#b9c0c7'],
+    ['O(n) steps', 'Can simulate finite automata: all regular languages, including the shell game above', '#8fb0d6'],
+    ['Polynomially many steps', 'P: every problem solvable in polynomial time can be expressed', '#2b8a3e']];
+  const ladder = h('div', { class: 'vstack', style: { gap: '4px', maxWidth: '820px' } }, ...lad.map(([a, b, c], i) => h('div', { class: 'cd-lad', style: { marginLeft: i * 26 + 'px', borderLeftColor: c } }, h('b', null, a), h('span', null, b))));
+
+  st.append(h('div', { class: 'gstack', style: { alignItems: 'start' } },
+    h('div', { class: 'vstack', style: { gap: '0' } },
+      at('0-1', null, h('div', { class: 'vstack', style: { gap: '6px' } }, h('span', { class: 'lbl' }, 'Direct answer: once the question is read, the answer position gives the result in one forward pass'), gA)),
+      at('1-1', null, h('div', { class: 'vstack', style: { gap: '6px', marginTop: '12px' } }, h('div', { class: 'calc' }, h('span', { class: 'lbl' }, 'Swaps k'), sl), kbox))),
+    at('2-2', null, h('div', { class: 'vstack', style: { gap: '6px' } }, h('span', { class: 'lbl' }, 'Writing intermediate states: every new token starts again from layer 1 and can read what was written before'), gB)),
+    at('3-3', null, h('div', { class: 'vstack', style: { gap: '6px' } }, tab,
+      h('span', { class: 'note', style: { maxWidth: '900px' } }, 'Computed for this book\'s model: 28 layers, a language model of about 1.7B parameters, 112 KB of KV cache per token (Chapter 4). Compute counts only matrix multiplications and ignores attention. The pink row is the scale of an ordinary math problem; reasoning models often write tens of thousands of tokens on competition problems.'))),
+    at('4-4', null, h('div', { class: 'vstack', style: { gap: '6px' } }, ladder,
+      h('span', { class: 'note', style: { maxWidth: '900px' } }, 'Conclusions from the analyses of Transformer expressivity by Merrill & Sabharwal (2024), Feng et al. (2023) and Li et al. (2024), assuming O(log n) bits of numerical precision. “Can express” is not “can learn”: it shows that writing intermediate steps gives the model room for these computations; whether it learns them depends on data and training.')))));
+  return {};
+};
+
+/* 图 26.2　同一道题，七种做法。推理文字和 PRM 分数为手写示意；程序一步的日期在浏览器里实时计算 */
+FIG.cotMethods = (st, fig) => {
+  const Qn = 'A puppy gets its first shot on March 2, then one every 21 days, three in total. On what date is the third shot?';
+  const box = h('div');
+  st.append(h('div', { class: 'fhead' }, h('span', { class: 'lbl' }, 'Problem'), h('span', { style: { fontSize: '14px' } }, Qn)), box);
+  const ok = t => h('span', { class: 'cm-ok' }, t + ' ✓'), bad = t => h('span', { class: 'cm-bad' }, t + ' ✗');
+  const step = (txt, cls) => h('div', { class: 'cm-step ' + (cls || '') }, h('span', { html: txt }));
+  const meta = (how, cost) => h('div', { class: 'cm-meta' }, h('span', null, h('b', null, 'How'), how), h('span', null, h('b', null, 'Cost'), cost));
+  const d = new Date(2026, 2, 2 + 21 * 2), real = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const P = [
+    () => h('div', { class: 'vstack', style: { gap: '8px' } }, meta('Read the problem and write the answer directly', 'one forward pass to the answer'),
+      h('div', { class: 'cm-chain' }, step('Answer:'), bad('April 12')),
+      h('span', { class: 'note' }, 'Date arithmetic has a carry (March has 31 days); getting both “2 + 42” and “crossing the month” right in one forward pass easily ends up a day off.')),
+    () => h('div', { class: 'vstack', style: { gap: '8px' } }, meta('Put a few examples with worked reasoning in the prompt (few-shot), or just add “Let\'s think step by step” (zero-shot)', 'longer responses'),
+      h('div', { class: 'cm-chain' }, step('First shot March 2.'), step('Second shot: 2 + 21 = 23, <b>March 23</b>.'), step('Third shot: 23 + 21 = 44; March has 31 days, 44 − 31 = 13.'), step('Answer:'), ok('April 13'))),
+    () => {
+      const S = [['… March has 31 days, 44 − 31 = 13', 'April 13', 1], ['… 2 + 42 = 44, minus 31', 'April 13', 1], ['… March has 30 days, 44 − 30 = 14', 'April 14', 0],
+        ['… second shot on the 23rd first, then add 21 days', 'April 13', 1], ['… every 21 days, so March 23', 'March 23', 0]];
+      const votes = {}; S.forEach(s => votes[s[1]] = (votes[s[1]] || 0) + 1);
+      const win = Object.keys(votes).sort((a, b) => votes[b] - votes[a])[0];
+      return h('div', { class: 'vstack', style: { gap: '8px' } }, meta('Temperature above 0: sample several chains and take a majority vote over the answers (self-consistency)', `N chains cost N times the compute; here N = ${S.length}`),
+        h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '20px', flexWrap: 'nowrap' } },
+          h('div', { class: 'vstack', style: { gap: '3px' } }, ...S.map(([t, a, y], i) => h('div', { class: 'cm-samp' }, h('span', { class: 'n' }, `#${i + 1}`), h('span', null, t), y ? ok(a) : bad(a)))),
+          h('div', { class: 'vstack', style: { gap: '3px' } }, h('span', { class: 'lbl' }, 'Votes'), ...Object.entries(votes).map(([a, n]) => h('div', { class: 'calc', style: { gap: '6px' } },
+            h('span', { style: { width: '72px', fontSize: '13px', fontWeight: a === win ? 700 : 400 } }, a), h('div', { style: { width: n * 40 + 'px', height: '12px', background: a === win ? 'var(--accent)' : '#c9b8b2', borderRadius: '2px' } }), h('span', { class: 'num' }, n)))))
+      );
+    },
+    () => {
+      const node = (t, tag, cls) => h('div', { class: 'cm-node ' + (cls || '') }, h('span', { html: t }), tag ? h('em', null, tag) : null);
+      const tree = (n, kids = []) => h('li', null, n, kids.length ? h('ul', null, ...kids) : null);
+      return h('div', { class: 'vstack', style: { gap: '8px' } }, meta('Treat “a thought” as a tree node: generate a few candidates per level, let the model rate them “sure / maybe / impossible”, expand only the good ones, and backtrack at dead ends (Tree of Thoughts)', 'every node calls the model to generate and evaluate: dozens to hundreds of calls'),
+        h('ul', { class: 'cm-tl' }, tree(node('Problem', '', 'root'), [
+          tree(node('Total days first: 21 × 2 = 42', 'sure', 'good'), [
+            tree(node('March 2 + 42 days, March has 30 days', 'impossible', 'cut')),
+            tree(node('March 2 + 42 days, March has 31 days', 'sure', 'good'), [tree(node('2 + 42 − 31 = 13 → <b>April 13</b>', 'answer', 'win'))])]),
+          tree(node('Step shot by shot', 'sure', 'good'), [tree(node('March 23 → + 21 again', 'maybe, not expanded yet', ''))]),
+          tree(node('Third shot = first shot + 21', 'impossible', 'cut'))])));
+    },
+    () => {
+      const chain = (name, steps, pick) => h('div', { class: 'cm-prm' + (pick ? ' win' : '') }, h('span', { class: 'lbl' }, name),
+        ...steps.map(([t, s]) => h('div', { class: 'cm-ps' }, h('span', null, t), h('span', { class: 'cm-sbar' }, h('i', { style: { width: s * 100 + '%', background: s < .5 ? '#c0392b' : '#2b8a3e' } })), h('span', { class: 'num' }, fmt(s, 2)))),
+        h('div', { class: 'cm-ps' }, h('b', null, 'Chain score = weakest step'), h('span'), h('b', { class: 'num' }, fmt(Math.min(...steps.map(x => x[1])), 2))));
+      return h('div', { class: 'vstack', style: { gap: '8px' } }, meta('Train a process reward model (PRM) to score every step, then pick the best of N candidates (best-of-N) or prune bad steps during search', 'needs step-labeled data to train the verifier; one more model at inference'),
+        h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '18px', flexWrap: 'nowrap' } },
+          chain('Candidate 1', [['First shot March 2', .98], ['Second shot March 23', .96], ['March has 30 days, 44 − 30 = 14', .08], ['April 14', .31]], false),
+          chain('Candidate 2', [['First shot March 2', .98], ['Second shot March 23', .97], ['March has 31 days, 44 − 31 = 13', .93], ['April 13', .95]], true)),
+        h('span', { class: 'note', style: { maxWidth: '900px' } }, 'An outcome reward model (ORM), which looks only at the final answer, can only judge whether a whole chain is right; a PRM can point to the error at step 3. The two candidates share their first two steps, and the PRM lets us drop candidate 1 right where it goes wrong.'));
+    },
+    () => h('div', { class: 'vstack', style: { gap: '8px' } }, meta('Reinforcement learning with verifiable rewards (GRPO, Chapter 13); the model learns on its own to write long reasoning: decompose, check, find errors, try another route (o1, DeepSeek-R1)', 'large-scale RL in training; often thousands to tens of thousands of tokens at inference'),
+      h('div', { class: 'cm-chain long' }, h('span', { class: 'tok sp' }, '<think>'), step('First shot March 2, second shot March 23. Third shot adds 21 more days: 23 + 21 = 44; March has 30 days, 44 − 30 = 14, so April 14.'),
+        step('<b class="cm-wait">Wait</b>, March is a long month with 31 days, not 30. Redo it: 44 − 31 = 13.'), step('Check: from March 2 to April 13, 29 days remain in March, plus 13 days in April, 42 days in total = 2 × 21. Correct.'),
+        h('span', { class: 'tok sp' }, '</think>'), step('The third shot is on'), ok('April 13'))),
+    () => h('div', { class: 'vstack', style: { gap: '8px' } }, meta('Have the model write the computation as code and run it in an interpreter (PAL, Program of Thoughts); reasoning sets up the equations, the program does the arithmetic', 'needs a safe execution environment'),
+      h('div', { class: 'calc', style: { alignItems: 'center', gap: '0', flexWrap: 'nowrap' } },
+        h('pre', { class: 'json', style: { maxWidth: '440px' } }, `from datetime import date, timedelta
+first = date(2026, 3, 2)
+third = first + timedelta(days=21 * 2)
+print(third)`), link('Interpreter runs it', '', { kind: 'code', nolink: true }),
+        h('pre', { class: 'json', style: { maxWidth: '160px' } }, real), car(), ok('April 13')),
+      h('span', { class: 'note' }, 'The date on the right is computed live by the browser with the same formula: the model only sets up the equation; carries and month lengths are left to the program.')),
+  ];
+  return { step: k => { box.innerHTML = ''; box.append(P[k]()); } };
+};
+
+/* 图 26.3　多数投票的准确率随采样数 N 怎样变化：按多项分布精确计算（浏览器里实时算） */
+FIG.cotVote = (st, fig) => {
+  let p = .45, d = .25;
+  const sp = h('input', { type: 'range', min: 5, max: 90, value: p * 100, style: { width: '180px' } });
+  const sd = h('input', { type: 'range', min: 0, max: 90, value: d * 100, style: { width: '180px' } });
+  const lp = h('span', { class: 'num' }), ld = h('span', { class: 'num' });
+  const box = h('div');
+  const key = (c, dash, t) => h('span', { style: { fontSize: '12.5px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '6px' } },
+    h('i', { style: { width: '22px', borderTop: `2px ${dash ? 'dashed' : 'solid'} ${c}` } }), t);
+  const NMAX = 64, lf = [0]; for (let i = 1; i <= NMAX; i++) lf[i] = lf[i - 1] + Math.log(i);
+  function vote(N) {
+    const r = Math.max(0, 1 - p - d); let acc = 0;
+    for (let c = 0; c <= N; c++) for (let w = 0; c + w <= N; w++) {
+      const s = N - c - w;
+      if ((r === 0 && s > 0) || (d === 0 && w > 0)) continue;
+      const lp_ = lf[N] - lf[c] - lf[w] - lf[s] + (c ? c * Math.log(p) : 0) + (w ? w * Math.log(d) : 0) + (s ? s * Math.log(r) : 0);
+      let win = 0;
+      if (c > w) win = c >= 2 ? 1 : 1 / (1 + s);
+      else if (c === w && c >= 2) win = .5;
+      else if (c === w && c === 1) win = 1 / (2 + s);
+      acc += win * Math.exp(lp_);
+    }
+    return acc;
+  }
+  function draw() {
+    if (p + d > 1) d = Math.round((1 - p) * 100) / 100, sd.value = d * 100;
+    lp.textContent = pct(p, 0); ld.textContent = pct(d, 0);
+    const xs = Array.from({ length: NMAX }, (_, i) => i + 1), mv = xs.map(vote), pa = xs.map(N => 1 - Math.pow(1 - p, N));
+    box.innerHTML = '';
+    box.append(h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '24px', flexWrap: 'nowrap' } },
+      h('div', { class: 'vstack', style: { gap: '6px' } },
+        h('div', { class: 'calc', style: { gap: '18px' } }, key('#8a2b1f', false, 'Majority vote'), key('#9aa3ab', true, 'pass@N: at least one of N is right'), key('#d6336c', true, 'Single sample')),
+        cPlot({ w: 560, h: 230, xr: [0, NMAX - 1], yr: [0, 1], yt: [0, .25, .5, .75, 1], ytf: v => pct(v, 0), xt: [0, 7, 15, 31, 63], xtf: v => v + 1,
+          hl: [[p, 'single ' + pct(p, 0)]], series: [{ y: pa, c: '#9aa3ab', dash: '4 3' }, { y: mv, c: '#8a2b1f', w: 2.4 }] }),
+        h('span', { class: 'lbl', style: { textAlign: 'center' } }, 'x-axis: number of samples N')),
+      h('div', { class: 'vstack', style: { gap: '6px', fontSize: '13.5px', maxWidth: '360px' } },
+        h('table', { class: 't compact', style: { margin: 0 } }, h('tr', null, h('th', null, 'N'), h('th', null, 'Majority vote'), h('th', null, 'pass@N')),
+          ...[1, 5, 16, 64].map(N => h('tr', null, h('td', { class: 'num' }, N), h('td', { class: 'num' }, pct(mv[N - 1], 1)), h('td', { class: 'num' }, pct(pa[N - 1], 1))))),
+        h('span', { class: 'note' }, p > d ? 'The correct answer is the mode: the larger N, the closer majority voting gets to 100%.' : 'The most common wrong answer is more common than the correct one: the larger N, the more certainly majority voting picks the wrong answer. pass@N keeps rising; only a verifier (unit tests, a PRM) can recover the gap.'))));
+  }
+  sp.addEventListener('input', () => { p = sp.value / 100; draw(); });
+  sd.addEventListener('input', () => { d = sd.value / 100; draw(); });
+  st.append(h('div', { class: 'fhead' }, h('span', { class: 'lbl' }, 'Single-sample accuracy p'), sp, lp, h('span', { class: 'lbl', style: { marginLeft: '14px' } }, 'Most common wrong answer q'), sd, ld,
+    h('span', { class: 'note' }, 'other wrong answers all differ')), box);
+  draw();
+  return { step: k => { [p, d] = [[.45, .25], [.3, .4], [.3, .4]][k]; sp.value = p * 100; sd.value = d * 100; draw(); } };
+};
 /* ===== 第六部分：训练与推理系统（一）=====
    显存账本、环形 all-reduce、ZeRO / FSDP。模型尺寸取本书的 Qwen3-VL-2B 语言部分（约 1.72B：28 层、宽 2048、16 头）及 Qwen3-8B / 32B、Qwen2.5-72B 的公开配置；
    激活显存按 Megatron 论文（Korthikanti et al., 2022）的估算公式，对 SwiGLU、GQA 等结构只作量级参考。 */
@@ -4342,7 +5193,7 @@ function stackBar(segs, max, W = 520) {           // 横向堆叠条：[{v, c, t
     ...segs.map(s => h('div', { title: s.t, style: { width: Math.max(0, s.v / max * W) + 'px', background: s.c, height: '22px', color: '#fff', fontSize: '11px', lineHeight: '22px', textAlign: 'center', overflow: 'hidden', whiteSpace: 'nowrap', opacity: s.op ?? 1 } }, s.v / max * W > 40 ? s.t : '')));
 }
 
-/* 图 29.1　训练一个模型要多少显存：参数、梯度、优化器状态、激活 */
+/* 图 30.1　训练一个模型要多少显存：参数、梯度、优化器状态、激活 */
 FIG.memBudget = (st, fig) => {
   let mi = 0, si = 1, ri = 1, K = 0;
   const SEQ = [2048, 4096, 8192, 32768], REC = ['No FlashAttention', 'FlashAttention', 'Full recompute'];
@@ -4388,7 +5239,7 @@ FIG.memBudget = (st, fig) => {
   return { step: k => { K = k; ri = k === 4 ? 2 : (k === 3 ? 1 : ri); recSeg.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === ri)); draw(); } };
 };
 
-/* 图 30.1　环形 all-reduce：4 张卡，每份梯度切成 4 块，逐步手算 */
+/* 图 31.1　环形 all-reduce：4 张卡，每份梯度切成 4 块，逐步手算 */
 FIG.ringAllReduce = (st, fig) => {
   const N = 4, G0 = [[3, 1, 4, 1], [5, 9, 2, 6], [5, 3, 5, 8], [9, 7, 9, 3]], SUM = [0, 1, 2, 3].map(c => G0.reduce((s, g) => s + g[c], 0));
   // 模拟：记录每个子步之后的状态、本步发送的 (卡, 块)、每块已累加了几张卡
@@ -4428,7 +5279,7 @@ FIG.ringAllReduce = (st, fig) => {
   return { step: k => draw([0, 1, 4, 6, 6][k]) };
 };
 
-/* 图 30.2　DDP 与 ZeRO-1/2/3：4 张卡上，参数、梯度、优化器状态各存多少 */
+/* 图 31.2　DDP 与 ZeRO-1/2/3：4 张卡上，参数、梯度、优化器状态各存多少 */
 FIG.zero = (st, fig) => {
   const N = 4, ROWS = [['Params BF16', 2, INF_C.p], ['Grads BF16', 2, INF_C.g], ['Optim. FP32', 12, INF_C.m]];
   const V = [
@@ -4467,8 +5318,8 @@ FIG.zero = (st, fig) => {
   st.append(h('div', { class: 'note', style: { marginBottom: '8px' } }, 'Each cuboid is one kind of state on this GPU, in 4 segments; colored = stored on this GPU, gray = stored on other GPUs. Only parameters, gradients and optimizer states are counted (no activations); over 80 GB is marked red.'), wrap);
 };
 /* ===== 第六部分：训练与推理系统（补充）=====
-   图 29.2 一个训练步（浮点格式与舍入在浏览器里真实计算）；图 30.3 FSDP / HSDP 的预取与重叠（按 H100 峰值与链路带宽估算）；
-   图 31.2 上下文并行（分块计数为真实统计）；图 33.1 选配置（显存按 16 字节 / 参数与 Megatron 激活公式估算）。 */
+   图 30.2 一个训练步（浮点格式与舍入在浏览器里真实计算）；图 31.3 FSDP / HSDP 的预取与重叠（按 H100 峰值与链路带宽估算）；
+   图 32.2 上下文并行（分块计数为真实统计）；图 34.1 选配置（显存按 16 字节 / 参数与 Megatron 激活公式估算）。 */
 
 /* 通用浮点量化：mb 位尾数、最小正规指数 minE、最大值 mx；超出范围返回 Infinity */
 function qfloat(x, mb, minE, mx) {
@@ -4487,7 +5338,7 @@ const qf = (x, k) => { const F = FMT[k]; return k === 'fp32' ? Math.fround(x) : 
 const SUPD = n => [...String(n)].map(c => c === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');
 const sci = (x, d = 2) => { if (!isFinite(x)) return '∞ (overflow)'; if (x === 0) return '0 (underflow)'; if (Math.abs(x) >= .01 && Math.abs(x) < 1e5) return String(+x.toPrecision(d + 2)); const [m, e] = x.toExponential(d).split('e'); return `${m}×10${SUPD(+e)}`; };
 
-/* 图 29.2　一个训练步：流程、浮点格式、FP32 主权重、损失缩放、梯度累积、全局范数裁剪 */
+/* 图 30.2　一个训练步：流程、浮点格式、FP32 主权重、损失缩放、梯度累积、全局范数裁剪 */
 FIG.trainStep = (st, fig) => {
   const STEPS = [['Micro-batch', 'b sequences', 'op', '4'], ['Forward', 'BF16', 'llm', '1'], ['Loss ÷ k', '', 'op', '3,4'], ['Backward', 'BF16 grads', 'llm', '1,3'], ['Accumulate ×k', 'no comms for first k−1', 'op', '4'],
     ['Grad sync', 'all-reduce', 'op', '5'], ['Clip', 'global norm', 'op', '5'], ['Optimizer step', 'FP32 master', 'mlp', '1,2'], ['Cast to BF16', '', 'op', '2'], ['Zero grads', '', 'op', '']];
@@ -4541,7 +5392,7 @@ FIG.trainStep = (st, fig) => {
   st.append(flow, panels);
 };
 
-/* 图 30.3　FSDP / ZeRO-3 的一步：每层临时收集参数；预取让通信藏到计算后面；HSDP 把分片限制在机内 */
+/* 图 31.3　FSDP / ZeRO-3 的一步：每层临时收集参数；预取让通信藏到计算后面；HSDP 把分片限制在机内 */
 FIG.fsdpOverlap = (st, fig) => {
   const PEAK = 989e12, EFF = .5, NVL = 450e9, IB = 50e9;
   const MS = [{ ...INF_MODELS[0], tied: 1 }, { ...INF_MODELS[1], tied: 0 }, { ...INF_MODELS[2], tied: 0 }], TOPO = ['1 node, 8 GPUs', '8 nodes, 64 GPUs: full shard', '8 nodes, 64 GPUs: HSDP'], TOK = [4096, 16384];
@@ -4597,7 +5448,7 @@ FIG.fsdpOverlap = (st, fig) => {
   draw();
 };
 
-/* 图 31.2　上下文并行：Ring Attention、因果负载不均衡与 zigzag 切法、Ulysses */
+/* 图 32.2　上下文并行：Ring Attention、因果负载不均衡与 zigzag 切法、Ulysses */
 FIG.ctxPar = (st, fig) => {
   const GC = ['#4f7fd9', '#c26a12', '#2b8a3e', '#8a3fb0'], N = 4, C = 8;
   const CONT = [0, 0, 1, 1, 2, 2, 3, 3], ZIG = [0, 1, 2, 3, 3, 2, 1, 0];
@@ -4640,7 +5491,7 @@ FIG.ctxPar = (st, fig) => {
   return { step: k => { if (k === 1 || k === 3) { ring = 0; } } };
 };
 
-/* 图 33.1　选配置：给定模型、卡数、序列长度，每种方案每卡要多少显存，先选能放下的最简单方案 */
+/* 图 34.1　选配置：给定模型、卡数、序列长度，每种方案每卡要多少显存，先选能放下的最简单方案 */
 FIG.planner = (st, fig) => {
   const MS = INF_MODELS, NG = [8, 16, 64, 256], SQ = [4096, 32768], MEM = [80e9, 141e9];
   let mi = 1, gi = 0, si = 0, ri = 0, mem = 0;
@@ -4677,7 +5528,7 @@ FIG.planner = (st, fig) => {
           h('div', { style: { position: 'absolute', left: cap / maxM * W + 'px', top: '-3px', height: '22px', borderLeft: '2px dashed #d6336c' } })),
         h('span', { class: 'note', style: { fontSize: '12px' } }, x.c)); });
     const R = recI >= 0 ? S[recI] : null;
-    out.append(rows, h('div', { class: 'vstack', style: { marginTop: '10px', gap: '6px' } }, R ? ipEq(`Recommended: <b>${R.n}</b>　·　activations ${gbf(act)} (${ri ? 'full recompute' : 'selective recompute'}, micro-batch 1)`) : ipEq('None of these fit: switch to full recomputation, add GPUs, or add context parallelism (Figure 31.2) to split the sequence.'),
+    out.append(rows, h('div', { class: 'vstack', style: { marginTop: '10px', gap: '6px' } }, R ? ipEq(`Recommended: <b>${R.n}</b>　·　activations ${gbf(act)} (${ri ? 'full recompute' : 'selective recompute'}, micro-batch 1)`) : ipEq('None of these fit: switch to full recomputation, add GPUs, or add context parallelism (Figure 32.2) to split the sequence.'),
       ipNote('Order of choice: use DDP if it fits (fastest, simplest); if not, shard optimizer states first (ZeRO-1, same communication), then gradients (ZeRO-2: only one gradient shard is stored, so accumulation must reduce-scatter every micro-batch); if still not enough, shard parameters (ZeRO-3 / FSDP), using HSDP across many machines; when even a single layer is heavy or longer sequences are needed, move to Megatron\'s tensor + pipeline parallelism; CPU offload is only a fallback with too few GPUs. The estimate counts only model states and activations; communication buffers, temporary memory and fragmentation need headroom too, hence the 85% threshold.', '980px')));
   }
   draw();
@@ -4691,7 +5542,7 @@ function matCube(nm, M, o = {}) {
     o.note ? h('div', { class: 'cnote', html: o.note }) : null);
 }
 
-/* 图 31.1　张量并行：MLP 按列切、按行切，一次 all-reduce */
+/* 图 32.1　张量并行：MLP 按列切、按行切，一次 all-reduce */
 FIG.tpMLP = (st, fig) => {
   const X = [[1, 2], [-1, 1]], W1 = [[1, 0, 2, -1], [0, 1, 1, 1]], W2 = [[1, 0], [0, 1], [1, 1], [-1, 2]];
   const relu = M => M.map(r => r.map(x => Math.max(0, x)));
@@ -4729,7 +5580,7 @@ FIG.tpMLP = (st, fig) => {
   st.append(h('div', { class: 'calc', style: { gap: '30px', flexWrap: 'nowrap', alignItems: 'center' } }, h('div', { class: 'vstack', style: { gap: '10px' } }, g0, g1), ar), ins);
 };
 
-/* 图 32.1　流水线并行：按依赖关系排程，比较 GPipe 与 1F1B 的气泡和显存 */
+/* 图 33.1　流水线并行：按依赖关系排程，比较 GPipe 与 1F1B 的气泡和显存 */
 FIG.pipeline = (st, fig) => {
   const schedule = (p, m, kind) => {        // F 耗时 1，B 耗时 2
     const ord = Array.from({ length: p }, (_, i) => {
@@ -4772,7 +5623,7 @@ FIG.pipeline = (st, fig) => {
   return { step: k => { const C = [[1, 'gpipe'], [8, 'gpipe'], [8, '1f1b'], [16, '1f1b']][k]; cfg.m = C[0]; cfg.kind = C[1]; setSeg(ctlM, [1, 4, 8, 16].indexOf(C[0])); setSeg(ctlK, C[1] === 'gpipe' ? 0 : 1); draw(); } };
 };
 
-/* 图 32.2　把并行方式摆到 64 张卡上：张量并行在机内，流水线跨机，数据并行在最外层 */
+/* 图 33.2　把并行方式摆到 64 张卡上：张量并行在机内，流水线跨机，数据并行在最外层 */
 FIG.parallel4d = (st, fig) => {
   const NODES = 8, G = 8;
   const COLS = ['#4f7fd9', '#2b8a3e', '#c26a12', '#7a3fd6', '#c0392b', '#0b7285', '#a61e4d', '#5c940d'];
@@ -4806,7 +5657,7 @@ FIG.parallel4d = (st, fig) => {
   st.append(ins);
 };
 
-/* 图 34.1　RL 训练系统：一轮 GRPO 的时间都花在哪 */
+/* 图 35.1　RL 训练系统：一轮 GRPO 的时间都花在哪 */
 FIG.rlSystem = (st, fig) => {
   const r = RL.rng(11), gs = () => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r());
   const NG = 8, PER = 8, lens = Array.from({ length: NG * PER }, () => Math.round(Math.min(16000, Math.exp(7.2 + .7 * gs()))));
@@ -4820,7 +5671,7 @@ FIG.rlSystem = (st, fig) => {
   ins.append(at('0-0', null, h('div', { class: 'vstack', style: { gap: '8px' } },
     bar([[phase.roll, COLR.roll, `rollout ${Math.round(phase.roll / tot * 100)}%`], [phase.lp, COLR.lp, 'log π'], [phase.train, COLR.train, 'train'], [phase.sync, COLR.sync, 'sync']]),
     h('div', { class: 'calc', style: { gap: '18px' } }, ...[['generate', COLR.roll, 'inference engine (vLLM / SGLang) decodes 64 answers token by token'], ['log π', COLR.lp, 'training engine computes π_old and π_ref of the answers'], ['train', COLR.train, 'FSDP / Megatron forward, backward, update'], ['sync', COLR.sync, 'new weights sent back to the inference engine']].map(([a, c, t]) => h('span', { class: 'note' }, h('b', { style: { color: c } }, a), ': ' + t))),
-    ipNote('One round of GRPO (Chapter 13) has four phases on two engines: generation on an inference engine (paged cache, continuous batching, Chapter 28), training on a training framework (ZeRO, TP, PP, previous chapters). Reasoning models\' answers often run over ten thousand tokens, so generation usually takes most of a round. Phase durations are illustrative.'))));
+    ipNote('One round of GRPO (Chapter 13) has four phases on two engines: generation on an inference engine (paged cache, continuous batching, Chapter 29), training on a training framework (ZeRO, TP, PP, previous chapters). Reasoning models\' answers often run over ten thousand tokens, so generation usually takes most of a round. Phase durations are illustrative.'))));
   {
     const u = 540 / T;
     const rows = gpuMax.map((mx, g) => h('div', { class: 'calc', style: { gap: '6px', flexWrap: 'nowrap' } }, h('span', { class: 'lbl', style: { width: '52px' } }, `GPU ${g}`),
@@ -4965,7 +5816,7 @@ FIG.rlDiag = (st, fig) => {
         curves: set(cl(rn, (v, t) => .03 + (rn[150] - .03) * Math.exp(-(t - 150) / 3)), cl(en, (v, t) => v + 1.2 * (1 - Math.exp(-(t - 150) / 3))), cl(Ln, (v, t) => Math.min(8192, v + 6000 * (1 - Math.exp(-(t - 150) / 4)))), cl(vn, (v, t) => .05 + (vn[150] - .05) * Math.exp(-(t - 150) / 4))),
         marks: { 0: [[152, .2, 'collapse']] },
         sym: 'All is normal until, after some step, reward plunges to near 0, entropy shoots up (output turns to gibberish) and length hits the cap.',
-        cause: 'Probabilities computed by the inference and training engines disagree, distorting the importance ratio (Chapter 34); data lags the current policy too much (excessive asynchrony); unsuitable learning rate or batch size; numerical precision issues.',
+        cause: 'Probabilities computed by the inference and training engines disagree, distorting the importance ratio (Chapter 35); data lags the current policy too much (excessive asynchrony); unsuitable learning rate or batch size; numerical precision issues.',
         fix: 'Recompute π_old with the training engine and monitor the log π gap between the two; truncate importance weights; cap the asynchronous lag; lower the learning rate; resume from a checkpoint before the collapse.' },
       { curves: set(A_(dx(() => .06), nz(.015, 34)), A_(dx(t => .75 - .04 * t / dN), nz(.01, 35)), A_(dx(() => 900), nz(30, 36)), A_(dx(() => .3), nz(.008, 37, .8))),
         marks: { 0: [[100, .06, '92% of groups have identical scores']] },
@@ -5136,7 +5987,7 @@ FIG.cpRope = (st, fig) => {
     ins.append(at('2-2', null, h('div', { class: 'calc', style: { gap: '24px', flexWrap: 'nowrap', alignItems: 'flex-start' } },
       ipPlot({ w: 360, h: 180, xr: [0, 4000], yr: [-.2, 1], xt: [0, 2000, 4000], yt: [0, .5, 1], xl: 'Relative distance (tokens)', yl: 'Dot of aligned q, k (normalized)',
         series: [{ x: xs, y: xs.map(D => S(base1, D)), c: '#9aa3ab', label: 'base 10⁴', lx: 30, ldy: -6 }, { x: xs, y: xs.map(D => S(inv, D)), c: '#8a2b1f', label: 'Qwen 5×10⁶', lx: 150, ldy: -8 }] }),
-      ipNote('Long-range decay: take q = k (perfectly aligned). The farther apart, the less the planes\' rotation angles agree, so the averaged dot product shrinks. Identical content thus scores higher when it is nearby. A larger base means lower frequencies and slower decay, which suits longer contexts (the extrapolation methods of Chapter 26 tune exactly these frequencies).', '330px'))));
+      ipNote('Long-range decay: take q = k (perfectly aligned). The farther apart, the less the planes\' rotation angles agree, so the averaged dot product shrinks. Identical content thus scores higher when it is nearby. A larger base means lower frequencies and slower decay, which suits longer contexts (the extrapolation methods of Chapter 27 tune exactly these frequencies).', '330px'))));
   }
   st.append(row, ins);
 };

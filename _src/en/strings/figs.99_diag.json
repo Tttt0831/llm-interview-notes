@@ -243,9 +243,9 @@
   "zh": "前面一切正常，某一步之后奖励骤降到接近 0，熵突然飙升（输出变成乱码），长度冲到上限。",
   "en": "All is normal until, after some step, reward plunges to near 0, entropy shoots up (output turns to gibberish) and length hits the cap."
  },
- "0044fc7f": {
-  "zh": "推理引擎与训练引擎算出的概率不一致，重要性比率失真（第 34 章）；数据落后当前策略太多（异步过度）；学习率或批大小不合适；数值精度问题。",
-  "en": "Probabilities computed by the inference and training engines disagree, distorting the importance ratio (Chapter 34); data lags the current policy too much (excessive asynchrony); unsuitable learning rate or batch size; numerical precision issues."
+ "8bfb761c": {
+  "zh": "推理引擎与训练引擎算出的概率不一致，重要性比率失真（第 35 章）；数据落后当前策略太多（异步过度）；学习率或批大小不合适；数值精度问题。",
+  "en": "Probabilities computed by the inference and training engines disagree, distorting the importance ratio (Chapter 35); data lags the current policy too much (excessive asynchrony); unsuitable learning rate or batch size; numerical precision issues."
  },
  "3e4bd8af": {
   "zh": "用训练引擎重算 π_old，监控两边 log π 之差；截断重要性权重；限制异步落后的步数；降学习率；从崩溃前的检查点恢复。",

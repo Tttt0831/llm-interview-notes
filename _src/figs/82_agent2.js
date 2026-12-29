@@ -35,7 +35,7 @@ FIG.ctx = (st, fig) => {
   };
 };
 
-/* 图 18.2　从固定流程到状态图：同一个宠物助手，逐步加分支、并行和人工确认 */
+/* 图 18.3　从固定流程到状态图：同一个宠物助手，逐步加分支、并行和人工确认 */
 FIG.graph = (st, fig) => {
   const N = {};
   const node = (id, nm, sub, kind, cell, s, f) => { const e = net(nm, sub, { kind, attrs: { 'data-s': s, 'data-f': f } }); e.style.gridArea = cell; e.style.justifySelf = 'center'; N[id] = e; return e; };

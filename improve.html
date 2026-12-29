@@ -478,6 +478,106 @@ pre,code,.num,.big-eq,pre.json,.tx pre{font-variant-ligatures:none;font-feature-
 .hn-sum .verdict{font:700 14px var(--sans);padding:5px 10px;border-radius:4px;background:#f4f8f2;color:#2f6b33;border-left:3px solid #2b8a3e}
 .hn-sum .verdict.no{background:#fbf0ef;color:#a5281b;border-left-color:#c0392b}
 
+/* ---------- 第 17 章：文本块怎么切 ---------- */
+.ck-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;max-width:1020px}
+.ck-card{background:#fff;border:1px solid var(--line2);border-left:3px solid #8fb0d6;border-radius:4px;padding:4px 9px 5px;font-size:13px;line-height:1.6;min-width:0}
+.ck-card.win{border-color:var(--track);border-left-color:var(--track);box-shadow:0 0 0 1px var(--track)}
+.ck-card.dim{border-left-color:#b9bfc6;background:#fcfbf8}
+.ck-hd{display:flex;align-items:center;gap:8px;font:12px var(--sans);color:var(--dim);flex-wrap:wrap}
+.ck-hd b{color:var(--ink);font-weight:600}
+.ck-bar{display:inline-block;width:70px;height:7px;background:#eef0f2;border-radius:2px;overflow:hidden;flex:none}
+.ck-bar i{display:block;height:100%;background:#5b84b1}
+.ck-card.win .ck-bar i,.ck-sent.win .ck-bar i{background:var(--track)}
+.ck-rk{color:var(--track);font-weight:600}
+.ck-ok{color:#2b8a3e;font-weight:600;margin-left:auto}
+.ck-t{color:var(--ink);word-break:break-all}
+.ck-pre{color:#2f62a8;background:#eef3fb;border-radius:2px;padding:0 3px;margin-right:2px}
+.ck-gl{font-size:12px;color:var(--dim);line-height:1.45;margin-top:2px}
+mark.ck-ans{background:#fde8ef;color:#b0245a;font-weight:600;padding:0 1px;border-radius:2px}
+mark.ck-ans.cut{background:none;border-bottom:2px dashed #c0392b;color:#c0392b}
+.ck-sum{display:flex;gap:6px 16px;flex-wrap:wrap;align-items:baseline;font-size:13.5px;padding:5px 10px;border-radius:4px;border-left:3px solid;max-width:1000px}
+.ck-sum.ok{background:#f4f8f2;border-color:#2b8a3e}.ck-sum.no{background:#fbf0ef;border-color:#c0392b}
+.ck-sum b{font-weight:600}
+.ck-page{width:460px;font:12.5px/1.6 var(--sans);background:#fff;border:1px solid var(--line2);border-radius:3px;padding:8px 12px;box-shadow:2px 2px 0 #ece9e1;word-break:break-all}
+.ck-page .ck-junk,s.ck-junk{color:#a0a7ae;text-decoration:line-through;font-style:italic}
+.ck-rule{display:grid;grid-template-columns:74px 1fr;gap:8px;font-size:13px;line-height:1.55}
+.ck-rule b{font-weight:600;color:#2f62a8}
+.ck-adj{display:flex;gap:6px;align-items:flex-end;padding-top:4px}
+.ck-ab{display:flex;flex-direction:column;align-items:center;gap:2px;width:46px;font-size:11px;color:var(--dim)}
+.ck-ab i{display:block;width:22px;background:#8fb0d6;border-radius:2px 2px 0 0}
+.ck-ab.cut i{background:#c0392b}
+.ck-ab em{font-style:normal;font-weight:600;color:#2f62a8;height:15px;white-space:nowrap}
+.ck-ab.cut em{color:#c0392b}
+.ck-sent{display:grid;grid-template-columns:46px 70px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;padding:1px 6px;border-radius:3px;max-width:560px}
+.ck-sent.win{outline:2px solid var(--track)}
+
+/* ---------- 第 18 章：上下文换页 ---------- */
+.pg-wrap{position:relative;width:960px;padding:18px 0 20px}
+.pg-bar{display:flex;height:34px;border:1px solid var(--line2);border-radius:3px;overflow:hidden;background:repeating-linear-gradient(90deg,#f6f4ef 0 6px,#fff 6px 12px);width:960px;box-sizing:border-box}
+.pg-blk{flex:none;height:100%;box-shadow:inset -1px 0 0 #fff;font:600 11px/34px var(--sans);color:#fff;text-align:center;white-space:nowrap;overflow:hidden}
+.pg-blk.stub{color:#8a2b4a}
+.pg-wm{position:absolute;top:8px;bottom:8px;border-left:2px dashed}
+.pg-wm span{position:absolute;top:-9px;left:4px;font:600 11px var(--sans);white-space:nowrap}
+.pg-wm.hi{border-color:#c0392b;color:#c0392b}.pg-wm.lo{border-color:#2b8a3e;color:#2b8a3e}
+.pg-wm.lo span{top:auto;bottom:-10px}
+.pg-end{position:absolute;top:12px;bottom:12px;border-left:2px solid var(--ink)}
+.pg-end span{position:absolute;bottom:-14px;left:-10px;font:600 11px var(--mono)}
+.pg-disk{display:flex;flex-direction:column;gap:6px;width:400px;background:#f6f4ee;border:1px solid var(--line2);border-radius:6px;padding:8px 10px;font-size:12.5px}
+.pg-disk b{font-weight:600;color:var(--sub);font-size:12px}
+.pg-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.pg-chip{background:#fff;border:1px solid var(--line2);border-radius:3px;padding:0 6px;font:11.5px var(--sans);white-space:nowrap}
+.pg-chip.back{border-color:var(--track);color:var(--track);font-weight:600}
+
+/* ---------- 第 26 章：思维链 ---------- */
+.cd-grid{display:flex;align-items:flex-end;gap:12px}
+.cd-col{display:flex;flex-direction:column;align-items:center;gap:2px}
+.cd-col .tok{margin-top:4px;font-size:12px;padding:0 4px;white-space:nowrap}
+.cd-cell{width:40px;height:13px;border-radius:2px;background:#e3eaf2}
+.cd-cell.hot{background:#f2b8c8}
+.cd-axis{align-items:flex-end;margin-right:2px}
+.cd-axis span{height:13px;font:10.5px/13px var(--sans);color:var(--dim);white-space:nowrap}
+.cd-axis .lbl{height:auto;margin-top:6px}
+.cd-lad{display:grid;grid-template-columns:200px 1fr;gap:10px;border-left:4px solid;background:#fff;border-radius:3px;padding:5px 12px;font-size:13.5px;box-shadow:0 0 0 1px var(--line)}
+.cd-lad b{font-weight:600}
+.cm-meta{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:13px;color:var(--sub);max-width:1000px}
+.cm-meta b{font-weight:600;color:var(--accent);margin-right:6px}
+.cm-chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;max-width:1000px}
+.cm-step{background:#f3f8f3;border:1px solid #cfe0cf;border-radius:4px;padding:2px 8px}
+.cm-chain.long .cm-step{background:#fbfaf7;border-color:var(--line)}
+.cm-wait{color:var(--track)}
+.cm-ok{color:#2b8a3e;font-weight:700;white-space:nowrap}
+.cm-bad{color:#c0392b;font-weight:700;white-space:nowrap}
+.cm-samp{display:grid;grid-template-columns:30px 300px auto;gap:8px;font-size:13px;align-items:center}
+.cm-samp .n{font:600 12px var(--mono);color:var(--dim)}
+.cm-tl,.cm-tl ul{list-style:none;margin:0;padding:0}
+.cm-tl ul{padding-left:30px}
+.cm-tl li{position:relative;padding:4px 0}
+.cm-tl .cm-node{display:inline-flex}
+.cm-tl ul>li::before{content:'';position:absolute;left:-18px;top:0;bottom:0;border-left:1.5px solid #c3c9cf}
+.cm-tl ul>li:last-child::before{bottom:auto;height:18px}
+.cm-tl ul>li::after{content:'';position:absolute;left:-18px;top:18px;width:14px;border-top:1.5px solid #c3c9cf}
+.cm-node{border:1.5px solid var(--line2);border-radius:6px;padding:3px 10px;font-size:13px;background:#fff;display:flex;gap:8px;align-items:center}
+.cm-node em{font-style:normal;font:600 11px var(--sans);padding:0 5px;border-radius:3px;background:#eef0f2;color:var(--sub);white-space:nowrap}
+.cm-node.good{border-color:#2b8a3e}.cm-node.good em{background:#d6eedc;color:#1e6b31}
+.cm-node.cut{border-color:#c0392b;opacity:.6}.cm-node.cut>span{text-decoration:line-through}.cm-node.cut em{background:#f8d7d3;color:#a5281b}
+.cm-node.win{border-color:var(--track);box-shadow:0 0 0 1px var(--track)}
+.cm-node.root{background:#f6f4ee}
+.cm-prm{border:1px solid var(--line2);border-radius:6px;padding:8px 10px;background:#fff;display:flex;flex-direction:column;gap:4px;width:460px}
+.cm-prm.win{border-color:var(--track);box-shadow:0 0 0 1px var(--track)}
+.cm-ps{display:grid;grid-template-columns:1fr 90px 40px;gap:8px;align-items:center;font-size:13px}
+.cm-sbar{display:block;height:8px;background:#eef0f2;border-radius:2px;overflow:hidden}
+.cm-sbar i{display:block;height:100%}
+
+/* ---------- 第 10 章：Perceiver Resampler ---------- */
+.pr-frames{display:flex;gap:4px;align-items:center}
+.pr-fr{position:relative;width:30px;height:30px;padding:2px 2px 2px 7px;border:1px solid #b9c5d3;border-radius:3px;background:#eef2f6;display:grid;grid-template-columns:repeat(4,1fr);gap:1px}
+.pr-fr>i{position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:3px 0 0 3px}
+.pr-fr>b{background:#8fb0d6;border-radius:1px}
+.pr-more{font:600 12px var(--mono);color:var(--sub)}
+.pr-att{display:flex;height:40px;border:1px solid #c9c4b8;border-radius:2px;overflow:hidden}
+.pr-att>.vis{background:repeating-linear-gradient(90deg,#8fb0d6 0 2px,#dde6f0 2px 7px)}
+.pr-att>.lat{background:#d9a99c}
+
 /* ---------- 英文版 ---------- */
 html[lang=en]{--serif:Georgia,"Times New Roman","Noto Serif SC",serif;--sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,"Noto Sans SC","Microsoft YaHei",sans-serif}
 html[lang=en] body{font-size:15.5px;line-height:1.7}
@@ -488,7 +588,7 @@ html[lang=en] .partHead .pn,html[lang=en] .toc .part,html[lang=en] .cover .eyebr
 <body>
 <div class="top">
   <button class="menu" aria-label="目录">☰</button>
-  <a class="brand" href="#top">大模型<b>主线</b>讲义</a><a class="ver" href="index.html#updates" title="版本 2.1 · 2026-12-28 更新 · 查看更新看板">v2.1</a>
+  <a class="brand" href="#top">大模型<b>主线</b>讲义</a><a class="ver" href="index.html#updates" title="版本 2.2 · 2026-12-29 更新 · 查看更新看板">v2.2</a>
   <nav class="books"><a href="index.html">语言模型</a><a href="vlm.html">视觉语言模型</a><a href="rl.html">强化学习</a><a href="agent.html">Agent</a><a class="on" href="#top">改进算法</a><a href="infra.html">Infra</a><a href="components.html">组件图鉴</a><a href="lab.html">试验台</a><span class="sep"></span><a href="vla.html">VLA</a><a href="videogen.html">VideoGen</a><span class="sep"></span><a class="sis" href="https://tttt0831.github.io/computer-science/" target="_blank" rel="noopener" title="姊妹站：程序设计、组成原理、操作系统、网络、PyTorch、工程实践">计算机科学自学 ↗</a><span class="sep"></span><a class="lang" href="en/improve.html" hreflang="en" title="English version" onclick="this.href=this.href.split('#')[0]+location.hash">EN</a></nav>
 </div>
 <div class="layout" id="top">
@@ -498,9 +598,10 @@ html[lang=en] .partHead .pn,html[lang=en] .toc .part,html[lang=en] .cover .eyebr
 <a href="#c23"><span class="n">23</span>FlashAttention<span class="tag">必会</span></a>
 <a href="#c24"><span class="n">24</span>混合专家 MoE<span class="tag">必会</span></a>
 <a href="#c25"><span class="n">25</span>循环 Transformer<span class="tag">了解</span></a>
-<a href="#c26"><span class="n">26</span>长上下文：RoPE 外推<span class="tag">必会</span></a>
-<a href="#c27"><span class="n">27</span>投机解码与 MTP<span class="tag">必会</span></a>
-<a href="#c28"><span class="n">28</span>推理服务：分页、批处理与量化<span class="tag">必会</span></a>
+<a href="#c26"><span class="n">26</span>思维链 CoT 与测试时计算<span class="tag">必会</span></a>
+<a href="#c27"><span class="n">27</span>长上下文：RoPE 外推<span class="tag">必会</span></a>
+<a href="#c28"><span class="n">28</span>投机解码与 MTP<span class="tag">必会</span></a>
+<a href="#c29"><span class="n">29</span>推理服务：分页、批处理与量化<span class="tag">必会</span></a>
 <div class="legend">
   <div><span class="sw" style="background:var(--text-bg);outline:1px solid var(--text)"></span>文字 token</div>
   <div><span class="sw" style="background:var(--vis-bg);outline:1px solid var(--vis)"></span>视觉 token</div>
@@ -517,7 +618,7 @@ html[lang=en] .partHead .pn,html[lang=en] .toc .part,html[lang=en] .cover .eyebr
 <div class="partHead" id="p5" data-name="Ⅴ　关键改进算法">
   <div class="pn">第五部分</div>
   <h2>关键改进算法：更省显存、更快、更长、更大</h2>
-  <p>第一部分的模型能跑，但离工业部署还差几步：长上下文时 KV 缓存比权重还大，注意力的显存随长度平方增长，模型想再变大计算就跟着变大，想让模型「想得更深」又要加层、加参数，解码一次只出一个 token。这一部分讲主流模型为解决这些问题普遍采用的改进，仍然用第一部分的句子「一只小猫的叫声是“」和 Qwen3-VL-2B 的真实配置与张量：每一项都先说清它省的是什么，再把一次计算完整算一遍。</p>
+  <p>第一部分的模型能跑，但离工业部署还差几步：长上下文时 KV 缓存比权重还大，注意力的显存随长度平方增长，模型想再变大计算就跟着变大，想让模型「想得更深」又要加层、加参数，或者让它把步骤一步步写出来，解码一次只出一个 token。这一部分讲主流模型为解决这些问题普遍采用的改进，仍然用第一部分的句子「一只小猫的叫声是“」和 Qwen3-VL-2B 的真实配置与张量：每一项都先说清它省的是什么，再把一次计算完整算一遍。</p>
 </div>
 
 <section class="ch" id="c22" data-toc="22|KV 压缩：MHA → GQA → MLA" data-tag="必会">
@@ -730,14 +831,139 @@ loss = cross_entropy(forward(x, r), y)</code></pre>
 
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
 <dt>循环模型省了什么、没省什么？</dt><dd>省参数：显存里的权重、存储和分发都按不同层的数量算。没省计算：展开后每次循环都是完整的一层，FLOPs 按展开深度算；KV 缓存按展开深度增长，推理延迟也随循环次数线性增加。所以它适合「参数（显存、带宽）受限、计算有富余」的场景，比如端侧。</dd>
-<dt>循环和思维链（CoT）都是「多算几步」，区别是什么？</dt><dd>CoT 把中间步骤写成 token，每一步都要经过整个模型，能被读出来、能用 RL 训练，但生成慢、占上下文。循环在隐空间里迭代，不产生 token、不占上下文，但中间过程难以解读。Ouro 的作者认为循环的推理轨迹与最终答案更一致；也有独立分析（Lu 等，2025）发现 Huginn 在 GSM8K 上多循环的收益有限，远不如显式 CoT。两者可以叠加。</dd>
+<dt>循环和思维链（CoT）都是「多算几步」，区别是什么？</dt><dd>CoT 把中间步骤写成 token，每一步都要经过整个模型，能被读出来、能用 RL 训练，但生成慢、占上下文。循环在隐空间里迭代，不产生 token、不占上下文，但中间过程难以解读。Ouro 的作者认为循环的推理轨迹与最终答案更一致；也有独立分析（Lu 等，2025）发现 Huginn 在 GSM8K 上多循环的收益有限，远不如显式 CoT。两者可以叠加，CoT 为什么有效见第 26 章。</dd>
 <dt>为什么循环能帮助推理，却不能多记知识？</dt><dd>Ouro 的实验里，循环与否每个参数存的知识都约 2 bit：知识容量由参数量决定。但多跳组合（先查 A 再用 A 查 B）需要深度，循环提供了深度，所以「用知识」的能力变强。图中的多跳查表就是这个直觉：表（参数）没变，多转一圈就多走一跳。</dd>
 <dt>训练时为什么要随机循环次数？</dt><dd>固定 r 训练的模型只在这个 r 下好用，推理时多转几圈反而会跑偏。随机 r 加上输入注入、噪声初始化，让模型学到一个收敛的迭代映射，推理时才能按题目难度加圈，或者按退出门提前停止。</dd>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c26" data-toc="26|长上下文：RoPE 外推" data-tag="必会">
+<section class="ch" id="c26" data-toc="26|思维链 CoT 与测试时计算" data-tag="必会">
 <header><div class="chno">第 26 章 <span class="badge must">必会</span></div>
+<h3 class="title">让模型先写步骤再回答，为什么会变强？还能怎样用更多推理计算换更好的答案？</h3></header>
+<p class="lead">第 25 章的循环 Transformer 在隐空间里多算几圈。思维链（chain of thought，CoT）走的是另一条路：把中间步骤写成 token。它不改参数、不改结构，只改生成方式，却是 2022 年以来提升推理能力最有效的方法之一，也是 o1、DeepSeek-R1 这类推理模型的基础。本章先回答「为什么有效」，再按时间线讲改进算法，最后讲怎样在推理时分配计算。</p>
+
+<h4>为什么写出来就能变强</h4>
+<p>回到第 2 章：一个 token 从输入到输出要穿过固定的 28 层。注意力能让它读到前面所有位置，但第 l 层只能读前面位置在第 l − 1 层的结果，所以在一次前向里，答案位置能用到的最长串行计算链就是 28 层，和题目难不难无关。下图用一道「猜杯子」题说明：每次交换都依赖上一步的结果，交换次数一多，固定的 28 层就不够用了；把每一步的结果写成 token，这个结果会作为新的输入从第 1 层重新算起，串行深度随写下的 token 数增长。</p>
+
+<figure class="anim" data-fig="cotDepth"><div class="stage"></div>
+<ol class="cap">
+<li data-t="深度固定"><p>直接回答时，问题读完，答案位置一次前向就要给出结果。粉色是答案位置能用的计算：28 层，不多不少。</p></li>
+<li data-t="串行问题"><p>每次交换都要用上一步的位置，k 次交换就需要 k 次接力的更新。拖动滑块：k 变大时，直接回答的深度不变，写出中间状态后可用的深度跟着涨。</p></li>
+<li data-t="写下来"><p>每写一个「→B」，它就成了下一个位置的输入：上一列最顶层的输出，经过采样变成 token，再从下一列的第 1 层算起（粉色连线）。中间结果存在 token 里，后面每一步都能精确读回。</p></li>
+<li data-t="深度的账"><p>按本模型计算：写 T 个思考 token，最长串行路径是 28 × (T + 1) 层；代价是 T 倍的解码计算和 KV 缓存。</p></li>
+<li data-t="理论"><p>表达能力的理论结果：不写中间步骤的 Transformer 只能做高度并行的计算；允许写的步数越多，能表达的问题类越大。</p></li>
+</ol>
+<figcaption><b>图 26.1</b>思维链怎样增加串行计算。层数、参数量和 KV 缓存按本模型；猜杯子的题目和格子示意的是计算依赖关系，不是真实的激活值。</figcaption>
+</figure>
+
+<div class="box"><b class="h">思维链起作用的五个原因</b>
+<ul>
+<li><b>串行深度</b>：一次前向的串行步数是固定的（图 26.1）。每多写一个 token，就多一次完整的 28 层前向，而且这次前向能读到前面写下的结果。理论上，不写中间步骤的常数深度 Transformer 属于 TC⁰ 这类电路，做不了必须一步接一步的计算；允许写多项式步时，能表达所有多项式时间可解的问题（Feng 等 2023；Merrill 与 Sabharwal 2024；Li 等 2024）。</li>
+<li><b>外部工作记忆</b>：隐藏状态每过一层都会被改写，中间结果很难原样保留到后面的层。写成 token 后，它一直留在 KV 缓存里，后面每一步都能通过注意力精确地读回来。早期的 scratchpad 工作（Nye 等 2021）就是让模型把多位数加法的中间进位写出来。</li>
+<li><b>把一次大跳拆成几次小跳</b>：从题目直接跳到「4 月 13 日」，是训练数据里几乎没出现过的组合；而「23 + 21 = 44」「3 月有 31 天」这样的每一小步都在预训练里见过无数次。Prystawski 等（2023）证明：训练数据由局部相关的片段组成时，经过中间变量一步步推，比直接估计远处的变量更准。这也解释了为什么 CoT 是在预训练之后「自然」出现的能力。</li>
+<li><b>计算量跟着难度走</b>：直接回答时，难题和简单题都只分到一个 token 的计算。CoT 让模型自己决定写多长，难题多写几步。推理模型把这一点推到极致，会按题目难度写几百到几万个 token。</li>
+<li><b>可以检查、投票和修正</b>：写出来的步骤能被模型自己回看（「等等，3 月有 31 天」），能被外部验证器逐步打分，也能多采样几条互相投票。这些都是下文改进算法的基础。</li>
+</ul></div>
+
+<p>它也有不灵的时候。Wei 等（2022）发现，只靠提示的 CoT 要到约 1000 亿参数才明显有效，小模型会写出流畅但错误的步骤，错误还会一路累积；现在的小模型能从 CoT 受益，主要是因为在大模型写的推理数据上训练过。Sprague 等（2024）汇总了上百篇论文的实验：CoT 的收益集中在数学和符号推理，在知识问答、常识判断上很小，MMLU 上的提升几乎都来自题目里带等号的那部分。写出来的推理也不一定是模型真正的依据：Turpin 等（2023）在少样本示例里让正确答案总是 A，模型的选择被带偏了，推理里却从不提这件事。最后，每个思考 token 都要付延迟、上下文和钱，简单问题想太多（overthinking）是推理模型的常见毛病。</p>
+
+<h4>改进算法：从一句提示到强化学习</h4>
+<p>下图用同一道日期题依次演示七种做法。前三种只改推理时怎么用模型，后几种开始训练专门的验证器或者直接训练模型的推理能力。</p>
+
+<figure class="anim" data-fig="cotMethods"><div class="stage"></div>
+<ol class="cap">
+<li data-t="直接回答"><p>一次前向出答案，跨月进位容易出错。</p></li>
+<li data-t="CoT"><p>Wei 等（2022）在少样本示例里写出推理过程；Kojima 等（2022）发现只加一句「Let's think step by step」也有效（zero-shot CoT）。</p></li>
+<li data-t="自洽性"><p>Wang 等（2022）：同一道题采样多条推理，答案多数投票。推理路径不同但答案相同，说明这个答案更可靠。</p></li>
+<li data-t="思维树"><p>Yao 等（2023）：把推理变成搜索，每步生成几个候选想法，让模型自评，只展开有希望的分支，走不通就回溯。</p></li>
+<li data-t="过程奖励"><p>Lightman 等（2023）：训练一个给每一步打分的验证器（PRM），用它在多条候选里挑最好的，或者在搜索中剪枝。</p></li>
+<li data-t="长思维链 RL"><p>o1（2024）、DeepSeek-R1（2025）：用可验证的奖励做强化学习，模型自己学会写长推理，包括验算、发现错误和改换思路。</p></li>
+<li data-t="写成程序"><p>Gao 等（PAL）、Chen 等（PoT）（2022）：让模型把计算写成代码，交给解释器执行，推理负责列式，计算交给程序。</p></li>
+</ol>
+<figcaption><b>图 26.2</b>同一道题的七种做法。推理文字、采样结果和 PRM 分数为手写示意；投票数在浏览器里统计，最后一步的日期由浏览器实时计算。</figcaption>
+</figure>
+
+<table class="t">
+<tr><th>方法</th><th>做法</th><th>需要训练吗</th><th>代表结果（原论文）</th></tr>
+<tr><td>Few-shot CoT（2022）</td><td>示例里写出推理过程</td><td>否</td><td>PaLM 540B 的 GSM8K：17.9% → 56.9%</td></tr>
+<tr><td>Zero-shot CoT（2022）</td><td>加一句「Let's think step by step」</td><td>否</td><td>text-davinci-002 的 MultiArith：17.7% → 78.7%</td></tr>
+<tr><td>自洽性（2022）</td><td>采样多条推理，多数投票</td><td>否</td><td>PaLM 540B 的 GSM8K：56.5% → 74.4%（40 条）</td></tr>
+<tr><td>Least-to-most（2022）</td><td>先拆成由易到难的子问题，再依次求解，后面的子问题能用前面的答案</td><td>否</td><td>SCAN 长度泛化：CoT 16.2%，它 99.7%</td></tr>
+<tr><td>PAL / PoT（2022）</td><td>把计算写成代码交给解释器</td><td>否（需要执行环境）</td><td>Codex 的 GSM8K：CoT 65.6% → 72.0%</td></tr>
+<tr><td>思维树 ToT（2023）</td><td>对「想法」做 BFS/DFS 搜索，模型自评、剪枝、回溯</td><td>否</td><td>24 点游戏，GPT-4：CoT 4% → 74%</td></tr>
+<tr><td>STaR（2022）</td><td>让模型自己写推理，只留下答对的拿来微调；答错的给出答案，让它写出合理的推理再学，循环几轮</td><td>是（自举微调）</td><td>GPT-J 6B 在 CommonsenseQA 上接近大 30 倍的微调模型</td></tr>
+<tr><td>过程奖励 PRM（2023）</td><td>逐步打分的验证器，用于 best-of-N 或搜索</td><td>是（验证器）</td><td>MATH 子集 best-of-1860：PRM 78.2%，ORM 72.4%，多数投票 69.6%</td></tr>
+<tr><td>长思维链 RL（2024–2025）</td><td>可验证奖励 + GRPO 等（第 13 章），推理长度在训练中自己变长</td><td>是（大规模 RL）</td><td>DeepSeek-R1-Zero 的 AIME 2024：15.6% → 71.0%（64 条投票 86.7%）</td></tr>
+<tr><td>预算控制 s1（2025）</td><td>1,000 条长推理样本微调；推理时想停就补一个「Wait」，超预算就强制结束</td><td>是（少量 SFT）</td><td>AIME 2024：50% → 57%（强制多想）</td></tr>
+<tr><td>隐式思维链 Coconut（2024）</td><td>把最后一层隐藏状态直接当下一个输入，不解码成 token</td><td>是</td><td>需要搜索的逻辑题（ProsQA）上比 CoT 更准、token 更少</td></tr>
+</table>
+
+<p>这张表可以读成三个阶段。<b>2022 年是提示工程</b>：发现写步骤有用，然后用投票、拆解、调用程序把它用得更好，全都不需要训练。<b>2023 年开始训练验证器</b>：结果奖励模型只看最终答案，过程奖励模型给每一步打分，用来挑选和搜索。PRM 的难点是逐步标注太贵，Math-Shepherd 等工作改用蒙特卡洛估计：从某一步出发续写多次，按答对的比例给这一步打分。<b>2024 年以后直接训练推理本身</b>：o1 和 DeepSeek-R1 用可验证奖励做强化学习，没有人教模型「要验算」「要回溯」，这些行为是因为能拿到更多奖励才被强化出来的。R1-Zero 的回答长度在训练中从几百 token 涨到上万，论文里称之为「顿悟时刻」（aha moment）。R1 还发现，把大模型的长推理蒸馏给小模型，比直接对小模型做 RL 效果更好、也便宜得多。</p>
+
+<h4>测试时计算：多想一会儿值不值</h4>
+<p>推理时多花计算有两个方向：<b>并行</b>，采样很多条再投票或验证；<b>串行</b>，写更长的推理、自己检查修改。投票看起来总是越多越好，其实只放大众数：最常见的答案是错的时，采样越多越确定地选错。下图按多项分布精确计算多数投票的准确率，拖动两个滑块试试。</p>
+
+<figure class="anim" data-fig="cotVote"><div class="stage"></div>
+<ol class="cap">
+<li data-t="对的是众数"><p>单次答对 45%，最常见的错误答案 25%，其余错误各不相同。多数投票随 N 上升，64 条时接近 100%。</p></li>
+<li data-t="错的是众数"><p>单次答对 30%，有一个常见错误占 40%（比如总把 3 月当 30 天）。多数投票随 N 下降，越投越确定地选错。</p></li>
+<li data-t="验证器的空间"><p>灰色虚线 pass@N 是「N 条里至少一条对」，也就是有一个完美验证器时 best-of-N 的上限。它和多数投票之间的差距，只有验证器（单元测试、判题程序、PRM）才能拿回来。</p></li>
+</ol>
+<figcaption><b>图 26.3</b>多数投票与 pass@N。假设每次采样独立，正确答案、一个常见错误答案和其余互不相同的错误答案的概率分别为 p、q、1 − p − q，平票时随机选；曲线在浏览器里按多项分布精确计算。</figcaption>
+</figure>
+
+<p>该并行还是串行？Snell 等（2024）的结论是按难度分配：简单题让模型自己修改几轮（串行）更划算，难题用 PRM 引导的并行搜索更好；按难度最优分配时，比固定的 best-of-N 省 4 倍以上的计算。在小模型本来就有一定成功率的题目上，等量的推理计算可以胜过一个大 14 倍的模型；但对它完全不会的难题，推理时怎么加计算都不如换一个更大的模型。OpenAI 介绍 o1 时也给出了同样形状的曲线：准确率随训练时的 RL 计算和推理时的思考长度，都大致按对数线性增长。</p>
+<p>工程上，思考长度要能控制。Qwen3 把思考和不思考放进同一个模型，用 /think、/no_think 或 enable_thinking 切换，并支持思考预算：到了预算就插入一句收尾的话，强制结束思考。Claude 的 extended thinking 用 budget_tokens 指定上限。s1 的 budget forcing 同时管两头：想停得太早就把结束符换成「Wait」逼它继续，超出上限就强制结束。训练侧则在奖励里加长度惩罚，或像 Kimi k1.5 那样把长推理模型的能力蒸馏进短推理模型（long2short）。</p>
+
+<details class="code">
+<summary><span>伪代码</span>自洽性投票与 PRM 加权的 best-of-N</summary>
+<div class="in">
+<p>对同一道题采样 n 条推理。prm.step_scores 返回每一步的分数；extract_answer 抽不出答案时返回 None。</p>
+<pre tabindex="0"><code>def solve(question, n=16):
+    chains = [model.sample(cot_prompt(question), temperature=0.8) for _ in range(n)]
+    answers = [extract_answer(c) for c in chains]
+    valid = [(a, c) for a, c in zip(answers, chains) if a is not None]
+    votes = Counter(a for a, _ in valid)
+    by_vote = votes.most_common(1)[0][0]                 <span class="c"># 自洽性：多数投票</span>
+    weighted = defaultdict(float)
+    for a, c in valid:
+        weighted[a] += min(prm.step_scores(question, c))  <span class="c"># 一条推理的分数取最弱的一步</span>
+    by_prm = max(weighted, key=weighted.get)
+    return by_vote, by_prm</code></pre>
+<p class="check"><b>对照看</b>n = 1 时两种结果都退化为普通 CoT。所有分数相同时，加权投票等于多数投票。取最弱一步是 Lightman 等的做法之一，也可以用各步分数的乘积；temperature 太低时多条推理几乎一样，投票就没有意义。</p>
+</div>
+</details>
+
+<details class="code">
+<summary><span>伪代码</span>预算控制：想得太短就补「Wait」，太长就强制结束</summary>
+<div class="in">
+<p>按 s1 的 budget forcing 写。生成在遇到 &lt;/think&gt; 时停下，返回的 token 不含结束符。</p>
+<pre tabindex="0"><code>def think(prompt, min_tok, max_tok):
+    out = []
+    while len(out) &lt; max_tok:
+        out += model.generate(prompt + out, stop="&lt;/think&gt;", max_new=max_tok - len(out))
+        if len(out) &gt;= min_tok:
+            break                                  <span class="c"># 想够了：允许结束</span>
+        out += tokenize("Wait,")                   <span class="c"># 太早想停：用 Wait 换掉结束符</span>
+    return out + tokenize("&lt;/think&gt;")            <span class="c"># 到上限也在这里强制结束</span></code></pre>
+<p class="check"><b>对照看</b>min_tok 设为 0 时，这段代码只剩「到上限就截断」，Qwen3 的思考预算就是这个用法。强制结束时可以再补一句「时间有限，下面直接给出答案」，比硬截断更稳。</p>
+</div>
+</details>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>一句话回答：思维链为什么能提升效果？</dt><dd>一次前向的计算深度是固定的；把中间结果写成 token，相当于把它们存进外部记忆，并且每一步都在前面结果的基础上再做一次完整的前向，串行计算量随 token 数增长。同时，它把训练数据里罕见的一大步拆成了常见的小步。</dd>
+<dt>小模型用 CoT 为什么常常没用，甚至更差？</dt><dd>只靠提示时，小模型写出的步骤看着通顺但常常是错的，一步错后面全错，还不如直接猜。Wei 等发现提示式 CoT 的收益要到约 1000 亿参数才明显。现在的小推理模型是在大模型的长推理数据上训练（蒸馏）出来的，DeepSeek-R1 的报告里，蒸馏给小模型的效果明显好于直接对小模型做 RL。</dd>
+<dt>CoT 写出的推理就是模型真实的推理过程吗？</dt><dd>不一定。Turpin 等用带偏的示例改变了模型的答案，推理里却完全不提这个偏差；Lanham 等发现在有些任务上截断或改坏推理，答案也不变。但推理文字仍然有用：OpenAI 的研究发现监控推理过程能发现模型「钻奖励空子」，可一旦直接拿监控结果去优化推理，模型就学会把意图藏起来。所以通常建议不要对推理内容本身施加优化压力。</dd>
+<dt>自洽性在什么情况下没用？</dt><dd>一是最常见的答案本身就是错的（图 26.3），投票只会放大它。二是开放式输出没法精确比对答案，需要改用让模型自己挑最一致的回答（universal self-consistency）或打分模型。三是采样多样性不够，温度太低时多条推理几乎一样，等于只采了一条。</dd>
+<dt>o1、R1 的长思维链和提示里的 CoT 有什么区别？</dt><dd>提示式 CoT 是让模型按示例的格式写几步，长度短、基本是一条直线。长思维链是用强化学习训练出来的：模型会自己分解问题、验算、发现错误后回溯、尝试别的方法，长度常在几千到几万 token，而且会按难度自动调整。前者是激发已有的能力，后者是通过奖励训练出新的推理行为。</dd>
+<dt>为什么 RL 训练中回答会越来越长？</dt><dd>在可验证奖励下，写得更长、多检查几遍的回答更容易答对，于是这种行为被强化。R1-Zero 的回答长度在训练中持续上升，准确率也随之上升。另外，GRPO 按每条回答的长度做归一化，会让错误回答越长、每个 token 受的惩罚越小，这会额外助长变长（第 13 章图 13.2 的长度偏差）。</dd>
+<dt>怎么避免推理模型想得太多？</dt><dd>推理时：思考预算、按难度路由（简单题走不思考模式）、答案几次收敛后提前停止。训练时：奖励里加长度惩罚，或者对同一题的多条正确回答偏好短的；把长推理蒸馏成短推理（Kimi k1.5 的 long2short）。评测时要同时报告准确率和平均思考 token 数。</dd>
+<dt>CoT、循环 Transformer、Coconut 是什么关系？</dt><dd>三者都是增加串行计算。CoT 在 token 空间里做，可读、可以用 RL 训练，但慢、占上下文；循环 Transformer（第 25 章）在每个 token 内部多转几圈，不产生 token；Coconut 把最后一层的隐藏状态当成下一步的输入，在连续空间里「思考」，一个向量能同时保留多条候选路径，适合需要搜索的题，代价是难以监督和解读。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c27" data-toc="27|长上下文：RoPE 外推" data-tag="必会">
+<header><div class="chno">第 27 章 <span class="badge must">必会</span></div>
 <h3 class="title">训练只见过 32K，怎么读 128K？</h3></header>
 <p class="lead">RoPE 用不同频率的旋转表示位置（第 2 章）。直接拿到比训练更长的文本上，有些旋转平面会转到训练中从未见过的角度。外推方法的本质都是缩放这些频率，区别在于缩放哪些平面、缩多少。下图用本模型真实的 64 个旋转频率，假设训练长度 32K、目标 128K（s = 4）。</p>
 
@@ -749,7 +975,7 @@ loss = cross_entropy(forward(x, r), y)</code></pre>
 <li data-t="NTK"><p>改大 base：快平面几乎不变，慢平面压缩到约 1/s。不微调也能外推一段。</p></li>
 <li data-t="YaRN"><p>按每个平面在训练长度内转了几圈分段处理，再加一个注意力温度。是目前主流模型的默认做法。</p></li>
 </ol>
-<figcaption><b>图 26.1</b>RoPE 外推方法的对比。频率取自本模型的 inv_freq（base ≈ 5 × 10<sup>6</sup>）；训练长度 32K 为演示用的假设，Qwen3-VL 本身原生支持 256K。</figcaption>
+<figcaption><b>图 27.1</b>RoPE 外推方法的对比。频率取自本模型的 inv_freq（base ≈ 5 × 10<sup>6</sup>）；训练长度 32K 为演示用的假设，Qwen3-VL 本身原生支持 256K。</figcaption>
 </figure>
 
 <details class="code">
@@ -773,8 +999,8 @@ turns = new_angle / (2 * pi)</code></pre>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c27" data-toc="27|投机解码与 MTP" data-tag="必会">
-<header><div class="chno">第 27 章 <span class="badge must">必会</span></div>
+<section class="ch" id="c28" data-toc="28|投机解码与 MTP" data-tag="必会">
+<header><div class="chno">第 28 章 <span class="badge must">必会</span></div>
 <h3 class="title">一次前向只出一个 token，能不能一次出好几个？</h3></header>
 <p class="lead">解码时 GPU 大部分算力闲着：每一步只算一个 token，时间花在读权重上，算 1 个位置和算 5 个位置几乎一样慢。投机解码让一个便宜的草稿先猜几个 token，再让大模型一次前向全部验证。用接受-拒绝规则，输出的分布与大模型自己逐个生成完全相同。下面的目标分布来自本模型续写「一只小猫的叫声是“」时的真实输出。</p>
 
@@ -787,7 +1013,7 @@ turns = new_angle / (2 * pi)</code></pre>
 <li data-t="期望加速"><p>每次目标前向平均产出 (1 − α<sup>k+1</sup>)/(1 − α) 个 token。点按钮换接受率和草稿长度。</p></li>
 <li data-t="MTP"><p>DeepSeek-V3 训练时多预测一个 token，推理时把这个模块当作草稿，不需要另一个模型。</p></li>
 </ol>
-<figcaption><b>图 27.1</b>投机解码。目标模型的分布是本模型的真实输出（前 5 个候选加「其他」）；草稿模型的分布和随机数 u 为示意。</figcaption>
+<figcaption><b>图 28.1</b>投机解码。目标模型的分布是本模型的真实输出（前 5 个候选加「其他」）；草稿模型的分布和随机数 u 为示意。</figcaption>
 </figure>
 
 <details class="code">
@@ -817,8 +1043,8 @@ turns = new_angle / (2 * pi)</code></pre>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c28" data-toc="28|推理服务：分页、批处理与量化" data-tag="必会">
-<header><div class="chno">第 28 章 <span class="badge must">必会</span></div>
+<section class="ch" id="c29" data-toc="29|推理服务：分页、批处理与量化" data-tag="必会">
+<header><div class="chno">第 29 章 <span class="badge must">必会</span></div>
 <h3 class="title">同一张卡，怎样同时服务更多的人？</h3></header>
 <p class="lead">单个请求的速度之外，服务系统关心吞吐：一张卡同时能跑多少请求。限制它的通常是 KV 缓存的显存，以及请求长短不一造成的空等。PagedAttention 解决显存碎片，连续批处理解决空等，量化让权重和缓存都变小。</p>
 
@@ -829,7 +1055,7 @@ turns = new_angle / (2 * pi)</code></pre>
 <li data-t="前缀共享"><p>同一提示词的多个回答共用提示词的物理块，写到不同处才复制。GRPO 采样、多轮对话都受益。</p></li>
 <li data-t="连续批处理"><p>每个解码步都可以让结束的请求离开、新请求加入，不再等一批里最长的那个。</p></li>
 </ol>
-<figcaption><b>图 28.1</b>PagedAttention 与连续批处理。请求长度与块的物理位置为示例。</figcaption>
+<figcaption><b>图 29.1</b>PagedAttention 与连续批处理。请求长度与块的物理位置为示例。</figcaption>
 </figure>
 
 <details class="code">
@@ -857,7 +1083,7 @@ for physical in table:
 <li data-t="INT4 按组"><p>每 32 个数一个 scale，离群值只影响自己那一组，误差大幅下降。</p></li>
 <li data-t="汇总"><p>权重从 4.3 GB 降到约 1.2 GB；KV 缓存用 FP8 减半。几种主流方法各自怎样处理离群值。</p></li>
 </ol>
-<figcaption><b>图 28.2</b>量化的误差。被量化的是「猫」在第 20 层的真实 k 向量（128 维）；误差条与正文的数值都在浏览器中实时计算。</figcaption>
+<figcaption><b>图 29.2</b>量化的误差。被量化的是「猫」在第 20 层的真实 k 向量（128 维）；误差条与正文的数值都在浏览器中实时计算。</figcaption>
 </figure>
 
 <details class="code">
@@ -879,7 +1105,7 @@ error = abs(restored - x).max()</code></pre>
 <tr><td>FlashAttention</td><td>注意力的显存读写</td><td>几乎所有训练与推理框架（第 23 章）</td></tr>
 <tr><td>PagedAttention、前缀缓存</td><td>KV 显存碎片、重复计算</td><td>vLLM、SGLang</td></tr>
 <tr><td>连续批处理</td><td>请求之间的空等</td><td>vLLM、SGLang、TensorRT-LLM</td></tr>
-<tr><td>投机解码、MTP</td><td>解码步数</td><td>EAGLE、Medusa、DeepSeek-V3（第 27 章）</td></tr>
+<tr><td>投机解码、MTP</td><td>解码步数</td><td>EAGLE、Medusa、DeepSeek-V3（第 28 章）</td></tr>
 <tr><td>量化</td><td>权重与缓存的字节数</td><td>GPTQ、AWQ、SmoothQuant、FP8</td></tr>
 <tr><td>预填充与解码分离</td><td>两种阶段互相干扰</td><td>把计算密集的预填充和访存密集的解码放到不同的卡上</td></tr>
 </table>
@@ -2493,6 +2719,319 @@ FIG.qwenDelta = (st, fig) => {
     ipNote('为什么不全换成 DeltaNet？固定大小的状态总有装不下的时候，「原文照抄某个很早的数字」这类精确检索仍要靠全注意力。所以每 4 层留 1 层全注意力兜底，其余 3 层用常数大小的状态，长上下文时显存和速度都接近线性注意力。Qwen3-Next 最先采用这种 3:1 混合，Qwen3.5 沿用。', '520px'))));
   st.append(row, ins);
 };
+/* ===== 第 10 章：其他主流路线 ===== */
+
+/* 图 10.1　六条路线画在同一条骨架上：图像 → 视觉编码 → 连接 → 语言模型。点选切换，下方是这条路线的关键机制。
+   token 数都按同一张 512×512 的图计算；InternVL 的切图在浏览器里按官方 dynamic_preprocess 的规则实时计算。 */
+FIG.vlmRoutes = (st, fig) => {
+  const imgItem = (note, w = 44) => h('div', { class: 'citem' }, h('div', { class: 'cn' }, '图像'),
+    cube({ w, hgt: 44, d: 9, stack: [{ tex: 'cat512' }, { fill: '#58a55c' }, { fill: '#4f7fd9' }] }), h('div', { class: 'cnote' }, note));
+  const tokItem = (name, n, note, fill = 'var(--vis)') => cubeItem(name, { w: 44, hgt: 24, fill, dims: { h: n, w: 'd' } }, note);
+  const featItem = (n, d, note) => cubeItem('图块特征', { w: 36, hgt: 44, fill: '#8fb0d6', dims: { h: n, w: d } }, note);
+  const out = () => h('div', { class: 'citem' }, h('div', { class: 'cn' }, '输出'), h('span', { style: { font: '700 22px var(--serif)', color: 'var(--accent)' } }, '喵'));
+  const row = (...k) => h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0', justifyContent: 'center' } }, ...k);
+  const N = (a, b, kind, o = {}) => net(a, b, Object.assign({ kind }, o));
+  const R = [
+    row(imgItem('缩放到 336×336'), car(), N('CLIP ViT-L/14', '冻结 · 取倒数第二层', 'enc', { stack: true }), car(), featItem('576', '1024', '24×24 块'),
+      car(), N('MLP projector', '2 层 · GELU', 'mlp'), car(), tokItem('视觉 token', '576', '一块一个'), car(), N('拼进输入序列', '和文字一起自注意力', 'op', { nolink: true }), car(),
+      N('Vicuna', 'LLM', 'llm', { stack: true }), car(), out()),
+    row(imgItem('224×224'), car(), N('EVA ViT-g/14', '冻结', 'enc', { stack: true }), car(), featItem('257', '1408', '256 块 + CLS'),
+      car(), N('Q-Former', '32 条查询 · 1.88 亿参数', 'attn', { nolink: true }), car(), cubeItem('查询输出', { w: 36, hgt: 20, fill: '#d9a99c', dims: { h: '32', w: '768' } }),
+      car(), N('线性层', '768 → d', 'lin'), car(), tokItem('软提示', '32', '固定 32 个'), car(), N('OPT / FlanT5', '冻结', 'llm', { stack: true }), car(), out()),
+    row(imgItem('任意张数'), car(), N('NFNet-F6', '冻结', 'enc', { stack: true }), car(), featItem('多', '…', '随分辨率变'),
+      car(), N('Perceiver Resampler', '64 条潜变量 · 6 层', 'attn', { nolink: true }), car(), tokItem('视觉 token', '64', '每张图 64 个'),
+      car(), N('门控交叉注意力', '插在冻结的 LM 层之间', 'attn'), car(), N('Chinchilla', '冻结 · 文字走自注意力', 'llm', { stack: true }), car(), out()),
+    row(imgItem('按宽高比切图'), car(), N('动态切图', '448 子图 + 缩略图', 'op', { nolink: true }), car(), N('InternViT', '300M / 6B', 'enc', { stack: true }), car(),
+      featItem('1024', '每张', '32×32 块'), car(), N('pixel shuffle', '2×2 → 通道', 'op', { nolink: true }), car(), N('MLP', '', 'mlp'), car(),
+      tokItem('视觉 token', '256', '每张子图'), car(), N('LLM', 'InternLM / Qwen', 'llm', { stack: true }), car(), out()),
+    row(imgItem('补齐到 30 的倍数'), car(), N('切成 30×30 图块', '每行末尾加 |NEWLINE|', 'op', { nolink: true }), car(), cubeItem('原始像素', { w: 40, hgt: 40, fill: '#c9d3dd', dims: { h: '342', w: '2700' } }, '324 块 + 18 换行'),
+      car(), N('线性层', '2700 → d', 'lin'), car(), tokItem('图块 token', '342', '没有 ViT'), car(), N('Fuyu-8B 解码器', '图像和文字共用', 'llm', { stack: true }), car(), out()),
+    row(imgItem('512×512'), car(), N('VQ 图像分词器', '码本 8192', 'enc', { nolink: true }), car(), cubeItem('离散 ID', { w: 40, hgt: 40, fill: '#e3d2ec', dims: { h: '1024', w: '1' } }, '32×32 个整数'),
+      car(), N('共享词表', '文字 + 图像码字', 'emb'), car(), N('一个 Transformer', '从头图文混合训练', 'llm', { stack: true }), car(),
+      h('div', { class: 'citem' }, h('div', { class: 'cn' }, '输出'), h('span', { style: { font: '13px var(--sans)', color: 'var(--accent)', textAlign: 'center', lineHeight: 1.4 } }, '文字 token', h('br'), '或图像 token'))),
+  ];
+  const wrap = h('div', { class: 'gstack' });
+  st.append(wrap);
+  R.forEach((sk, k) => {
+    const el = at(`${k}-${k}`, null, h('div', { class: 'vstack', style: { gap: '12px' } }, sk, h('div', { class: 'insets', style: { marginTop: '4px' } }, h('div', null, ROUTE_PANEL[k]()))));
+    el.style.gridArea = '1/1';
+    wrap.append(el);
+  });
+};
+
+const ROUTE_PANEL = [
+  // LLaVA：两阶段训练 + AnyRes
+  () => {
+    const t = h('table', { class: 't compact', style: { margin: 0 } },
+      h('tr', null, h('th', null, '阶段（LLaVA，2023）'), h('th', null, '数据'), h('th', null, '训练哪些参数')),
+      h('tr', null, h('td', null, '1 特征对齐'), h('td', null, '从 CC3M 筛出 59.5 万图文对，任务是「简短描述这张图」'), h('td', null, '只训投影层')),
+      h('tr', null, h('td', null, '2 视觉指令微调'), h('td', null, '纯文本 GPT-4 看图片的描述和框，写出 15.8 万条：对话 5.8 万、详细描述 2.3 万、复杂推理 7.7 万'), h('td', null, '投影层 + LLM，ViT 冻结')));
+    const any = h('table', { class: 't compact', style: { margin: 0 } },
+      h('tr', null, h('th', null, '版本'), h('th', null, '视觉编码器 · 分辨率'), h('th', null, '视觉 token')),
+      h('tr', null, h('td', null, 'LLaVA'), h('td', null, 'CLIP · 224，线性投影'), h('td', { class: 'num' }, '16×16 = 256')),
+      h('tr', null, h('td', null, 'LLaVA-1.5'), h('td', null, 'CLIP · 336，2 层 MLP'), h('td', { class: 'num' }, '24×24 = 576')),
+      h('tr', { style: { background: '#fde8ef' } }, h('td', null, 'LLaVA-NeXT'), h('td', null, 'AnyRes：4 张 336 子图 + 1 张缩略图'), h('td', { class: 'num' }, '5 × 576 = 2,880')),
+      h('tr', null, h('td', null, 'LLaVA-OneVision'), h('td', null, 'SigLIP · AnyRes 最多 9 块，超出就插值缩小'), h('td', { class: 'num' }, '每块 729')));
+    return h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '22px', flexWrap: 'nowrap' } },
+      h('div', { class: 'vstack', style: { maxWidth: '520px' } }, t, h('span', { class: 'note' }, '第 1 阶段只让投影层把 CLIP 特征「翻译」成 LLM 熟悉的分布；第 2 阶段才学会听指令。这就是第 9 章 S0 和后训练的雏形。')),
+      h('div', { class: 'vstack' }, any, h('span', { class: 'note', style: { maxWidth: '430px' } }, '连接器几乎没变，提升主要来自数据、分辨率和更强的 LLM。512×512 的猫图在 LLaVA-NeXT 里选中 672×672 的网格，按 2,880 个 token 计。')));
+  },
+  // BLIP-2：两阶段，冻结两头
+  () => {
+    const t = h('table', { class: 't compact', style: { margin: 0 } },
+      h('tr', null, h('th', null, '阶段'), h('th', null, '接什么'), h('th', null, '目标'), h('th', null, '训练')),
+      h('tr', null, h('td', null, '1 表示学习'), h('td', null, '冻结的图像编码器'), h('td', null, 'ITC、ITM、ITG 三个目标共享一套 Q-Former，只换注意力掩码（图 10.2）'), h('td', null, 'Q-Former')),
+      h('tr', null, h('td', null, '2 生成学习'), h('td', null, '再接冻结的 LLM'), h('td', null, '32 个输出经线性层变成软提示，放在文字前面，按语言模型损失训练'), h('td', null, 'Q-Former + 线性层')));
+    const bar = (lab, v, mx, col) => h('div', { class: 'calc', style: { gap: '8px', flexWrap: 'nowrap' } }, h('span', { style: { width: '170px', fontSize: '13px' } }, lab),
+      h('div', { style: { width: Math.max(3, v / mx * 220) + 'px', height: '12px', background: col, borderRadius: '2px' } }), h('span', { class: 'num' }, v >= 1e9 ? fmt(v / 1e9, 1) + 'B' : fmt(v / 1e6, 0) + 'M'));
+    return h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '22px', flexWrap: 'nowrap' } },
+      h('div', { class: 'vstack', style: { maxWidth: '560px' } }, t, h('span', { class: 'note' }, '查询只有 32 条，LLM 的输入只多 32 个位置。查询的输出必须在第 1 阶段就学会「把和文字有关的信息挑出来」，否则冻结的 LLM 读不懂。')),
+      h('div', { class: 'vstack', style: { gap: '4px' } }, h('span', { class: 'lbl' }, '可训练参数（BLIP-2 论文的对比）'),
+        bar('Flamingo-80B', 10.2e9, 10.2e9, '#9aa3ab'), bar('BLIP-2（ViT-g + FlanT5-XXL）', 188e6, 10.2e9, '#bf7a69'),
+        h('span', { class: 'note', style: { maxWidth: '420px' } }, '可训练参数少 54 倍，零样本 VQAv2 反而更高（65.0 对 56.3）。代价是信息全部挤过 32 个向量：OCR、计数、小物体这类要细节的任务吃亏。InstructBLIP 把指令也送进 Q-Former，让查询按问题去挑信息。')));
+  },
+  // Flamingo：交错图文的掩码 + tanh 门
+  () => {
+    const seq = [['img', '图 1'], ['t', '这'], ['t', '是'], ['t', '猫'], ['img', '图 2'], ['t', '那'], ['t', '是'], ['t', '狗']];
+    const texts = seq.map((s, i) => [s, i]).filter(([s]) => s[0] === 't'), imgs = seq.map((s, i) => [s, i]).filter(([s]) => s[0] === 'img');
+    const g = h('div', { style: { display: 'grid', gridTemplateColumns: `40px repeat(${imgs.length}, 84px)`, gap: '3px', alignItems: 'center', fontSize: '12.5px' } });
+    g.append(h('span'), ...imgs.map(([s]) => h('span', { class: 'lbl', style: { textAlign: 'center' } }, s[1] + ' 的 64 个')));
+    for (const [s, i] of texts) {
+      const last = imgs.filter(([, j]) => j < i).pop();
+      g.append(h('span', { class: 'tok' }, s[1]), ...imgs.map(([, j]) => h('div', { style: { height: '20px', borderRadius: '3px', background: last && last[1] === j ? '#bf7a69' : '#f1ece8', border: '1px solid #e0d6d0' } })));
+    }
+    const gate = [0, .25, .5, 1, 2].map(a => h('tr', null, h('td', { class: 'num' }, fmt(a, 2)), h('td', { class: 'num' }, fmt(Math.tanh(a), 3))));
+    return h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '26px', flexWrap: 'nowrap' } },
+      h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, '交叉注意力的掩码：每个文字 token 只看它前面最近的那张图'), g,
+        h('span', { class: 'note', style: { maxWidth: '330px' } }, '深色 = 可以看。「那是狗」看不到图 1，但通过语言模型自己的自注意力仍能间接用到前文。这让训练时最多 5 张图的模型，推理时可以读更多图做少样本学习。')),
+      h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, 'y = x + tanh(α) · 交叉注意力(x)'),
+        h('table', { class: 't compact', style: { margin: 0 } }, h('tr', null, h('th', null, 'α'), h('th', null, 'tanh(α)')), ...gate),
+        h('span', { class: 'note', style: { maxWidth: '300px' } }, 'α 初始化为 0：刚插进去的层输出为 0，模型和原来的语言模型完全一样，训练从「不看图」平滑地过渡到「看图」。前馈层也有同样的门。')),
+      h('div', { class: 'vstack', style: { gap: '4px', maxWidth: '330px', fontSize: '13px', lineHeight: 1.6 } }, h('span', { class: 'lbl' }, '后来者'),
+        h('div', { html: '<b>Llama 3.2 Vision</b>：每 4 层插一层交叉注意力，训练时语言模型参数完全不动，纯文本能力原样保留。' }),
+        h('div', { html: '<b>IDEFICS2</b>：实验发现两边都冻结时交叉注意力更好，放开训练后拼接更好，于是改用拼接。' }),
+        h('div', { html: '<b>NVLM</b>：同一套数据对比，交叉注意力处理高分辨率更省，拼接在 OCR 上更强；混合版把缩略图放进序列、子图走交叉注意力。' })));
+  },
+  // InternVL：动态切图（按官方规则实时计算）
+  () => {
+    const SIZES = [[512, 512], [1024, 768], [800, 1300], [1344, 1344], [2000, 500]];
+    let k = 2;
+    const box = h('div');
+    function grid(W, H, maxN = 12, S = 448) {
+      const rs = [];
+      for (let n = 1; n <= maxN; n++) for (let i = 1; i <= n; i++) for (let j = 1; j <= n; j++) if (i * j <= maxN && !rs.some(r => r[0] === i && r[1] === j)) rs.push([i, j]);
+      rs.sort((a, b) => a[0] * a[1] - b[0] * b[1]);
+      const ar = W / H; let best = [1, 1], bd = Infinity;
+      for (const r of rs) {
+        const d = Math.abs(ar - r[0] / r[1]);
+        if (d < bd) { bd = d; best = r; } else if (d === bd && W * H > .5 * S * S * r[0] * r[1]) best = r;
+      }
+      return best;
+    }
+    const qwen = (W, H) => Math.max(1, Math.round(W / 32)) * Math.max(1, Math.round(H / 32));
+    function draw() {
+      const [W, H] = SIZES[k], [c, r] = grid(W, H), n = c * r, thumb = n > 1, tok = (n + (thumb ? 1 : 0)) * 256;
+      const sc = 150 / Math.max(c, r), cell = Math.min(42, sc);
+      const tiles = h('div', { style: { display: 'grid', gridTemplateColumns: `repeat(${c}, ${cell}px)`, gridTemplateRows: `repeat(${r}, ${cell}px)`, gap: '2px' } },
+        ...Array.from({ length: n }, (_, i) => h('div', { style: { background: '#cfe0f3', border: '1px solid #5b84b1', borderRadius: '2px', font: '10px var(--mono)', color: '#2f62a8', display: 'grid', placeItems: 'center' } }, i + 1)));
+      const ow = 150 * Math.min(1, W / H), oh = 150 * Math.min(1, H / W);
+      box.innerHTML = '';
+      box.append(h('div', { class: 'calc', style: { alignItems: 'center', gap: '16px', flexWrap: 'nowrap' } },
+        h('div', { class: 'vstack', style: { alignItems: 'center' } }, h('span', { class: 'lbl' }, `原图 ${W}×${H}`), h('div', { style: { width: ow + 'px', height: oh + 'px', background: '#e8e4db', border: '1px solid var(--line2)' } })),
+        car(),
+        h('div', { class: 'vstack', style: { alignItems: 'center' } }, h('span', { class: 'lbl' }, `${c}×${r} 网格 · 缩放到 ${c * 448}×${r * 448}`), tiles),
+        thumb ? h('div', { class: 'vstack', style: { alignItems: 'center' } }, h('span', { class: 'lbl' }, '+ 缩略图'), h('div', { style: { width: '42px', height: '42px', background: '#f3e3c7', border: '1px solid #c49a5a', borderRadius: '2px' } })) : null,
+        h('div', { class: 'vstack', style: { gap: '4px', marginLeft: '10px' } },
+          h('span', { class: 'big-eq', style: { fontSize: '13.5px' } }, `(${n}${thumb ? ' + 1' : ''}) × 256 = ${tok.toLocaleString()} 个视觉 token`),
+          h('span', { class: 'note' }, `对照 Qwen3-VL 的原生分辨率：约 ${qwen(W, H).toLocaleString()} 个（每 32×32 像素一个，未超过 max_pixels 时）`))));
+    }
+    draw();
+    return h('div', { class: 'vstack', style: { gap: '8px' } },
+      h('div', null, h('span', { class: 'lbl', style: { marginRight: '8px' } }, '原图尺寸'), seg(SIZES.map(([w, hh]) => `${w}×${hh}`), i => { k = i; draw(); }, k)), box,
+      h('span', { class: 'note', style: { maxWidth: '960px' } }, '规则：在 1–12 块的所有网格里找宽高比最接近原图的；比例一样时，原图面积超过网格面积的一半才选更大的网格。只有 1 块时不加缩略图。注意 1024×768 会被放大切成 12 块：token 数由宽高比决定，不完全由分辨率决定。每块 448×448 → 1024 个图块 → pixel shuffle 合并 2×2 → 256 个 token。'));
+  },
+  // Fuyu：没有视觉编码器
+  () => {
+    const n = 6, g = h('div', { style: { display: 'grid', gridTemplateColumns: `repeat(${n}, 20px) 26px`, gap: '2px' } });
+    for (let r = 0; r < 4; r++) { for (let c = 0; c < n; c++) g.append(h('div', { style: { height: '20px', background: '#c9d3dd', borderRadius: '2px' } })); g.append(h('span', { class: 'tok sp', style: { fontSize: '11px', padding: '0 2px' } }, '↵')); }
+    const sizes = [[512, 512], [1024, 768], [1920, 1080]];
+    const tab = h('table', { class: 't compact', style: { margin: 0 } }, h('tr', null, h('th', null, '输入'), h('th', null, '图块'), h('th', null, '换行'), h('th', null, 'token')),
+      ...sizes.map(([w, hh]) => { const c = Math.ceil(w / 30), r = Math.ceil(hh / 30); return h('tr', null, h('td', { class: 'num' }, `${w}×${hh}`), h('td', { class: 'num' }, `${c}×${r}`), h('td', { class: 'num' }, r), h('td', { class: 'num' }, (c * r + r).toLocaleString())); }));
+    return h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '24px', flexWrap: 'nowrap' } },
+      h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, '按行展开：每行末尾一个换行 token'), g), tab,
+      h('div', { class: 'note', style: { maxWidth: '420px' } }, '每个 30×30×3 = 2700 维的像素块直接线性投影成一个 token，和第 5 章的切块嵌入一样，只是后面没有 ViT，所有「看懂」的工作都交给语言模型。好处：结构最简单，任意分辨率，推理时没有单独的视觉塔。代价：语言模型要从像素学起，需要大量训练；同等规模下效果通常不如接一个预训练 ViT。EVE、Pixtral 的 [IMG_BREAK] 换行标记也是同一个思路。'));
+  },
+  // Chameleon：离散图像 token
+  () => {
+    const t = h('table', { class: 't compact', style: { margin: 0 } },
+      h('tr', null, h('th', null, ''), h('th', null, '连续视觉 token（前五条路线）'), h('th', null, '离散图像 token（Chameleon、Emu3）')),
+      h('tr', null, h('td', null, '图像怎样进来'), h('td', null, '编码器输出的向量直接放进序列'), h('td', null, 'VQ 分词器把图变成码本里的整数 ID，和文字 ID 一样查表')),
+      h('tr', null, h('td', null, '能否生成图像'), h('td', null, '不能，只能读图'), h('td', null, '能：模型输出图像 ID，再用 VQ 解码器还原成像素')),
+      h('tr', null, h('td', null, '理解细节'), h('td', null, '好：没有量化损失'), h('td', null, '较弱：8192 个码字丢掉了细节，小字尤其吃亏')),
+      h('tr', null, h('td', null, '训练'), h('td', null, '先有语言模型，再接视觉'), h('td', null, '从头图文混合训练，规模大时不稳定，Chameleon 加了 QK-Norm、z-loss')));
+    return h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '22px', flexWrap: 'nowrap' } }, t,
+      h('div', { class: 'note', style: { maxWidth: '360px' } }, '「早融合」的好处是图文在同一个序列里可以任意交错输入和输出。理解要细节、生成要能还原像素，两件事需要的表示不一样，所以 Janus 把它们拆开：理解用 SigLIP 编码器，生成用 VQ 分词器，中间共用一个 Transformer。Qwen3.5、Gemini 的「原生多模态」指的是从预训练开始就图文混合，视觉仍然是连续向量。'));
+  },
+];
+
+/* 图 10.2　Q-Former 的一套参数、三种掩码。行 = 发出注意力的 token，列 = 被看的 token；深色 = 可以看 */
+FIG.qformer = (st, fig) => {
+  const Q = ['Q1', 'Q2', 'Q3', 'Q4'], T = ['T1', 'T2', 'T3', 'T4'];
+  const MODES = [null, null, 'itc', 'itm', 'itg'];
+  const ok = (m, i, j) => {           // i 看 j；前 4 个是查询，后 5 个是文本（第 1 个是 [CLS] 或 [DEC]）
+    const qi = i < 4, qj = j < 4;
+    if (m === 'itc') return qi === qj;
+    if (m === 'itm') return true;
+    if (qi) return qj;                // ITG：查询看不到文字
+    return qj || j <= i;              // 文字看全部查询 + 前面的文字
+  };
+  const box = h('div');
+  st.append(box);
+  function mask(m) {
+    const first = m === 'itg' ? '[DEC]' : '[CLS]', lab = [...Q, first, ...T];
+    const g = h('div', { style: { display: 'grid', gridTemplateColumns: `52px repeat(9, 26px)`, gap: '2px', alignItems: 'center' } });
+    g.append(h('span'), ...lab.map((l, j) => h('span', { style: { font: '600 10.5px var(--mono)', textAlign: 'center', color: j < 4 ? 'var(--q)' : 'var(--text)' } }, l)));
+    lab.forEach((l, i) => {
+      g.append(h('span', { style: { font: '600 11px var(--mono)', textAlign: 'right', paddingRight: '4px', color: i < 4 ? 'var(--q)' : 'var(--text)' } }, l));
+      lab.forEach((_, j) => g.append(h('div', { title: `${l} ${ok(m, i, j) ? '可以' : '不能'}看 ${lab[j]}`, style: { height: '24px', borderRadius: '2px', background: ok(m, i, j) ? (i < 4 ? '#2b8a3e' : '#5b84b1') : '#f1efea', border: '1px solid #e3e0d8' } })));
+    });
+    return g;
+  }
+  const INFO = {
+    itc: ['ITC 图文对比', '单模态掩码：查询和文字互相看不见', '32 个查询输出分别和文本 [CLS] 算相似度，取最大的作为这对图文的分数，再做第 6 章那样的批内对比。互相看不见，才不会「偷看」答案。'],
+    itm: ['ITM 图文匹配', '双向掩码：所有 token 互相可见', '判断这对图文是否匹配的二分类，每个查询输出接一个分类头，32 个结果取平均。负样本挑 ITC 里最像的那些（难负例），逼查询抓住细粒度的差别。'],
+    itg: ['ITG 看图写文字', '多模态因果掩码：文字看查询和前文，查询看不到文字', '按图生成描述。文字只能从查询那里拿到图像信息，所以查询必须把描述需要的东西都提取出来。第一个文本 token 换成 [DEC]，表示这是生成任务。'],
+  };
+  function draw(k) {
+    box.innerHTML = '';
+    if (k === 0) {
+      box.append(h('div', { class: 'calc', style: { alignItems: 'center', gap: '0', flexWrap: 'nowrap' } },
+        cubeItem('冻结的图像特征', { w: 40, hgt: 48, fill: '#8fb0d6', dims: { h: '257', w: '1408' } }, 'ViT-g 倒数第二层'), car(),
+        h('div', { class: 'mcp-host', style: { padding: '10px 14px' } }, h('div', { class: 'mh' }, 'Q-Former（BERT-base 初始化，12 层）'),
+          h('div', { class: 'calc', style: { gap: '18px', flexWrap: 'nowrap', alignItems: 'flex-start' } },
+            h('div', { class: 'vstack', style: { alignItems: 'center', gap: '6px' } }, h('span', { class: 'lbl q' }, '图像侧：32 条可学习查询 [32, 768]'),
+              net('自注意力', '和文本侧共享参数', { kind: 'attn', nolink: true }), net('交叉注意力', '偶数层才有（6 层）· K、V 从 1408 维投到 768', { kind: 'attn', nolink: true }), net('前馈层（查询专用）', '768 → 3072 → 768 · 从 BERT 复制初始化', { kind: 'mlp', nolink: true })),
+            h('div', { class: 'vstack', style: { alignItems: 'center', gap: '6px' } }, h('span', { class: 'lbl' }, '文本侧：描述文字 [L, 768]'),
+              net('自注意力', '和图像侧共享参数', { kind: 'attn', nolink: true }), h('div', { style: { height: '38px' } }), net('前馈层（文本专用）', '768 → 3072 → 768', { kind: 'mlp', nolink: true })))),
+        car(), cubeItem('查询输出 Z', { w: 34, hgt: 22, fill: '#9cc39f', dims: { h: '32', w: '768' } }, '传给第 2 阶段')),
+        h('div', { class: 'note', style: { marginTop: '8px', maxWidth: '940px' } }, '查询和文字拼成一个序列进同一个自注意力层，谁能看谁由掩码决定；出了自注意力再分开，各走各的前馈层，只有查询会去读图。每层都是 BERT 的后置 LayerNorm（加完残差再归一化）。第 1 阶段同时优化三个目标，每个目标用一种掩码。'));
+      return;
+    }
+    if (k === 1) {
+      // 按 BERT-base 配置逐项数参数：宽 768、前馈 3072、12 层、词表 30522 + [DEC]、位置 512；ViT-g 宽 1408
+      const H = 768, F = 3072, V = 30523, P = 512, NL = 12, VW = 1408, NQ = 32;
+      const ln = 2 * H, emb = V * H + P * H + ln, sa = 4 * (H * H + H) + ln, ffn = H * F + F + F * H + H + ln, xa = 2 * (H * H + H) + 2 * (VW * H + H) + ln;
+      const heads = 2 * (H * 256 + 256) + (H * 2 + 2) + (H * H + H + ln + V);
+      const rows = [{ t: '词嵌入 + 位置', v: emb, n: `(${V.toLocaleString()} + ${P}) × ${H}` }, { t: '自注意力 × 12', v: sa * NL, n: `4 个 ${H}×${H} 投影` },
+        { t: '文本前馈 × 12', v: ffn * NL, n: `${H}→${F}→${H}` }, { t: '查询前馈 × 12', v: ffn * NL, n: '同上，单独一套', hi: true },
+        { t: '交叉注意力 × 6', v: xa * 6, n: `Q、O ${H}×${H}；K、V ${VW}×${H}`, hi: true }, { t: '32 条查询', v: NQ * H, n: `${NQ} × ${H}`, hi: true }, { t: '三个目标的输出头', v: heads, n: 'ITC 投影、ITM 分类、生成头' }];
+      const tot = rows.reduce((a, r) => a + r.v, 0), bert = emb + (sa + ffn) * NL;
+      box.append(h('div', { class: 'calc', style: { gap: '26px', flexWrap: 'nowrap', alignItems: 'flex-start' } },
+        h('div', { class: 'vstack', style: { gap: '6px' } }, h('span', { class: 'lbl' }, '逐项数参数（按 BERT-base 配置；粉色是 BERT 原来没有的部分）'),
+          barRows(rows.map(r => ({ t: r.t, v: r.v, hi: r.hi })), { f: v => fmt(v / 1e6, v < 1e6 ? 2 : 1) + 'M', lw: 120, bw: 220 }),
+          h('div', { style: { display: 'grid', gridTemplateColumns: '120px auto', gap: '2px 8px', fontSize: '12px', color: 'var(--sub)' } }, ...rows.flatMap(r => [h('span', { style: { textAlign: 'right' } }, r.t), h('span', { class: 'num' }, r.n)]))),
+        h('div', { class: 'vstack', style: { gap: '8px', maxWidth: '400px' } },
+          h('span', { class: 'big-eq', style: { fontSize: '14px' } }, `合计 ≈ ${fmt(tot / 1e6, 1)}M`),
+          h('span', { class: 'note', style: { fontSize: '13.5px' } }, `论文报告 188M，逐项估算差不到 1%。其中 BERT-base 原有的部分 ${fmt(bert / 1e6, 1)}M，新加的查询前馈、交叉注意力和查询共 ${fmt((ffn * NL + xa * 6 + NQ * H) / 1e6, 1)}M。`),
+          h('span', { class: 'note', style: { fontSize: '13.5px' } }, '32 条查询本身只有 2.5 万个参数，它们的作用是当「容器」：每条查询读图后携带的内容由前面那些层决定。交叉注意力的 K、V 投影最大，因为它们的输入是 1408 维的 ViT-g 特征。'))));
+      return;
+    }
+    if (k === 5) {
+      box.append(h('div', { class: 'calc', style: { alignItems: 'center', gap: '0', flexWrap: 'nowrap' } },
+        cubeItem('查询输出 Z', { w: 34, hgt: 22, fill: '#9cc39f', dims: { h: '32', w: '768' } }), link('线性层', '768 → d', { kind: 'lin' }),
+        cubeItem('软提示', { w: 40, hgt: 22, fill: 'var(--vis)', dims: { h: '32', w: 'd' } }), car(),
+        h('div', { class: 'vstack', style: { gap: '6px' } },
+          h('div', { class: 'calc', style: { gap: '6px', flexWrap: 'nowrap' } }, h('span', { class: 'lab', style: { minWidth: '120px' } }, '解码器 LLM（OPT）'), ...['32 个软提示', '图', '中', '是'].map((t, i) => h('span', { class: 'tok' + (i ? '' : ' vis') }, t)), h('span', { class: 'note' }, '→ 直接按语言模型损失续写')),
+          h('div', { class: 'calc', style: { gap: '6px', flexWrap: 'nowrap' } }, h('span', { class: 'lab', style: { minWidth: '120px' } }, '编码器-解码器（FlanT5）'), h('span', { class: 'tok vis' }, '32 个软提示'), h('span', { class: 'tok' }, '前半句'), h('span', { class: 'note' }, '进编码器 →'), h('span', { class: 'tok' }, '后半句'), h('span', { class: 'note' }, '由解码器生成')))),
+        h('div', { class: 'calc', style: { gap: '18px', marginTop: '10px', fontSize: '12.5px' } }, h('span', { class: 'lbl' }, '线性层 768 → d 的参数'),
+          ...[['OPT-2.7B', 2560], ['OPT-6.7B', 4096], ['FlanT5-XL', 2048], ['FlanT5-XXL', 4096]].map(([n, d]) => h('span', null, h('b', null, n), ` d = ${d}：${fmt((768 * d + d) / 1e6, 2)}M`))),
+        h('div', { class: 'note', style: { marginTop: '8px', maxWidth: '940px' } }, 'LLM 全程冻结，只训 Q-Former 和线性层。第 1 阶段已经让查询输出「贴近文字」，第 2 阶段只需把它对齐到 LLM 的输入空间，所以冻结的 LLM 也能读懂。换一个 LLM 只要重训这一步，Q-Former 的第 1 阶段可以复用。'));
+      return;
+    }
+    const m = MODES[k], [t, sub, desc] = INFO[m];
+    box.append(h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '26px', flexWrap: 'nowrap' } },
+      h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, `${t} · 4 条查询 + 5 个文本 token 示意`), mask(m)),
+      h('div', { class: 'vstack', style: { gap: '8px', maxWidth: '480px' } }, h('b', { style: { fontSize: '14px' } }, sub), h('span', { class: 'note', style: { fontSize: '13.5px' } }, desc),
+        h('div', { class: 'calc', style: { gap: '12px', fontSize: '12.5px' } },
+          h('span', null, h('span', { class: 'sw', style: { background: '#2b8a3e' } }), '查询发出的注意力'),
+          h('span', null, h('span', { class: 'sw', style: { background: '#5b84b1' } }), '文字发出的注意力'),
+          h('span', null, h('span', { class: 'sw', style: { background: '#f1efea', border: '1px solid #cfcbc0' } }), '被掩掉')))));
+  }
+  draw(0);
+  return { step: k => draw(k) };
+};
+
+/* 图 10.3　Perceiver Resampler：输入多少帧、多少特征，都读成 64 个向量。
+   结构按 Flamingo 论文附录的算法 1；每帧 256 个特征、宽 1024、前馈 4 倍是示例配置，计算量按它在浏览器里实时估算。 */
+FIG.perceiver = (st, fig) => {
+  const S = 256, D = 1024, R = 64, NL = 6;
+  let T = 8, k = 0;
+  const sl = h('input', { type: 'range', min: 1, max: 30, value: T, style: { width: '200px' } });
+  const lt = h('span', { class: 'num' });
+  const box = h('div');
+  st.append(h('div', { class: 'fhead' }, h('span', { class: 'lbl' }, '帧数 T'), sl, lt,
+    h('span', { class: 'note' }, `每帧 S = ${S} 个特征、宽 d = ${D}（示例配置）；单张图就是 T = 1`)), box);
+  sl.addEventListener('input', () => { T = +sl.value; draw(); });
+  // 一次前向的乘加 ×2：K、V 投影要对全部 T·S + 64 行做；Q、O 投影和前馈只对 64 行做
+  const resF = N => NL * 2 * ((N + R) * 2 * D * D + R * 2 * D * D + 2 * R * (N + R) * D + R * 8 * D * D);
+  const trfF = N => NL * 2 * (N * 12 * D * D + 2 * N * N * D);
+  const G = v => fmt(v / 1e9, v < 1e10 ? 1 : 0) + ' GFLOP';
+  const frames = () => {
+    const n = Math.min(T, 8);
+    return h('div', { class: 'citem' }, h('div', { class: 'cn' }, `${T} 帧`),
+      h('div', { class: 'pr-frames' }, ...Array.from({ length: n }, (_, t) => h('div', { class: 'pr-fr' },
+        h('i', { style: { background: `hsl(${12 + t * 22}, 62%, 55%)` } }), ...Array.from({ length: 16 }, () => h('b')))), T > n ? h('span', { class: 'pr-more' }, `… ${T}`) : null),
+      h('div', { class: 'cnote' }, `每帧 ${S} 个特征 · 色条是时间嵌入`));
+  };
+  function draw() {
+    lt.textContent = T;
+    const N = T * S;
+    box.innerHTML = '';
+    if (k === 3) {
+      const Ts = [...new Set([1, 8, 30, T])].sort((a, b) => a - b);
+      box.append(h('div', { class: 'vstack', style: { gap: '8px' } },
+        h('table', { class: 't compact', style: { margin: 0 } },
+          h('tr', null, h('th', null, '帧数 T'), h('th', null, '输入特征 T·S'), h('th', null, '每层注意力矩阵'), h('th', null, 'Resampler 6 层'), h('th', null, '对照：6 层自注意力读全部特征'), h('th', null, '语言模型要读的视觉向量')),
+          ...Ts.map(t => { const n = t * S; return h('tr', t === T ? { style: { background: '#fde8ef' } } : null,
+            h('td', { class: 'num' }, t), h('td', { class: 'num' }, n.toLocaleString()), h('td', { class: 'num' }, `${R} × ${(n + R).toLocaleString()}`),
+            h('td', { class: 'num' }, G(resF(n))), h('td', { class: 'num' }, `${G(trfF(n))}（${fmt(trfF(n) / resF(n), 1)} 倍）`), h('td', { class: 'num' }, `${R}（不压缩是 ${n.toLocaleString()}）`)); })),
+        h('span', { class: 'note', style: { maxWidth: '940px' } }, `Resampler 的计算随 T·S 线性增长，大头是每层给全部特征算 K、V 投影；注意力矩阵只有 ${R} 行，不会出现 (T·S)² 项。更要紧的是最后一列：语言模型每一层交叉注意力只读 ${R} 个向量，视频再长也一样。代价是所有帧都挤进这 ${R} 个向量，长视频里的细节和先后顺序要靠时间嵌入和潜变量自己记住。`)));
+      return;
+    }
+    const xf = cubeItem('x_f 展平', { w: 30 + Math.min(110, Math.sqrt(N) * 1.3), hgt: 22, fill: '#8fb0d6', dims: { h: N.toLocaleString(), w: D } }, `[T·S, d]`);
+    const top = h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0', justifyContent: 'flex-start' } },
+      frames(), link('+ 时间嵌入', '每帧一个 e_t，帧内共用', { kind: 'op', nolink: true }), link('展平', '[T, S, d] → [T·S, d]', { kind: 'op', nolink: true }), xf);
+    const parts = [top];
+    if (k === 0) parts.push(h('div', { class: 'note', style: { maxWidth: '940px', marginTop: '6px' } },
+      '只加时间嵌入，不加空间位置嵌入：论文发现加了没有帮助，卷积编码器的特征本身已经带着位置信息。训练时每段视频取 8 帧，推理时可以取到 30 帧，时间嵌入按需插值。单张图就是 T = 1 的特例。'));
+    if (k >= 1) {
+      const lat = cubeItem('潜变量 x', { w: 34, hgt: 22, fill: '#d9a99c', dims: { h: R, w: D } }, '64 条，学出来的参数');
+      const layer = h('div', { class: 'mcp-host', style: { padding: '8px 12px' } }, h('div', { class: 'mh' }, k >= 2 ? `一层 × ${NL}，每层参数不同` : '一层'),
+        h('div', { class: 'calc', style: { gap: '0', flexWrap: 'nowrap', alignItems: 'center' } },
+          net('注意力', 'Q = x　K = V = [x_f ; x]', { kind: 'attn', nolink: true }), car(), net('前馈层', 'd → 4d → d', { kind: 'mlp', nolink: true })),
+        h('span', { class: 'note', style: { marginTop: '4px', fontSize: '12px' } }, '两处都是残差：x = x + attn(…)，x = x + ffw(x)'));
+      const row2 = h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0', justifyContent: 'flex-start', marginTop: '10px' } }, lat, car(), layer,
+        k >= 2 ? car() : null, k >= 2 ? cubeItem('输出', { w: 34, hgt: 22, fill: 'var(--vis)', dims: { h: R, w: D } }, '与 T、S 无关') : null,
+        k >= 2 ? link('门控交叉注意力', '当 K、V，不进输入序列', { kind: 'attn', nolink: true }) : null);
+      parts.push(row2);
+    }
+    if (k === 1) {
+      const W = 60 + 540 * (N + R) / (30 * S + R), wl = Math.max(6, W * R / (N + R));
+      parts.push(h('div', { class: 'vstack', style: { gap: '4px', marginTop: '10px' } },
+        h('span', { class: 'lbl' }, `一层的注意力矩阵：${R} 行（查询）× ${(N + R).toLocaleString()} 列（键）`),
+        h('div', { class: 'pr-att', style: { width: W + 'px' } }, h('i', { class: 'vis', style: { flex: '1 1 auto' } }), h('i', { class: 'lat', style: { width: wl + 'px' } })),
+        h('div', { class: 'calc', style: { gap: '18px', fontSize: '12.5px' } },
+          h('span', null, h('span', { class: 'sw', style: { background: '#8fb0d6' } }), `读视觉特征：${N.toLocaleString()} 列`),
+          h('span', null, h('span', { class: 'sw', style: { background: '#d9a99c' } }), `潜变量互相看：${R} 列`)),
+        h('span', { class: 'note', style: { maxWidth: '940px' } }, '键和值把视觉特征和潜变量拼在一起，同一个 softmax 里既读图、又让潜变量互相交换信息，省掉了一层单独的自注意力。原版 Perceiver 是交叉注意力和潜变量自注意力两步交替。')));
+    }
+    if (k === 2) parts.push(h('div', { class: 'note', style: { maxWidth: '940px', marginTop: '8px' } },
+      `拖动帧数：输入从 ${S} 到 ${(30 * S).toLocaleString()} 个特征，输出永远是 ${R} × ${D}。图片和视频都变成同样大小的一块，交给语言模型里的门控交叉注意力去读；同一段序列里有几张图，就有几块 ${R} 个向量。和 Q-Former 不同，它全程不碰文字，只靠语言模型的损失端到端训练，论文消融里比同等规模的 MLP 和普通 Transformer 都好。`));
+    box.append(...parts);
+  }
+  draw();
+  return { step: i => { k = i; draw(); } };
+};
 /* ===== 第三部分：强化学习后训练 =====
    贯穿例子：第 5 章狗的照片，「图里动物的叫声是什么？用一个字回答。」
    起点是 Qwen3-VL-2B 的真实输出：汪 57.9%，呜 30.8%……
@@ -3239,7 +3778,7 @@ FIG.ctx = (st, fig) => {
   };
 };
 
-/* 图 18.2　从固定流程到状态图：同一个宠物助手，逐步加分支、并行和人工确认 */
+/* 图 18.3　从固定流程到状态图：同一个宠物助手，逐步加分支、并行和人工确认 */
 FIG.graph = (st, fig) => {
   const N = {};
   const node = (id, nm, sub, kind, cell, s, f) => { const e = net(nm, sub, { kind, attrs: { 'data-s': s, 'data-f': f } }); e.style.gridArea = cell; e.style.justifySelf = 'center'; N[id] = e; return e; };
@@ -3325,6 +3864,264 @@ FIG.passk = (st, fig) => {
   sl.addEventListener('input', () => { p = +sl.value; draw(); });
   st.append(h('div', { class: 'fhead' }, h('span', { class: 'lbl' }, '单次成功率'), sl, pv), box);
   draw();
+};
+/* ===== 第 17、18 章补充：文本块怎么切、上下文换页 ===== */
+
+/* 图 17.2　同一份两页的诊所手册，六种切法。
+   相似度是本机 bge-small-zh-v1.5 的真实计算（extract/chunk_rag.py）；英文版正文保留中文原文，下面附译文。 */
+FIG.chunk = (st, fig) => {
+  const C = ND('chunk'), EN = (window.__SITE__ || {}).lang === 'en';
+  const zh = o => o.t_zh || o.t;
+  const ANS = C.queries.map(q => q.ans_zh || q.ans);
+  const NAMES = { fixed: `固定长度 ${C.size}`, overlap: `固定 ${C.size} + 重叠 ${C.over}`, recursive: '递归分隔符', section: '按标题',
+    section_path: '按标题 + 标题路径', semantic: '语义切分', small2big: '小块检索、大块返回' };
+  const STEP = [null, 'fixed', 'overlap', 'recursive', 'section', 'section_path', 'semantic', 'small2big', 'table'];
+  let qi = 0, k = 0;
+  const box = h('div');
+  st.append(h('div', { class: 'fhead' }, h('span', { class: 'lbl' }, '查询'),
+    seg(C.queries.map(q => q.q), i => { qi = i; draw(); }),
+    h('span', { class: 'note' }, '相似度：bge-small-zh-v1.5，查询前加检索指令；粉框是第 1 名')), box);
+
+  // 文本里标出答案：完整出现画底色，只出现半截（被切开）画虚线
+  function marked(s, ans) {
+    const out = h('span');
+    const show = t => t.replace(/\n+/g, ' ↵ ');
+    const i = s.indexOf(ans);
+    if (i >= 0) { out.append(show(s.slice(0, i)), h('mark', { class: 'ck-ans' }, ans), show(s.slice(i + ans.length))); return out; }
+    for (let n = ans.length - 1; n >= 2; n--) {
+      if (s.endsWith(ans.slice(0, n))) { out.append(show(s.slice(0, s.length - n)), h('mark', { class: 'ck-ans cut' }, ans.slice(0, n) + ' ✂')); return out; }
+      if (s.startsWith(ans.slice(ans.length - n))) { out.append(h('mark', { class: 'ck-ans cut' }, '✂ ' + ans.slice(ans.length - n)), show(s.slice(n))); return out; }
+    }
+    out.append(show(s));
+    return out;
+  }
+  const rankOf = (sims, i) => 1 + sims.filter(x => x > sims[i]).length;
+  function card(c, i, sim, top, o = {}) {
+    const t = zh(c), has = t.includes(ANS[qi]);
+    return h('div', { class: 'ck-card' + (top ? ' win' : '') + (o.dim ? ' dim' : '') },
+      h('div', { class: 'ck-hd' }, h('b', null, `#${i + 1}`), h('span', null, `${c.n} token`),
+        sim != null ? h('span', { class: 'ck-bar' }, h('i', { style: { width: Math.max(2, (sim - .25) / .5 * 100) + '%' } })) : null,
+        sim != null ? h('span', { class: 'num' }, fmt(sim, 3)) : null,
+        o.rank ? h('span', { class: 'ck-rk' }, `第 ${o.rank} 名`) : null,
+        has ? h('span', { class: 'ck-ok' }, '含完整答案') : null),
+      h('div', { class: 'ck-t' }, o.pre ? h('span', { class: 'ck-pre' }, o.pre) : null, marked(t, ANS[qi])),
+      EN && c.t_zh ? h('div', { class: 'ck-gl' }, c.t) : null);
+  }
+  function stats(key) {
+    const S = C.strategies[key], sims = S.sim[qi], top = sims.indexOf(Math.max(...sims));
+    const good = S.chunks.map((c, i) => zh(c).includes(ANS[qi]) ? i : -1).filter(i => i >= 0);
+    const best = good.length ? good.reduce((a, i) => sims[i] > sims[a] ? i : a, good[0]) : -1;
+    const avg = S.chunks.reduce((a, c) => a + c.n, 0) / S.chunks.length;
+    return { S, sims, top, best, avg, hit: good.includes(top) };
+  }
+  function strategy(key) {
+    const { S, sims, top, best, avg, hit } = stats(key);
+    const sum = h('div', { class: 'ck-sum' + (hit ? ' ok' : ' no') },
+      h('b', null, NAMES[key]), h('span', null, `共 ${S.chunks.length} 块 · 平均 ${fmt(avg, 0)} token`),
+      h('span', null, `第 1 名：#${top + 1}（${fmt(sims[top], 3)}）`),
+      h('span', null, best < 0 ? '没有一块含完整答案' : hit ? '第 1 名就含完整答案 ✓' : `含完整答案的 #${best + 1} 只排第 ${rankOf(sims, best)} 名 ✗`));
+    const cards = h('div', { class: 'ck-cards' }, ...S.chunks.map((c, i) => card(c, i, sims[i], i === top, { pre: S.prefix ? S.prefix[i] : null, rank: i === top ? 1 : null })));
+    return h('div', { class: 'vstack', style: { gap: '8px' } }, sum, cards);
+  }
+  function pages() {
+    const P = C.pages.map(p => zh(p)), H = C.header;
+    const pageEl = (txt, n) => {
+      const lines = txt.split('\n');
+      return h('div', { class: 'ck-page' }, ...lines.map((ln, j) => {
+        const junk = ln === H || /^第 \d 页 \/ 共 2 页$/.test(ln);
+        const brk = n === 0 && j === lines.length - 2, cont = n === 1 && j === 1;
+        return h('div', { class: junk ? 'ck-junk' : '' }, brk || cont ? marked(ln, ANS[0]) : (ln || ' '));
+      }));
+    };
+    const rc = C.raw_chunks, cut = rc.map((c, i) => /3 到\s*$|第 1 页|客户手册\n 4 周/.test(c.t) ? i : -1).filter(i => i >= 0);
+    const junkify = t => {
+      const out = h('span');
+      t.split(/(安心宠物医院 · 客户手册|安心宠物医院 ·|客户手册|第 \d 页 \/ 共 2 页)/).forEach((p, j) => out.append(j % 2 ? h('s', { class: 'ck-junk' }, p) : marked(p, ANS[0])));
+      return out;
+    };
+    const rules = [
+      ['页眉页脚', '每一页同一位置重复出现的行（「安心宠物医院 · 客户手册」「第 n 页」）直接删掉，页码改记进元数据'],
+      ['跨页段落', '上一页最后一行没有句末标点（。！？），就和下一页第一行接起来：「3 到」+「4 周」'],
+      ['记录来源', '每一块带上 {页码: 1–2, 小节: 二、接种间隔}，回答时可以引用「手册第 1–2 页」'],
+    ];
+    return h('div', { class: 'vstack', style: { gap: '10px' } },
+      h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '14px', flexWrap: 'nowrap' } },
+        h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, 'PDF 第 1 页（逐页抽取的原样文字）'), pageEl(P[0], 0)),
+        h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, '第 2 页'), pageEl(P[1], 1))),
+      h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '14px', flexWrap: 'nowrap' } },
+        h('div', { class: 'vstack', style: { gap: '6px', flex: '1 1 0', minWidth: 0 } },
+          h('span', { class: 'lbl' }, `直接拼接后按 ${C.size} 字切：答案「3 到 4 周」不在任何一块里`),
+          ...cut.map(i => h('div', { class: 'ck-card dim' }, h('div', { class: 'ck-hd' }, h('b', null, `#${i + 1}`), h('span', null, `共 ${rc.length} 块中的第 ${i + 1} 块`)),
+            h('div', { class: 'ck-t' }, junkify(rc[i].t))))),
+        h('div', { class: 'vstack', style: { gap: '6px', flex: '1 1 0', minWidth: 0 } },
+          h('span', { class: 'lbl' }, '切块之前先清洗'),
+          ...rules.map(([a, b]) => h('div', { class: 'ck-rule' }, h('b', null, a), h('span', null, b))),
+          h('div', { class: 'ck-card win' }, h('div', { class: 'ck-t' }, marked(C.sents[2].t_zh || C.sents[2].t, ANS[0])),
+            EN ? h('div', { class: 'ck-gl' }, C.sents[2].t) : null))));
+  }
+  function semantic() {
+    const A = C.adj, thr = C.thr, S = C.sents;
+    const secStart = S.map((s, i) => i > 0 && (s.sec_zh || s.sec) !== (S[i - 1].sec_zh || S[i - 1].sec));
+    const bars = h('div', { class: 'ck-adj' }, ...A.map((v, i) => {
+      const cutHere = v < thr;
+      return h('div', { class: 'ck-ab' + (cutHere ? ' cut' : '') + (secStart[i + 1] ? ' sec' : ''), title: `句 ${i + 1} ↔ 句 ${i + 2}：${fmt(v, 3)}` },
+        h('span', { class: 'num' }, fmt(v, 2)), h('i', { style: { height: Math.max(4, (v - .4) / .4 * 90) + 'px' } }),
+        h('span', null, `${i + 1}|${i + 2}`), h('em', null, secStart[i + 1] ? '换节' : cutHere ? '切' : ''));
+    }));
+    return h('div', { class: 'vstack', style: { gap: '10px' } },
+      h('div', { class: 'calc', style: { alignItems: 'flex-end', gap: '20px', flexWrap: 'nowrap' } },
+        h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, `相邻两句的余弦相似度（10 句话，阈值取第 35 百分位 = ${fmt(thr, 3)}）`), bars),
+        h('div', { class: 'note', style: { maxWidth: '420px' } }, '红柱低于阈值，在这里切开；带「换节」的是原文的小节边界。三个小节边界（一|二、二|三、三|四）上相似度都很高，反而第四节内部「观察 30 分钟 | 不要洗澡 | 出现肿胀」被切成三块。')),
+      strategy('semantic'));
+  }
+  function small2big() {
+    const B = C.small2big, sims = B.sim[qi], top = sims.indexOf(Math.max(...sims)), par = B.parent[top];
+    const order = sims.map((s, i) => i).sort((a, b) => sims[b] - sims[a]);
+    const list = h('div', { class: 'vstack', style: { gap: '3px' } }, ...C.sents.map((s, i) => h('div', { class: 'ck-sent' + (i === top ? ' win' : '') },
+      h('span', { class: 'num' }, fmt(sims[i], 3)), h('span', { class: 'ck-bar' }, h('i', { style: { width: Math.max(2, (sims[i] - .25) / .5 * 100) + '%' } })),
+      h('span', { class: 'ck-st' }, marked(zh(s), ANS[qi])))));
+    const sec = C.strategies.section.chunks[par];
+    return h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '16px', flexWrap: 'nowrap' } },
+      h('div', { class: 'vstack', style: { gap: '6px' } }, h('span', { class: 'lbl' }, '索引：10 个句子，编码时前面加上「标题 > 小节 >」'), list,
+        h('span', { class: 'note', style: { maxWidth: '520px' } }, `第 1 名 ${fmt(sims[order[0]], 3)}，第 2 名 ${fmt(sims[order[1]], 3)}，只差 ${fmt(sims[order[0]] - sims[order[1]], 3)}。句子太短，向量里几乎只剩标题路径的信息，所以要配合重排（本章表格里的「重排」一行）。`)),
+      car(),
+      h('div', { class: 'vstack', style: { gap: '6px', maxWidth: '420px' } }, h('span', { class: 'lbl' }, '返回给模型：命中句子所在的整节'),
+        card(sec, par, null, true), h('span', { class: 'note' }, '检索用小块，定位准；放进上下文用大块，前后条件齐全。父子关系在建库时记下。')));
+  }
+  function table() {
+    const keys = ['fixed', 'overlap', 'recursive', 'section', 'section_path', 'semantic'];
+    const hdr = h('tr', null, h('th', null, '切法'), h('th', null, '块数'), h('th', null, '平均 token'), ...C.queries.map(q => h('th', null, q.q)));
+    const cellFor = (key, j) => { const save = qi; qi = j; const s = stats(key); qi = save; return h('td', { class: 'num', style: { color: s.hit ? '#2b8a3e' : '#c0392b' } }, `${s.hit ? '✓' : '✗'} ${fmt(s.sims[s.top], 3)}`); };
+    const rows = keys.map(key => { const s = stats(key); return h('tr', null, h('td', null, NAMES[key]), h('td', { class: 'num' }, s.S.chunks.length), h('td', { class: 'num' }, fmt(s.avg, 0)), ...C.queries.map((_, j) => cellFor(key, j))); });
+    const B = C.small2big, s2b = C.queries.map((_, j) => { const s = B.sim[j], t = s.indexOf(Math.max(...s)); return [zh(C.strategies.section.chunks[B.parent[t]]).includes(ANS[j]), s[t]]; });
+    rows.push(h('tr', null, h('td', null, NAMES.small2big), h('td', { class: 'num' }, `${C.sents.length} → 5`), h('td', { class: 'num' }, '—'),
+      ...s2b.map(([ok, v]) => h('td', { class: 'num', style: { color: ok ? '#2b8a3e' : '#c0392b' } }, `${ok ? '✓' : '✗'} ${fmt(v, 3)}`))));
+    return h('div', { class: 'vstack', style: { gap: '8px' } }, h('table', { class: 't compact', style: { margin: 0 } }, hdr, ...rows),
+      h('span', { class: 'note', style: { maxWidth: '900px' } }, '✓ 表示第 1 名含完整答案，数字是第 1 名的相似度。第一个查询最难：答案句「首针之后每隔 3 到 4 周加强一针」里没有「幼犬」「疫苗」「第二针」，它的意思靠小节标题撑着。'));
+  }
+  function draw() {
+    box.innerHTML = '';
+    const key = STEP[k];
+    box.append(k === 0 ? pages() : key === 'semantic' ? semantic() : key === 'small2big' ? small2big() : key === 'table' ? table() : strategy(key));
+  }
+  draw();
+  return { step: kk => { k = kk; draw(); } };
+};
+
+/* 图 18.2　上下文换页：窗口像内存，外部存储像磁盘。token 数为示意，与图 18.1 一致（窗口 8K） */
+FIG.ctxPage = (st, fig) => {
+  const WIN = 8000, HIGH = .8, LOW = .55, SYS = 1600, MEM = 300, IMG = 258, DLG = 180, TOOL = 340, STUB = 20, SUMM = 360, NOTE = 60;
+  const COL = { sys: '#9aa7b4', mem: '#b48ead', img: '#c26a12', note: '#6a9f6e', sum: '#d9b26f', dlg: '#5b84b1', tool: '#8fb0d6', stub: '#e7c4cf', back: '#d6336c' };
+  const box = h('div');
+  st.append(box);
+  // 每一步窗口里的块：[类型, 文字, token]
+  function state(k) {
+    const W = [['sys', 'system + 工具', SYS], ['mem', '记忆', MEM], ['img', '图像', IMG]], disk = { log: [], tools: [] };
+    const turns = Array.from({ length: 9 }, (_, i) => i + 1);
+    if (k === 0) turns.forEach(t => W.push(['dlg', `第 ${t} 轮`, DLG], ['tool', `r${t}`, TOOL]));
+    if (k === 1) turns.forEach(t => { if (t <= 6) { W.push(['dlg', `第 ${t} 轮`, DLG], ['stub', `r${t}`, STUB]); disk.tools.push(`r${t}`); } else W.push(['dlg', `第 ${t} 轮`, DLG], ['tool', `r${t}`, TOOL]); });
+    if (k >= 2) {
+      W.push(['note', '笔记', NOTE]);
+      W.push(['sum', '第 1–6 轮摘要 · 可取回 r1–r6', SUMM]);
+      for (let t = 7; t <= 9; t++) W.push(['dlg', `第 ${t} 轮`, DLG], ['tool', `r${t}`, TOOL]);
+      disk.tools = [1, 2, 3, 4, 5, 6].map(t => `r${t}`); disk.log = [1, 2, 3, 4, 5, 6].map(t => `第 ${t} 轮`);
+      if (k >= 3) W.push(['dlg', '第 10 轮', DLG], ['back', 'r2 换回', TOOL]);
+    }
+    return { W, disk, used: W.reduce((a, b) => a + b[2], 0) };
+  }
+  function bar(S) {
+    const PX = 960 / WIN, row = h('div', { class: 'pg-bar' });
+    for (const [kd, t, n] of S.W) row.append(h('div', { class: 'pg-blk ' + kd, style: { width: n * PX + 'px', background: COL[kd] }, title: `${t}：${n} token` }, n * PX > 34 ? t : ''));
+    const line = (f, txt, cls) => h('div', { class: 'pg-wm ' + cls, style: { left: f * WIN * PX + 'px' } }, h('span', null, txt));
+    return h('div', { class: 'pg-wrap' }, row, line(HIGH, `高水位 ${Math.round(HIGH * 100)}%`, 'hi'), line(LOW, `低水位 ${Math.round(LOW * 100)}%`, 'lo'),
+      h('div', { class: 'pg-end', style: { left: WIN * PX + 'px' } }, h('span', null, '8K')));
+  }
+  function disk(S, k) {
+    const chip = (t, cls) => h('span', { class: 'pg-chip ' + (cls || '') }, t);
+    return h('div', { class: 'pg-disk' },
+      h('div', null, h('b', null, '工具结果仓库'), h('div', { class: 'pg-chips' }, ...(S.disk.tools.length ? S.disk.tools.map(t => chip(t + ' · 340', k >= 3 && t === 'r2' ? 'back' : '')) : [h('span', { class: 'note' }, '空')]))),
+      h('div', null, h('b', null, '对话日志（全文，可搜索）'), h('div', { class: 'pg-chips' }, ...(S.disk.log.length ? S.disk.log.map(t => chip(t)) : [h('span', { class: 'note' }, '空')]))),
+      h('div', null, h('b', null, '长期记忆库'), h('div', { class: 'pg-chips' }, chip('狗：德牧幼犬'), chip('上次第一针 12 月 1 日'), chip('偏好周六上午'))));
+  }
+  const code = s => h('pre', { class: 'json', style: { maxWidth: '520px' } }, s);
+  const notes = [
+    () => code(`第 9 轮结束：已用 ${(SYS + MEM + IMG + 9 * (DLG + TOOL)).toLocaleString()} token > 高水位 6,400
+  稳定前缀  system + 工具 1,600 · 长期记忆 300 · 图像 258
+  9 轮 × (对话 180 + 工具结果 340)
+  再来一轮，留给回答的 1,200 就不够了`),
+    () => code(`{"role": "tool", "id": "r3",
+ "content": "[已移出] search_kb('预约规则') 的结果，340 token。
+             需要原文时调用 recall(\\"r3\\")"}`),
+    () => code(`笔记（钉住，不参与摘要）
+  · 用户更正：预约改到周六，不是周日
+  · 已确认：12 号店，不换店
+第 1–6 轮摘要
+  查了疫苗间隔（r2）和预约规则（r3），用户在比较两个周六……
+  可取回：r1 search_kb · r2 search_kb · r3 search_kb · …`),
+    () => code(`user   上次查到的，第三针最晚什么时候打？
+call   recall(id="r2")            ← 摘要里留着 r2 的「页表项」
+tool   {"id": "r2", "content": "幼犬核心疫苗……每隔 3 到 4 周……
+        第三针应在 16 周龄以后完成……"}
+reply  第三针要在 16 周龄以后……（引用 r2）`),
+  ];
+  const caps = [
+    '超过高水位就开始换页，而不是等到真的放不下。先动最占地方、最容易重新拿到的内容。',
+    '旧的工具结果换成 20 token 的存根，原文存进仓库。存根里的 id 就是「页表项」：模型知道它存在、知道怎么取回。',
+    '第 1–6 轮的对话压成一段摘要，全文进日志。用户的决定和更正先提到「笔记」里钉住，不让摘要把它们抹掉。压到低水位以下才停。',
+    '用户问到旧内容，模型按存根里的 id 调 recall，原文作为新的工具结果追加在末尾，而不是放回原来的位置：这样前缀不变，缓存还能命中。',
+  ];
+  // 第 5 步：40 轮里两种策略的占用和未命中缓存的 token（参数同上，浏览器里实时算）
+  function sim(policy) {
+    const FIX = SYS + MEM + IMG, N = 40, occ = [], miss = [], comp = [];
+    let hist = [], summ = 0;
+    const used = () => FIX + summ + hist.reduce((a, b) => a + b, 0);
+    for (let t = 0; t < N; t++) {
+      hist.push(DLG + TOOL);
+      let changed = false;
+      if (used() > HIGH * WIN) {
+        changed = true; comp.push(t);
+        if (policy === 'wm') { hist = hist.slice(-3); summ = SUMM; }
+        else while (used() > HIGH * WIN) hist.shift();
+      }
+      occ.push(used());
+      miss.push(changed ? used() - FIX : DLG + TOOL);
+    }
+    return { occ, miss, comp, tot: miss.reduce((a, b) => a + b, 0) };
+  }
+  function chart() {
+    const A = sim('wm'), B = sim('slide');
+    const p1 = cPlot({ w: 470, h: 190, xr: [0, 39], yr: [2000, 8000], yt: [2000, 4400, 6400, 8000], ytf: v => v.toLocaleString(), xt: [0, 10, 20, 30, 39], xtf: v => v + 1,
+      hl: [[HIGH * WIN, '高水位'], [LOW * WIN, '低水位']], series: [{ y: A.occ, c: '#2b8a3e' }, { y: B.occ, c: '#c0392b', dash: '4 3' }] });
+    const p2 = cPlot({ w: 470, h: 190, xr: [0, 39], yr: [0, 5000], yt: [0, 2500, 5000], ytf: v => v.toLocaleString(), xt: [0, 10, 20, 30, 39], xtf: v => v + 1,
+      series: [{ y: B.miss, c: '#c0392b', dash: '4 3' }, { y: A.miss, c: '#2b8a3e' }] });
+    const key = (c, dash, t) => h('span', { style: { fontSize: '12.5px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '6px' } },
+      h('i', { style: { width: '22px', borderTop: `2px ${dash ? 'dashed' : 'solid'} ${c}` } }), t);
+    return h('div', { class: 'vstack', style: { gap: '8px' } },
+      h('div', { class: 'calc', style: { gap: '18px' } }, key('#2b8a3e', false, '水位线：超过 80% 时一次压到 55% 以下'), key('#c0392b', true, '每轮挤掉最旧一轮')),
+      h('div', { class: 'calc', style: { gap: '22px', flexWrap: 'nowrap', alignItems: 'flex-start' } },
+        h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, '窗口占用（token）· 横轴是第几轮'), p1),
+        h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, '每轮需要重新预填、不能命中缓存的 token'), p2)),
+      h('div', { class: 'big-eq', style: { fontSize: '13.5px' } },
+        `40 轮合计未命中缓存：水位线 ${A.tot.toLocaleString()} · 每轮挤掉最旧一轮 ${B.tot.toLocaleString()}（${fmt(B.tot / A.tot, 1)} 倍）；前缀改动 ${A.comp.length} 次 vs ${B.comp.length} 次`),
+      h('span', { class: 'note', style: { maxWidth: '960px' } }, '每轮新增 520 token。水位线策略超过 80% 时一次压到 55% 以下（保留最近 3 轮原文 + 360 token 摘要），之后几轮只追加、前缀不变；「每轮挤掉最旧一轮」窗口填满后每轮都删开头的一轮，第 1 个变化的位置紧跟在稳定前缀后面，整段历史都要重新预填，而且被挤掉的内容连摘要都没有。'));
+  }
+  function draw(k) {
+    box.innerHTML = '';
+    if (k === 4) { box.append(chart()); return; }
+    const S = state(k), pctUsed = S.used / WIN;
+    const legend = (c, t) => h('span', { style: { fontSize: '12.5px', whiteSpace: 'nowrap' } }, h('span', { class: 'sw', style: { background: c } }), t);
+    box.append(h('div', { class: 'vstack', style: { gap: '10px' } },
+      h('div', { class: 'calc', style: { gap: '10px' } }, h('span', { class: 'lbl' }, '上下文窗口（像内存）'),
+        h('span', { class: 'num', style: { color: pctUsed > HIGH ? '#c0392b' : pctUsed > LOW ? '#9a6b00' : '#2b8a3e' } }, `已用 ${S.used.toLocaleString()} / ${WIN.toLocaleString()} = ${pct(pctUsed, 0)}`)),
+      bar(S),
+      h('div', { class: 'calc', style: { gap: '12px' } }, legend(COL.sys, '稳定前缀'), legend(COL.note, '笔记（钉住）'), legend(COL.sum, '摘要 + 页表'), legend(COL.dlg, '对话'),
+        legend(COL.tool, '工具结果'), legend(COL.stub, '存根'), legend(COL.back, '换回的内容')),
+      h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '18px', flexWrap: 'nowrap' } },
+        h('div', { class: 'vstack', style: { gap: '4px' } }, h('span', { class: 'lbl' }, '外部存储（像磁盘）'), disk(S, k)),
+        h('div', { class: 'vstack', style: { gap: '6px' } }, notes[k](), h('span', { class: 'note', style: { maxWidth: '520px' } }, caps[k])))));
+  }
+  draw(0);
+  return { step: k => draw(k) };
 };
 /* ===== 第 21 章：Agentic RL =====
    沿用第四部分的任务「第二针什么时候打？周六上午能约吗？」。轨迹里各段的 token 数按第 15、19 章的模板估算，
@@ -3467,7 +4264,7 @@ FIG.agenticRollout = (st, fig) => {
     ipNote('最直接的写法是按轮推进：所有轨迹一起生成第 1 段，再一起等工具，再一起生成第 2 段。每一轮都要等最慢的那条生成完、最慢的那个工具返回；工具在跑的时候 GPU 闲着。轮数和工具耗时差别越大，浪费越多。'))));
   ins.append(at('1-1', null, h('div', { class: 'vstack', style: { gap: '8px' } }, legend, gantt(S2, Tm),
     ipEq(`异步：总时长 ${S2.T}，生成时间占比 ${pct(S2.busy, 0)}；每条轨迹自己推进，工具返回就接着生成`),
-    ipNote('每条轨迹是一个独立的协程：发出工具调用后让出 GPU，工具返回后重新排进推理引擎的连续批处理（第 28 章）。GPU 上同时有很多条轨迹，总有一些在生成。再进一步，生成和训练也可以异步（第 34 章），代价是训练数据稍微落后于当前策略。'))));
+    ipNote('每条轨迹是一个独立的协程：发出工具调用后让出 GPU，工具返回后重新排进推理引擎的连续批处理（第 29 章）。GPU 上同时有很多条轨迹，总有一些在生成。再进一步，生成和训练也可以异步（第 35 章），代价是训练数据稍微落后于当前策略。'))));
   ins.append(at('2-2', null, h('div', { class: 'vstack', style: { gap: '6px' } },
     h('table', { class: 't compact', style: { margin: 0, maxWidth: '900px' } }, h('tr', null, ...['环境要求', '为什么', '常见做法'].map(t => h('th', null, t))),
       ...[['写操作不能真的执行', '训练会跑成千上万次「预约」', '模拟的诊所接口（mock），状态在每条轨迹开始时重置'],
@@ -4013,7 +4810,7 @@ FIG.moe = (st, fig) => {
    投机解码的目标分布是本模型续写「一只小猫的叫声是“」时真实的逐步输出，草稿模型的分布为示意；
    量化用「猫」这个 token 在第 20 层的真实 k 向量。 */
 
-/* 图 26.1　RoPE 外推：每个旋转平面的波长，以及 PI、NTK、YaRN 各怎样缩放 */
+/* 图 27.1　RoPE 外推：每个旋转平面的波长，以及 PI、NTK、YaRN 各怎样缩放 */
 FIG.ropeScale = (st, fig) => {
   const inv = ND('llm.meta').inv_freq, P = inv.length, d = P * 2, Ltr = 32768, s = 4, al = 1, be = 32;
   const lam = inv.map(t => 2 * Math.PI / t), idx = [...Array(P).keys()];
@@ -4054,7 +4851,7 @@ FIG.ropeScale = (st, fig) => {
   st.append(ins);
 };
 
-/* 图 27.1　投机解码：草稿猜 4 个，目标模型一次前向验证（目标分布为真实输出） */
+/* 图 28.1　投机解码：草稿猜 4 个，目标模型一次前向验证（目标分布为真实输出） */
 FIG.specDec = (st, fig) => {
   const G = ND('gen.steps');
   const dist = j => { const t = G[j].top.map(x => x.t), p = G[j].top.map(x => x.p); return { t: [...t, '其他'], p: [...p, Math.max(0, 1 - p.reduce((a, b) => a + b, 0))] }; };
@@ -4118,7 +4915,7 @@ FIG.specDec = (st, fig) => {
   st.append(head, h('div', { class: 'calc', style: { gap: '18px', flexWrap: 'nowrap', alignItems: 'flex-start' } }, ...cols), ins);
 };
 
-/* 图 28.1　PagedAttention、前缀共享与连续批处理 */
+/* 图 29.1　PagedAttention、前缀共享与连续批处理 */
 FIG.paged = (st, fig) => {
   const B = 16, NB = 48, R = [{ n: 'A', len: 70, c: '#1c6fd6' }, { n: 'B', len: 25, c: '#2b8a3e' }, { n: 'C', len: 110, c: '#c26a12' }];
   const cell = (c, o = {}) => h('span', { title: o.t || '', style: { width: '15px', height: '15px', borderRadius: '2px', background: c || '#f1f1f1', opacity: o.op ?? 1, backgroundImage: o.hatch ? 'repeating-linear-gradient(45deg,#ffffffaa 0 2px,transparent 2px 5px)' : '', outline: o.ol ? '1.5px solid #222' : '' } });
@@ -4170,7 +4967,7 @@ FIG.paged = (st, fig) => {
   st.append(ins);
 };
 
-/* 图 28.2　量化：真实 k 向量的 INT8 / INT4，按张量与按组 */
+/* 图 29.2　量化：真实 k 向量的 INT8 / INT4，按张量与按组 */
 FIG.quant = (st, fig) => {
   const K = T('llm.cat.k'), x = Array.from(K.a.subarray(2 * 128, 3 * 128)), n = 128;
   const q = (v, bits, gsz) => { const qm = 2 ** (bits - 1) - 1, out = [], sc = [];
@@ -4283,6 +5080,186 @@ FIG.loopXf = (st, fig) => {
     at('2-2', null, h('div', { class: 'vstack', style: { gap: '6px' } }, ipEq('s<sub>0</sub> ~ 噪声，　s<sub>i</sub> = R( A·[s<sub>i−1</sub> ; e] )，　i = 1 … r，　输出 = C(s<sub>r</sub>)'),
       ipNote('e 是前奏 P 的输出。每次循环把 e 和上一轮状态拼起来，经线性层 A 降回原宽度再进 R。不注入时，转几圈之后输入的信息就被冲淡；注入后 R 更像在「反复读题、修正答案」。', '760px')))));
 };
+/* ===== 第 26 章：思维链 CoT 与测试时计算 ===== */
+
+/* 图 26.1　为什么写出来就能多算：一次前向的串行深度固定为 L，每写一个 token 就多一次完整前向。
+   层数取本模型的 28 层；猜杯子的题目是手写的示例。 */
+FIG.cotDepth = (st, fig) => {
+  const L = 28, ROWS = 7;
+  const SW = [['A', 'B'], ['B', 'C'], ['A', 'C'], ['A', 'B']];
+  const states = []; let ball = 'A';
+  for (const [x, y] of SW) { ball = ball === x ? y : ball === y ? x : ball; states.push(ball); }
+  const col = (label, cls, o = {}) => h('div', { class: 'cd-col ' + (cls || '') },
+    ...Array.from({ length: ROWS }, (_, r) => h('div', { class: 'cd-cell' + (o.hot ? ' hot' : '') + (o.hotRows && o.hotRows.includes(r) ? ' hot' : '') })),
+    h('span', { class: 'tok' + (o.tokCls ? ' ' + o.tokCls : '') }, label));
+  const layerAxis = () => h('div', { class: 'cd-col cd-axis' }, ...Array.from({ length: ROWS }, (_, r) => h('span', null, r === 0 ? `第 ${L} 层` : r === 3 ? '⋮' : r === ROWS - 1 ? '第 1 层' : '')), h('span', { class: 'lbl' }, '输入'));
+  const prompt = ['球在A', ...SW.map(([x, y]) => `换${x}${y}`), '在哪？'];
+
+  // A：直接回答
+  const ansA = col(ball, 'ans', { hot: true, tokCls: 'ans' });
+  const gA = h('div', { class: 'cd-grid' }, layerAxis(), ...prompt.map(t => col(t, 'p')), ansA);
+  // B：写出中间状态
+  const cots = states.map((s, i) => col('→' + s, 'cot', { hot: true, tokCls: 'gen' }));
+  const ansB = col(ball, 'ans', { hot: true, tokCls: 'ans' });
+  const gB = h('div', { class: 'cd-grid' }, layerAxis(), ...prompt.map(t => col(t, 'p')), ...cots, ansB);
+  // 连线：每一列的顶层输出 → 下一列的输入
+  const chain = [...cots, ansB];
+  for (let i = 0; i + 1 < chain.length; i++) fig.wire(chain[i].firstChild, chain[i + 1].querySelector('.tok'), { s: '2-2', from: 'r', to: 'l', color: '#d6336c', wd: 1.8 });
+
+  // 第 2 步：滑块，交换次数 vs 深度
+  let k = 4;
+  const sl = h('input', { type: 'range', min: 1, max: 64, value: k, style: { width: '240px' } });
+  const kbox = h('div');
+  const bar = (lab, v, mx, col, txt) => h('div', { class: 'calc', style: { gap: '8px', flexWrap: 'nowrap' } }, h('span', { style: { width: '150px', fontSize: '13px' } }, lab),
+    h('div', { style: { width: Math.max(3, Math.min(1, v / mx) * 520) + 'px', height: '14px', background: col, borderRadius: '2px' } }), h('span', { class: 'num' }, txt));
+  const drawK = () => {
+    const mx = Math.max(L, k * 8);
+    kbox.innerHTML = '';
+    kbox.append(h('div', { class: 'vstack', style: { gap: '6px' } },
+      bar('需要的串行更新', k, k, '#c0392b', `${k} 次：每次交换都要用上一步的结果`),
+      bar('直接回答的深度', L, Math.max(L, k * 4), '#9aa3ab', `${L} 层，与 k 无关`),
+      bar('写出中间状态后', L * (k + 1), L * (k + 1), '#2b8a3e', `${L} × (${k} + 1) = ${(L * (k + 1)).toLocaleString()} 层`)));
+  };
+  sl.addEventListener('input', () => { k = +sl.value; drawK(); });
+  drawK();
+
+  // 第 3 步：深度和计算的账（本模型：28 层，语言模型约 1.7B 参数）
+  const N = 1.7e9, rows = [0, 20, 200, 2000, 20000];
+  const tab = h('table', { class: 't compact', style: { margin: 0 } },
+    h('tr', null, h('th', null, '思考 token 数 T'), h('th', null, '答案位置的最长串行路径'), h('th', null, '额外计算 ≈ 2 × 参数 × T'), h('th', null, '额外占用的 KV 缓存')),
+    ...rows.map(T => h('tr', T === 200 ? { style: { background: '#fde8ef' } } : null, h('td', { class: 'num' }, T.toLocaleString()), h('td', { class: 'num' }, `${(L * (T + 1)).toLocaleString()} 层`),
+      h('td', { class: 'num' }, T ? `${fmt(2 * N * T / 1e12, T < 200 ? 2 : 1)} TFLOP` : '0'), h('td', { class: 'num' }, T ? `${(112 * T / 1024).toLocaleString(undefined, { maximumFractionDigits: 1 })} MB` : '0'))));
+
+  // 第 4 步：理论阶梯
+  const lad = [['不写中间步骤（常数深度）', 'TC⁰：能做高度并行的计算（计数、比较、查表），做不了「必须一步接一步」的问题，例如长串置换的复合', '#9aa3ab'],
+    ['写 O(log n) 步', '比 TC⁰ 只多一点点', '#b9c0c7'],
+    ['写 O(n) 步', '能模拟有限状态机：所有正则语言，包括上面的猜杯子', '#8fb0d6'],
+    ['写多项式步', 'P：多项式时间能解的问题都能表达', '#2b8a3e']];
+  const ladder = h('div', { class: 'vstack', style: { gap: '4px', maxWidth: '820px' } }, ...lad.map(([a, b, c], i) => h('div', { class: 'cd-lad', style: { marginLeft: i * 26 + 'px', borderLeftColor: c } }, h('b', null, a), h('span', null, b))));
+
+  st.append(h('div', { class: 'gstack', style: { alignItems: 'start' } },
+    h('div', { class: 'vstack', style: { gap: '0' } },
+      at('0-1', null, h('div', { class: 'vstack', style: { gap: '6px' } }, h('span', { class: 'lbl' }, '直接回答：问题读完，答案位置一次前向给出结果'), gA)),
+      at('1-1', null, h('div', { class: 'vstack', style: { gap: '6px', marginTop: '12px' } }, h('div', { class: 'calc' }, h('span', { class: 'lbl' }, '交换次数 k'), sl), kbox))),
+    at('2-2', null, h('div', { class: 'vstack', style: { gap: '6px' } }, h('span', { class: 'lbl' }, '写出中间状态：每个新 token 都从第 1 层重新算起，并且能读到前面写下的结果'), gB)),
+    at('3-3', null, h('div', { class: 'vstack', style: { gap: '6px' } }, tab,
+      h('span', { class: 'note', style: { maxWidth: '900px' } }, '按本模型计算：28 层，语言模型约 17 亿参数，每个 token 的 KV 缓存 112 KB（第 4 章）。计算量只计矩阵乘法、忽略注意力；粉色一行是一道普通数学题的量级，推理模型解竞赛题常写上万 token。'))),
+    at('4-4', null, h('div', { class: 'vstack', style: { gap: '6px' } }, ladder,
+      h('span', { class: 'note', style: { maxWidth: '900px' } }, '结论来自 Merrill & Sabharwal（2024）、Feng 等（2023）、Li 等（2024）对 Transformer 表达能力的分析，前提是数值精度为 O(log n) 位。「能表达」不等于「能学会」：它说明写出中间步骤给了模型做这些计算的空间，学不学得会要看数据和训练。')))));
+  return {};
+};
+
+/* 图 26.2　同一道题，七种做法。推理文字和 PRM 分数为手写示意；程序一步的日期在浏览器里实时计算 */
+FIG.cotMethods = (st, fig) => {
+  const Qn = '小狗 3 月 2 日打第一针，之后每隔 21 天打一针，共三针。第三针是几月几日？';
+  const box = h('div');
+  st.append(h('div', { class: 'fhead' }, h('span', { class: 'lbl' }, '题目'), h('span', { style: { fontSize: '14px' } }, Qn)), box);
+  const ok = t => h('span', { class: 'cm-ok' }, t + ' ✓'), bad = t => h('span', { class: 'cm-bad' }, t + ' ✗');
+  const step = (txt, cls) => h('div', { class: 'cm-step ' + (cls || '') }, h('span', { html: txt }));
+  const meta = (how, cost) => h('div', { class: 'cm-meta' }, h('span', null, h('b', null, '怎么做'), how), h('span', null, h('b', null, '代价'), cost));
+  const d = new Date(2026, 2, 2 + 21 * 2), real = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const P = [
+    () => h('div', { class: 'vstack', style: { gap: '8px' } }, meta('读完题直接写答案', '1 次前向出答案'),
+      h('div', { class: 'cm-chain' }, step('答：'), bad('4 月 12 日')),
+      h('span', { class: 'note' }, '日期加法里有进位（3 月有 31 天），要在一次前向里同时算对「2 + 42」和「跨月」，容易差一天。')),
+    () => h('div', { class: 'vstack', style: { gap: '8px' } }, meta('提示里给几个带推理过程的例子（few-shot），或者只加一句「请一步一步想」（zero-shot）', '回答变长'),
+      h('div', { class: 'cm-chain' }, step('第一针 3 月 2 日。'), step('第二针：2 + 21 = 23，<b>3 月 23 日</b>。'), step('第三针：23 + 21 = 44，3 月有 31 天，44 − 31 = 13。'), step('答：'), ok('4 月 13 日'))),
+    () => {
+      const S = [['… 3 月有 31 天，44 − 31 = 13', '4 月 13 日', 1], ['… 2 + 42 = 44，减去 31', '4 月 13 日', 1], ['… 3 月有 30 天，44 − 30 = 14', '4 月 14 日', 0],
+        ['… 先算第二针 23 日，再加 21 天', '4 月 13 日', 1], ['… 每隔 21 天，所以是 3 月 23 日', '3 月 23 日', 0]];
+      const votes = {}; S.forEach(s => votes[s[1]] = (votes[s[1]] || 0) + 1);
+      const win = Object.keys(votes).sort((a, b) => votes[b] - votes[a])[0];
+      return h('div', { class: 'vstack', style: { gap: '8px' } }, meta('温度大于 0，采样多条推理，答案多数投票（self-consistency）', `N 条就是 N 倍计算，这里 N = ${S.length}`),
+        h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '20px', flexWrap: 'nowrap' } },
+          h('div', { class: 'vstack', style: { gap: '3px' } }, ...S.map(([t, a, y], i) => h('div', { class: 'cm-samp' }, h('span', { class: 'n' }, `#${i + 1}`), h('span', null, t), y ? ok(a) : bad(a)))),
+          h('div', { class: 'vstack', style: { gap: '3px' } }, h('span', { class: 'lbl' }, '投票'), ...Object.entries(votes).map(([a, n]) => h('div', { class: 'calc', style: { gap: '6px' } },
+            h('span', { style: { width: '72px', fontSize: '13px', fontWeight: a === win ? 700 : 400 } }, a), h('div', { style: { width: n * 40 + 'px', height: '12px', background: a === win ? 'var(--accent)' : '#c9b8b2', borderRadius: '2px' } }), h('span', { class: 'num' }, n)))))
+      );
+    },
+    () => {
+      const node = (t, tag, cls) => h('div', { class: 'cm-node ' + (cls || '') }, h('span', { html: t }), tag ? h('em', null, tag) : null);
+      const tree = (n, kids = []) => h('li', null, n, kids.length ? h('ul', null, ...kids) : null);
+      return h('div', { class: 'vstack', style: { gap: '8px' } }, meta('把「一个想法」当作树的节点：每层生成几个候选，让模型自己评估「可行 / 也许 / 不可能」，只展开好的，走不通就回溯（Tree of Thoughts）', '每个节点都要调用模型生成和评估，几十到上百次'),
+        h('ul', { class: 'cm-tl' }, tree(node('题目', '', 'root'), [
+          tree(node('先算总天数：21 × 2 = 42', '可行', 'good'), [
+            tree(node('3 月 2 日 + 42 天，3 月有 30 天', '不可能', 'cut')),
+            tree(node('3 月 2 日 + 42 天，3 月有 31 天', '可行', 'good'), [tree(node('2 + 42 − 31 = 13 → <b>4 月 13 日</b>', '答案', 'win'))])]),
+          tree(node('逐针往后推', '可行', 'good'), [tree(node('3 月 23 日 → 再 + 21', '也许，暂不展开', ''))]),
+          tree(node('第三针 = 第一针 + 21', '不可能', 'cut'))])));
+    },
+    () => {
+      const chain = (name, steps, pick) => h('div', { class: 'cm-prm' + (pick ? ' win' : '') }, h('span', { class: 'lbl' }, name),
+        ...steps.map(([t, s]) => h('div', { class: 'cm-ps' }, h('span', null, t), h('span', { class: 'cm-sbar' }, h('i', { style: { width: s * 100 + '%', background: s < .5 ? '#c0392b' : '#2b8a3e' } })), h('span', { class: 'num' }, fmt(s, 2)))),
+        h('div', { class: 'cm-ps' }, h('b', null, '这条的分数 = 最弱一步'), h('span'), h('b', { class: 'num' }, fmt(Math.min(...steps.map(x => x[1])), 2))));
+      return h('div', { class: 'vstack', style: { gap: '8px' } }, meta('训练一个过程奖励模型（PRM）给每一步打分，在 N 条候选里选最好的一条（best-of-N），或者在搜索时剪掉坏步骤', '要有逐步标注的数据训练验证器；推理时多一个模型'),
+        h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '18px', flexWrap: 'nowrap' } },
+          chain('候选 1', [['第一针 3 月 2 日', .98], ['第二针 3 月 23 日', .96], ['3 月有 30 天，44 − 30 = 14', .08], ['4 月 14 日', .31]], false),
+          chain('候选 2', [['第一针 3 月 2 日', .98], ['第二针 3 月 23 日', .97], ['3 月有 31 天，44 − 31 = 13', .93], ['4 月 13 日', .95]], true)),
+        h('span', { class: 'note', style: { maxWidth: '900px' } }, '只看最终答案的结果奖励模型（ORM）只能判断整条对不对；PRM 能指出错在第 3 步。两条候选前两步一样，PRM 让我们在出错的地方就把候选 1 淘汰。'));
+    },
+    () => h('div', { class: 'vstack', style: { gap: '8px' } }, meta('用可验证的奖励做强化学习（第 13 章 GRPO），模型自己学会写很长的推理：分解、验算、发现错误、换一条路（o1、DeepSeek-R1）', '训练要大规模 RL；推理时常写几千到几万 token'),
+      h('div', { class: 'cm-chain long' }, h('span', { class: 'tok sp' }, '<think>'), step('第一针 3 月 2 日，第二针 3 月 23 日。第三针再加 21 天：23 + 21 = 44，3 月有 30 天，44 − 30 = 14，所以是 4 月 14 日。'),
+        step('<b class="cm-wait">等等</b>，3 月是大月，有 31 天，不是 30 天。重新算：44 − 31 = 13。'), step('验算：3 月 2 日到 4 月 13 日，3 月里还剩 29 天，再加 4 月的 13 天，共 42 天 = 2 × 21。对。'),
+        h('span', { class: 'tok sp' }, '</think>'), step('第三针是'), ok('4 月 13 日'))),
+    () => h('div', { class: 'vstack', style: { gap: '8px' } }, meta('让模型把计算写成代码，交给解释器执行（PAL、Program of Thoughts）；推理负责「列式」，计算交给程序', '要有安全的执行环境'),
+      h('div', { class: 'calc', style: { alignItems: 'center', gap: '0', flexWrap: 'nowrap' } },
+        h('pre', { class: 'json', style: { maxWidth: '440px' } }, `from datetime import date, timedelta
+first = date(2026, 3, 2)
+third = first + timedelta(days=21 * 2)
+print(third)`), link('解释器执行', '', { kind: 'code', nolink: true }),
+        h('pre', { class: 'json', style: { maxWidth: '160px' } }, real), car(), ok('4 月 13 日')),
+      h('span', { class: 'note' }, '右边的日期是浏览器用同样的公式实时算出来的：模型只负责列式，进位和月份长度交给程序。')),
+  ];
+  return { step: k => { box.innerHTML = ''; box.append(P[k]()); } };
+};
+
+/* 图 26.3　多数投票的准确率随采样数 N 怎样变化：按多项分布精确计算（浏览器里实时算） */
+FIG.cotVote = (st, fig) => {
+  let p = .45, d = .25;
+  const sp = h('input', { type: 'range', min: 5, max: 90, value: p * 100, style: { width: '180px' } });
+  const sd = h('input', { type: 'range', min: 0, max: 90, value: d * 100, style: { width: '180px' } });
+  const lp = h('span', { class: 'num' }), ld = h('span', { class: 'num' });
+  const box = h('div');
+  const key = (c, dash, t) => h('span', { style: { fontSize: '12.5px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '6px' } },
+    h('i', { style: { width: '22px', borderTop: `2px ${dash ? 'dashed' : 'solid'} ${c}` } }), t);
+  const NMAX = 64, lf = [0]; for (let i = 1; i <= NMAX; i++) lf[i] = lf[i - 1] + Math.log(i);
+  function vote(N) {
+    const r = Math.max(0, 1 - p - d); let acc = 0;
+    for (let c = 0; c <= N; c++) for (let w = 0; c + w <= N; w++) {
+      const s = N - c - w;
+      if ((r === 0 && s > 0) || (d === 0 && w > 0)) continue;
+      const lp_ = lf[N] - lf[c] - lf[w] - lf[s] + (c ? c * Math.log(p) : 0) + (w ? w * Math.log(d) : 0) + (s ? s * Math.log(r) : 0);
+      let win = 0;
+      if (c > w) win = c >= 2 ? 1 : 1 / (1 + s);
+      else if (c === w && c >= 2) win = .5;
+      else if (c === w && c === 1) win = 1 / (2 + s);
+      acc += win * Math.exp(lp_);
+    }
+    return acc;
+  }
+  function draw() {
+    if (p + d > 1) d = Math.round((1 - p) * 100) / 100, sd.value = d * 100;
+    lp.textContent = pct(p, 0); ld.textContent = pct(d, 0);
+    const xs = Array.from({ length: NMAX }, (_, i) => i + 1), mv = xs.map(vote), pa = xs.map(N => 1 - Math.pow(1 - p, N));
+    box.innerHTML = '';
+    box.append(h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '24px', flexWrap: 'nowrap' } },
+      h('div', { class: 'vstack', style: { gap: '6px' } },
+        h('div', { class: 'calc', style: { gap: '18px' } }, key('#8a2b1f', false, '多数投票'), key('#9aa3ab', true, 'pass@N：N 条里至少一条对'), key('#d6336c', true, '单次采样')),
+        cPlot({ w: 560, h: 230, xr: [0, NMAX - 1], yr: [0, 1], yt: [0, .25, .5, .75, 1], ytf: v => pct(v, 0), xt: [0, 7, 15, 31, 63], xtf: v => v + 1,
+          hl: [[p, '单次 ' + pct(p, 0)]], series: [{ y: pa, c: '#9aa3ab', dash: '4 3' }, { y: mv, c: '#8a2b1f', w: 2.4 }] }),
+        h('span', { class: 'lbl', style: { textAlign: 'center' } }, '横轴：采样条数 N')),
+      h('div', { class: 'vstack', style: { gap: '6px', fontSize: '13.5px', maxWidth: '360px' } },
+        h('table', { class: 't compact', style: { margin: 0 } }, h('tr', null, h('th', null, 'N'), h('th', null, '多数投票'), h('th', null, 'pass@N')),
+          ...[1, 5, 16, 64].map(N => h('tr', null, h('td', { class: 'num' }, N), h('td', { class: 'num' }, pct(mv[N - 1], 1)), h('td', { class: 'num' }, pct(pa[N - 1], 1))))),
+        h('span', { class: 'note' }, p > d ? '正确答案是众数：N 越大，多数投票越接近 100%。' : '最常见的错误答案比正确答案还常见：N 越大，多数投票越确定地选错。pass@N 仍在上升，中间的差距只有验证器（单元测试、PRM）才能拿回来。'))));
+  }
+  sp.addEventListener('input', () => { p = sp.value / 100; draw(); });
+  sd.addEventListener('input', () => { d = sd.value / 100; draw(); });
+  st.append(h('div', { class: 'fhead' }, h('span', { class: 'lbl' }, '单次答对的概率 p'), sp, lp, h('span', { class: 'lbl', style: { marginLeft: '14px' } }, '最常见错误答案的概率 q'), sd, ld,
+    h('span', { class: 'note' }, '其余错误答案各不相同')), box);
+  draw();
+  return { step: k => { [p, d] = [[.45, .25], [.3, .4], [.3, .4]][k]; sp.value = p * 100; sd.value = d * 100; draw(); } };
+};
 /* ===== 第六部分：训练与推理系统（一）=====
    显存账本、环形 all-reduce、ZeRO / FSDP。模型尺寸取本书的 Qwen3-VL-2B 语言部分（约 1.72B：28 层、宽 2048、16 头）及 Qwen3-8B / 32B、Qwen2.5-72B 的公开配置；
    激活显存按 Megatron 论文（Korthikanti et al., 2022）的估算公式，对 SwiGLU、GQA 等结构只作量级参考。 */
@@ -4299,7 +5276,7 @@ function stackBar(segs, max, W = 520) {           // 横向堆叠条：[{v, c, t
     ...segs.map(s => h('div', { title: s.t, style: { width: Math.max(0, s.v / max * W) + 'px', background: s.c, height: '22px', color: '#fff', fontSize: '11px', lineHeight: '22px', textAlign: 'center', overflow: 'hidden', whiteSpace: 'nowrap', opacity: s.op ?? 1 } }, s.v / max * W > 40 ? s.t : '')));
 }
 
-/* 图 29.1　训练一个模型要多少显存：参数、梯度、优化器状态、激活 */
+/* 图 30.1　训练一个模型要多少显存：参数、梯度、优化器状态、激活 */
 FIG.memBudget = (st, fig) => {
   let mi = 0, si = 1, ri = 1, K = 0;
   const SEQ = [2048, 4096, 8192, 32768], REC = ['不用 FlashAttention', 'FlashAttention', '全部重计算'];
@@ -4345,7 +5322,7 @@ FIG.memBudget = (st, fig) => {
   return { step: k => { K = k; ri = k === 4 ? 2 : (k === 3 ? 1 : ri); recSeg.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === ri)); draw(); } };
 };
 
-/* 图 30.1　环形 all-reduce：4 张卡，每份梯度切成 4 块，逐步手算 */
+/* 图 31.1　环形 all-reduce：4 张卡，每份梯度切成 4 块，逐步手算 */
 FIG.ringAllReduce = (st, fig) => {
   const N = 4, G0 = [[3, 1, 4, 1], [5, 9, 2, 6], [5, 3, 5, 8], [9, 7, 9, 3]], SUM = [0, 1, 2, 3].map(c => G0.reduce((s, g) => s + g[c], 0));
   // 模拟：记录每个子步之后的状态、本步发送的 (卡, 块)、每块已累加了几张卡
@@ -4385,7 +5362,7 @@ FIG.ringAllReduce = (st, fig) => {
   return { step: k => draw([0, 1, 4, 6, 6][k]) };
 };
 
-/* 图 30.2　DDP 与 ZeRO-1/2/3：4 张卡上，参数、梯度、优化器状态各存多少 */
+/* 图 31.2　DDP 与 ZeRO-1/2/3：4 张卡上，参数、梯度、优化器状态各存多少 */
 FIG.zero = (st, fig) => {
   const N = 4, ROWS = [['参数 BF16', 2, INF_C.p], ['梯度 BF16', 2, INF_C.g], ['优化器 FP32', 12, INF_C.m]];
   const V = [
@@ -4424,8 +5401,8 @@ FIG.zero = (st, fig) => {
   st.append(h('div', { class: 'note', style: { marginBottom: '8px' } }, '每个长方体是这张卡上的一类状态，分成 4 段；彩色 = 这张卡存着，灰色 = 存在别的卡上。只计参数、梯度、优化器状态（不含激活），超过 80 GB 的标红。'), wrap);
 };
 /* ===== 第六部分：训练与推理系统（补充）=====
-   图 29.2 一个训练步（浮点格式与舍入在浏览器里真实计算）；图 30.3 FSDP / HSDP 的预取与重叠（按 H100 峰值与链路带宽估算）；
-   图 31.2 上下文并行（分块计数为真实统计）；图 33.1 选配置（显存按 16 字节 / 参数与 Megatron 激活公式估算）。 */
+   图 30.2 一个训练步（浮点格式与舍入在浏览器里真实计算）；图 31.3 FSDP / HSDP 的预取与重叠（按 H100 峰值与链路带宽估算）；
+   图 32.2 上下文并行（分块计数为真实统计）；图 34.1 选配置（显存按 16 字节 / 参数与 Megatron 激活公式估算）。 */
 
 /* 通用浮点量化：mb 位尾数、最小正规指数 minE、最大值 mx；超出范围返回 Infinity */
 function qfloat(x, mb, minE, mx) {
@@ -4444,7 +5421,7 @@ const qf = (x, k) => { const F = FMT[k]; return k === 'fp32' ? Math.fround(x) : 
 const SUPD = n => [...String(n)].map(c => c === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');
 const sci = (x, d = 2) => { if (!isFinite(x)) return '∞（溢出）'; if (x === 0) return '0（下溢）'; if (Math.abs(x) >= .01 && Math.abs(x) < 1e5) return String(+x.toPrecision(d + 2)); const [m, e] = x.toExponential(d).split('e'); return `${m}×10${SUPD(+e)}`; };
 
-/* 图 29.2　一个训练步：流程、浮点格式、FP32 主权重、损失缩放、梯度累积、全局范数裁剪 */
+/* 图 30.2　一个训练步：流程、浮点格式、FP32 主权重、损失缩放、梯度累积、全局范数裁剪 */
 FIG.trainStep = (st, fig) => {
   const STEPS = [['取微批', 'b 条序列', 'op', '4'], ['前向', 'BF16', 'llm', '1'], ['损失 ÷ k', '', 'op', '3,4'], ['反向', 'BF16 梯度', 'llm', '1,3'], ['累积 ×k', '前 k−1 次不通信', 'op', '4'],
     ['梯度同步', 'all-reduce', 'op', '5'], ['裁剪', '全局范数', 'op', '5'], ['优化器步', 'FP32 主权重', 'mlp', '1,2'], ['转回 BF16', '', 'op', '2'], ['清零梯度', '', 'op', '']];
@@ -4498,7 +5475,7 @@ FIG.trainStep = (st, fig) => {
   st.append(flow, panels);
 };
 
-/* 图 30.3　FSDP / ZeRO-3 的一步：每层临时收集参数；预取让通信藏到计算后面；HSDP 把分片限制在机内 */
+/* 图 31.3　FSDP / ZeRO-3 的一步：每层临时收集参数；预取让通信藏到计算后面；HSDP 把分片限制在机内 */
 FIG.fsdpOverlap = (st, fig) => {
   const PEAK = 989e12, EFF = .5, NVL = 450e9, IB = 50e9;
   const MS = [{ ...INF_MODELS[0], tied: 1 }, { ...INF_MODELS[1], tied: 0 }, { ...INF_MODELS[2], tied: 0 }], TOPO = ['单机 8 卡', '8 机 64 卡：全分片', '8 机 64 卡：HSDP'], TOK = [4096, 16384];
@@ -4554,7 +5531,7 @@ FIG.fsdpOverlap = (st, fig) => {
   draw();
 };
 
-/* 图 31.2　上下文并行：Ring Attention、因果负载不均衡与 zigzag 切法、Ulysses */
+/* 图 32.2　上下文并行：Ring Attention、因果负载不均衡与 zigzag 切法、Ulysses */
 FIG.ctxPar = (st, fig) => {
   const GC = ['#4f7fd9', '#c26a12', '#2b8a3e', '#8a3fb0'], N = 4, C = 8;
   const CONT = [0, 0, 1, 1, 2, 2, 3, 3], ZIG = [0, 1, 2, 3, 3, 2, 1, 0];
@@ -4597,7 +5574,7 @@ FIG.ctxPar = (st, fig) => {
   return { step: k => { if (k === 1 || k === 3) { ring = 0; } } };
 };
 
-/* 图 33.1　选配置：给定模型、卡数、序列长度，每种方案每卡要多少显存，先选能放下的最简单方案 */
+/* 图 34.1　选配置：给定模型、卡数、序列长度，每种方案每卡要多少显存，先选能放下的最简单方案 */
 FIG.planner = (st, fig) => {
   const MS = INF_MODELS, NG = [8, 16, 64, 256], SQ = [4096, 32768], MEM = [80e9, 141e9];
   let mi = 1, gi = 0, si = 0, ri = 0, mem = 0;
@@ -4634,7 +5611,7 @@ FIG.planner = (st, fig) => {
           h('div', { style: { position: 'absolute', left: cap / maxM * W + 'px', top: '-3px', height: '22px', borderLeft: '2px dashed #d6336c' } })),
         h('span', { class: 'note', style: { fontSize: '12px' } }, x.c)); });
     const R = recI >= 0 ? S[recI] : null;
-    out.append(rows, h('div', { class: 'vstack', style: { marginTop: '10px', gap: '6px' } }, R ? ipEq(`推荐：<b>${R.n}</b>　·　激活 ${gbf(act)}（${ri ? '全部重计算' : '选择性重计算'}，微批 1 条）`) : ipEq('这些方案都放不下：换全部重计算、加卡、或再加上下文并行（图 31.2）切序列。'),
+    out.append(rows, h('div', { class: 'vstack', style: { marginTop: '10px', gap: '6px' } }, R ? ipEq(`推荐：<b>${R.n}</b>　·　激活 ${gbf(act)}（${ri ? '全部重计算' : '选择性重计算'}，微批 1 条）`) : ipEq('这些方案都放不下：换全部重计算、加卡、或再加上下文并行（图 32.2）切序列。'),
       ipNote('选择顺序：能用 DDP 就用 DDP（最快、最简单）；放不下先切优化器状态（ZeRO-1，通信不变），再切梯度（ZeRO-2：梯度只存一份分片，累积时每个微批都得 reduce-scatter）；还不够切参数（ZeRO-3 / FSDP），卡多跨机时用 HSDP；模型大到单层都很重、或要更长序列时上 Megatron 的张量 + 流水线并行；CPU 卸载只在卡太少时兜底。估算只计模型状态和激活，实际还要留出通信缓冲、临时显存和碎片，所以按 85% 判断。', '980px')));
   }
   draw();
@@ -4648,7 +5625,7 @@ function matCube(nm, M, o = {}) {
     o.note ? h('div', { class: 'cnote', html: o.note }) : null);
 }
 
-/* 图 31.1　张量并行：MLP 按列切、按行切，一次 all-reduce */
+/* 图 32.1　张量并行：MLP 按列切、按行切，一次 all-reduce */
 FIG.tpMLP = (st, fig) => {
   const X = [[1, 2], [-1, 1]], W1 = [[1, 0, 2, -1], [0, 1, 1, 1]], W2 = [[1, 0], [0, 1], [1, 1], [-1, 2]];
   const relu = M => M.map(r => r.map(x => Math.max(0, x)));
@@ -4686,7 +5663,7 @@ FIG.tpMLP = (st, fig) => {
   st.append(h('div', { class: 'calc', style: { gap: '30px', flexWrap: 'nowrap', alignItems: 'center' } }, h('div', { class: 'vstack', style: { gap: '10px' } }, g0, g1), ar), ins);
 };
 
-/* 图 32.1　流水线并行：按依赖关系排程，比较 GPipe 与 1F1B 的气泡和显存 */
+/* 图 33.1　流水线并行：按依赖关系排程，比较 GPipe 与 1F1B 的气泡和显存 */
 FIG.pipeline = (st, fig) => {
   const schedule = (p, m, kind) => {        // F 耗时 1，B 耗时 2
     const ord = Array.from({ length: p }, (_, i) => {
@@ -4729,7 +5706,7 @@ FIG.pipeline = (st, fig) => {
   return { step: k => { const C = [[1, 'gpipe'], [8, 'gpipe'], [8, '1f1b'], [16, '1f1b']][k]; cfg.m = C[0]; cfg.kind = C[1]; setSeg(ctlM, [1, 4, 8, 16].indexOf(C[0])); setSeg(ctlK, C[1] === 'gpipe' ? 0 : 1); draw(); } };
 };
 
-/* 图 32.2　把并行方式摆到 64 张卡上：张量并行在机内，流水线跨机，数据并行在最外层 */
+/* 图 33.2　把并行方式摆到 64 张卡上：张量并行在机内，流水线跨机，数据并行在最外层 */
 FIG.parallel4d = (st, fig) => {
   const NODES = 8, G = 8;
   const COLS = ['#4f7fd9', '#2b8a3e', '#c26a12', '#7a3fd6', '#c0392b', '#0b7285', '#a61e4d', '#5c940d'];
@@ -4763,7 +5740,7 @@ FIG.parallel4d = (st, fig) => {
   st.append(ins);
 };
 
-/* 图 34.1　RL 训练系统：一轮 GRPO 的时间都花在哪 */
+/* 图 35.1　RL 训练系统：一轮 GRPO 的时间都花在哪 */
 FIG.rlSystem = (st, fig) => {
   const r = RL.rng(11), gs = () => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r());
   const NG = 8, PER = 8, lens = Array.from({ length: NG * PER }, () => Math.round(Math.min(16000, Math.exp(7.2 + .7 * gs()))));
@@ -4777,7 +5754,7 @@ FIG.rlSystem = (st, fig) => {
   ins.append(at('0-0', null, h('div', { class: 'vstack', style: { gap: '8px' } },
     bar([[phase.roll, COLR.roll, `生成 rollout ${Math.round(phase.roll / tot * 100)}%`], [phase.lp, COLR.lp, '算 log π'], [phase.train, COLR.train, '训练'], [phase.sync, COLR.sync, '同步']]),
     h('div', { class: 'calc', style: { gap: '18px' } }, ...[['生成', COLR.roll, '推理引擎（vLLM / SGLang）逐 token 解码 64 条回答'], ['算 log π', COLR.lp, '训练引擎对回答算 π_old、π_ref 的概率'], ['训练', COLR.train, 'FSDP / Megatron 前向反向、更新'], ['同步', COLR.sync, '新权重发回推理引擎']].map(([a, c, t]) => h('span', { class: 'note' }, h('b', { style: { color: c } }, a), '：' + t))),
-    ipNote('一轮 GRPO（第 13 章）分四段，用两套引擎：生成用推理引擎（分页缓存、连续批处理，第 28 章），训练用训练框架（ZeRO、TP、PP，前几章）。推理模型的回答动辄上万 token，生成通常占一轮时间的大半。各段耗时为示意。'))));
+    ipNote('一轮 GRPO（第 13 章）分四段，用两套引擎：生成用推理引擎（分页缓存、连续批处理，第 29 章），训练用训练框架（ZeRO、TP、PP，前几章）。推理模型的回答动辄上万 token，生成通常占一轮时间的大半。各段耗时为示意。'))));
   {
     const u = 540 / T;
     const rows = gpuMax.map((mx, g) => h('div', { class: 'calc', style: { gap: '6px', flexWrap: 'nowrap' } }, h('span', { class: 'lbl', style: { width: '52px' } }, `GPU ${g}`),
@@ -4922,7 +5899,7 @@ FIG.rlDiag = (st, fig) => {
         curves: set(cl(rn, (v, t) => .03 + (rn[150] - .03) * Math.exp(-(t - 150) / 3)), cl(en, (v, t) => v + 1.2 * (1 - Math.exp(-(t - 150) / 3))), cl(Ln, (v, t) => Math.min(8192, v + 6000 * (1 - Math.exp(-(t - 150) / 4)))), cl(vn, (v, t) => .05 + (vn[150] - .05) * Math.exp(-(t - 150) / 4))),
         marks: { 0: [[152, .2, '崩溃']] },
         sym: '前面一切正常，某一步之后奖励骤降到接近 0，熵突然飙升（输出变成乱码），长度冲到上限。',
-        cause: '推理引擎与训练引擎算出的概率不一致，重要性比率失真（第 34 章）；数据落后当前策略太多（异步过度）；学习率或批大小不合适；数值精度问题。',
+        cause: '推理引擎与训练引擎算出的概率不一致，重要性比率失真（第 35 章）；数据落后当前策略太多（异步过度）；学习率或批大小不合适；数值精度问题。',
         fix: '用训练引擎重算 π_old，监控两边 log π 之差；截断重要性权重；限制异步落后的步数；降学习率；从崩溃前的检查点恢复。' },
       { curves: set(A_(dx(() => .06), nz(.015, 34)), A_(dx(t => .75 - .04 * t / dN), nz(.01, 35)), A_(dx(() => 900), nz(30, 36)), A_(dx(() => .3), nz(.008, 37, .8))),
         marks: { 0: [[100, .06, '92% 的组整组同分']] },
@@ -5093,7 +6070,7 @@ FIG.cpRope = (st, fig) => {
     ins.append(at('2-2', null, h('div', { class: 'calc', style: { gap: '24px', flexWrap: 'nowrap', alignItems: 'flex-start' } },
       ipPlot({ w: 360, h: 180, xr: [0, 4000], yr: [-.2, 1], xt: [0, 2000, 4000], yt: [0, .5, 1], xl: '相对距离（token）', yl: '同向 q、k 的点积（归一化）',
         series: [{ x: xs, y: xs.map(D => S(base1, D)), c: '#9aa3ab', label: 'base 10⁴', lx: 30, ldy: -6 }, { x: xs, y: xs.map(D => S(inv, D)), c: '#8a2b1f', label: '本模型 5×10⁶', lx: 150, ldy: -8 }] }),
-      ipNote('远程衰减：取 q = k（方向完全一致），距离越远，各平面转过的角度越不一致，点积平均下来越小。于是同样的内容，离得近的 token 天然拿到更高的分数。base 越大，频率越低，衰减越慢，能照顾更长的上下文（第 26 章的外推就是在调这些频率）。', '330px'))));
+      ipNote('远程衰减：取 q = k（方向完全一致），距离越远，各平面转过的角度越不一致，点积平均下来越小。于是同样的内容，离得近的 token 天然拿到更高的分数。base 越大，频率越低，衰减越慢，能照顾更长的上下文（第 27 章的外推就是在调这些频率）。', '330px'))));
   }
   st.append(row, ins);
 };

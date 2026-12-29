@@ -1,0 +1,394 @@
+{
+ "02521eb8": {
+  "zh": "第 ${L} 层",
+  "en": "layer ${L}"
+ },
+ "389a3982": {
+  "zh": "第 1 层",
+  "en": "layer 1"
+ },
+ "e8850440": {
+  "zh": "输入",
+  "en": "input"
+ },
+ "5a93a0aa": {
+  "zh": "球在A",
+  "en": "ball A"
+ },
+ "8a75df47": {
+  "zh": "换${x}${y}",
+  "en": "${x}↔${y}"
+ },
+ "a8f501a2": {
+  "zh": "在哪？",
+  "en": "where?"
+ },
+ "eb32410c": {
+  "zh": "需要的串行更新",
+  "en": "Serial updates needed"
+ },
+ "88338847": {
+  "zh": "${k} 次：每次交换都要用上一步的结果",
+  "en": "${k}: each swap needs the previous result"
+ },
+ "54bb6df8": {
+  "zh": "直接回答的深度",
+  "en": "Depth of a direct answer"
+ },
+ "2d159963": {
+  "zh": "${L} 层，与 k 无关",
+  "en": "${L} layers, independent of k"
+ },
+ "194fc799": {
+  "zh": "写出中间状态后",
+  "en": "After writing states"
+ },
+ "43cb345b": {
+  "zh": "${L} × (${k} + 1) = ${(L * (k + 1)).toLocaleString()} 层",
+  "en": "${L} × (${k} + 1) = ${(L * (k + 1)).toLocaleString()} layers"
+ },
+ "9dee3553": {
+  "zh": "思考 token 数 T",
+  "en": "Thinking tokens T"
+ },
+ "0090e1d9": {
+  "zh": "答案位置的最长串行路径",
+  "en": "Longest serial path at the answer"
+ },
+ "f072a84f": {
+  "zh": "额外计算 ≈ 2 × 参数 × T",
+  "en": "Extra compute ≈ 2 × params × T"
+ },
+ "122795c3": {
+  "zh": "额外占用的 KV 缓存",
+  "en": "Extra KV cache"
+ },
+ "da5f315e": {
+  "zh": "${(L * (T + 1)).toLocaleString()} 层",
+  "en": "${(L * (T + 1)).toLocaleString()} layers"
+ },
+ "09689d02": {
+  "zh": "不写中间步骤（常数深度）",
+  "en": "No intermediate steps (constant depth)"
+ },
+ "06ec7f44": {
+  "zh": "TC⁰：能做高度并行的计算（计数、比较、查表），做不了「必须一步接一步」的问题，例如长串置换的复合",
+  "en": "TC⁰: highly parallel computation (counting, comparing, lookups); cannot do problems that must go “one step after another”, such as composing a long chain of permutations"
+ },
+ "c9d1a01d": {
+  "zh": "写 O(log n) 步",
+  "en": "O(log n) steps"
+ },
+ "a0a17c92": {
+  "zh": "比 TC⁰ 只多一点点",
+  "en": "Only slightly more than TC⁰"
+ },
+ "04128d93": {
+  "zh": "写 O(n) 步",
+  "en": "O(n) steps"
+ },
+ "262cf196": {
+  "zh": "能模拟有限状态机：所有正则语言，包括上面的猜杯子",
+  "en": "Can simulate finite automata: all regular languages, including the shell game above"
+ },
+ "82386840": {
+  "zh": "写多项式步",
+  "en": "Polynomially many steps"
+ },
+ "19b443a7": {
+  "zh": "P：多项式时间能解的问题都能表达",
+  "en": "P: every problem solvable in polynomial time can be expressed"
+ },
+ "68966b34": {
+  "zh": "直接回答：问题读完，答案位置一次前向给出结果",
+  "en": "Direct answer: once the question is read, the answer position gives the result in one forward pass"
+ },
+ "914aaf53": {
+  "zh": "交换次数 k",
+  "en": "Swaps k"
+ },
+ "ddb3a502": {
+  "zh": "写出中间状态：每个新 token 都从第 1 层重新算起，并且能读到前面写下的结果",
+  "en": "Writing intermediate states: every new token starts again from layer 1 and can read what was written before"
+ },
+ "43ef7ae9": {
+  "zh": "按本模型计算：28 层，语言模型约 17 亿参数，每个 token 的 KV 缓存 112 KB（第 4 章）。计算量只计矩阵乘法、忽略注意力；粉色一行是一道普通数学题的量级，推理模型解竞赛题常写上万 token。",
+  "en": "Computed for this book's model: 28 layers, a language model of about 1.7B parameters, 112 KB of KV cache per token (Chapter 4). Compute counts only matrix multiplications and ignores attention. The pink row is the scale of an ordinary math problem; reasoning models often write tens of thousands of tokens on competition problems."
+ },
+ "c4c3e567": {
+  "zh": "结论来自 Merrill & Sabharwal（2024）、Feng 等（2023）、Li 等（2024）对 Transformer 表达能力的分析，前提是数值精度为 O(log n) 位。「能表达」不等于「能学会」：它说明写出中间步骤给了模型做这些计算的空间，学不学得会要看数据和训练。",
+  "en": "Conclusions from the analyses of Transformer expressivity by Merrill & Sabharwal (2024), Feng et al. (2023) and Li et al. (2024), assuming O(log n) bits of numerical precision. “Can express” is not “can learn”: it shows that writing intermediate steps gives the model room for these computations; whether it learns them depends on data and training."
+ },
+ "aa883061": {
+  "zh": "小狗 3 月 2 日打第一针，之后每隔 21 天打一针，共三针。第三针是几月几日？",
+  "en": "A puppy gets its first shot on March 2, then one every 21 days, three in total. On what date is the third shot?"
+ },
+ "314cdad3": {
+  "zh": "怎么做",
+  "en": "How"
+ },
+ "cb368d14": {
+  "zh": "代价",
+  "en": "Cost"
+ },
+ "bc808c9e": {
+  "zh": "读完题直接写答案",
+  "en": "Read the problem and write the answer directly"
+ },
+ "61886278": {
+  "zh": "1 次前向出答案",
+  "en": "one forward pass to the answer"
+ },
+ "60892282": {
+  "zh": "4 月 12 日",
+  "en": "April 12"
+ },
+ "3e1676a8": {
+  "zh": "日期加法里有进位（3 月有 31 天），要在一次前向里同时算对「2 + 42」和「跨月」，容易差一天。",
+  "en": "Date arithmetic has a carry (March has 31 days); getting both “2 + 42” and “crossing the month” right in one forward pass easily ends up a day off."
+ },
+ "3fe49557": {
+  "zh": "提示里给几个带推理过程的例子（few-shot），或者只加一句「请一步一步想」（zero-shot）",
+  "en": "Put a few examples with worked reasoning in the prompt (few-shot), or just add “Let's think step by step” (zero-shot)"
+ },
+ "daa7e357": {
+  "zh": "回答变长",
+  "en": "longer responses"
+ },
+ "315b0feb": {
+  "zh": "第一针 3 月 2 日。",
+  "en": "First shot March 2."
+ },
+ "ac48dae1": {
+  "zh": "第二针：2 + 21 = 23，<b>3 月 23 日</b>。",
+  "en": "Second shot: 2 + 21 = 23, <b>March 23</b>."
+ },
+ "6a33aa66": {
+  "zh": "第三针：23 + 21 = 44，3 月有 31 天，44 − 31 = 13。",
+  "en": "Third shot: 23 + 21 = 44; March has 31 days, 44 − 31 = 13."
+ },
+ "5009bacb": {
+  "zh": "答：",
+  "en": "Answer:"
+ },
+ "64419301": {
+  "zh": "… 3 月有 31 天，44 − 31 = 13",
+  "en": "… March has 31 days, 44 − 31 = 13"
+ },
+ "f7eb1775": {
+  "zh": "… 2 + 42 = 44，减去 31",
+  "en": "… 2 + 42 = 44, minus 31"
+ },
+ "30c31545": {
+  "zh": "… 3 月有 30 天，44 − 30 = 14",
+  "en": "… March has 30 days, 44 − 30 = 14"
+ },
+ "d5ba0333": {
+  "zh": "… 先算第二针 23 日，再加 21 天",
+  "en": "… second shot on the 23rd first, then add 21 days"
+ },
+ "384ab83b": {
+  "zh": "… 每隔 21 天，所以是 3 月 23 日",
+  "en": "… every 21 days, so March 23"
+ },
+ "70e44331": {
+  "zh": "3 月 23 日",
+  "en": "March 23"
+ },
+ "cf92afd1": {
+  "zh": "温度大于 0，采样多条推理，答案多数投票（self-consistency）",
+  "en": "Temperature above 0: sample several chains and take a majority vote over the answers (self-consistency)"
+ },
+ "dd3b37c9": {
+  "zh": "N 条就是 N 倍计算，这里 N = ${S.length}",
+  "en": "N chains cost N times the compute; here N = ${S.length}"
+ },
+ "ad7aca1a": {
+  "zh": "投票",
+  "en": "Votes"
+ },
+ "4f1b6ed6": {
+  "zh": "把「一个想法」当作树的节点：每层生成几个候选，让模型自己评估「可行 / 也许 / 不可能」，只展开好的，走不通就回溯（Tree of Thoughts）",
+  "en": "Treat “a thought” as a tree node: generate a few candidates per level, let the model rate them “sure / maybe / impossible”, expand only the good ones, and backtrack at dead ends (Tree of Thoughts)"
+ },
+ "52f667a3": {
+  "zh": "每个节点都要调用模型生成和评估，几十到上百次",
+  "en": "every node calls the model to generate and evaluate: dozens to hundreds of calls"
+ },
+ "bfd7c939": {
+  "zh": "题目",
+  "en": "Problem"
+ },
+ "53c1f30a": {
+  "zh": "先算总天数：21 × 2 = 42",
+  "en": "Total days first: 21 × 2 = 42"
+ },
+ "8a213296": {
+  "zh": "3 月 2 日 + 42 天，3 月有 30 天",
+  "en": "March 2 + 42 days, March has 30 days"
+ },
+ "ca59854f": {
+  "zh": "3 月 2 日 + 42 天，3 月有 31 天",
+  "en": "March 2 + 42 days, March has 31 days"
+ },
+ "668f0054": {
+  "zh": "2 + 42 − 31 = 13 → <b>4 月 13 日</b>",
+  "en": "2 + 42 − 31 = 13 → <b>April 13</b>"
+ },
+ "8784e21f": {
+  "zh": "答案",
+  "en": "answer"
+ },
+ "1b52578b": {
+  "zh": "逐针往后推",
+  "en": "Step shot by shot"
+ },
+ "64fda56c": {
+  "zh": "可行",
+  "en": "sure"
+ },
+ "ae951d56": {
+  "zh": "3 月 23 日 → 再 + 21",
+  "en": "March 23 → + 21 again"
+ },
+ "c075e55f": {
+  "zh": "也许，暂不展开",
+  "en": "maybe, not expanded yet"
+ },
+ "b0d72449": {
+  "zh": "第三针 = 第一针 + 21",
+  "en": "Third shot = first shot + 21"
+ },
+ "abc12b66": {
+  "zh": "不可能",
+  "en": "impossible"
+ },
+ "4247bd48": {
+  "zh": "这条的分数 = 最弱一步",
+  "en": "Chain score = weakest step"
+ },
+ "75a7b328": {
+  "zh": "训练一个过程奖励模型（PRM）给每一步打分，在 N 条候选里选最好的一条（best-of-N），或者在搜索时剪掉坏步骤",
+  "en": "Train a process reward model (PRM) to score every step, then pick the best of N candidates (best-of-N) or prune bad steps during search"
+ },
+ "76fd056f": {
+  "zh": "要有逐步标注的数据训练验证器；推理时多一个模型",
+  "en": "needs step-labeled data to train the verifier; one more model at inference"
+ },
+ "c8195b99": {
+  "zh": "候选 1",
+  "en": "Candidate 1"
+ },
+ "abfd2fb7": {
+  "zh": "3 月有 30 天，44 − 30 = 14",
+  "en": "March has 30 days, 44 − 30 = 14"
+ },
+ "da963dd8": {
+  "zh": "4 月 14 日",
+  "en": "April 14"
+ },
+ "6e2ae179": {
+  "zh": "候选 2",
+  "en": "Candidate 2"
+ },
+ "63e52865": {
+  "zh": "第一针 3 月 2 日",
+  "en": "First shot March 2"
+ },
+ "04907a60": {
+  "zh": "第二针 3 月 23 日",
+  "en": "Second shot March 23"
+ },
+ "c0870e08": {
+  "zh": "3 月有 31 天，44 − 31 = 13",
+  "en": "March has 31 days, 44 − 31 = 13"
+ },
+ "306db88c": {
+  "zh": "只看最终答案的结果奖励模型（ORM）只能判断整条对不对；PRM 能指出错在第 3 步。两条候选前两步一样，PRM 让我们在出错的地方就把候选 1 淘汰。",
+  "en": "An outcome reward model (ORM), which looks only at the final answer, can only judge whether a whole chain is right; a PRM can point to the error at step 3. The two candidates share their first two steps, and the PRM lets us drop candidate 1 right where it goes wrong."
+ },
+ "ac3c0f83": {
+  "zh": "用可验证的奖励做强化学习（第 13 章 GRPO），模型自己学会写很长的推理：分解、验算、发现错误、换一条路（o1、DeepSeek-R1）",
+  "en": "Reinforcement learning with verifiable rewards (GRPO, Chapter 13); the model learns on its own to write long reasoning: decompose, check, find errors, try another route (o1, DeepSeek-R1)"
+ },
+ "fdb11df8": {
+  "zh": "训练要大规模 RL；推理时常写几千到几万 token",
+  "en": "large-scale RL in training; often thousands to tens of thousands of tokens at inference"
+ },
+ "ac4023d0": {
+  "zh": "第一针 3 月 2 日，第二针 3 月 23 日。第三针再加 21 天：23 + 21 = 44，3 月有 30 天，44 − 30 = 14，所以是 4 月 14 日。",
+  "en": "First shot March 2, second shot March 23. Third shot adds 21 more days: 23 + 21 = 44; March has 30 days, 44 − 30 = 14, so April 14."
+ },
+ "5392030b": {
+  "zh": "<b class=\"cm-wait\">等等</b>，3 月是大月，有 31 天，不是 30 天。重新算：44 − 31 = 13。",
+  "en": "<b class=\"cm-wait\">Wait</b>, March is a long month with 31 days, not 30. Redo it: 44 − 31 = 13."
+ },
+ "5ccdf166": {
+  "zh": "验算：3 月 2 日到 4 月 13 日，3 月里还剩 29 天，再加 4 月的 13 天，共 42 天 = 2 × 21。对。",
+  "en": "Check: from March 2 to April 13, 29 days remain in March, plus 13 days in April, 42 days in total = 2 × 21. Correct."
+ },
+ "f78e6a21": {
+  "zh": "第三针是",
+  "en": "The third shot is on"
+ },
+ "4c944b17": {
+  "zh": "让模型把计算写成代码，交给解释器执行（PAL、Program of Thoughts）；推理负责「列式」，计算交给程序",
+  "en": "Have the model write the computation as code and run it in an interpreter (PAL, Program of Thoughts); reasoning sets up the equations, the program does the arithmetic"
+ },
+ "b1e195c7": {
+  "zh": "要有安全的执行环境",
+  "en": "needs a safe execution environment"
+ },
+ "d10db699": {
+  "zh": "解释器执行",
+  "en": "Interpreter runs it"
+ },
+ "c0490de0": {
+  "zh": "4 月 13 日",
+  "en": "April 13"
+ },
+ "e263a333": {
+  "zh": "右边的日期是浏览器用同样的公式实时算出来的：模型只负责列式，进位和月份长度交给程序。",
+  "en": "The date on the right is computed live by the browser with the same formula: the model only sets up the equation; carries and month lengths are left to the program."
+ },
+ "d6f7506b": {
+  "zh": "pass@N：N 条里至少一条对",
+  "en": "pass@N: at least one of N is right"
+ },
+ "831f2c7a": {
+  "zh": "单次采样",
+  "en": "Single sample"
+ },
+ "1f8947f1": {
+  "zh": "单次 ",
+  "en": "single "
+ },
+ "c76d9e28": {
+  "zh": "横轴：采样条数 N",
+  "en": "x-axis: number of samples N"
+ },
+ "2f5aedba": {
+  "zh": "多数投票",
+  "en": "Majority vote"
+ },
+ "2d69299e": {
+  "zh": "正确答案是众数：N 越大，多数投票越接近 100%。",
+  "en": "The correct answer is the mode: the larger N, the closer majority voting gets to 100%."
+ },
+ "e39d1e01": {
+  "zh": "最常见的错误答案比正确答案还常见：N 越大，多数投票越确定地选错。pass@N 仍在上升，中间的差距只有验证器（单元测试、PRM）才能拿回来。",
+  "en": "The most common wrong answer is more common than the correct one: the larger N, the more certainly majority voting picks the wrong answer. pass@N keeps rising; only a verifier (unit tests, a PRM) can recover the gap."
+ },
+ "83a9f237": {
+  "zh": "单次答对的概率 p",
+  "en": "Single-sample accuracy p"
+ },
+ "f5e32b57": {
+  "zh": "最常见错误答案的概率 q",
+  "en": "Most common wrong answer q"
+ },
+ "1be7ad9d": {
+  "zh": "其余错误答案各不相同",
+  "en": "other wrong answers all differ"
+ }
+}

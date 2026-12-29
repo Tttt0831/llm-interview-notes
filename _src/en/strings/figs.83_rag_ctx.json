@@ -1,0 +1,350 @@
+{
+ "9f908c2d": {
+  "zh": "固定长度 ${C.size}",
+  "en": "Fixed length ${C.size}"
+ },
+ "f63019da": {
+  "zh": "固定 ${C.size} + 重叠 ${C.over}",
+  "en": "Fixed ${C.size} + overlap ${C.over}"
+ },
+ "dea8eba1": {
+  "zh": "递归分隔符",
+  "en": "Recursive separators"
+ },
+ "6b80bd0e": {
+  "zh": "按标题",
+  "en": "By heading"
+ },
+ "33b73fbd": {
+  "zh": "按标题 + 标题路径",
+  "en": "By heading + heading path"
+ },
+ "1fef5d5d": {
+  "zh": "语义切分",
+  "en": "Semantic"
+ },
+ "d8d9d6ea": {
+  "zh": "小块检索、大块返回",
+  "en": "Small-to-big retrieval"
+ },
+ "711363c4": {
+  "zh": "查询",
+  "en": "Query"
+ },
+ "197117b2": {
+  "zh": "相似度：bge-small-zh-v1.5，查询前加检索指令；粉框是第 1 名",
+  "en": "Similarity: bge-small-zh-v1.5, retrieval instruction before the query; pink frame = rank 1"
+ },
+ "a84f7071": {
+  "zh": "第 ${o.rank} 名",
+  "en": "rank ${o.rank}"
+ },
+ "8f821a6c": {
+  "zh": "含完整答案",
+  "en": "full answer"
+ },
+ "06ad65f9": {
+  "zh": "共 ${S.chunks.length} 块 · 平均 ${fmt(avg, 0)} token",
+  "en": "${S.chunks.length} chunks · avg ${fmt(avg, 0)} tokens"
+ },
+ "543ba0a7": {
+  "zh": "第 1 名：#${top + 1}（${fmt(sims[top], 3)}）",
+  "en": "Rank 1: #${top + 1} (${fmt(sims[top], 3)})"
+ },
+ "da4c0d7b": {
+  "zh": "没有一块含完整答案",
+  "en": "no chunk has the full answer"
+ },
+ "8417862e": {
+  "zh": "第 1 名就含完整答案 ✓",
+  "en": "rank 1 has the full answer ✓"
+ },
+ "860e9d38": {
+  "zh": "含完整答案的 #${best + 1} 只排第 ${rankOf(sims, best)} 名 ✗",
+  "en": "#${best + 1} with the full answer ranks only ${rankOf(sims, best)} ✗"
+ },
+ "cc35e24f": {
+  "zh": "^第 \\d 页 \\/ 共 2 页$",
+  "en": "^第 \\d 页 \\/ 共 2 页$"
+ },
+ "9498e15c": {
+  "zh": "3 到\\s*$|第 1 页|客户手册\\n 4 周",
+  "en": "3 到\\s*$|第 1 页|客户手册\\n 4 周"
+ },
+ "7285a835": {
+  "zh": "(安心宠物医院 · 客户手册|安心宠物医院 ·|客户手册|第 \\d 页 \\/ 共 2 页)",
+  "en": "(安心宠物医院 · 客户手册|安心宠物医院 ·|客户手册|第 \\d 页 \\/ 共 2 页)"
+ },
+ "6509b011": {
+  "zh": "页眉页脚",
+  "en": "Headers & footers"
+ },
+ "f2309712": {
+  "zh": "每一页同一位置重复出现的行（「安心宠物医院 · 客户手册」「第 n 页」）直接删掉，页码改记进元数据",
+  "en": "Lines repeated at the same place on every page (the clinic header 安心宠物医院 · 客户手册 and the page number 第 n 页) are deleted; page numbers go into metadata instead"
+ },
+ "7ad238fb": {
+  "zh": "跨页段落",
+  "en": "Paragraphs across pages"
+ },
+ "628c17b2": {
+  "zh": "上一页最后一行没有句末标点（。！？），就和下一页第一行接起来：「3 到」+「4 周」",
+  "en": "If the last line of a page has no sentence-ending punctuation (。！？), join it with the first line of the next page: “3 到” + “4 周” (“3 to” + “4 weeks”)"
+ },
+ "d82c9100": {
+  "zh": "记录来源",
+  "en": "Record the source"
+ },
+ "35ed55d8": {
+  "zh": "每一块带上 {页码: 1–2, 小节: 二、接种间隔}，回答时可以引用「手册第 1–2 页」",
+  "en": "Each chunk carries {pages: 1–2, section: 2. Intervals}, so the answer can cite “handbook pp. 1–2”"
+ },
+ "73e26849": {
+  "zh": "PDF 第 1 页（逐页抽取的原样文字）",
+  "en": "PDF page 1 (raw text, extracted page by page)"
+ },
+ "1b05c8d0": {
+  "zh": "第 2 页",
+  "en": "Page 2"
+ },
+ "241f4d55": {
+  "zh": "直接拼接后按 ${C.size} 字切：答案「3 到 4 周」不在任何一块里",
+  "en": "Joined as is, cut every ${C.size} chars: “3 到 4 周” is in no chunk"
+ },
+ "b8531543": {
+  "zh": "共 ${rc.length} 块中的第 ${i + 1} 块",
+  "en": "chunk ${i + 1} of ${rc.length}"
+ },
+ "c21c99cc": {
+  "zh": "切块之前先清洗",
+  "en": "Clean before chunking"
+ },
+ "fcc1b4c1": {
+  "zh": "句 ${i + 1} ↔ 句 ${i + 2}：${fmt(v, 3)}",
+  "en": "sentence ${i + 1} ↔ sentence ${i + 2}: ${fmt(v, 3)}"
+ },
+ "2c6130e7": {
+  "zh": "换节",
+  "en": "section"
+ },
+ "edb815ad": {
+  "zh": "切",
+  "en": "cut"
+ },
+ "d14e1999": {
+  "zh": "相邻两句的余弦相似度（10 句话，阈值取第 35 百分位 = ${fmt(thr, 3)}）",
+  "en": "Cosine similarity of neighboring sentences (10 sentences, threshold = 35th percentile = ${fmt(thr, 3)})"
+ },
+ "8584bc24": {
+  "zh": "红柱低于阈值，在这里切开；带「换节」的是原文的小节边界。三个小节边界（一|二、二|三、三|四）上相似度都很高，反而第四节内部「观察 30 分钟 | 不要洗澡 | 出现肿胀」被切成三块。",
+  "en": "Red bars are below the threshold and get cut; bars marked “section” are section boundaries in the original. Similarity is high across all three section boundaries (1|2, 2|3, 3|4), while inside section 4, “wait 30 minutes | no bathing | if swelling appears” is cut into three chunks."
+ },
+ "63fb8a92": {
+  "zh": "索引：10 个句子，编码时前面加上「标题 > 小节 >」",
+  "en": "Index: 10 sentences, each prefixed with “title > section >” when encoded"
+ },
+ "15d75ea6": {
+  "zh": "第 1 名 ${fmt(sims[order[0]], 3)}，第 2 名 ${fmt(sims[order[1]], 3)}，只差 ${fmt(sims[order[0]] - sims[order[1]], 3)}。句子太短，向量里几乎只剩标题路径的信息，所以要配合重排（本章表格里的「重排」一行）。",
+  "en": "Rank 1 ${fmt(sims[order[0]], 3)}, rank 2 ${fmt(sims[order[1]], 3)}, only ${fmt(sims[order[0]] - sims[order[1]], 3)} apart. The sentences are so short that their vectors carry little besides the heading path, so pair this with reranking (the “Rerank” row in this chapter's table)."
+ },
+ "59f8f332": {
+  "zh": "返回给模型：命中句子所在的整节",
+  "en": "Returned to the model: the whole section containing the hit"
+ },
+ "47af975a": {
+  "zh": "检索用小块，定位准；放进上下文用大块，前后条件齐全。父子关系在建库时记下。",
+  "en": "Small chunks for retrieval, precise; large chunks in the context, with all surrounding conditions. Parent-child links are recorded at indexing time."
+ },
+ "fabbe471": {
+  "zh": "切法",
+  "en": "Method"
+ },
+ "34dcabb5": {
+  "zh": "块数",
+  "en": "Chunks"
+ },
+ "7bc3bd7b": {
+  "zh": "平均 token",
+  "en": "Avg tokens"
+ },
+ "fae871c1": {
+  "zh": "✓ 表示第 1 名含完整答案，数字是第 1 名的相似度。第一个查询最难：答案句「首针之后每隔 3 到 4 周加强一针」里没有「幼犬」「疫苗」「第二针」，它的意思靠小节标题撑着。",
+  "en": "✓ means rank 1 contains the full answer; the number is rank 1's similarity. The first query is the hardest: the answer sentence “首针之后每隔 3 到 4 周加强一针” (after the first shot, a booster every 3 to 4 weeks) has no “puppy”, “vaccine” or “second shot”; its meaning rests on the section heading."
+ },
+ "c6fb2247": {
+  "zh": "system + 工具",
+  "en": "system + tools"
+ },
+ "b55ff5c3": {
+  "zh": "记忆",
+  "en": "memory"
+ },
+ "0a0ce84d": {
+  "zh": "图像",
+  "en": "image"
+ },
+ "697dbde0": {
+  "zh": "笔记",
+  "en": "notes"
+ },
+ "e9d40800": {
+  "zh": "第 1–6 轮摘要 · 可取回 r1–r6",
+  "en": "summary of turns 1–6 · r1–r6 retrievable"
+ },
+ "6411fb83": {
+  "zh": "第 ${t} 轮",
+  "en": "turn ${t}"
+ },
+ "4bfcc7c4": {
+  "zh": "第 10 轮",
+  "en": "turn 10"
+ },
+ "ed24fa57": {
+  "zh": "r2 换回",
+  "en": "r2 paged in"
+ },
+ "1a506e28": {
+  "zh": "${t}：${n} token",
+  "en": "${t}: ${n} tokens"
+ },
+ "da67aaa3": {
+  "zh": "高水位 ${Math.round(HIGH * 100)}%",
+  "en": "high mark ${Math.round(HIGH * 100)}%"
+ },
+ "a9f1acb8": {
+  "zh": "低水位 ${Math.round(LOW * 100)}%",
+  "en": "low mark ${Math.round(LOW * 100)}%"
+ },
+ "d8bd0f87": {
+  "zh": "工具结果仓库",
+  "en": "Tool-result store"
+ },
+ "98d3ef11": {
+  "zh": "对话日志（全文，可搜索）",
+  "en": "Conversation log (full text, searchable)"
+ },
+ "82ca4a6b": {
+  "zh": "空",
+  "en": "empty"
+ },
+ "bbe2877c": {
+  "zh": "长期记忆库",
+  "en": "Long-term memory"
+ },
+ "3948a6ce": {
+  "zh": "狗：德牧幼犬",
+  "en": "dog: German Shepherd puppy"
+ },
+ "704f6a3e": {
+  "zh": "上次第一针 12 月 1 日",
+  "en": "first shot last time: Dec 1"
+ },
+ "fbd5f4cd": {
+  "zh": "偏好周六上午",
+  "en": "prefers Saturday mornings"
+ },
+ "7eaf5dad": {
+  "zh": "第 9 轮结束：已用 ${(SYS + MEM + IMG + 9 * (DLG + TOOL)).toLocaleString()} token > 高水位 6,400\n  稳定前缀  system + 工具 1,600 · 长期记忆 300 · 图像 258\n  9 轮 × (对话 180 + 工具结果 340)\n  再来一轮，留给回答的 1,200 就不够了",
+  "en": "End of turn 9: ${(SYS + MEM + IMG + 9 * (DLG + TOOL)).toLocaleString()} tokens used > high mark 6,400\n  stable prefix  system + tools 1,600 · long-term memory 300 · image 258\n  9 turns × (dialogue 180 + tool results 340)\n  one more turn and the 1,200 reserved for the answer won't fit"
+ },
+ "c9a409ce": {
+  "zh": "{\"role\": \"tool\", \"id\": \"r3\",\n \"content\": \"[已移出] search_kb('预约规则') 的结果，340 token。\n             需要原文时调用 recall(\\\\\"r3\\\\\")\"}",
+  "en": "{\"role\": \"tool\", \"id\": \"r3\",\n \"content\": \"[paged out] results of search_kb('booking rules'), 340 tokens.\n             call recall(\\\\\"r3\\\\\") for the original\"}"
+ },
+ "e7588a74": {
+  "zh": "笔记（钉住，不参与摘要）\n  · 用户更正：预约改到周六，不是周日\n  · 已确认：12 号店，不换店\n第 1–6 轮摘要\n  查了疫苗间隔（r2）和预约规则（r3），用户在比较两个周六……\n  可取回：r1 search_kb · r2 search_kb · r3 search_kb · …",
+  "en": "Notes (pinned, not summarized)\n  · user correction: booking moved to Saturday, not Sunday\n  · confirmed: branch No. 12, no change\nSummary of turns 1–6\n  looked up vaccine intervals (r2) and booking rules (r3); the user is comparing two Saturdays…\n  retrievable: r1 search_kb · r2 search_kb · r3 search_kb · …"
+ },
+ "a937b108": {
+  "zh": "user   上次查到的，第三针最晚什么时候打？\ncall   recall(id=\"r2\")            ← 摘要里留着 r2 的「页表项」\ntool   {\"id\": \"r2\", \"content\": \"幼犬核心疫苗……每隔 3 到 4 周……\n        第三针应在 16 周龄以后完成……\"}\nreply  第三针要在 16 周龄以后……（引用 r2）",
+  "en": "user   From what you found last time, what's the latest date for the third shot?\ncall   recall(id=\"r2\")            ← the summary kept r2's \"page-table entry\"\ntool   {\"id\": \"r2\", \"content\": \"Core puppy vaccines… every 3 to 4 weeks…\n        the third shot should be completed after 16 weeks of age…\"}\nreply  The third shot should come after 16 weeks of age… (citing r2)"
+ },
+ "c114b18f": {
+  "zh": "超过高水位就开始换页，而不是等到真的放不下。先动最占地方、最容易重新拿到的内容。",
+  "en": "Paging starts once usage passes the high mark, not when things truly no longer fit. First move what takes the most space and is easiest to get back."
+ },
+ "8abaad59": {
+  "zh": "旧的工具结果换成 20 token 的存根，原文存进仓库。存根里的 id 就是「页表项」：模型知道它存在、知道怎么取回。",
+  "en": "Old tool results become 20-token stubs, and the originals go to the store. The id in a stub is the “page-table entry”: the model knows the content exists and how to get it back."
+ },
+ "60776625": {
+  "zh": "第 1–6 轮的对话压成一段摘要，全文进日志。用户的决定和更正先提到「笔记」里钉住，不让摘要把它们抹掉。压到低水位以下才停。",
+  "en": "The dialogue of turns 1–6 is compressed into one summary, and the full text goes to the log. The user's decisions and corrections are first lifted into pinned “notes” so the summary cannot erase them. Stop only once below the low mark."
+ },
+ "f653e0b2": {
+  "zh": "用户问到旧内容，模型按存根里的 id 调 recall，原文作为新的工具结果追加在末尾，而不是放回原来的位置：这样前缀不变，缓存还能命中。",
+  "en": "When the user asks about old content, the model calls recall with the id from the stub, and the original is appended at the end as a new tool result rather than put back in its old position: the prefix stays unchanged and the cache still hits."
+ },
+ "35b519ed": {
+  "zh": "高水位",
+  "en": "high mark"
+ },
+ "c089d6e8": {
+  "zh": "低水位",
+  "en": "low mark"
+ },
+ "c2eae8ef": {
+  "zh": "水位线：超过 80% 时一次压到 55% 以下",
+  "en": "Watermarks: above 80%, compress below 55% in one go"
+ },
+ "aa3923c3": {
+  "zh": "每轮挤掉最旧一轮",
+  "en": "Drop the oldest turn every turn"
+ },
+ "d1df077a": {
+  "zh": "窗口占用（token）· 横轴是第几轮",
+  "en": "Window usage (tokens) · x-axis is the turn"
+ },
+ "737d7644": {
+  "zh": "每轮需要重新预填、不能命中缓存的 token",
+  "en": "Tokens per turn that must be re-prefilled, missing the cache"
+ },
+ "59827aed": {
+  "zh": "40 轮合计未命中缓存：水位线 ${A.tot.toLocaleString()} · 每轮挤掉最旧一轮 ${B.tot.toLocaleString()}（${fmt(B.tot / A.tot, 1)} 倍）；前缀改动 ${A.comp.length} 次 vs ${B.comp.length} 次",
+  "en": "Cache misses over 40 turns: watermarks ${A.tot.toLocaleString()} · drop oldest turn ${B.tot.toLocaleString()} (${fmt(B.tot / A.tot, 1)}×); prefix changes ${A.comp.length} vs ${B.comp.length}"
+ },
+ "cec02914": {
+  "zh": "每轮新增 520 token。水位线策略超过 80% 时一次压到 55% 以下（保留最近 3 轮原文 + 360 token 摘要），之后几轮只追加、前缀不变；「每轮挤掉最旧一轮」窗口填满后每轮都删开头的一轮，第 1 个变化的位置紧跟在稳定前缀后面，整段历史都要重新预填，而且被挤掉的内容连摘要都没有。",
+  "en": "Each turn adds 520 tokens. The watermark policy compresses below 55% in one go once above 80% (keeping the last 3 turns verbatim + a 360-token summary), then only appends for several turns with the prefix unchanged. “Drop the oldest turn every turn” deletes the first turn every turn once the window is full; the first changed position sits right after the stable prefix, so the whole history must be re-prefilled, and the dropped content does not even get a summary."
+ },
+ "5e9ccd3a": {
+  "zh": "上下文窗口（像内存）",
+  "en": "Context window (like RAM)"
+ },
+ "29c254d3": {
+  "zh": "已用 ${S.used.toLocaleString()} / ${WIN.toLocaleString()} = ${pct(pctUsed, 0)}",
+  "en": "Used ${S.used.toLocaleString()} / ${WIN.toLocaleString()} = ${pct(pctUsed, 0)}"
+ },
+ "668cf70f": {
+  "zh": "稳定前缀",
+  "en": "Stable prefix"
+ },
+ "e8988401": {
+  "zh": "笔记（钉住）",
+  "en": "Notes (pinned)"
+ },
+ "f3d50bd8": {
+  "zh": "摘要 + 页表",
+  "en": "Summary + page table"
+ },
+ "00d4cbaf": {
+  "zh": "对话",
+  "en": "Dialogue"
+ },
+ "93c76f77": {
+  "zh": "工具结果",
+  "en": "Tool results"
+ },
+ "295e4635": {
+  "zh": "存根",
+  "en": "Stubs"
+ },
+ "89837888": {
+  "zh": "换回的内容",
+  "en": "Paged-in content"
+ },
+ "44078270": {
+  "zh": "外部存储（像磁盘）",
+  "en": "External storage (like disk)"
+ }
+}

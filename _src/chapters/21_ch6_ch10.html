@@ -230,33 +230,194 @@ after = softmax(next_logits(masked), dim=-1)[target]</code></pre>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c10" data-toc="10|其他主流路线对照" data-tag="了解">
-<header><div class="chno">第 10 章 <span class="badge know">了解</span></div>
-<h3 class="title">视觉信息进入语言模型，一共有几种接法？</h3></header>
-<table class="t">
-<tr><th>接法</th><th>视觉信息在哪里进入</th><th>代表</th><th>现状</th></tr>
-<tr><td>输入层拼接（本书主线）</td><td>视觉 token 直接放进输入序列，与文字一起做自注意力</td><td>LLaVA、Qwen2-VL 及以后、InternVL、Gemma 3</td><td>当前主流</td></tr>
-<tr><td>输入层拼接 + 多层注入</td><td>同上，另把 ViT 中间层特征加到语言模型前几层</td><td>Qwen3-VL（DeepStack）</td><td>增强手段</td></tr>
-<tr><td>查询式压缩</td><td>固定数量的查询先读图，再把结果放进输入序列</td><td>BLIP-2（Q-Former，32 条）、Qwen-VL（256 条）</td><td>经典，已少用</td></tr>
-<tr><td>交叉注意力层</td><td>语言模型中间插入门控交叉注意力层，文字去读图，视觉不占序列长度</td><td>Flamingo、Llama 3.2 Vision</td><td>经典，部分保留</td></tr>
-<tr><td>原生多模态</td><td>从预训练开始图文混合训练，不再是「先有语言模型再接视觉」</td><td>Qwen3.5、Gemini 系列</td><td>新趋势</td></tr>
-</table>
+<section class="ch" id="c10" data-toc="10|其他主流路线：LLaVA、BLIP-2、Flamingo…" data-tag="必会">
+<header><div class="chno">第 10 章 <span class="badge classic">经典</span><span class="badge must">必会</span></div>
+<h3 class="title">LLaVA、BLIP-2、Flamingo、InternVL 各自怎样把图接进语言模型？为什么后来大多改成了拼接？</h3></header>
+<p class="lead">Qwen 只是众多路线里的一条。面试常把几个经典模型放在一起问：视觉 token 从哪里来、有多少个、在语言模型的哪一层进入、训练时冻结谁。本章把六条路线画在同一条骨架上逐个拆开，最后放进一张表里对比。</p>
+
+<figure class="anim" data-fig="vlmRoutes"><div class="stage"></div>
+<ol class="cap">
+<li data-t="LLaVA"><p>最简单的接法：CLIP 的每个图块特征过一个 MLP，直接变成一个视觉 token，拼在文字前面。连接器几乎没有设计，效果靠的是 GPT-4 生成的视觉指令数据。Qwen2-VL 以后的「合并 + MLP」就是在它上面加了 2×2 合并。</p></li>
+<li data-t="BLIP-2"><p>图像编码器和 LLM 都冻结，中间放一个 Q-Former：32 条可学习查询用交叉注意力读图，输出 32 个向量，再经线性层变成 LLM 的软提示。不管图多大，LLM 只多读 32 个位置。</p></li>
+<li data-t="Flamingo"><p>视觉不进输入序列。每张图先被 Perceiver Resampler 压成 64 个向量，语言模型的层之间插入门控交叉注意力，文字用它去读图。原来的语言模型冻结，新层的门初始化为 0。</p></li>
+<li data-t="InternVL"><p>接法和 LLaVA 一样是拼接，功夫花在两头：视觉编码器做到 6B，高分辨率图按宽高比切成若干 448×448 子图加一张缩略图，每张子图经 pixel shuffle 变成 256 个 token。点上方的尺寸，看切图规则怎样算出 token 数。</p></li>
+<li data-t="Fuyu"><p>干脆不要视觉编码器：像素块线性投影后直接进解码器，每行末尾加一个换行 token。结构最简单、分辨率任意，代价是语言模型要从像素学起。</p></li>
+<li data-t="Chameleon"><p>把图像也变成「词」：VQ 分词器把图变成 1024 个码本 ID，和文字共用一个词表，一个 Transformer 从头图文混合训练。它不仅能读图，还能逐个 token 生成图。</p></li>
+</ol>
+<figcaption><b>图 10.1</b>六条路线画在同一条骨架上，点选切换。立方体只示意形状，token 数按同一张 512×512 的图计算（LLaVA 按 336×336、BLIP-2 按 224×224 的输入）；InternVL 一格的切图在浏览器里按官方 dynamic_preprocess 的规则实时计算。</figcaption>
+</figure>
+
+<h4>LLaVA：最简单的接法为什么赢了</h4>
+<p>LLaVA（2023.04）只有三个部件：CLIP ViT-L/14、一个投影层、Vicuna。CLIP 取倒数第二层的 256 个图块特征（224 分辨率），每个经过投影层变成一个和词向量同宽的向量，按顺序放在文字前面。训练分两段：先只训投影层，用 59.5 万对图文做「简短描述」，把 CLIP 特征对齐到语言模型的输入空间；再放开语言模型，用 15.8 万条视觉指令数据微调。这批数据是让只会读文字的 GPT-4 看图片的描述和物体框，写出对话、详细描述和推理题。</p>
+<p>LLaVA-1.5 只改了三处：投影层换成 2 层 MLP，分辨率提到 336（576 个 token），加入带格式提示的学术 VQA 数据（例如「用一个词或短语回答」），8 张 A100 训练约一天就超过了当时多数复杂得多的模型。之后的 LLaVA-NeXT 用 AnyRes 把高分辨率图切成几张 336 子图加一张缩略图，LLaVA-OneVision 换成 SigLIP，并把单图、多图、视频放进同一套训练流程。</p>
+<p>它赢在两点。一是<b>不丢信息</b>：每个图块都对应一个 token，细节和空间位置原样交给语言模型，不需要连接器去猜哪些信息重要。二是<b>容易训练</b>：MLP 没有需要单独设计的目标函数，两阶段就能训好，扩展分辨率和数据时也不用改结构。代价是 token 多，后来各家的改进（第 7 章的合并、切图、动态分辨率）都在想办法控制这个数。</p>
+
+<h4>BLIP-2 与 Q-Former：先让查询学会「看什么」</h4>
+<p>BLIP-2（2023.01）的出发点是省：视觉编码器（EVA ViT-g，约 10 亿参数）和 LLM（OPT 或 FlanT5，最大 110 亿参数）都冻结，只训中间约 1.88 亿参数的 Q-Former。Q-Former 从 BERT-base 初始化，每隔一层插一个随机初始化的交叉注意力层，32 条 768 维的可学习查询通过它读取冻结的图像特征。和第 8 章 Qwen-VL 的单层 Resampler 相比，Q-Former 有 12 层，而且查询和文字共用自注意力层，难点在第一阶段怎么训练。</p>
+
+<figure class="anim" data-fig="qformer"><div class="stage"></div>
+<ol class="cap">
+<li data-t="结构"><p>Q-Former 的两侧只共享自注意力层：图像侧是 32 条查询，偶数层多一层交叉注意力读图；文本侧是描述文字。出了自注意力，两侧各走各的前馈层。同一套参数同时优化三个目标，区别只在自注意力的掩码。</p></li>
+<li data-t="参数"><p>按 BERT-base 的配置逐项数参数，合计约 1.87 亿，和论文的 1.88 亿对得上。BERT 原有的部分约 1.09 亿；新加的查询前馈层、6 层交叉注意力和 32 条查询共约 7,700 万。</p></li>
+<li data-t="ITC"><p>图文对比：查询和文字互相看不见，各自得到表示，再像 CLIP 那样批内对比。</p></li>
+<li data-t="ITM"><p>图文匹配：全部互相可见，判断这对图文是否匹配，负样本专挑容易混淆的。</p></li>
+<li data-t="ITG"><p>看图生成：文字只能通过查询拿到图像信息，逼查询把描述需要的内容都提取出来。</p></li>
+<li data-t="接 LLM"><p>第二阶段：32 个输出经线性层变成软提示，放在冻结的 LLM 输入前面，按语言模型损失训练。</p></li>
+</ol>
+<figcaption><b>图 10.2</b>Q-Former 的三种注意力掩码。结构与掩码规则按 BLIP-2 论文；查询和文本只画 4 个和 5 个。</figcaption>
+</figure>
+
+<p>把一层拆开看。查询 [32, 768] 和文字 [L, 768] 先拼成一个序列进自注意力，掩码决定谁能看谁；出来以后分成两段：查询在第 0、2、4…10 层多走一次交叉注意力，Q 来自查询，K、V 来自 ViT-g 倒数第二层的 257 个特征，由两个 1408 × 768 的矩阵投到 768 维；然后查询和文字各走一套前馈层。论文的说法是两个子模块「共享自注意力层」，官方实现里查询的前馈层是单独一套，从 BERT 的前馈层复制初始化，交叉注意力则是随机初始化。三个目标的输出头都很小：ITC 把 32 个查询输出和文本 [CLS] 各自投影到 256 维，取 32 个相似度里最大的一个；ITM 给每个查询输出接一个二分类头，32 个 logit 取平均；ITG 用 BERT 原来的语言模型头预测下一个词。实现里 ITC 直接把查询和文字分开各跑一遍，和单模态掩码等价，还省了计算。</p>
 
 <details class="code">
-<summary><span>伪代码</span>对照视觉拼接和交叉注意力</summary>
+<summary><span>伪代码</span>Q-Former 的一层</summary>
 <div class="in">
-<p>假设只有一张图，视觉向量已映射到语言模型宽度。把它插到文字的第 cut 个位置前。</p>
-<pre tabindex="0"><code>text = embed(ids)                        <span class="c"># [T, D]</span>
-image = projector(vision(photo))         <span class="c"># [M, D]</span>
+<p>q 是查询 [32, 768]，t 是文字 [L, 768]，img 是冻结 ViT-g 的特征 [257, 1408]，mask 按目标取图 10.2 的三种之一。BERT 是后置 LayerNorm：先加残差，再归一化。</p>
+<pre tabindex="0"><code>def qformer_layer(i, q, t, img, mask):
+    n = q.shape[0]                                   <span class="c"># 32</span>
+    x = concat([q, t])                               <span class="c"># [32 + L, 768]</span>
+    x = ln1(x + self_attn(x, mask))                  <span class="c"># 两侧共用这一层</span>
+    q, t = x[:n], x[n:]
+    if i % 2 == 0:                                   <span class="c"># 第 0、2、4…10 层，共 6 层</span>
+        q = ln2(q + cross_attn(q, k=img @ Wk, v=img @ Wv))   <span class="c"># Wk, Wv: [1408, 768]</span>
+    q = ln3(q + ffn_query(q))                        <span class="c"># 查询专用的前馈层</span>
+    t = ln4(t + ffn_text(t))                         <span class="c"># 文字的前馈层</span>
+    return q, t
 
-joint = concat([text[:cut], image, text[cut:]], dim=0)
-out_a = causal_block(joint)              <span class="c"># [T+M, D]</span>
-
-h = causal_block(text)
-delta = cross_attention(q=h, k=image, v=image)
-out_b = h + tanh(gate) * delta           <span class="c"># [T, D]</span></code></pre>
-<p class="check"><b>对照看</b>看输出行数即可区分两种接法。第二种保留 T 个查询位置，仍需另外保存图像的键和值。</p>
+z = query_tokens                                     <span class="c"># [32, 768]，可学习参数</span>
+for i in range(12):
+    z, t = qformer_layer(i, z, t, img, mask)
+soft_prompt = z @ W_llm + b                          <span class="c"># 第 2 阶段：[32, 768] → [32, d_llm]</span></code></pre>
+<p class="check"><b>对照看</b>第 2 阶段不传文字，t 是空序列，Q-Former 就是 32 条查询在自注意力、交叉注意力、前馈层之间往返 12 层。把 i % 2 == 0 改成每层都有，交叉注意力多 6 层、参数多约 2,000 万，论文没有这样做。</p>
 </div>
 </details>
-<p>面试时可以按「视觉编码器（第 6 章）→ token 数控制（第 7 章）→ 连接方式（本章）→ 训练阶段（第 9 章）」四个维度对比任意两个模型。</p>
+
+<p>Q-Former 后来少用了，原因都和「32」这个数有关。第一，<b>信息瓶颈</b>：不管图多大，所有信息都要挤进 32 个向量，OCR、图表、数小物体这类要细节的任务明显吃亏，高分辨率带来的收益也被瓶颈吃掉。第二，<b>冻结 LLM 的前提变了</b>：2023 年初微调大模型很贵，冻结两头是为了省；后来全参数或大部分参数微调成了常态，压缩省下的那点计算不再关键，拼接加上合并的效果更好。第三，<b>训练更复杂</b>：两个阶段、三个目标，比 LLaVA 的两段 MLP 难调得多。查询式压缩并没有消失，在 token 预算紧的场景仍有人用，比如端侧的 MiniCPM-V：每张切片用一个重采样器压到 64–96 个 token。</p>
+
+<h4>Flamingo 与交叉注意力：视觉不占序列长度</h4>
+<p>Flamingo（DeepMind，2022）要解决的是图文交错的少样本学习：像 GPT-3 那样给几个「图片 → 回答」的例子，模型就能照着做新题。它冻结了视觉编码器（NFNet-F6）和语言模型（Chinchilla），新增两种模块。<b>Perceiver Resampler</b>用 64 条可学习的潜变量查询读取图像（视频则是所有帧）的特征，键和值是图像特征和潜变量拼在一起，6 层之后每张图固定输出 64 个向量。<b>门控交叉注意力层</b>插在语言模型的层之间（Flamingo-3B 每层都插，9B 每 4 层一个，80B 每 7 层一个）：文字的隐藏状态当查询，视觉向量当键和值，输出乘以 tanh(α) 再加回残差流。</p>
+<p>Perceiver Resampler 的思路来自 Perceiver（Jaegle 等，2021）：输入再长，也只用一小组固定数量的潜变量去读它，注意力的计算量随输入线性增长，而不是平方增长。Flamingo 的版本有三个细节。一是<b>先展平再读</b>：视频按每秒 1 帧采样，每帧单独过 NFNet，得到 [T, S, d] 的特征，每帧加一个学出来的时间嵌入后展平成 [T·S, d]，一段视频只输出一组 64 个向量；只加时间嵌入、不加空间位置嵌入。二是<b>键和值里拼上潜变量自己</b>：每层的注意力里，Q 是 64 条潜变量，K、V 是视觉特征和潜变量拼在一起，同一次注意力里既读图、又让潜变量互相交换信息。三是<b>只用语言模型的损失端到端训练</b>：它不像 Q-Former 那样先单独预训练，也不碰文字。</p>
+
+<figure class="anim" data-fig="perceiver"><div class="stage"></div>
+<ol class="cap">
+<li data-t="展平"><p>T 帧、每帧 S 个特征。每帧加同一个时间嵌入 e<sub>t</sub>，再展平成 [T·S, d] 的一长串。单张图就是 T = 1。拖动上方滑块改帧数。</p></li>
+<li data-t="一层"><p>64 条潜变量当查询，键和值是「全部视觉特征 + 潜变量自己」。注意力矩阵只有 64 行，列数随输入增长；最右边那一窄条是潜变量互相看的部分。</p></li>
+<li data-t="6 层与输出"><p>同样的层叠 6 次，每层参数不同。不管输入是 256 还是 7,680 个特征，输出都是 64 × d，交给门控交叉注意力当键和值。</p></li>
+<li data-t="算账"><p>按示例配置估算计算量：Resampler 随 T·S 线性增长，比对全部特征做 6 层自注意力省得多；语言模型每层交叉注意力始终只读 64 个向量。</p></li>
+</ol>
+<figcaption><b>图 10.3</b>Perceiver Resampler。结构按 Flamingo 论文附录的算法；每帧 256 个特征、宽 1024、前馈 4 倍是示例配置，计算量按它在浏览器里实时估算。</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>伪代码</span>Perceiver Resampler</summary>
+<div class="in">
+<p>按 Flamingo 论文附录的算法写，归一化省略。x_f 是 T 帧的视觉特征 [T, S, d]，time_emb 是 [T, 1, d]，latents 是 64 条可学习的潜变量 [64, d]。</p>
+<pre tabindex="0"><code>def perceiver_resampler(x_f, time_emb, latents, layers):
+    x_f = x_f + time_emb                    <span class="c"># 帧内所有位置加同一个时间嵌入</span>
+    x_f = x_f.reshape(-1, d)                <span class="c"># [T·S, d]</span>
+    x = latents                             <span class="c"># [64, d]</span>
+    for attn, ffw in layers:                <span class="c"># 6 层，参数各不相同</span>
+        kv = concat([x_f, x])               <span class="c"># [T·S + 64, d]</span>
+        x = x + attn(q=x, k=kv, v=kv)       <span class="c"># 注意力矩阵 [64, T·S + 64]</span>
+        x = x + ffw(x)
+    return x                                <span class="c"># [64, d]，与 T、S 无关</span></code></pre>
+<p class="check"><b>对照看</b>T = 8、S = 256 时注意力矩阵是 64 × 2,112；对 2,048 个特征直接做自注意力是 2,048 × 2,048，大 31 倍。去掉 kv 里的 x，潜变量之间就没有交流了，要另加一层自注意力，原版 Perceiver 就是这样交替的。</p>
+</div>
+</details>
+
+<p>两个细节常被问到。一是 α 初始化为 0，刚开始训练时新层的输出恰好为 0，模型等于原来的语言模型，不会被随机初始化的新层破坏。二是每个文字 token 只对它前面最近的那一张图做交叉注意力，更早的图只能通过语言模型自己的自注意力间接利用；这样训练时最多见过 5 张图，推理时可以塞进几十个示例。训练数据里最关键的是 4,300 万个网页的图文交错数据（M3W），它让模型学会了「看图、读字、再看图」的格式。</p>
+
+<details class="code">
+<summary><span>伪代码</span>门控交叉注意力：只看最近的一张图</summary>
+<div class="in">
+<p>h 是语言模型某一层之前的隐藏状态 [T, D]；vis 是这段序列里所有图的视觉向量，按图拼接 [M×64, D]；img_of 记录每个视觉向量属于第几张图，last_img 记录每个文字 token 之前最近的是第几张图（之前没有图为 −1）。</p>
+<pre tabindex="0"><code>allow = last_img[:, None] == img_of[None, :]          <span class="c"># [T, M×64]</span>
+a = cross_attention(q=norm(h), k=vis, v=vis, mask=allow)
+a = where(last_img[:, None] &gt;= 0, a, 0)                <span class="c"># 前面没有图的 token 不读图</span>
+h = h + tanh(alpha_attn) * a                           <span class="c"># alpha 初始化为 0</span>
+h = h + tanh(alpha_ffn) * ffn(norm(h))
+h = frozen_lm_layer(h)                                 <span class="c"># 原来的那一层，参数不动</span></code></pre>
+<p class="check"><b>对照看</b>训练第 0 步两个 alpha 都是 0，这段代码的输出与只跑 frozen_lm_layer 完全相同。把 allow 换成全 True，就成了「每个 token 看所有图」，序列里图一多，前面的图会干扰后面的回答。</p>
+</div>
+</details>
+
+<p>到这里，查询式连接器已经出现了三种。它们都是「固定数量的查询 + 交叉注意力」，区别在层数、查询和谁交互、怎么训练、输出放到哪里：</p>
+<table class="t">
+<tr><th></th><th>Q-Former（BLIP-2）</th><th>Perceiver Resampler（Flamingo）</th><th>Resampler（Qwen-VL，第 8 章）</th></tr>
+<tr><td>查询</td><td>32 条 × 768 维</td><td>64 条潜变量</td><td>256 条 × 4096 维</td></tr>
+<tr><td>层数与初始化</td><td>12 层，BERT-base 初始化；交叉注意力每隔一层、随机初始化</td><td>6 层，随机初始化</td><td>1 层交叉注意力</td></tr>
+<tr><td>K、V 是什么</td><td>只有图像特征</td><td>图像特征 + 潜变量自己</td><td>只有图像特征；查询和键都加二维位置编码，值不加</td></tr>
+<tr><td>查询之间</td><td>有自注意力，而且和文字共享这一层</td><td>靠 K、V 里拼上的潜变量互相看</td><td>互相看不见</td></tr>
+<tr><td>怎么训练</td><td>先单独用 ITC、ITM、ITG 训练，再接 LLM</td><td>只用语言模型的损失，和门控交叉注意力一起端到端训练</td><td>预训练阶段和 ViT 一起训练，语言模型冻结</td></tr>
+<tr><td>输出去哪里</td><td>线性层变成软提示，放进 LLM 的输入序列</td><td>门控交叉注意力的 K、V，不进输入序列</td><td>直接作为 256 个 token 放进输入序列</td></tr>
+<tr><td>视频</td><td>没有专门设计</td><td>所有帧展平一起读，加时间嵌入</td><td>没有专门设计</td></tr>
+<tr><td>参数量</td><td>约 1.88 亿（图 10.2 逐项数过）</td><td>按图 10.3 的示例配置约 7,500 万</td><td>约 9,200 万（图 8.2）</td></tr>
+</table>
+
+<p>交叉注意力路线在 2024 年后的开源模型里少了，但没有消失。Llama 3.2 Vision 每 4 层插一层交叉注意力，训练时语言模型参数完全不动，纯文本能力原样保留，这对已有大量用户的文本模型很重要。IDEFICS2 的消融把差别说得很清楚：两边都冻结时交叉注意力更好，放开语言模型一起训练后拼接更好，所以它从 Flamingo 式改成了拼接。NVIDIA 的 NVLM 在同一套数据上比较了三种接法：交叉注意力处理高分辨率时训练和推理都更省，拼接在 OCR 和推理上更强；混合版把缩略图放进序列，高分辨率子图走交叉注意力。</p>
+
+<h4>InternVL：大视觉编码器 + 动态切图</h4>
+<p>InternVL 认为当时的瓶颈在视觉一侧：语言模型已有几百亿参数，视觉编码器还停在 3 亿参数的 CLIP。初代把视觉编码器 InternViT 做到 60 亿参数，先和语言模型做大规模对比学习与生成式对齐，再接 MLP 拼进语言模型。InternVL 1.5 加入<b>动态高分辨率</b>：在 1–12 块（推理时可到 40 块）的网格里，挑宽高比最接近原图的一种，把图缩放后切成 448×448 的子图，再加一张整图缩略图提供全局信息。每张子图得到 32×32 = 1024 个图块特征，<b>pixel shuffle</b> 把相邻 2×2 个特征在通道维拼起来（和第 7 章说的 2×2 合并是一回事），变成 256 个 token，再过 MLP。小模型后来换成 3 亿参数的 InternViT-300M；InternVL3 改成从预训练开始图文混合训练，并给视觉 token 用更小的位置步长（V2PE），让长序列里的位置更省。</p>
+
+<details class="code">
+<summary><span>伪代码</span>InternVL 怎样选切图网格</summary>
+<div class="in">
+<p>按官方 dynamic_preprocess 的规则写。网格 (i, j) 表示宽 i 块、高 j 块，候选按块数从小到大排序。</p>
+<pre tabindex="0"><code>def pick_grid(W, H, max_n=12, S=448):
+    cands = sorted({(i, j) for i in range(1, max_n + 1)
+                    for j in range(1, max_n + 1) if i * j &lt;= max_n},
+                   key=lambda g: g[0] * g[1])
+    best, best_d = (1, 1), float("inf")
+    for i, j in cands:
+        d = abs(W / H - i / j)
+        if d &lt; best_d:
+            best, best_d = (i, j), d
+        elif d == best_d and W * H &gt; 0.5 * S * S * i * j:
+            best = (i, j)                  <span class="c"># 比例一样、原图够大，才用更多块</span>
+    return best
+
+i, j = pick_grid(800, 1300)                <span class="c"># (2, 3)</span>
+n_tok = (i * j + (1 if i * j &gt; 1 else 0)) * 256      <span class="c"># 6 块 + 缩略图 = 1792</span></code></pre>
+<p class="check"><b>对照看</b>1024×768 的比例正好是 4:3，会选 (4, 3)，整张图被放大到 1792×1344 再切成 12 块，加缩略图共 3,328 个 token；同一张图在 Qwen3-VL 里约 768 个。切图法的 token 数主要由宽高比决定，这是它和原生动态分辨率最大的区别。</p>
+</div>
+</details>
+
+<h4>去掉视觉编码器，或把图像也变成词</h4>
+<p>前四条路线都是「预训练好的视觉编码器 + 预训练好的语言模型」。另外两条路线想去掉这种拼装。<b>无编码器</b>的代表是 Adept 的 Fuyu-8B（2023）：图像补齐到 30 的倍数，切成 30×30 的像素块，每块线性投影成一个 token，每行末尾加一个换行 token，然后和文字一起进解码器。它支持任意分辨率，推理时没有单独的视觉塔，但语言模型要从像素学起，同等规模下效果通常不如接一个预训练 ViT。EVE 等工作在继续缩小这个差距，Pixtral 虽然有自己从头训练的视觉编码器，也借用了「行末换行标记」的做法。</p>
+<p><b>离散图像 token</b>的代表是 Meta 的 Chameleon（2024）：VQ 分词器把 512×512 的图变成 32×32 = 1024 个码本 ID（码本 8192），和文字 ID 放进同一个词表，一个 Transformer 从头开始在图文交错数据上训练，输出既可以是文字，也可以是图像 ID，再由 VQ 解码器还原成图。这样理解和生成在同一个模型里，代价是量化丢细节、大规模训练不稳定（Chameleon 为此加了 QK-Norm 和 z-loss）。Emu3 只用下一个 token 预测就同时做了图像、视频的理解和生成；DeepSeek 的 Janus 则认为理解和生成需要不同的表示，理解用 SigLIP、生成用 VQ 分词器，中间共享一个 Transformer。</p>
+
+<table class="t">
+<tr><th>路线</th><th>视觉编码</th><th>连接方式</th><th>512×512 图的视觉 token</th><th>在哪里进入语言模型</th><th>训练时冻结</th></tr>
+<tr><td>LLaVA-1.5</td><td>CLIP ViT-L · 336</td><td>2 层 MLP</td><td class="num">576</td><td>输入序列</td><td>第 1 段冻结 ViT 和 LLM；第 2 段只冻结 ViT</td></tr>
+<tr><td>BLIP-2</td><td>EVA ViT-g · 224</td><td>Q-Former，32 条查询</td><td class="num">32</td><td>输入序列（软提示）</td><td>ViT 和 LLM 全程冻结</td></tr>
+<tr><td>Flamingo</td><td>NFNet-F6</td><td>Perceiver Resampler + 门控交叉注意力</td><td class="num">64（不占序列）</td><td>中间各层的交叉注意力</td><td>视觉编码器和 LLM 冻结</td></tr>
+<tr><td>InternVL 1.5</td><td>InternViT-6B · 448 子图</td><td>动态切图 + pixel shuffle + MLP</td><td class="num">256（1 块）</td><td>输入序列</td><td>预训练训 ViT 和 MLP、冻结 LLM；微调全部放开</td></tr>
+<tr><td>Qwen3-VL（第 5–8 章）</td><td>SigLIP2 · 原生分辨率</td><td>2×2 合并 + MLP，DeepStack</td><td class="num">256</td><td>输入序列 + 前 3 层</td><td>S0 只训 merger，之后全部放开</td></tr>
+<tr><td>Fuyu-8B</td><td>无</td><td>线性投影</td><td class="num">342</td><td>输入序列</td><td>从头训练</td></tr>
+<tr><td>Chameleon</td><td>VQ 分词器</td><td>共享词表</td><td class="num">1024</td><td>输入序列（离散 ID）</td><td>从头训练</td></tr>
+</table>
+
+<p>表里视觉 token 从 32 到 1024 不等，背后是同一个取舍：token 越少越省，细节越少。除了换接法，还有一类方法专门在接法不变时压缩 token 数，面试常和本章一起问。</p>
+
+<table class="t">
+<tr><th>压缩方法</th><th>做法</th><th>代表</th></tr>
+<tr><td>相邻合并</td><td>2×2 个特征在通道维拼接再投影，token 数降到 1/4</td><td>Qwen2-VL 及以后（merger）、InternVL（pixel shuffle）</td></tr>
+<tr><td>池化</td><td>对特征图做平均池化</td><td>Gemma 3：896×896 输入的 4,096 个图块平均池化成 256 个</td></tr>
+<tr><td>查询重采样</td><td>固定数量的查询用交叉注意力读图</td><td>BLIP-2、Flamingo、Qwen-VL、MiniCPM-V</td></tr>
+<tr><td>卷积下采样</td><td>用卷积和自适应池化，在缩减数量的同时保留局部结构</td><td>Honeybee（C-Abstractor）、MobileVLM（LDP）</td></tr>
+<tr><td>推理时剪枝</td><td>语言模型前几层之后，按注意力分数丢掉一部分视觉 token</td><td>FastV：第 2 层之后丢掉一半，多数任务几乎不掉点</td></tr>
+</table>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>拼接和交叉注意力，各自适合什么场景？</dt><dd>拼接让视觉 token 和文字在每一层都充分交互，效果上限高，但视觉 token 占上下文、计算随 token 数平方增长。交叉注意力不占序列，高分辨率、多图、视频时更省，而且可以完全冻结语言模型、保住纯文本能力。IDEFICS2 的结论可以直接引用：冻结骨干时交叉注意力更好，放开训练时拼接更好。</dd>
+<dt>Flamingo 的门为什么用 tanh(α)、初始化为 0？</dt><dd>为了让插入新层的模型在训练开始时和原来的语言模型完全一样。如果新层一开始就有随机输出，冻结的语言模型会收到它从没见过的扰动，生成能力被破坏，训练也更不稳定。tanh 还把门限制在 (−1, 1) 之间，避免视觉信号压过原来的残差流。</dd>
+<dt>BLIP-2 的 ITC、ITM、ITG 为什么要用不同的掩码？</dt><dd>三个目标要的东西不一样。ITC 要分别得到图和文的表示再比较，所以两边互相看不见，否则查询能直接「抄」文字。ITM 要细粒度地判断是否匹配，所以全部可见。ITG 要让文字只能从查询拿到图像信息，所以文字看得到查询、查询看不到文字，这样才能逼查询提取出描述需要的全部内容。</dd>
+<dt>Q-Former 和 Perceiver Resampler 都是「查询 + 交叉注意力」，最大的区别是什么？</dt><dd>训练信号和输出去向。Q-Former 的查询和文字共享自注意力，第 1 阶段用 ITC、ITM、ITG 三个目标先学会「挑和文字有关的信息」，输出放进 LLM 的输入序列；Perceiver Resampler 不碰文字，只靠下游语言模型的损失端到端训练，输出不进序列，而是给每层的门控交叉注意力当 K、V。结构上，Perceiver 把潜变量拼进 K、V，让查询之间也能交流；Q-Former 的查询之间本来就有自注意力。</dd>
+<dt>Perceiver Resampler 的计算量怎么随输入变化？</dt><dd>设输入 N = T·S 个特征、R 个潜变量、宽 d。每层注意力矩阵是 R × (N + R)，K、V 投影要对 N + R 行做，所以计算量约为 O(N·d² + R·N·d)，对 N 线性；Q、O 投影和前馈层只对 R 行做，与 N 无关。对比直接在 N 个特征上做自注意力的 O(N·d² + N²·d)，N 越大省得越多。代价是信息全部挤进 R 个向量。</dd>
+<dt>为什么 LLaVA 这么简单的结构反而效果好？</dt><dd>MLP 不压缩信息，每个图块都交给语言模型，由能力更强的语言模型自己决定用什么；Q-Former 这类压缩要在训练前就决定留下哪些信息。另一半原因是数据：LLaVA 证明了高质量的视觉指令数据比复杂的连接器更重要。</dd>
+<dt>InternVL 的切图和 Qwen 的原生动态分辨率有什么区别？</dt><dd>切图法的视觉编码器只见过固定的 448×448，子图之间靠缩略图补全局信息，token 数主要由宽高比决定，子图接缝处的物体可能被切开。原生动态分辨率让 ViT 用二维 RoPE 直接处理整张图，token 数按面积算，没有接缝，但需要支持变长序列的注意力实现（第 7 章）。</dd>
+<dt>离散图像 token 能统一理解和生成，为什么主流理解模型不用？</dt><dd>VQ 量化会丢细节，对 OCR、图表这类理解任务不利；而且从头训练图文混合的大模型成本高、不稳定。当前主流做法是理解用连续向量，生成另接扩散模型，或者像 Janus 那样把两种表示分开。</dd>
+<dt>端侧设备上的 VLM 该怎么选接法？</dt><dd>关键约束是视觉 token 数（决定预填延迟）和视觉编码器的大小。常见组合是小的 SigLIP 编码器、强力压缩（重采样到 64–96 个 token，或合并加池化）、限制最大分辨率。MiniCPM-V 就是这个思路：切片后每片只保留几十个 token，手机上也能处理高分辨率图。</dd>
+</dl></div></details>
+<p>面试时可以按「视觉编码器（第 6 章）→ token 数控制（第 7 章与本章的压缩表）→ 连接方式（本章）→ 训练阶段（第 9 章）」四个维度对比任意两个模型。</p>
 </section>

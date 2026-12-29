@@ -1,5 +1,18 @@
 [
  {
+  "v": "2.2", "date": "2026-12-29",
+  "zh": [
+   "视觉语言模型第 10 章重写：LLaVA、BLIP-2、Flamingo、InternVL、Fuyu、Chameleon 画在同一条骨架上逐个拆开；Q-Former 逐层拆开并逐项数参数，Perceiver Resampler 新增图解和计算量估算，三种查询式连接器放进一张表对照；InternVL 的切图规则可以选尺寸实时计算",
+   "Agent 第 17 章新增「文本块怎么切」：同一份两页手册试六种切法，相似度是 bge-small-zh 的真实计算，并讲 PDF 换页、页眉页脚的清洗；第 18 章新增「上下文换页」：两条水位线、存根与取回，以及它对提示缓存的影响",
+   "改进算法新增第 26 章「思维链 CoT 与测试时计算」：为什么写出步骤能变强、从 few-shot CoT 到长思维链 RL 的改进算法、多数投票与 pass@N 的精确计算；原第 26–34 章依次顺延为第 27–35 章"
+  ],
+  "en": [
+   "VLMs: Chapter 10 rewritten. LLaVA, BLIP-2, Flamingo, InternVL, Fuyu and Chameleon are drawn on one skeleton and taken apart one by one; the Q-Former is opened layer by layer with an item-by-item parameter count, the Perceiver Resampler gets its own figure with compute estimates, and the three query-based connectors are compared in one table; InternVL's tiling rule is computed live for the image size you pick",
+   "Agents: Chapter 17 adds how to chunk text, trying six methods on one two-page handbook with real bge-small-zh similarities, plus cleaning PDF page breaks, headers and footers; Chapter 18 adds context paging: two watermarks, stubs and recall, and the effect on prompt caching",
+   "Key Improvements: new Chapter 26, Chain of Thought &amp; Test-Time Compute: why writing out steps helps, the improvements from few-shot CoT to long-CoT RL, and exact majority-vote vs pass@N curves; former Chapters 26–34 become 27–35"
+  ]
+ },
+ {
   "v": "2.1", "date": "2026-12-28",
   "zh": [
    "Agent 新增第 20 章「Agent 开发与 Harness 工程」：跟着连锁宠物医院上线第一周的一个问题，看两个岗位各做什么。配分层分工图、一周泳道图，以及可以切换版本的评测门禁",

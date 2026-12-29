@@ -179,9 +179,9 @@
   "zh": "：",
   "en": ": "
  },
- "3208a9fe": {
-  "zh": "一轮 GRPO（第 13 章）分四段，用两套引擎：生成用推理引擎（分页缓存、连续批处理，第 28 章），训练用训练框架（ZeRO、TP、PP，前几章）。推理模型的回答动辄上万 token，生成通常占一轮时间的大半。各段耗时为示意。",
-  "en": "One round of GRPO (Chapter 13) has four phases on two engines: generation on an inference engine (paged cache, continuous batching, Chapter 28), training on a training framework (ZeRO, TP, PP, previous chapters). Reasoning models' answers often run over ten thousand tokens, so generation usually takes most of a round. Phase durations are illustrative."
+ "50eec992": {
+  "zh": "一轮 GRPO（第 13 章）分四段，用两套引擎：生成用推理引擎（分页缓存、连续批处理，第 29 章），训练用训练框架（ZeRO、TP、PP，前几章）。推理模型的回答动辄上万 token，生成通常占一轮时间的大半。各段耗时为示意。",
+  "en": "One round of GRPO (Chapter 13) has four phases on two engines: generation on an inference engine (paged cache, continuous batching, Chapter 29), training on a training framework (ZeRO, TP, PP, previous chapters). Reasoning models' answers often run over ten thousand tokens, so generation usually takes most of a round. Phase durations are illustrative."
  },
  "80315136": {
   "zh": "最长 ${nf(mx)}",

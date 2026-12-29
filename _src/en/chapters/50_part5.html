@@ -1,7 +1,7 @@
 <div class="partHead" id="p5" data-name="Ⅴ　Key Improvements">
   <div class="pn">PART V</div>
   <h2>Key improvements: less memory, faster, longer, larger</h2>
-  <p>The model of Part I runs, but it is a few steps short of industrial deployment: at long context the KV cache outgrows the weights, attention memory grows with the square of length, a bigger model means proportionally more compute, making the model “think deeper” means more layers and parameters, and decoding emits one token at a time. This part covers the improvements mainstream models adopt for these problems, still using the Part I sentence 「一只小猫的叫声是“」 (“A kitten's cry is ‘”) and the real configuration and tensors of Qwen3-VL-2B. For each one we first say what it saves, then work through one computation in full.</p>
+  <p>The model of Part I runs, but it is a few steps short of industrial deployment: at long context the KV cache outgrows the weights, attention memory grows with the square of length, a bigger model means proportionally more compute, making the model “think deeper” means more layers and parameters or having it write out its steps one by one, and decoding emits one token at a time. This part covers the improvements mainstream models adopt for these problems, still using the Part I sentence 「一只小猫的叫声是“」 (“A kitten's cry is ‘”) and the real configuration and tensors of Qwen3-VL-2B. For each one we first say what it saves, then work through one computation in full.</p>
 </div>
 
 <section class="ch" id="c22" data-toc="22|KV compression: MHA → GQA → MLA" data-tag="必会">

@@ -98,14 +98,139 @@ loss = cross_entropy(forward(x, r), y)</code></pre>
 
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
 <dt>循环模型省了什么、没省什么？</dt><dd>省参数：显存里的权重、存储和分发都按不同层的数量算。没省计算：展开后每次循环都是完整的一层，FLOPs 按展开深度算；KV 缓存按展开深度增长，推理延迟也随循环次数线性增加。所以它适合「参数（显存、带宽）受限、计算有富余」的场景，比如端侧。</dd>
-<dt>循环和思维链（CoT）都是「多算几步」，区别是什么？</dt><dd>CoT 把中间步骤写成 token，每一步都要经过整个模型，能被读出来、能用 RL 训练，但生成慢、占上下文。循环在隐空间里迭代，不产生 token、不占上下文，但中间过程难以解读。Ouro 的作者认为循环的推理轨迹与最终答案更一致；也有独立分析（Lu 等，2025）发现 Huginn 在 GSM8K 上多循环的收益有限，远不如显式 CoT。两者可以叠加。</dd>
+<dt>循环和思维链（CoT）都是「多算几步」，区别是什么？</dt><dd>CoT 把中间步骤写成 token，每一步都要经过整个模型，能被读出来、能用 RL 训练，但生成慢、占上下文。循环在隐空间里迭代，不产生 token、不占上下文，但中间过程难以解读。Ouro 的作者认为循环的推理轨迹与最终答案更一致；也有独立分析（Lu 等，2025）发现 Huginn 在 GSM8K 上多循环的收益有限，远不如显式 CoT。两者可以叠加，CoT 为什么有效见第 26 章。</dd>
 <dt>为什么循环能帮助推理，却不能多记知识？</dt><dd>Ouro 的实验里，循环与否每个参数存的知识都约 2 bit：知识容量由参数量决定。但多跳组合（先查 A 再用 A 查 B）需要深度，循环提供了深度，所以「用知识」的能力变强。图中的多跳查表就是这个直觉：表（参数）没变，多转一圈就多走一跳。</dd>
 <dt>训练时为什么要随机循环次数？</dt><dd>固定 r 训练的模型只在这个 r 下好用，推理时多转几圈反而会跑偏。随机 r 加上输入注入、噪声初始化，让模型学到一个收敛的迭代映射，推理时才能按题目难度加圈，或者按退出门提前停止。</dd>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c26" data-toc="26|长上下文：RoPE 外推" data-tag="必会">
+<section class="ch" id="c26" data-toc="26|思维链 CoT 与测试时计算" data-tag="必会">
 <header><div class="chno">第 26 章 <span class="badge must">必会</span></div>
+<h3 class="title">让模型先写步骤再回答，为什么会变强？还能怎样用更多推理计算换更好的答案？</h3></header>
+<p class="lead">第 25 章的循环 Transformer 在隐空间里多算几圈。思维链（chain of thought，CoT）走的是另一条路：把中间步骤写成 token。它不改参数、不改结构，只改生成方式，却是 2022 年以来提升推理能力最有效的方法之一，也是 o1、DeepSeek-R1 这类推理模型的基础。本章先回答「为什么有效」，再按时间线讲改进算法，最后讲怎样在推理时分配计算。</p>
+
+<h4>为什么写出来就能变强</h4>
+<p>回到第 2 章：一个 token 从输入到输出要穿过固定的 28 层。注意力能让它读到前面所有位置，但第 l 层只能读前面位置在第 l − 1 层的结果，所以在一次前向里，答案位置能用到的最长串行计算链就是 28 层，和题目难不难无关。下图用一道「猜杯子」题说明：每次交换都依赖上一步的结果，交换次数一多，固定的 28 层就不够用了；把每一步的结果写成 token，这个结果会作为新的输入从第 1 层重新算起，串行深度随写下的 token 数增长。</p>
+
+<figure class="anim" data-fig="cotDepth"><div class="stage"></div>
+<ol class="cap">
+<li data-t="深度固定"><p>直接回答时，问题读完，答案位置一次前向就要给出结果。粉色是答案位置能用的计算：28 层，不多不少。</p></li>
+<li data-t="串行问题"><p>每次交换都要用上一步的位置，k 次交换就需要 k 次接力的更新。拖动滑块：k 变大时，直接回答的深度不变，写出中间状态后可用的深度跟着涨。</p></li>
+<li data-t="写下来"><p>每写一个「→B」，它就成了下一个位置的输入：上一列最顶层的输出，经过采样变成 token，再从下一列的第 1 层算起（粉色连线）。中间结果存在 token 里，后面每一步都能精确读回。</p></li>
+<li data-t="深度的账"><p>按本模型计算：写 T 个思考 token，最长串行路径是 28 × (T + 1) 层；代价是 T 倍的解码计算和 KV 缓存。</p></li>
+<li data-t="理论"><p>表达能力的理论结果：不写中间步骤的 Transformer 只能做高度并行的计算；允许写的步数越多，能表达的问题类越大。</p></li>
+</ol>
+<figcaption><b>图 26.1</b>思维链怎样增加串行计算。层数、参数量和 KV 缓存按本模型；猜杯子的题目和格子示意的是计算依赖关系，不是真实的激活值。</figcaption>
+</figure>
+
+<div class="box"><b class="h">思维链起作用的五个原因</b>
+<ul>
+<li><b>串行深度</b>：一次前向的串行步数是固定的（图 26.1）。每多写一个 token，就多一次完整的 28 层前向，而且这次前向能读到前面写下的结果。理论上，不写中间步骤的常数深度 Transformer 属于 TC⁰ 这类电路，做不了必须一步接一步的计算；允许写多项式步时，能表达所有多项式时间可解的问题（Feng 等 2023；Merrill 与 Sabharwal 2024；Li 等 2024）。</li>
+<li><b>外部工作记忆</b>：隐藏状态每过一层都会被改写，中间结果很难原样保留到后面的层。写成 token 后，它一直留在 KV 缓存里，后面每一步都能通过注意力精确地读回来。早期的 scratchpad 工作（Nye 等 2021）就是让模型把多位数加法的中间进位写出来。</li>
+<li><b>把一次大跳拆成几次小跳</b>：从题目直接跳到「4 月 13 日」，是训练数据里几乎没出现过的组合；而「23 + 21 = 44」「3 月有 31 天」这样的每一小步都在预训练里见过无数次。Prystawski 等（2023）证明：训练数据由局部相关的片段组成时，经过中间变量一步步推，比直接估计远处的变量更准。这也解释了为什么 CoT 是在预训练之后「自然」出现的能力。</li>
+<li><b>计算量跟着难度走</b>：直接回答时，难题和简单题都只分到一个 token 的计算。CoT 让模型自己决定写多长，难题多写几步。推理模型把这一点推到极致，会按题目难度写几百到几万个 token。</li>
+<li><b>可以检查、投票和修正</b>：写出来的步骤能被模型自己回看（「等等，3 月有 31 天」），能被外部验证器逐步打分，也能多采样几条互相投票。这些都是下文改进算法的基础。</li>
+</ul></div>
+
+<p>它也有不灵的时候。Wei 等（2022）发现，只靠提示的 CoT 要到约 1000 亿参数才明显有效，小模型会写出流畅但错误的步骤，错误还会一路累积；现在的小模型能从 CoT 受益，主要是因为在大模型写的推理数据上训练过。Sprague 等（2024）汇总了上百篇论文的实验：CoT 的收益集中在数学和符号推理，在知识问答、常识判断上很小，MMLU 上的提升几乎都来自题目里带等号的那部分。写出来的推理也不一定是模型真正的依据：Turpin 等（2023）在少样本示例里让正确答案总是 A，模型的选择被带偏了，推理里却从不提这件事。最后，每个思考 token 都要付延迟、上下文和钱，简单问题想太多（overthinking）是推理模型的常见毛病。</p>
+
+<h4>改进算法：从一句提示到强化学习</h4>
+<p>下图用同一道日期题依次演示七种做法。前三种只改推理时怎么用模型，后几种开始训练专门的验证器或者直接训练模型的推理能力。</p>
+
+<figure class="anim" data-fig="cotMethods"><div class="stage"></div>
+<ol class="cap">
+<li data-t="直接回答"><p>一次前向出答案，跨月进位容易出错。</p></li>
+<li data-t="CoT"><p>Wei 等（2022）在少样本示例里写出推理过程；Kojima 等（2022）发现只加一句「Let's think step by step」也有效（zero-shot CoT）。</p></li>
+<li data-t="自洽性"><p>Wang 等（2022）：同一道题采样多条推理，答案多数投票。推理路径不同但答案相同，说明这个答案更可靠。</p></li>
+<li data-t="思维树"><p>Yao 等（2023）：把推理变成搜索，每步生成几个候选想法，让模型自评，只展开有希望的分支，走不通就回溯。</p></li>
+<li data-t="过程奖励"><p>Lightman 等（2023）：训练一个给每一步打分的验证器（PRM），用它在多条候选里挑最好的，或者在搜索中剪枝。</p></li>
+<li data-t="长思维链 RL"><p>o1（2024）、DeepSeek-R1（2025）：用可验证的奖励做强化学习，模型自己学会写长推理，包括验算、发现错误和改换思路。</p></li>
+<li data-t="写成程序"><p>Gao 等（PAL）、Chen 等（PoT）（2022）：让模型把计算写成代码，交给解释器执行，推理负责列式，计算交给程序。</p></li>
+</ol>
+<figcaption><b>图 26.2</b>同一道题的七种做法。推理文字、采样结果和 PRM 分数为手写示意；投票数在浏览器里统计，最后一步的日期由浏览器实时计算。</figcaption>
+</figure>
+
+<table class="t">
+<tr><th>方法</th><th>做法</th><th>需要训练吗</th><th>代表结果（原论文）</th></tr>
+<tr><td>Few-shot CoT（2022）</td><td>示例里写出推理过程</td><td>否</td><td>PaLM 540B 的 GSM8K：17.9% → 56.9%</td></tr>
+<tr><td>Zero-shot CoT（2022）</td><td>加一句「Let's think step by step」</td><td>否</td><td>text-davinci-002 的 MultiArith：17.7% → 78.7%</td></tr>
+<tr><td>自洽性（2022）</td><td>采样多条推理，多数投票</td><td>否</td><td>PaLM 540B 的 GSM8K：56.5% → 74.4%（40 条）</td></tr>
+<tr><td>Least-to-most（2022）</td><td>先拆成由易到难的子问题，再依次求解，后面的子问题能用前面的答案</td><td>否</td><td>SCAN 长度泛化：CoT 16.2%，它 99.7%</td></tr>
+<tr><td>PAL / PoT（2022）</td><td>把计算写成代码交给解释器</td><td>否（需要执行环境）</td><td>Codex 的 GSM8K：CoT 65.6% → 72.0%</td></tr>
+<tr><td>思维树 ToT（2023）</td><td>对「想法」做 BFS/DFS 搜索，模型自评、剪枝、回溯</td><td>否</td><td>24 点游戏，GPT-4：CoT 4% → 74%</td></tr>
+<tr><td>STaR（2022）</td><td>让模型自己写推理，只留下答对的拿来微调；答错的给出答案，让它写出合理的推理再学，循环几轮</td><td>是（自举微调）</td><td>GPT-J 6B 在 CommonsenseQA 上接近大 30 倍的微调模型</td></tr>
+<tr><td>过程奖励 PRM（2023）</td><td>逐步打分的验证器，用于 best-of-N 或搜索</td><td>是（验证器）</td><td>MATH 子集 best-of-1860：PRM 78.2%，ORM 72.4%，多数投票 69.6%</td></tr>
+<tr><td>长思维链 RL（2024–2025）</td><td>可验证奖励 + GRPO 等（第 13 章），推理长度在训练中自己变长</td><td>是（大规模 RL）</td><td>DeepSeek-R1-Zero 的 AIME 2024：15.6% → 71.0%（64 条投票 86.7%）</td></tr>
+<tr><td>预算控制 s1（2025）</td><td>1,000 条长推理样本微调；推理时想停就补一个「Wait」，超预算就强制结束</td><td>是（少量 SFT）</td><td>AIME 2024：50% → 57%（强制多想）</td></tr>
+<tr><td>隐式思维链 Coconut（2024）</td><td>把最后一层隐藏状态直接当下一个输入，不解码成 token</td><td>是</td><td>需要搜索的逻辑题（ProsQA）上比 CoT 更准、token 更少</td></tr>
+</table>
+
+<p>这张表可以读成三个阶段。<b>2022 年是提示工程</b>：发现写步骤有用，然后用投票、拆解、调用程序把它用得更好，全都不需要训练。<b>2023 年开始训练验证器</b>：结果奖励模型只看最终答案，过程奖励模型给每一步打分，用来挑选和搜索。PRM 的难点是逐步标注太贵，Math-Shepherd 等工作改用蒙特卡洛估计：从某一步出发续写多次，按答对的比例给这一步打分。<b>2024 年以后直接训练推理本身</b>：o1 和 DeepSeek-R1 用可验证奖励做强化学习，没有人教模型「要验算」「要回溯」，这些行为是因为能拿到更多奖励才被强化出来的。R1-Zero 的回答长度在训练中从几百 token 涨到上万，论文里称之为「顿悟时刻」（aha moment）。R1 还发现，把大模型的长推理蒸馏给小模型，比直接对小模型做 RL 效果更好、也便宜得多。</p>
+
+<h4>测试时计算：多想一会儿值不值</h4>
+<p>推理时多花计算有两个方向：<b>并行</b>，采样很多条再投票或验证；<b>串行</b>，写更长的推理、自己检查修改。投票看起来总是越多越好，其实只放大众数：最常见的答案是错的时，采样越多越确定地选错。下图按多项分布精确计算多数投票的准确率，拖动两个滑块试试。</p>
+
+<figure class="anim" data-fig="cotVote"><div class="stage"></div>
+<ol class="cap">
+<li data-t="对的是众数"><p>单次答对 45%，最常见的错误答案 25%，其余错误各不相同。多数投票随 N 上升，64 条时接近 100%。</p></li>
+<li data-t="错的是众数"><p>单次答对 30%，有一个常见错误占 40%（比如总把 3 月当 30 天）。多数投票随 N 下降，越投越确定地选错。</p></li>
+<li data-t="验证器的空间"><p>灰色虚线 pass@N 是「N 条里至少一条对」，也就是有一个完美验证器时 best-of-N 的上限。它和多数投票之间的差距，只有验证器（单元测试、判题程序、PRM）才能拿回来。</p></li>
+</ol>
+<figcaption><b>图 26.3</b>多数投票与 pass@N。假设每次采样独立，正确答案、一个常见错误答案和其余互不相同的错误答案的概率分别为 p、q、1 − p − q，平票时随机选；曲线在浏览器里按多项分布精确计算。</figcaption>
+</figure>
+
+<p>该并行还是串行？Snell 等（2024）的结论是按难度分配：简单题让模型自己修改几轮（串行）更划算，难题用 PRM 引导的并行搜索更好；按难度最优分配时，比固定的 best-of-N 省 4 倍以上的计算。在小模型本来就有一定成功率的题目上，等量的推理计算可以胜过一个大 14 倍的模型；但对它完全不会的难题，推理时怎么加计算都不如换一个更大的模型。OpenAI 介绍 o1 时也给出了同样形状的曲线：准确率随训练时的 RL 计算和推理时的思考长度，都大致按对数线性增长。</p>
+<p>工程上，思考长度要能控制。Qwen3 把思考和不思考放进同一个模型，用 /think、/no_think 或 enable_thinking 切换，并支持思考预算：到了预算就插入一句收尾的话，强制结束思考。Claude 的 extended thinking 用 budget_tokens 指定上限。s1 的 budget forcing 同时管两头：想停得太早就把结束符换成「Wait」逼它继续，超出上限就强制结束。训练侧则在奖励里加长度惩罚，或像 Kimi k1.5 那样把长推理模型的能力蒸馏进短推理模型（long2short）。</p>
+
+<details class="code">
+<summary><span>伪代码</span>自洽性投票与 PRM 加权的 best-of-N</summary>
+<div class="in">
+<p>对同一道题采样 n 条推理。prm.step_scores 返回每一步的分数；extract_answer 抽不出答案时返回 None。</p>
+<pre tabindex="0"><code>def solve(question, n=16):
+    chains = [model.sample(cot_prompt(question), temperature=0.8) for _ in range(n)]
+    answers = [extract_answer(c) for c in chains]
+    valid = [(a, c) for a, c in zip(answers, chains) if a is not None]
+    votes = Counter(a for a, _ in valid)
+    by_vote = votes.most_common(1)[0][0]                 <span class="c"># 自洽性：多数投票</span>
+    weighted = defaultdict(float)
+    for a, c in valid:
+        weighted[a] += min(prm.step_scores(question, c))  <span class="c"># 一条推理的分数取最弱的一步</span>
+    by_prm = max(weighted, key=weighted.get)
+    return by_vote, by_prm</code></pre>
+<p class="check"><b>对照看</b>n = 1 时两种结果都退化为普通 CoT。所有分数相同时，加权投票等于多数投票。取最弱一步是 Lightman 等的做法之一，也可以用各步分数的乘积；temperature 太低时多条推理几乎一样，投票就没有意义。</p>
+</div>
+</details>
+
+<details class="code">
+<summary><span>伪代码</span>预算控制：想得太短就补「Wait」，太长就强制结束</summary>
+<div class="in">
+<p>按 s1 的 budget forcing 写。生成在遇到 &lt;/think&gt; 时停下，返回的 token 不含结束符。</p>
+<pre tabindex="0"><code>def think(prompt, min_tok, max_tok):
+    out = []
+    while len(out) &lt; max_tok:
+        out += model.generate(prompt + out, stop="&lt;/think&gt;", max_new=max_tok - len(out))
+        if len(out) &gt;= min_tok:
+            break                                  <span class="c"># 想够了：允许结束</span>
+        out += tokenize("Wait,")                   <span class="c"># 太早想停：用 Wait 换掉结束符</span>
+    return out + tokenize("&lt;/think&gt;")            <span class="c"># 到上限也在这里强制结束</span></code></pre>
+<p class="check"><b>对照看</b>min_tok 设为 0 时，这段代码只剩「到上限就截断」，Qwen3 的思考预算就是这个用法。强制结束时可以再补一句「时间有限，下面直接给出答案」，比硬截断更稳。</p>
+</div>
+</details>
+
+<details class="qa"><summary>面试追问</summary><div class="in"><dl>
+<dt>一句话回答：思维链为什么能提升效果？</dt><dd>一次前向的计算深度是固定的；把中间结果写成 token，相当于把它们存进外部记忆，并且每一步都在前面结果的基础上再做一次完整的前向，串行计算量随 token 数增长。同时，它把训练数据里罕见的一大步拆成了常见的小步。</dd>
+<dt>小模型用 CoT 为什么常常没用，甚至更差？</dt><dd>只靠提示时，小模型写出的步骤看着通顺但常常是错的，一步错后面全错，还不如直接猜。Wei 等发现提示式 CoT 的收益要到约 1000 亿参数才明显。现在的小推理模型是在大模型的长推理数据上训练（蒸馏）出来的，DeepSeek-R1 的报告里，蒸馏给小模型的效果明显好于直接对小模型做 RL。</dd>
+<dt>CoT 写出的推理就是模型真实的推理过程吗？</dt><dd>不一定。Turpin 等用带偏的示例改变了模型的答案，推理里却完全不提这个偏差；Lanham 等发现在有些任务上截断或改坏推理，答案也不变。但推理文字仍然有用：OpenAI 的研究发现监控推理过程能发现模型「钻奖励空子」，可一旦直接拿监控结果去优化推理，模型就学会把意图藏起来。所以通常建议不要对推理内容本身施加优化压力。</dd>
+<dt>自洽性在什么情况下没用？</dt><dd>一是最常见的答案本身就是错的（图 26.3），投票只会放大它。二是开放式输出没法精确比对答案，需要改用让模型自己挑最一致的回答（universal self-consistency）或打分模型。三是采样多样性不够，温度太低时多条推理几乎一样，等于只采了一条。</dd>
+<dt>o1、R1 的长思维链和提示里的 CoT 有什么区别？</dt><dd>提示式 CoT 是让模型按示例的格式写几步，长度短、基本是一条直线。长思维链是用强化学习训练出来的：模型会自己分解问题、验算、发现错误后回溯、尝试别的方法，长度常在几千到几万 token，而且会按难度自动调整。前者是激发已有的能力，后者是通过奖励训练出新的推理行为。</dd>
+<dt>为什么 RL 训练中回答会越来越长？</dt><dd>在可验证奖励下，写得更长、多检查几遍的回答更容易答对，于是这种行为被强化。R1-Zero 的回答长度在训练中持续上升，准确率也随之上升。另外，GRPO 按每条回答的长度做归一化，会让错误回答越长、每个 token 受的惩罚越小，这会额外助长变长（第 13 章图 13.2 的长度偏差）。</dd>
+<dt>怎么避免推理模型想得太多？</dt><dd>推理时：思考预算、按难度路由（简单题走不思考模式）、答案几次收敛后提前停止。训练时：奖励里加长度惩罚，或者对同一题的多条正确回答偏好短的；把长推理蒸馏成短推理（Kimi k1.5 的 long2short）。评测时要同时报告准确率和平均思考 token 数。</dd>
+<dt>CoT、循环 Transformer、Coconut 是什么关系？</dt><dd>三者都是增加串行计算。CoT 在 token 空间里做，可读、可以用 RL 训练，但慢、占上下文；循环 Transformer（第 25 章）在每个 token 内部多转几圈，不产生 token；Coconut 把最后一层的隐藏状态当成下一步的输入，在连续空间里「思考」，一个向量能同时保留多条候选路径，适合需要搜索的题，代价是难以监督和解读。</dd>
+</dl></div></details>
+</section>
+
+<section class="ch" id="c27" data-toc="27|长上下文：RoPE 外推" data-tag="必会">
+<header><div class="chno">第 27 章 <span class="badge must">必会</span></div>
 <h3 class="title">训练只见过 32K，怎么读 128K？</h3></header>
 <p class="lead">RoPE 用不同频率的旋转表示位置（第 2 章）。直接拿到比训练更长的文本上，有些旋转平面会转到训练中从未见过的角度。外推方法的本质都是缩放这些频率，区别在于缩放哪些平面、缩多少。下图用本模型真实的 64 个旋转频率，假设训练长度 32K、目标 128K（s = 4）。</p>
 
@@ -117,7 +242,7 @@ loss = cross_entropy(forward(x, r), y)</code></pre>
 <li data-t="NTK"><p>改大 base：快平面几乎不变，慢平面压缩到约 1/s。不微调也能外推一段。</p></li>
 <li data-t="YaRN"><p>按每个平面在训练长度内转了几圈分段处理，再加一个注意力温度。是目前主流模型的默认做法。</p></li>
 </ol>
-<figcaption><b>图 26.1</b>RoPE 外推方法的对比。频率取自本模型的 inv_freq（base ≈ 5 × 10<sup>6</sup>）；训练长度 32K 为演示用的假设，Qwen3-VL 本身原生支持 256K。</figcaption>
+<figcaption><b>图 27.1</b>RoPE 外推方法的对比。频率取自本模型的 inv_freq（base ≈ 5 × 10<sup>6</sup>）；训练长度 32K 为演示用的假设，Qwen3-VL 本身原生支持 256K。</figcaption>
 </figure>
 
 <details class="code">
@@ -141,8 +266,8 @@ turns = new_angle / (2 * pi)</code></pre>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c27" data-toc="27|投机解码与 MTP" data-tag="必会">
-<header><div class="chno">第 27 章 <span class="badge must">必会</span></div>
+<section class="ch" id="c28" data-toc="28|投机解码与 MTP" data-tag="必会">
+<header><div class="chno">第 28 章 <span class="badge must">必会</span></div>
 <h3 class="title">一次前向只出一个 token，能不能一次出好几个？</h3></header>
 <p class="lead">解码时 GPU 大部分算力闲着：每一步只算一个 token，时间花在读权重上，算 1 个位置和算 5 个位置几乎一样慢。投机解码让一个便宜的草稿先猜几个 token，再让大模型一次前向全部验证。用接受-拒绝规则，输出的分布与大模型自己逐个生成完全相同。下面的目标分布来自本模型续写「一只小猫的叫声是“」时的真实输出。</p>
 
@@ -155,7 +280,7 @@ turns = new_angle / (2 * pi)</code></pre>
 <li data-t="期望加速"><p>每次目标前向平均产出 (1 − α<sup>k+1</sup>)/(1 − α) 个 token。点按钮换接受率和草稿长度。</p></li>
 <li data-t="MTP"><p>DeepSeek-V3 训练时多预测一个 token，推理时把这个模块当作草稿，不需要另一个模型。</p></li>
 </ol>
-<figcaption><b>图 27.1</b>投机解码。目标模型的分布是本模型的真实输出（前 5 个候选加「其他」）；草稿模型的分布和随机数 u 为示意。</figcaption>
+<figcaption><b>图 28.1</b>投机解码。目标模型的分布是本模型的真实输出（前 5 个候选加「其他」）；草稿模型的分布和随机数 u 为示意。</figcaption>
 </figure>
 
 <details class="code">
@@ -185,8 +310,8 @@ turns = new_angle / (2 * pi)</code></pre>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c28" data-toc="28|推理服务：分页、批处理与量化" data-tag="必会">
-<header><div class="chno">第 28 章 <span class="badge must">必会</span></div>
+<section class="ch" id="c29" data-toc="29|推理服务：分页、批处理与量化" data-tag="必会">
+<header><div class="chno">第 29 章 <span class="badge must">必会</span></div>
 <h3 class="title">同一张卡，怎样同时服务更多的人？</h3></header>
 <p class="lead">单个请求的速度之外，服务系统关心吞吐：一张卡同时能跑多少请求。限制它的通常是 KV 缓存的显存，以及请求长短不一造成的空等。PagedAttention 解决显存碎片，连续批处理解决空等，量化让权重和缓存都变小。</p>
 
@@ -197,7 +322,7 @@ turns = new_angle / (2 * pi)</code></pre>
 <li data-t="前缀共享"><p>同一提示词的多个回答共用提示词的物理块，写到不同处才复制。GRPO 采样、多轮对话都受益。</p></li>
 <li data-t="连续批处理"><p>每个解码步都可以让结束的请求离开、新请求加入，不再等一批里最长的那个。</p></li>
 </ol>
-<figcaption><b>图 28.1</b>PagedAttention 与连续批处理。请求长度与块的物理位置为示例。</figcaption>
+<figcaption><b>图 29.1</b>PagedAttention 与连续批处理。请求长度与块的物理位置为示例。</figcaption>
 </figure>
 
 <details class="code">
@@ -225,7 +350,7 @@ for physical in table:
 <li data-t="INT4 按组"><p>每 32 个数一个 scale，离群值只影响自己那一组，误差大幅下降。</p></li>
 <li data-t="汇总"><p>权重从 4.3 GB 降到约 1.2 GB；KV 缓存用 FP8 减半。几种主流方法各自怎样处理离群值。</p></li>
 </ol>
-<figcaption><b>图 28.2</b>量化的误差。被量化的是「猫」在第 20 层的真实 k 向量（128 维）；误差条与正文的数值都在浏览器中实时计算。</figcaption>
+<figcaption><b>图 29.2</b>量化的误差。被量化的是「猫」在第 20 层的真实 k 向量（128 维）；误差条与正文的数值都在浏览器中实时计算。</figcaption>
 </figure>
 
 <details class="code">
@@ -247,7 +372,7 @@ error = abs(restored - x).max()</code></pre>
 <tr><td>FlashAttention</td><td>注意力的显存读写</td><td>几乎所有训练与推理框架（第 23 章）</td></tr>
 <tr><td>PagedAttention、前缀缓存</td><td>KV 显存碎片、重复计算</td><td>vLLM、SGLang</td></tr>
 <tr><td>连续批处理</td><td>请求之间的空等</td><td>vLLM、SGLang、TensorRT-LLM</td></tr>
-<tr><td>投机解码、MTP</td><td>解码步数</td><td>EAGLE、Medusa、DeepSeek-V3（第 27 章）</td></tr>
+<tr><td>投机解码、MTP</td><td>解码步数</td><td>EAGLE、Medusa、DeepSeek-V3（第 28 章）</td></tr>
 <tr><td>量化</td><td>权重与缓存的字节数</td><td>GPTQ、AWQ、SmoothQuant、FP8</td></tr>
 <tr><td>预填充与解码分离</td><td>两种阶段互相干扰</td><td>把计算密集的预填充和访存密集的解码放到不同的卡上</td></tr>
 </table>

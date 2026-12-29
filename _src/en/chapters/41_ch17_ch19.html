@@ -35,16 +35,84 @@ context = [(i, documents[i]) for i in best]</code></pre>
 
 <table class="t">
 <tr><th>Stage</th><th>Common practice</th><th>Check first when debugging</th></tr>
-<tr><td>Chunking</td><td>Split by paragraph or heading, 300–800 tokens, 10%–20% overlap between neighbors; keep the heading path as metadata</td><td>Is the answer split across two chunks?</td></tr>
+<tr><td>Chunking</td><td>Clean the layout first, then split by paragraph or heading, 300–800 tokens, 10%–20% overlap between neighbors; keep the heading path and page numbers as metadata (Figure 17.2 below)</td><td>Is the answer split across two chunks? Is the chunk missing its subject?</td></tr>
 <tr><td>Recall</td><td>Hybrid dense + BM25, a few dozen each, fused with RRF</td><td>Is the right passage in the top 50 (recall)?</td></tr>
 <tr><td>Rerank</td><td>A cross-encoder scores the top 20–50 one by one; keep the top 3–5</td><td>Does the right passage reach the top 5?</td></tr>
 <tr><td>Generation</td><td>Require per-sentence citations; say “I don't know” when evidence is insufficient</td><td>Does the cited passage actually support the sentence?</td></tr>
 </table>
 
+<h4>How to chunk text: one handbook, six ways</h4>
+<p>Each passage in the knowledge base above is a single sentence. Real documents are PDFs dozens of pages long, web pages and tables, and they must be cut into chunks before indexing, for two reasons. First, the encoder can read only so much at once: bge-small-zh takes at most 512 tokens. Second, a chunk gets a single vector: the longer the chunk, the more its vector looks like an average of the whole document and the less precise retrieval becomes; the shorter the chunk, the more likely the hit is missing the conditions around it. Chunking is a balance between “retrieves precisely” and “carries complete information”.</p>
+<p>The figure below tries six chunking methods on a two-page clinic handbook (five sections; the content is illustrative) and runs three queries against each. Vectors and similarities are real computations by bge-small-zh-v1.5. To keep things legible in the figure, the chunks are very small (48 Chinese characters); real systems commonly use 300–800 tokens, and the conclusions point the same way. Chunks are shown in the Chinese original with an English translation below; all scores are computed on the Chinese text.</p>
+
+<figure class="anim" data-fig="chunk"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Page breaks first"><p>Text extracted page by page from a PDF carries headers and footers, and one sentence in section 2 happens to cross the page break: “3 to” ends page 1 and “4 weeks” starts page 2. Join the pages as they are and cut, and the answer is separated by the footer and header and lands in two chunks, neither complete. So clean before chunking: delete lines repeated on every page, join unfinished sentences back together, and record page numbers as metadata.</p></li>
+<li data-t="Fixed length"><p>Cut every 48 characters, ignoring sentences and headings. The answer sentence for the first query lands whole in #3 but ranks only 4th; 1st is the opening chunk, because it contains the words “puppy” and “vaccine”. Switch to the third query above: the chunk containing “open Saturday mornings” does not rank 1st either.</p></li>
+<li data-t="Add overlap"><p>Neighboring chunks overlap by 12 characters, and the chunk count rises from 7 to 9. Content cut at a boundary appears whole in the next chunk, and the second and third queries both rank 1st. The first query is still wrong: its problem is not the boundary.</p></li>
+<li data-t="Recursive separators"><p>Split on blank lines (sections) first; if a piece is too long, split on newlines, then full stops, then commas, and finally merge neighboring small pieces up to 64 characters. Chunk boundaries all fall on sentences and sections, but the title “Puppy Vaccination and Booking Guide” and the heading “4. After vaccination” each become a lonely chunk of their own, and the first query's top hit is the rabies section.</p></li>
+<li data-t="By heading"><p>One chunk per section, the most semantically complete. The first query still ranks wrong: section 2's body says “after the first shot, a booster every 3 to 4 weeks”, with no “puppy”, “vaccine” or “second shot”. That information is in the document title, and the section heading “2. Intervals” does not mention puppies either.</p></li>
+<li data-t="Add heading path"><p>At encoding time, prefix every chunk with the document title “Puppy Vaccination and Booking Guide &gt;”. Section 2's similarity rises from 0.608 to 0.743 and it ranks 1st. Not a character of the chunk body changed; the encoder was simply told where the chunk sits in the document. Anthropic's contextual retrieval goes further: an LLM writes a sentence or two of context for each chunk, encoded together with it.</p></li>
+<li data-t="Semantic chunking"><p>Encode sentence by sentence and cut where the similarity between neighboring sentences drops below a threshold. This handbook is about vaccines throughout, neighboring sentences are all alike, and the cuts do not match the structure: sections 1–3 plus the first sentence of section 4 merge into one chunk (175 tokens), while the remaining two sentences of section 4 become a chunk each. The first query “hits” only because this chunk is big enough to hold everything. Semantic chunking suits long texts whose topic drifts (meeting notes, support chats), and it needs a length cap.</p></li>
+<li data-t="Small to big"><p>Index sentences (also with the heading path) and, on a hit, hand the model the whole section containing the sentence. The first query hits the answer sentence, but only by 0.003 (0.7313 vs 0.7285): the sentences are so short that their vectors mostly carry the heading path. This approach retrieves at fine granularity and gives the model complete context; it usually needs a reranker to widen the gap.</p></li>
+<li data-t="Summary"><p>Summary table. On this handbook, by-heading chunks with the heading path and small-to-big retrieval get all three queries right; semantic chunking also gets all three, but the first one rides on that 175-token chunk. Another document or another set of queries may give a different result, so evaluate chunking methods on your own question set instead of choosing by feel.</p></li>
+</ol>
+<figcaption><b>Figure 17.2</b> Six ways to chunk one document. Handbook content, headers and footers are illustrative; chunking, encoding and the similarities for the three queries are real computations by a local bge-small-zh-v1.5, and the summary table is tallied from these scores live in the browser.</figcaption>
+</figure>
+
+<p>The lesson of the first query is the one worth remembering: <b>a chunk's meaning often rests on where it sits in the document</b>. “A booster every 3 to 4 weeks” on its own does not say whether it is about dogs or cats, or which vaccine. So whichever method you use, bring the “location information” into the chunk: heading path, document name, page number. Part of it goes into the text being encoded, part into metadata for filtering and citation.</p>
+
+<p><b>What about page breaks?</b> A PDF is stored by layout, not by paragraph. Page-by-page extraction mixes headers, footers and page numbers into the body; sentences, paragraphs and tables that cross pages are split; two-column layouts interleave the lines of the left and right columns. The order of work is: run layout analysis first to separate headings, body, tables, headers/footers and columns; then join everything in reading order; only then chunk. A simple rule for continuing across pages: if the last line of a page has no sentence-ending punctuation and the first line of the next page is not a heading, join them. For a table that continues on the next page, delete the repeated header row and append the rows to the table on the previous page. Keep page numbers: they travel with the chunk as metadata and are used to cite “page n” in the answer.</p>
+
+<table class="t">
+<tr><th>Content type</th><th>How to chunk</th><th>Metadata to carry</th></tr>
+<tr><td>Manuals, policies, web pages</td><td>Split by heading and paragraph first, recursively by sentence if too long; 300–800 tokens, 10%–20% overlap</td><td>Document name, heading path, page number</td></tr>
+<tr><td>FAQs, Q&amp;A pairs</td><td>One question and answer per chunk; or encode only the question and return the whole pair on a hit</td><td>Category, last updated</td></tr>
+<tr><td>Tables</td><td>A small table as one chunk, converted to Markdown; a large table split by rows, repeating the header in each chunk; join tables that cross pages first</td><td>Table name, column names, section</td></tr>
+<tr><td>Code</td><td>Split by function and class (with a syntax tree), never in the middle of a function</td><td>File path, class name, language</td></tr>
+<tr><td>Meeting notes, support chats</td><td>Split by topic or time window; semantic chunking works, with a length cap</td><td>Speaker, time</td></tr>
+<tr><td>Scans, charts</td><td>OCR and layout analysis first; have a VLM describe charts in text before indexing</td><td>Page number, figure number, link to the original image</td></tr>
+</table>
+
+<p>Two more approaches change “where a chunk's vector comes from” rather than “how chunks are cut”. <b>Late chunking</b> (Jina, 2024) first reads the whole document with a long-context encoder and then averages the token vectors within each chunk's span, so every chunk's vector has “seen” the full text, which fixes exactly the missing-subject problem above. <b>Contextual retrieval</b> (Anthropic, 2024) has an LLM write 50–100 tokens of context for each chunk and prepends it before encoding and BM25 indexing. They report a 35% drop in top-20 retrieval failures, 49% with BM25 added, and 67% with reranking on top. The cost is one LLM call per chunk at indexing time, reduced with prompt caching.</p>
+
+<details class="code">
+<summary><span>Pseudocode</span>Chunk by structure, carrying heading path and pages</summary>
+<div class="in">
+<p>The input is paragraphs in reading order after layout analysis: headers and footers removed, paragraphs that cross pages joined. Each paragraph has four fields: text, pages (first and last page), is_heading and level. Pieces split from a paragraph inherit its pages.</p>
+<pre tabindex="0"><code>def chunk_doc(blocks, max_tok=512, overlap=64):
+    path, buf, chunks = [], [], []
+    def flush(keep=0):
+        if buf:
+            chunks.append(dict(text="".join(p.text for p in buf),
+                               path=" &gt; ".join(path),
+                               pages=(buf[0].pages[0], buf[-1].pages[-1])))
+            del buf[:len(buf) - keep]        <span class="c"># keep the last few pieces as overlap</span>
+    for b in blocks:
+        if b.is_heading:
+            flush()                          <span class="c"># no overlap across sections</span>
+            del path[b.level - 1:]
+            path.append(b.text)
+            continue
+        for p in split_by(b, ["\n", ". ", ", "], max_tok):
+            if buf and n_tok(buf + [p]) &gt; max_tok:
+                flush(keep=tail_count(buf, overlap))
+            buf.append(p)
+    flush()
+    return chunks
+
+vecs = [encode(c["path"] + "\n" + c["text"]) for c in chunks]</code></pre>
+<p class="check"><b>Check</b>Chunking the handbook of Figure 17.2 with this function gives five chunks, each starting with a path like “Puppy Vaccination and Booking Guide &gt; 2. Intervals”; section 2's chunk has pages (1, 2). The heading path goes only into the text being encoded; in the context it can be replaced by a shorter citation marker.</p>
+</div>
+</details>
+
 <details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
 <dt>Why does the model still answer wrong when the right passage was retrieved?</dt><dd>Common causes: the right passage sits among many similar ones and is overlooked (“lost in the middle” in long contexts); passages conflict and the model picks the wrong one; a key condition was split into another chunk. Check the ranking first, then the chunking, and only then suspect generation.</dd>
 <dt>What trade-off does ColBERT make between two-tower and cross-encoder?</dt><dd>A two-tower model stores one vector per passage: fast but coarse; a cross-encoder interacts word by word: accurate but must run the query with every passage through the model each time. ColBERT stores one vector per token and at query time sums token-level max similarities (late interaction): documents can still be encoded offline and accuracy approaches a cross-encoder, at the cost of much more storage.</dd>
 <dt>When should you use agentic retrieval instead of a single retrieval?</dt><dd>When the question contains several sub-questions, when the next query depends on the first result (multi-hop), or when the first result is clearly insufficient. Figure 15.1 does two retrievals: first the schedule, then the booking rules. The cost is more turns and latency.</dd>
+<dt>How big should a chunk be?</dt><dd>Start with the question type. Factual lookups of a number or a rule suit small chunks (200–400 tokens); summaries and comparisons that combine several passages suit large chunks, or small-chunk retrieval with large-chunk return. Then look downstream: bigger chunks put more tokens into the context, cost more, and make “lost in the middle” worse. Finally decide with data: take a set of questions with reference answers and compare recall at 256, 512 and 1024.</dd>
+<dt>Is more overlap always better?</dt><dd>No. Overlap only fixes “a boundary cuts a sentence”; the cost is a bigger index, the same content retrieved repeatedly, and fewer distinct passages in the top k (in Figure 17.2 the chunk count rises from 7 to 9). 10%–20% is a common starting point; when chunking by structure, boundaries already fall on paragraphs, so overlap can be small or zero. Deduplicate or merge neighboring overlapping chunks in the results before putting them into the context.</dd>
+<dt>How do you evaluate a chunking method?</dt><dd>Prepare 50–200 real questions and mark where each answer is in the source. For each method compute recall@k (does the answer text appear whole in the top k chunks) and the average number of tokens put into the context, then measure end-to-end answer accuracy. The last step of Figure 17.2 is a miniature of this table. Do not look only at similarity scores: adding the heading path raises every chunk's score together; what matters is the ranking.</dd>
 </dl></div></details>
 </section>
 
@@ -83,6 +151,68 @@ for turn in reversed(history):
 </div>
 </details>
 
+<h4>Context paging: when the window is full, what to page out and how to bring it back</h4>
+<p>The compression in Figure 18.1 is a one-off lossy step: details the summary leaves out are gone for good. A better approach borrows virtual memory from operating systems: the context window is RAM and external storage is disk. Content can be <b>paged out</b> to external storage, leaving only a stub with an id in the window; when needed, the model calls a tool to <b>page it back in</b>. MemGPT (2023) first systematized this: the window is split into a read-only system area, a writable working area and a message queue; outside the window are a searchable full conversation log and archival storage. At 70% usage the model is warned to write down what matters itself; when full, older messages in the queue are paged out and folded into a recursive summary. Today's coding agents clearing old tool results, writing progress to files and reading them back when needed follow the same idea.</p>
+
+<table class="t">
+<tr><th>Operating system</th><th>Agent context</th><th>Example in the pet assistant</th></tr>
+<tr><td>RAM</td><td>Context window</td><td>8K tokens</td></tr>
+<tr><td>Disk</td><td>External storage: conversation log, tool-result store, vector store, files</td><td>Full text of turns 1–6</td></tr>
+<tr><td>Page-table entry</td><td>A stub in the window: id + one-line description + how to retrieve it</td><td>“r3: retrieval results for the booking rules, recall("r3") to fetch”</td></tr>
+<tr><td>Page fault</td><td>The model calls recall or a search tool</td><td>recall("r2")</td></tr>
+<tr><td>Eviction policy</td><td>Clear old tool results first, then summarize old turns; pinned content is never paged out</td><td>The user's corrections, the confirmed clinic branch</td></tr>
+<tr><td>Thrashing</td><td>Content just paged out is paged back in again and again</td><td>The same id recalled every two turns</td></tr>
+</table>
+
+<figure class="anim" data-fig="ctxPage"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Past the high mark"><p>Same budget as Figure 18.1: after turn 9, 6,838 tokens are in use, above the 80% high watermark. It still fits, but one more turn would not leave enough room for the answer, so paging starts now.</p></li>
+<li data-t="Page out tool results"><p>Tool results take the most space and are the easiest to get again. The tool results of turns 1–6 become 20-token stubs and the originals go to the store, freeing 1,920 tokens at once. The last 3 turns stay as they are; the model is using them.</p></li>
+<li data-t="Summarize old turns"><p>Still above the 55% low watermark, so the second tier kicks in: the dialogue of turns 1–6 is compressed into a summary and the full text goes to the log. The user's corrections and confirmed items are first lifted into pinned “notes”, and the summary keeps the list of retrievable ids. Down to 4,138 tokens, below the low watermark: stop.</p></li>
+<li data-t="Page in on demand"><p>In turn 10 the user asks about something looked up earlier. The model sees r2 in the summary, calls recall to fetch the original, and it is appended at the end as a new tool result. Paged-out content was not lost, just temporarily out of the window.</p></li>
+<li data-t="Watermarks & caching"><p>Why two watermarks, and why compress a big chunk at once? Changing early content invalidates the prompt cache for every token after it (see this chapter's follow-ups). The figure simulates 40 turns with the same parameters: the watermark policy changes the prefix only every 5 turns; “drop the oldest turn each turn” changes it every turn once the window is full, and cache-missing tokens multiply.</p></li>
+</ol>
+<figcaption><b>Figure 18.2</b> Context paging. Token counts are illustrative and consistent with Figure 18.1; the two curves and totals in step 5 are computed from these parameters live in the browser.</figcaption>
+</figure>
+
+<div class="box"><b class="h">Rules for paging</b>
+<ul>
+<li><b>Order eviction by the cost of getting it back</b>: old tool results (can be re-queried) → old dialogue text (it is in the log) → the summary itself (last). The system prompt, tool definitions and pinned notes are never paged out.</li>
+<li><b>Handle calls and results together</b>: delete a result but keep its call (or vice versa) and the call ids no longer match (Chapter 15); some templates raise an error outright.</li>
+<li><b>Write stubs that say enough</b>: what it is, how big, how to retrieve it. Write only “omitted” and the model does not know it can get it back, so it searches again or answers from memory.</li>
+<li><b>Append paged-in content at the end</b>: do not insert it back in its old position, or the cache after that position is invalidated.</li>
+<li><b>Prevent thrashing</b>: if the same id is paged back in repeatedly within a few turns, it belongs to the current working set and should be pinned or written into the notes.</li>
+</ul></div>
+
+<details class="code">
+<summary><span>Pseudocode</span>Two tiers of eviction plus a recall tool</summary>
+<div class="in">
+<p>Called once before each answer. turns holds complete turns, and a turn's calls and results move together; store and log are storage outside the window.</p>
+<pre tabindex="0"><code>HIGH, LOW = 0.80 * window, 0.55 * window
+
+def page_out(ctx):
+    if n_tok(ctx) &lt;= HIGH:
+        return ctx                            <span class="c"># below the high mark: do not touch the prefix</span>
+    old, recent = ctx.turns[:-3], ctx.turns[-3:]
+    for r in tool_results(old):               <span class="c"># tier 1: tool results become stubs</span>
+        if not r.pinned:
+            store[r.id] = r.content
+            r.content = f"[paged out] {r.brief}, {r.n_tok} tokens, recall('{r.id}') to fetch"
+    if n_tok(ctx) &gt; LOW:                      <span class="c"># tier 2: compress old turns into a summary</span>
+        ctx.notes += decisions_and_corrections(old)
+        log.extend(old)
+        ctx.summary = summarize(ctx.summary, old, keep_ids=True)
+        ctx.turns = recent
+    return ctx
+
+def recall(id):                               <span class="c"># a tool exposed to the model</span>
+    return store.get(id) or "No such id; use search_log to search by keyword"</code></pre>
+<p class="check"><b>Check</b>If tier 1 alone brings usage below the low watermark, tier 2 does not run. The summary must keep the id list: once the stubs are absorbed into the summary, the summary is the only place the model can learn what it can still recall. recall results are appended at the end like any tool result.</p>
+</div>
+</details>
+
+<p>Besides paging, two more practices relieve pressure on the window. One is <b>structured notes</b>: the agent writes progress, to-dos and key conclusions to a file (such as NOTES.md) and reads it back to continue after the window is cleared. The other is <b>sub-agent isolation</b>: a sub-agent reads a lot of material in its own window and hands back only a few hundred tokens of conclusions to the main agent. Anthropic's “Effective context engineering for AI agents” (2025) lists compaction, notes and sub-agents side by side as the three ways to manage context for long tasks.</p>
+
 <p>Once the flow has branches, parallelism or waits for human confirmation, a while loop gets hard to manage. Write each step as a node and each transition as an edge and you have a state graph (the approach of frameworks like LangGraph). Below, the same pet assistant adds one mechanism at a time.</p>
 
 <figure class="anim" data-fig="graph"><div class="stage"></div>
@@ -92,13 +222,15 @@ for turn in reversed(history):
 <li data-t="Parallel"><p>Two sub-questions are retrieved in parallel and the results merged by a reducer.</p></li>
 <li data-t="Pause & resume"><p>Interrupt before a write, save the state to a checkpoint, and resume from it after the user confirms.</p></li>
 </ol>
-<figcaption><b>Figure 18.2</b> From workflow to agent: each step adds only the mechanism the current problem needs.</figcaption>
+<figcaption><b>Figure 18.3</b> From workflow to agent: each step adds only the mechanism the current problem needs.</figcaption>
 </figure>
 
 <details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
 <dt>Do you need multiple agents?</dt><dd>First ask whether one agent with better tools would do. Multiple agents suit subtasks that are independent, parallelizable and each need lots of context (e.g., researching several directions in parallel), with a coordinator summarizing. The costs: token use multiplies, information is lost as it passes between agents, and errors are harder to trace.</dd>
 <dt>How do LangChain, LangGraph and MCP fit in one picture?</dt><dd>MCP handles “where tools come from and how they are called”; LangGraph handles “how steps flow and how state is saved”; LangChain provides unified interfaces to components such as models and retrieval. They live at different layers and can be used together.</dd>
 <dt>How does prompt caching relate to context management?</dt><dd>The cache hits only if the prefix is unchanged. So put stable content (system prompt, tool definitions) first and changing content later, and avoid touching the prefix when compressing. Rewriting early content often invalidates the cache, raising latency and cost.</dd>
+<dt>Is MemGPT's “paging” the same thing as vLLM's PagedAttention?</dt><dd>No; both just borrow operating-system vocabulary. PagedAttention (Chapter 29) manages how the KV cache is allocated in GPU memory: each sequence's KV is cut into fixed-size blocks mapped through a block table, and the context the model sees loses not a single token. MemGPT-style paging manages what content goes into the context: paged-out tokens really are invisible to the model and must be brought back with a tool call. The former is memory management in the inference engine; the latter is information management in the agent.</dd>
+<dt>What does summary compression lose most easily, and how do you catch it?</dt><dd>Numbers, negations and corrections: “not Sunday, Saturday” becomes “the user is booking for the weekend”. The fix is to extract the user's decisions and corrections and pin them separately instead of leaving them to the summary; for evaluation, build long-conversation cases that “state a constraint early and use it dozens of turns later” and check whether the constraint survives compression. Paging is more robust than pure summarization because the original is still outside, and the model can fetch it to double-check when unsure.</dd>
 </dl></div></details>
 </section>
 

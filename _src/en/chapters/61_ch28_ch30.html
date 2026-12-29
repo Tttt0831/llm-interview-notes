@@ -1,5 +1,5 @@
-<section class="ch" id="c31" data-toc="31|Tensor, sequence and context parallelism" data-tag="必会">
-<header><div class="chno">Chapter 31 <span class="badge must">Core</span></div>
+<section class="ch" id="c32" data-toc="32|Tensor, sequence and context parallelism" data-tag="必会">
+<header><div class="chno">Chapter 32 <span class="badge must">Core</span></div>
 <h3 class="title">A layer's matrices are too big. Can we cut them so several GPUs compute together?</h3></header>
 <p class="lead">Tensor parallelism cuts the matrices of one layer across several GPUs; each computes a part, and communication combines the results. The key is how to cut: done right, a whole MLP needs only one communication. Below we compute by hand with 2 GPUs and 2 × 2 matrices and verify that the split computation matches the unsplit one exactly.</p>
 
@@ -12,7 +12,7 @@
 <li data-t="Attention"><p>Attention is split by heads: half the heads per GPU, with the output projection split by rows, again one all-reduce.</p></li>
 <li data-t="Comms & sequence parallel"><p>Each layer needs 4 all-reduces across forward and backward, with volume proportional to activations, so TP stays within a node. Sequence parallelism additionally splits LayerNorm and similar parts along the sequence.</p></li>
 </ol>
-<figcaption><b>Figure 31.1</b> Megatron-style tensor parallelism. Matrix multiplications are computed live in the browser; ReLU replaces SwiGLU to keep hand calculation simple.</figcaption>
+<figcaption><b>Figure 32.1</b> Megatron-style tensor parallelism. Matrix multiplications are computed live in the browser; ReLU replaces SwiGLU to keep hand calculation simple.</figcaption>
 </figure>
 
 <details class="code">
@@ -40,7 +40,7 @@ assert allclose(Y, relu(X @ W1) @ W2)</code></pre>
 <li data-t="zigzag"><p>Cut the sequence into 2N chunks; GPU i takes chunk i and the i-th from the end, so every GPU does the same work.</p></li>
 <li data-t="Ulysses"><p>Another approach: all-to-all turns “split by sequence” into “split by heads”, and attention runs over the full sequence locally.</p></li>
 </ol>
-<figcaption><b>Figure 31.2</b> Context parallelism. 4 GPUs, sequence cut into 8 chunks; each cell is a Q × K<sup>T</sup> block, with real block counts (diagonal blocks count 0.5).</figcaption>
+<figcaption><b>Figure 32.2</b> Context parallelism. 4 GPUs, sequence cut into 8 chunks; each cell is a Q × K<sup>T</sup> block, with real block counts (diagonal blocks count 0.5).</figcaption>
 </figure>
 
 <details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
@@ -49,8 +49,8 @@ assert allclose(Y, relu(X @ W1) @ W2)</code></pre>
 </dl></div></details>
 </section>
 
-<section class="ch" id="c32" data-toc="32|Pipeline parallelism and combining dimensions" data-tag="必会">
-<header><div class="chno">Chapter 32 <span class="badge must">Core</span></div>
+<section class="ch" id="c33" data-toc="33|Pipeline parallelism and combining dimensions" data-tag="必会">
+<header><div class="chno">Chapter 33 <span class="badge must">Core</span></div>
 <h3 class="title">Hundreds of layers, thousands of GPUs: how do the parallelisms combine?</h3></header>
 <p class="lead">Pipeline parallelism splits by layers: each GPU owns a run of consecutive layers, and only boundary activations pass between GPUs, so communication is small and can cross machines. The difficulty is idle time (bubbles) caused by dependencies. The figure below schedules live from the dependencies; you can switch the schedule and the number of micro-batches.</p>
 
@@ -61,7 +61,7 @@ assert allclose(Y, relu(X @ W1) @ W2)</code></pre>
 <li data-t="1F1B"><p>After warmup, forward and backward alternate: the bubble is unchanged, and each GPU holds at most 4 sets of activations.</p></li>
 <li data-t="Bubble formula"><p>Bubble fraction (p − 1)/(m + p − 1): smaller with more micro-batches. Interleaved schedules and DualPipe compress it further.</p></li>
 </ol>
-<figcaption><b>Figure 32.1</b> Pipeline schedules. Forward takes 1 unit, backward 2; each cell is scheduled live in the browser from the dependencies, and bubbles and activation counts are actual tallies.</figcaption>
+<figcaption><b>Figure 33.1</b> Pipeline schedules. Forward takes 1 unit, backward 2; each cell is scheduled live in the browser from the dependencies, and bubbles and activation counts are actual tallies.</figcaption>
 </figure>
 
 <details class="code">
@@ -88,7 +88,7 @@ for m in [1, 8, 16]:
 <li data-t="Expert parallel"><p>MoE adds EP: experts sit on different GPUs, and tokens go there and back via two all-to-alls.</p></li>
 <li data-t="Real examples"><p>The actual configurations of Llama 3 405B and DeepSeek-V3, and the general order for choosing each dimension.</p></li>
 </ol>
-<figcaption><b>Figure 32.2</b> Layout of multi-dimensional parallelism. Bandwidth from H100 NVLink and 400 Gb/s NICs; the two examples come from their technical reports.</figcaption>
+<figcaption><b>Figure 33.2</b> Layout of multi-dimensional parallelism. Bandwidth from H100 NVLink and 400 Gb/s NICs; the two examples come from their technical reports.</figcaption>
 </figure>
 
 <details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
@@ -97,14 +97,14 @@ for m in [1, 8, 16]:
 </dl></div></details>
 </section>
 
-<section class="ch" id="c33" data-toc="33|Training frameworks and common techniques" data-tag="必会">
-<header><div class="chno">Chapter 33 <span class="badge must">Core</span></div>
+<section class="ch" id="c34" data-toc="34|Training frameworks and common techniques" data-tag="必会">
+<header><div class="chno">Chapter 34 <span class="badge must">Core</span></div>
 <h3 class="title">DeepSpeed, FSDP or Megatron? What do the common switches do?</h3></header>
 <p class="lead">The splits of the previous chapters all come down to a few framework switches in code. This chapter first picks a configuration by “the simplest scheme that fits”, then tabulates mainstream frameworks against common techniques, and finally gives three configurations you can adapt directly.</p>
 
 <figure class="anim" data-fig="planner"><div class="stage"></div>
 <ol class="cap"><li data-t=""><p>Switch the model, GPU count, sequence length and activation handling to see per-GPU memory for each scheme. ★ marks the simplest, fastest scheme that fits.</p></li></ol>
-<figcaption><b>Figure 33.1</b> Choosing a configuration. Model states at 16 bytes per parameter for mixed precision + Adam, activations from the Megatron estimate (micro-batch of 1, FlashAttention), and ZeRO-3 adds memory for temporarily gathering two layers' parameters; an order-of-magnitude reference only, so trust the framework's memory statistics in practice.</figcaption>
+<figcaption><b>Figure 34.1</b> Choosing a configuration. Model states at 16 bytes per parameter for mixed precision + Adam, activations from the Megatron estimate (micro-batch of 1, FlashAttention), and ZeRO-3 adds memory for temporarily gathering two layers' parameters; an order-of-magnitude reference only, so trust the framework's memory statistics in practice.</figcaption>
 </figure>
 
 <table class="t">
@@ -113,23 +113,23 @@ for m in [1, 8, 16]:
 <tr><td>DeepSpeed</td><td>Microsoft, config-file driven</td><td>ZeRO-1/2/3, CPU / NVMe offload, ZeRO++, Ulysses sequence parallelism</td><td>Training large models without changing model code, when memory is tight</td></tr>
 <tr><td>Megatron-LM / Megatron-Core</td><td>NVIDIA</td><td>Tensor + sequence parallelism, interleaved pipelines, context parallelism, expert parallelism, distributed optimizer, FP8</td><td>Pretraining at 10B+ parameters, chasing MFU</td></tr>
 <tr><td>torchtitan</td><td>PyTorch's official large-scale training reference</td><td>FSDP2 + TP + PP + CP combined, float8, torch.compile</td><td>Large-scale pretraining in native PyTorch</td></tr>
-<tr><td>veRL / OpenRLHF / TRL</td><td>RL post-training frameworks</td><td>Training side on FSDP, DeepSpeed or Megatron; generation on vLLM / SGLang</td><td>PPO, GRPO and the like (Chapter 34)</td></tr>
+<tr><td>veRL / OpenRLHF / TRL</td><td>RL post-training frameworks</td><td>Training side on FSDP, DeepSpeed or Megatron; generation on vLLM / SGLang</td><td>PPO, GRPO and the like (Chapter 35)</td></tr>
 <tr><td>Accelerate / HF Trainer</td><td>Wrapper layer</td><td>Switch between DDP, FSDP and DeepSpeed with the same code</td><td>Quick fine-tuning</td></tr>
 </table>
 
 <p>The table below lists the most common techniques and how to turn each on in the three frameworks. Most are independent of the parallelism scheme and can be stacked.</p>
 <table class="t">
 <tr><th>Technique</th><th>Saves / trades</th><th>DeepSpeed</th><th>PyTorch</th><th>Megatron</th></tr>
-<tr><td>BF16 mixed precision</td><td>Halves compute and memory; FP32 master weights keep updates from being lost (Figure 29.2)</td><td><code>"bf16": {"enabled": true}</code></td><td><code>autocast</code> / <code>MixedPrecisionPolicy</code></td><td><code>--bf16</code></td></tr>
+<tr><td>BF16 mixed precision</td><td>Halves compute and memory; FP32 master weights keep updates from being lost (Figure 30.2)</td><td><code>"bf16": {"enabled": true}</code></td><td><code>autocast</code> / <code>MixedPrecisionPolicy</code></td><td><code>--bf16</code></td></tr>
 <tr><td>Gradient accumulation</td><td>Trades time for batch size</td><td><code>gradient_accumulation_steps</code></td><td>Hand-written loop + <code>no_sync()</code></td><td>Derived from <code>--global-batch-size</code> and <code>--micro-batch-size</code></td></tr>
-<tr><td>Activation recomputation</td><td>Much less activation memory, about 1/3 more compute (Figure 29.1)</td><td><code>activation_checkpointing</code>, or the model's <code>gradient_checkpointing_enable()</code></td><td><code>torch.utils.checkpoint</code></td><td><code>--recompute-granularity selective|full</code></td></tr>
+<tr><td>Activation recomputation</td><td>Much less activation memory, about 1/3 more compute (Figure 30.1)</td><td><code>activation_checkpointing</code>, or the model's <code>gradient_checkpointing_enable()</code></td><td><code>torch.utils.checkpoint</code></td><td><code>--recompute-granularity selective|full</code></td></tr>
 <tr><td>Gradient clipping</td><td>Keeps a few huge gradients from wrecking training</td><td><code>gradient_clipping</code></td><td><code>clip_grad_norm_</code></td><td><code>--clip-grad</code></td></tr>
-<tr><td>Sharding (ZeRO)</td><td>Model states ÷ GPU count (Figure 30.2)</td><td><code>zero_optimization.stage</code></td><td><code>fully_shard</code></td><td><code>--use-distributed-optimizer</code> (shards optimizer states)</td></tr>
-<tr><td>Communication overlap</td><td>Hides communication behind computation (Figure 30.3)</td><td><code>overlap_comm</code></td><td>FSDP2 prefetches on a separate stream by default</td><td><code>--overlap-grad-reduce</code> <code>--overlap-param-gather</code></td></tr>
+<tr><td>Sharding (ZeRO)</td><td>Model states ÷ GPU count (Figure 31.2)</td><td><code>zero_optimization.stage</code></td><td><code>fully_shard</code></td><td><code>--use-distributed-optimizer</code> (shards optimizer states)</td></tr>
+<tr><td>Communication overlap</td><td>Hides communication behind computation (Figure 31.3)</td><td><code>overlap_comm</code></td><td>FSDP2 prefetches on a separate stream by default</td><td><code>--overlap-grad-reduce</code> <code>--overlap-param-gather</code></td></tr>
 <tr><td>CPU offload</td><td>Trades GPU memory for host memory and PCIe bandwidth; noticeably slower</td><td><code>offload_optimizer</code> / <code>offload_param</code></td><td><code>CPUOffloadPolicy</code></td><td>—</td></tr>
-<tr><td>Tensor + sequence parallel</td><td>Single layer too big, too many activations (Chapter 31)</td><td>Via Megatron-DeepSpeed</td><td>DTensor <code>parallelize_module</code></td><td><code>--tensor-model-parallel-size</code> <code>--sequence-parallel</code></td></tr>
-<tr><td>Pipeline parallel</td><td>Many layers, across machines (Chapter 32)</td><td><code>PipelineModule</code></td><td><code>torch.distributed.pipelining</code></td><td><code>--pipeline-model-parallel-size</code></td></tr>
-<tr><td>Context parallel</td><td>Very long sequences (Figure 31.2)</td><td>Ulysses (<code>DistributedAttention</code>)</td><td><code>context_parallel</code> (Ring)</td><td><code>--context-parallel-size</code></td></tr>
+<tr><td>Tensor + sequence parallel</td><td>Single layer too big, too many activations (Chapter 32)</td><td>Via Megatron-DeepSpeed</td><td>DTensor <code>parallelize_module</code></td><td><code>--tensor-model-parallel-size</code> <code>--sequence-parallel</code></td></tr>
+<tr><td>Pipeline parallel</td><td>Many layers, across machines (Chapter 33)</td><td><code>PipelineModule</code></td><td><code>torch.distributed.pipelining</code></td><td><code>--pipeline-model-parallel-size</code></td></tr>
+<tr><td>Context parallel</td><td>Very long sequences (Figure 32.2)</td><td>Ulysses (<code>DistributedAttention</code>)</td><td><code>context_parallel</code> (Ring)</td><td><code>--context-parallel-size</code></td></tr>
 <tr><td>FlashAttention and fused kernels</td><td>Save activations, cut memory traffic (Chapter 23)</td><td colspan="2">Model side: <code>attn_implementation="flash_attention_2"</code>, Liger Kernel, fused AdamW</td><td><code>--use-flash-attn</code></td></tr>
 <tr><td>Sequence packing</td><td>Removes padding so compute is not wasted on pad tokens</td><td colspan="2">Concatenate in the data pipeline; attention blocked per document (<code>cu_seqlens</code> of varlen FlashAttention), position ids reset per document</td><td><code>--reset-attention-mask</code> <code>--reset-position-ids</code></td></tr>
 <tr><td>Distributed checkpointing</td><td>Each GPU writes only its own shard, asynchronously if desired</td><td><code>save_checkpoint</code></td><td><code>torch.distributed.checkpoint</code></td><td><code>--ckpt-format torch_dist</code> <code>--async-save</code></td></tr>
@@ -162,7 +162,7 @@ for m in [1, 8, 16]:
 <details class="code">
 <summary><span>Config</span>Megatron: 64 GPUs, TP 8 × PP 4 × DP 2</summary>
 <div class="in">
-<p>Matches the layout of Figure 32.2: tensor parallelism within a node, pipeline across machines, data parallelism outermost.</p>
+<p>Matches the layout of Figure 33.2: tensor parallelism within a node, pipeline across machines, data parallelism outermost.</p>
 <pre tabindex="0"><code>torchrun --nnodes 8 --nproc_per_node 8 pretrain_gpt.py \
     --tensor-model-parallel-size 8 --sequence-parallel \
     --pipeline-model-parallel-size 4 --num-layers-per-virtual-pipeline-stage 2 \
@@ -170,14 +170,14 @@ for m in [1, 8, 16]:
     --micro-batch-size 1 --global-batch-size 1024 \
     --bf16 --use-flash-attn --recompute-granularity selective \
     --clip-grad 1.0 --ckpt-format torch_dist --async-save</code></pre>
-<p class="check"><b>Check</b>Data-parallel degree = 64 / (8 × 4) = 2, so each data-parallel group runs 1024 / 2 = 512 micro-batches per step, far more than the 4 pipeline stages: the bubble is tiny. <code>--num-layers-per-virtual-pipeline-stage</code> turns on the interleaved schedule, compressing the bubble further (Chapter 32).</p>
+<p class="check"><b>Check</b>Data-parallel degree = 64 / (8 × 4) = 2, so each data-parallel group runs 1024 / 2 = 512 micro-batches per step, far more than the 4 pipeline stages: the bubble is tiny. <code>--num-layers-per-virtual-pipeline-stage</code> turns on the interleaved schedule, compressing the bubble further (Chapter 33).</p>
 </div>
 </details>
 
 <details class="code">
 <summary><span>Config</span>veRL: GRPO, training on FSDP, generation on vLLM</summary>
 <div class="in">
-<p>Colocated on one 8-GPU node (Chapter 34): the same GPUs take turns generating and training.</p>
+<p>Colocated on one 8-GPU node (Chapter 35): the same GPUs take turns generating and training.</p>
 <pre tabindex="0"><code>python3 -m verl.trainer.main_ppo \
     algorithm.adv_estimator=grpo \
     data.train_batch_size=1024 \
@@ -204,8 +204,8 @@ for m in [1, 8, 16]:
 </dl></div></details>
 </section>
 
-<section class="ch" id="c34" data-toc="34|RL training systems" data-tag="必会">
-<header><div class="chno">Chapter 34 <span class="badge must">Core</span></div>
+<section class="ch" id="c35" data-toc="35|RL training systems" data-tag="必会">
+<header><div class="chno">Chapter 35 <span class="badge must">Core</span></div>
 <h3 class="title">Why is RL training harder to make fast than pretraining?</h3></header>
 <p class="lead">Pretraining has one kind of computation: forward plus backward. Each RL round first has the model generate its own answers (inference), then scores them, computes probabilities and trains, and finally sends the new weights back to generate the next batch. The optimal systems for the two kinds of computation are entirely different, and they must switch back and forth on the same GPUs. Below we follow one round of GRPO from Chapter 13 to see where the time goes.</p>
 
@@ -217,7 +217,7 @@ for m in [1, 8, 16]:
 <li data-t="Weight sync"><p>Every round, the new weights must be converted from the training layout to the inference layout and sent over; the bigger the model, the less negligible this is.</p></li>
 <li data-t="Asynchrony"><p>When data comes from a slightly older policy, the importance ratio and clipping correct for it; the maximum lag must be capped.</p></li>
 </ol>
-<figcaption><b>Figure 34.1</b> One round of GRPO from the systems view. Answer lengths are drawn at random from a log-normal distribution in the browser; phase durations are illustrative.</figcaption>
+<figcaption><b>Figure 35.1</b> One round of GRPO from the systems view. Answer lengths are drawn at random from a log-normal distribution in the browser; phase durations are illustrative.</figcaption>
 </figure>
 
 <details class="code">

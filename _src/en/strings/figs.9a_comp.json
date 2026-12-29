@@ -135,9 +135,9 @@
   "zh": "本模型 5×10⁶",
   "en": "Qwen 5×10⁶"
  },
- "62ea4fdc": {
-  "zh": "远程衰减：取 q = k（方向完全一致），距离越远，各平面转过的角度越不一致，点积平均下来越小。于是同样的内容，离得近的 token 天然拿到更高的分数。base 越大，频率越低，衰减越慢，能照顾更长的上下文（第 26 章的外推就是在调这些频率）。",
-  "en": "Long-range decay: take q = k (perfectly aligned). The farther apart, the less the planes' rotation angles agree, so the averaged dot product shrinks. Identical content thus scores higher when it is nearby. A larger base means lower frequencies and slower decay, which suits longer contexts (the extrapolation methods of Chapter 26 tune exactly these frequencies)."
+ "a0969ec1": {
+  "zh": "远程衰减：取 q = k（方向完全一致），距离越远，各平面转过的角度越不一致，点积平均下来越小。于是同样的内容，离得近的 token 天然拿到更高的分数。base 越大，频率越低，衰减越慢，能照顾更长的上下文（第 27 章的外推就是在调这些频率）。",
+  "en": "Long-range decay: take q = k (perfectly aligned). The farther apart, the less the planes' rotation angles agree, so the averaged dot product shrinks. Identical content thus scores higher when it is nearby. A larger base means lower frequencies and slower decay, which suits longer contexts (the extrapolation methods of Chapter 27 tune exactly these frequencies)."
  },
  "e51d9bd8": {
   "zh": "x「猫」（真实）",

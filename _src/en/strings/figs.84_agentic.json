@@ -343,9 +343,9 @@
   "zh": "异步：总时长 ${S2.T}，生成时间占比 ${pct(S2.busy, 0)}；每条轨迹自己推进，工具返回就接着生成",
   "en": "Asynchronous: total ${S2.T}, generating ${pct(S2.busy, 0)} of the time; each trajectory advances on its own and resumes as soon as its tool returns"
  },
- "58780bb9": {
-  "zh": "每条轨迹是一个独立的协程：发出工具调用后让出 GPU，工具返回后重新排进推理引擎的连续批处理（第 28 章）。GPU 上同时有很多条轨迹，总有一些在生成。再进一步，生成和训练也可以异步（第 34 章），代价是训练数据稍微落后于当前策略。",
-  "en": "Each trajectory is an independent coroutine: it yields the GPU after issuing a tool call and rejoins the inference engine's continuous batching when the tool returns (Chapter 28). With many trajectories on the GPU, some are always generating. Going further, generation and training can also run asynchronously (Chapter 34), at the cost of training data lagging slightly behind the current policy."
+ "2cf7c65d": {
+  "zh": "每条轨迹是一个独立的协程：发出工具调用后让出 GPU，工具返回后重新排进推理引擎的连续批处理（第 29 章）。GPU 上同时有很多条轨迹，总有一些在生成。再进一步，生成和训练也可以异步（第 35 章），代价是训练数据稍微落后于当前策略。",
+  "en": "Each trajectory is an independent coroutine: it yields the GPU after issuing a tool call and rejoins the inference engine's continuous batching when the tool returns (Chapter 29). With many trajectories on the GPU, some are always generating. Going further, generation and training can also run asynchronously (Chapter 35), at the cost of training data lagging slightly behind the current policy."
  },
  "4ad87737": {
   "zh": "环境要求",
