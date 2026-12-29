@@ -267,7 +267,8 @@ const CG = {
   cut: (a, at) => a.map((v, i) => i > at ? null : v),
 };
 function cPlot(o) {
-  const NS = 'http://www.w3.org/2000/svg', W = o.w || 240, H = o.h || 150, L = o.padL || 40, R = 10, T = 10, B = 24;
+  const lastX = String((t => o.xtf ? o.xtf(t) : t)((o.xt || o.xr).slice(-1)[0]));                 // 最右的横轴刻度居中写在端点上，长了就多留右边距
+  const NS = 'http://www.w3.org/2000/svg', W = o.w || 240, H = o.h || 150, L = o.padL || 40, R = Math.max(10, lastX.length * 3 + 1), T = 10, B = 24;
   const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', W); svg.setAttribute('height', H);
   const add = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.append(e); return e; };
   const [x0, x1] = o.xr, [y0, y1] = o.yr, X = x => L + (x - x0) / (x1 - x0) * (W - L - R), Y = y => T + (1 - (Math.max(y0, Math.min(y1, y)) - y0) / (y1 - y0)) * (H - T - B);

@@ -568,12 +568,68 @@ mark.ck-ans.cut{background:none;border-bottom:2px dashed #c0392b;color:#c0392b}
 .cm-sbar{display:block;height:8px;background:#eef0f2;border-radius:2px;overflow:hidden}
 .cm-sbar i{display:block;height:100%}
 
-/* ---------- 第 10 章：Perceiver Resampler ---------- */
-.pr-frames{display:flex;gap:4px;align-items:center}
-.pr-fr{position:relative;width:30px;height:30px;padding:2px 2px 2px 7px;border:1px solid #b9c5d3;border-radius:3px;background:#eef2f6;display:grid;grid-template-columns:repeat(4,1fr);gap:1px}
-.pr-fr>i{position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:3px 0 0 3px}
-.pr-fr>b{background:#8fb0d6;border-radius:1px}
-.pr-more{font:600 12px var(--mono);color:var(--sub)}
+/* ---------- 第 10 章：Q-Former、Perceiver Resampler，按论文原理图的画法 ---------- */
+.qv{display:inline-flex;flex-direction:column;gap:1px;padding:1px;border:1px solid rgba(70,58,40,.35);border-radius:2px;background:#fff}
+.qv>i{display:block;width:9px;height:6px;border-radius:1px}
+.qv.thin>i{width:5px;height:5px}
+.qv-row{display:inline-flex;gap:3px;align-items:center}
+.qv-more{font:600 13px var(--mono);color:var(--sub);padding:0 2px}
+.vl-cat{display:inline-block;line-height:0;border:1px solid #cfc6b4;border-radius:4px;overflow:hidden}
+.vl-cat svg{display:block}
+.vl-enc{clip-path:polygon(12% 0,88% 0,100% 100%,0 100%);background:#ddd3ec;padding:4px 24px 5px;font:600 12px var(--sans);color:#4b3a66;white-space:nowrap;text-align:center;line-height:1.3}
+.vl-enc small{display:block;font:500 10.5px var(--sans);color:#6f6386}
+.vl-up{font:600 13px/1 var(--sans);color:#9aa3ab}
+.qf-wrap{display:flex;gap:18px 28px;align-items:center;flex-wrap:wrap}
+.qf-grid{display:grid;gap:24px 14px;align-items:center;justify-items:center;padding:14px 16px 12px 0;flex:none}
+.qf-bg{justify-self:stretch;align-self:stretch;margin:-14px -16px -12px;background:#fbf1e1;border:1.5px solid #e8d2a8;border-radius:10px}
+.qf-c1{display:flex;flex-direction:column;align-items:center;gap:3px;margin-right:26px}
+.qf-io{display:flex;flex-direction:column;align-items:center;gap:3px}
+.qf-cap{font:600 11.5px var(--sans);color:var(--sub);white-space:nowrap;text-align:center}
+.qf-cap.q{color:#9a5a1c}
+.qf-obj{background:#fff;border:1.5px solid #c9ad7c;border-radius:6px;padding:3px 12px;text-align:center;line-height:1.25}
+.qf-obj b{display:block;font:700 13px var(--sans)}
+.qf-obj small{font:500 11px var(--sans);color:var(--sub);white-space:nowrap}
+.qf-stack{position:relative;display:flex;flex-direction:column;gap:6px;padding:13px 10px 10px;border:1.5px dashed #c9ad7c;border-radius:8px}
+.qf-n{position:absolute;top:-9px;left:10px;padding:0 5px;background:#fbf1e1;font:600 11.5px var(--sans);color:#8a6d3b;white-space:nowrap}
+.qf-blk{height:40px;min-width:150px;display:flex;flex-direction:column;justify-content:center;align-items:center;border:1.5px solid;border-radius:6px;padding:0 10px;line-height:1.25}
+.qf-blk b{font:600 13px var(--sans);white-space:nowrap}
+.qf-blk small{font:500 11px var(--sans);color:var(--sub);white-space:nowrap}
+.qf-blk.sa{background:#fde6cf;border-color:#e3a568}
+.qf-blk.xa{background:#e3ebf3;border-color:#8ea7c1}
+.qf-blk.ff{background:#ece4f6;border-color:#ab93cc}
+.qf-blk.ff2{background:#e3f1df;border-color:#8fbf88}
+.qf-gap{height:40px}
+.qf-mid{align-self:end;display:flex;flex-direction:column;gap:3px;margin-bottom:9px}
+.qf-mid .qf-cap:nth-child(2){margin-bottom:3px}
+.qf-mk{display:flex;align-items:center;gap:6px;font:500 12px var(--sans);background:#fff;border:1px solid #e3cfa8;border-radius:4px;padding:1px 8px;white-space:nowrap}
+.qf-mk b{font:700 13px var(--mono);color:#b5651d;width:14px;text-align:center}
+.qf-mk small{margin-left:auto;padding-left:6px;font:600 10.5px var(--mono);color:var(--sub)}
+.qf-h{display:flex;flex-direction:column;align-items:center;font:700 15px var(--sans);color:#6b4f22}
+.qf-h small{font:500 11px var(--sans);color:var(--sub)}
+.qf-txt{display:flex;gap:3px}
+.qf-txt .tok{height:24px;min-width:0;padding:0 5px;font-size:12.5px}
+.qf-side{flex:1 1 280px;min-width:280px;display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--sub);line-height:1.6}
+.qf-side p{margin:0}
+.qf-side .lbl{white-space:normal}
+.qf-side b{color:var(--text)}
+.qf-sp{display:inline-flex;align-items:center}
+.pv{display:flex;flex-direction:column;align-items:center;gap:3px;flex:none;min-width:520px}
+.pv-layer{margin-bottom:28px}
+.pv-layer .qf-n{background:var(--card)}
+.pv-base{display:flex;gap:28px;align-items:flex-start}
+.pv-left{display:flex;flex-direction:column;align-items:center;gap:3px}
+.pv-frames{display:flex;gap:10px;align-items:flex-end}
+.pv-fcol{display:flex;flex-direction:column;align-items:center;gap:3px}
+.pv-te{font:600 11px var(--mono);color:#6b5d45;background:#f3ead9;border-radius:3px;padding:0 5px}
+.pv-grid{display:grid;grid-template-columns:repeat(3,10px);gap:2px;padding:2px;border:1px solid #b9c5d3;border-radius:2px;background:#fff}
+.pv-grid>b{height:10px;border-radius:1px}
+.pv-dots{font:600 14px var(--mono);color:var(--sub);align-self:center}
+.pv-flat{align-self:stretch;text-align:center;font:600 11.5px var(--mono);color:#4a5a6b;background:#eef2f6;border:1px solid #c5d0dc;border-radius:4px;padding:2px 8px;white-space:nowrap}
+.pv-res{display:flex;align-items:center;justify-content:center;gap:6px;font:600 15px/1 var(--sans);color:#8f8470}
+.pv-res i{font-style:normal}
+.pv-res small{font:500 11px var(--sans);color:var(--sub)}
+.pv-out{position:relative}
+.pv-to{position:absolute;left:100%;top:50%;transform:translateY(-50%);display:flex;align-items:center}
 .pr-att{display:flex;height:40px;border:1px solid #c9c4b8;border-radius:2px;overflow:hidden}
 .pr-att>.vis{background:repeating-linear-gradient(90deg,#8fb0d6 0 2px,#dde6f0 2px 7px)}
 .pr-att>.lat{background:#d9a99c}
@@ -940,14 +996,14 @@ after = softmax(next_logits(masked), dim=-1)[target]</code></pre>
 
 <figure class="anim" data-fig="qformer"><div class="stage"></div>
 <ol class="cap">
-<li data-t="Structure"><p>The Q-Former's two sides share only the self-attention layers: the image side is 32 queries, with an extra cross-attention layer in even-numbered layers to read the image; the text side is the caption. After self-attention, each side goes through its own feed-forward layer. One set of parameters optimizes three objectives at once; only the self-attention mask differs.</p></li>
+<li data-t="Structure"><p>Drawn after Figure 2 of the BLIP-2 paper; read it from the bottom up. The coloured strips are the 32 learnable queries (8 drawn), and the text comes in on the right. The two sides share only the self-attention layers: every other layer the queries get an extra cross-attention that reads the image, and after self-attention each side goes through its own feed-forward layer. One set of parameters optimizes the three objectives at the top at once; only the self-attention mask differs.</p></li>
 <li data-t="Parameters"><p>Counting parameters item by item from the BERT-base configuration gives about 187M, matching the paper's 188M. The parts BERT already had are about 109M; the added query feed-forward layers, 6 cross-attention layers and 32 queries come to about 77M.</p></li>
 <li data-t="ITC"><p>Image-text contrastive: queries and text cannot see each other, each gets its own representation, and they are contrasted within the batch as in CLIP.</p></li>
 <li data-t="ITM"><p>Image-text matching: everything sees everything, and the model decides whether the pair matches. Negatives are chosen to be easily confused.</p></li>
 <li data-t="ITG"><p>Image-grounded generation: the text can get image information only through the queries, which forces the queries to extract everything the caption needs.</p></li>
-<li data-t="To the LLM"><p>Second stage: a linear layer turns the 32 outputs into soft prompts, placed before the frozen LLM's input and trained with the language-model loss.</p></li>
+<li data-t="To the LLM"><p>Second stage: a linear layer turns the 32 outputs into soft prompts (same colours: still the same 32 vectors), placed before the frozen LLM's input and trained with the language-model loss.</p></li>
 </ol>
-<figcaption><b>Figure 10.2</b> The Q-Former's three attention masks. Structure and mask rules follow the BLIP-2 paper; only 4 queries and 5 text tokens are drawn.</figcaption>
+<figcaption><b>Figure 10.2</b> The Q-Former's structure and three attention masks. The structure is redrawn after Figure 2 of the BLIP-2 paper and the mask rules follow the paper; the mask grids show only 4 queries and 5 text tokens.</figcaption>
 </figure>
 
 <p>Now open up one layer. The queries [32, 768] and the text [L, 768] are concatenated into one sequence for self-attention, and the mask decides who sees whom. Afterwards they split. In layers 0, 2, 4…10 the queries go through one more cross-attention: Q comes from the queries, while K and V come from the 257 features of ViT-g's second-to-last layer, projected to 768 dimensions by two 1408 × 768 matrices. Then queries and text each go through their own feed-forward layer. The paper says the two submodules “share the same self-attention layers”; in the official implementation the queries' feed-forward layer is a separate copy initialized from BERT's feed-forward weights, while cross-attention is randomly initialized. The output heads of the three objectives are small. ITC projects the 32 query outputs and the text [CLS] to 256 dimensions each and takes the largest of the 32 similarities. ITM attaches a binary classifier to each query output and averages the 32 logits. ITG predicts the next word with BERT's original language-model head. In the implementation, ITC simply runs queries and text separately, which is equivalent to the unimodal mask and saves compute.</p>
@@ -983,12 +1039,12 @@ soft_prompt = z @ W_llm + b                          <span class="c"># stage 2: 
 
 <figure class="anim" data-fig="perceiver"><div class="stage"></div>
 <ol class="cap">
-<li data-t="Flatten"><p>T frames with S features each. Every frame gets the same time embedding e<sub>t</sub> added, and everything is flattened into one long [T·S, d] sequence. A single image is T = 1. Drag the slider above to change the frame count.</p></li>
-<li data-t="One layer"><p>The 64 latents are the queries; the keys and values are “all visual features + the latents themselves”. The attention matrix has only 64 rows, and its column count grows with the input; the narrow strip on the right is the latents attending to each other.</p></li>
-<li data-t="6 layers & output"><p>The same layer is stacked 6 times, each with its own parameters. Whether the input is 256 or 7,680 features, the output is 64 × d, used as keys and values by the gated cross-attention.</p></li>
+<li data-t="Flatten"><p>Drawn after Figure 5 of the Flamingo paper; read it from the bottom up. Each of the T frames goes through the frozen vision encoder; every frame's S features get the same time embedding t added, and everything is flattened into one long [T·S, d] sequence X<sub>f</sub> (the blue strips). A single image is T = 1. Drag the slider above to change the frame count.</p></li>
+<li data-t="One layer"><p>The 64 learnable latents (the coloured strips) are the queries; the keys and values are “all visual features + the latents themselves”. The attention matrix has only 64 rows, and its column count grows with the input; the narrow strip on the right is the latents attending to each other.</p></li>
+<li data-t="6 layers & output"><p>The same layer is stacked 6 times, each with its own parameters. Whether the input is 256 or 7,680 features, the output is 64 × d, its colours matching the latents one to one; the gated cross-attention uses it as keys and values.</p></li>
 <li data-t="Costs"><p>Compute estimated for the example configuration: the Resampler grows linearly with T·S and is far cheaper than 6 layers of self-attention over all features; each cross-attention layer in the language model always reads only 64 vectors.</p></li>
 </ol>
-<figcaption><b>Figure 10.3</b> The Perceiver Resampler. Structure follows the algorithm in the Flamingo paper's appendix; 256 features per frame, width 1024 and a 4× feed-forward are an example configuration, and compute is estimated from it live in the browser.</figcaption>
+<figcaption><b>Figure 10.3</b> The Perceiver Resampler. The structure is redrawn after Figure 5 of the Flamingo paper, with details from the algorithm in its appendix; 256 features per frame, width 1024 and a 4× feed-forward are an example configuration, and compute is estimated from it live in the browser.</figcaption>
 </figure>
 
 <details class="code">
@@ -1636,7 +1692,8 @@ const CG = {
   cut: (a, at) => a.map((v, i) => i > at ? null : v),
 };
 function cPlot(o) {
-  const NS = 'http://www.w3.org/2000/svg', W = o.w || 240, H = o.h || 150, L = o.padL || 40, R = 10, T = 10, B = 24;
+  const lastX = String((t => o.xtf ? o.xtf(t) : t)((o.xt || o.xr).slice(-1)[0]));                 // 最右的横轴刻度居中写在端点上，长了就多留右边距
+  const NS = 'http://www.w3.org/2000/svg', W = o.w || 240, H = o.h || 150, L = o.padL || 40, R = Math.max(10, lastX.length * 3 + 1), T = 10, B = 24;
   const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', W); svg.setAttribute('height', H);
   const add = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.append(e); return e; };
   const [x0, x1] = o.xr, [y0, y1] = o.yr, X = x => L + (x - x0) / (x1 - x0) * (W - L - R), Y = y => T + (1 - (Math.max(y0, Math.min(y1, y)) - y0) / (y1 - y0)) * (H - T - B);
@@ -2865,7 +2922,29 @@ const ROUTE_PANEL = [
   },
 ];
 
-/* 图 10.2　Q-Former 的一套参数、三种掩码。行 = 发出注意力的 token，列 = 被看的 token；深色 = 可以看 */
+/* 图 10.2、10.3 共用：按论文原理图的画法，可学习向量画成一根根彩色竖条。
+   一根 = 一个向量，一格 = 向量的一段，深浅示意数值；同一种颜色始终指同一条查询（潜变量），深浅换了表示内容变了 */
+const QV_HUE = [4, 26, 46, 88, 150, 178, 268, 318];
+const qvL = (i, j, seed) => 46 + ((i * 7 + j * 11 + (i ^ j) * 3 + seed * 5) % 8) * 5;
+function qvBar(hue, i, o = {}) {
+  return h('span', { class: 'qv' + (o.thin ? ' thin' : '') },
+    ...Array.from({ length: o.n || 6 }, (_, j) => h('i', { style: { background: `hsl(${hue}, ${o.sat ?? 60}%, ${qvL(i, j, o.seed || 0)}%)` } })));
+}
+function qvRow(hues, o = {}) {
+  return h('span', { class: 'qv-row' }, ...hues.map((hu, i) => qvBar(hu, i, o)), o.more ? h('span', { class: 'qv-more' }, o.more) : null);
+}
+const qvGrad = QV_HUE.map((hu, i) => `hsl(${hu}, 60%, 62%) ${i * 12.5}% ${(i + 1) * 12.5}%`).join(', ');
+// 简笔猫：两篇论文的原理图都拿一张猫的照片当输入（BLIP-2 那只戴着墨镜）
+function vlCat(o = {}) {
+  const w = o.w || 52, eyes = o.glasses
+    ? '<path d="M15 16.6h6.4v3.4H15zM24.6 16.6H31v3.4h-6.4z" fill="#2b2b2b"/><path d="M21.4 17.6h3.2" stroke="#2b2b2b" stroke-width="1.2"/>'
+    : '<circle cx="19" cy="18" r="1.6" fill="#333"/><circle cx="27" cy="18" r="1.6" fill="#333"/>';
+  return h('span', { class: 'vl-cat', html: `<svg viewBox="0 0 46 38" width="${w}" height="${Math.round(w * 38 / 46)}"><rect width="46" height="38" fill="#e8e1d2"/><g transform="translate(${o.dx || 0} 0)"><path d="M13.5 14 15.5 4 21 10ZM32.5 14 30.5 4 25 10Z" fill="#c9823a"/><ellipse cx="23" cy="36" rx="13" ry="8" fill="#dc9a4c"/><ellipse cx="23" cy="18.5" rx="11" ry="9.5" fill="#e3a456"/>${eyes}<path d="M21.6 22.4h2.8L23 24z" fill="#9a5636"/></g></svg>` });
+}
+const vlUp = () => h('span', { class: 'vl-up' }, '↑');
+const vlBlk = (t, sub, c) => h('div', { class: 'qf-blk ' + c }, h('b', null, t), sub ? h('small', null, sub) : null);
+
+/* 图 10.2　Q-Former 的一套参数、三种掩码。结构一步按 BLIP-2 论文图 2 的画法；掩码图里行 = 发出注意力的 token，列 = 被看的 token，深色 = 可以看 */
 FIG.qformer = (st, fig) => {
   const Q = ['Q1', 'Q2', 'Q3', 'Q4'], T = ['T1', 'T2', 'T3', 'T4'];
   const MODES = [null, null, 'itc', 'itm', 'itg'];
@@ -2881,9 +2960,10 @@ FIG.qformer = (st, fig) => {
   function mask(m) {
     const first = m === 'itg' ? '[DEC]' : '[CLS]', lab = [...Q, first, ...T];
     const g = h('div', { style: { display: 'grid', gridTemplateColumns: `52px repeat(9, 26px)`, gap: '2px', alignItems: 'center' } });
-    g.append(h('span'), ...lab.map((l, j) => h('span', { style: { font: '600 10.5px var(--mono)', textAlign: 'center', color: j < 4 ? 'var(--q)' : 'var(--text)' } }, l)));
+    const qc = i => i < 4 ? `hsl(${QV_HUE[i]}, 65%, 38%)` : 'var(--text)';     // 查询的标签用它在结构图里的颜色
+    g.append(h('span'), ...lab.map((l, j) => h('span', { style: { font: '600 10.5px var(--mono)', textAlign: 'center', color: qc(j) } }, l)));
     lab.forEach((l, i) => {
-      g.append(h('span', { style: { font: '600 11px var(--mono)', textAlign: 'right', paddingRight: '4px', color: i < 4 ? 'var(--q)' : 'var(--text)' } }, l));
+      g.append(h('span', { style: { font: '600 11px var(--mono)', textAlign: 'right', paddingRight: '4px', color: qc(i) } }, l));
       lab.forEach((_, j) => g.append(h('div', { title: `${l} ${ok(m, i, j) ? 'can' : 'cannot'} see ${lab[j]}`, style: { height: '24px', borderRadius: '2px', background: ok(m, i, j) ? (i < 4 ? '#2b8a3e' : '#5b84b1') : '#f1efea', border: '1px solid #e3e0d8' } })));
     });
     return g;
@@ -2893,21 +2973,42 @@ FIG.qformer = (st, fig) => {
     itm: ['ITM image-text matching', 'Bidirectional mask: all tokens see each other', 'A binary classification of whether the pair matches: each query output gets a classifier head and the 32 results are averaged. Negatives are the most similar pairs under ITC (hard negatives), forcing the queries to catch fine-grained differences.'],
     itg: ['ITG image-grounded generation', 'Multimodal causal mask: text sees the queries and earlier text; queries cannot see text', 'Generate a caption from the image. Text can get image information only from the queries, so the queries must extract everything the caption needs. The first text token is replaced by [DEC] to mark a generation task.'],
   };
+  // 结构：从下往上读，和论文图 2 一样。整张图是一个 4 列网格：图像编码器 | 查询一侧 | 掩码 | 文字一侧，米色底板只盖后三列
+  function structure() {
+    const ga = (el, area) => { el.style.gridArea = area; return el; };
+    const obj = (t, sub) => h('div', { class: 'qf-obj' }, h('b', null, t), h('small', null, sub));
+    const oITM = obj('ITM', 'image-text matching'), oITC = obj('ITC', 'image-text contrastive'), oITG = obj('ITG', 'image-grounded generation');
+    const xa = vlBlk('Cross-attention', 'reads image features · every other layer', 'xa');
+    const stQ = h('div', { class: 'qf-stack' }, h('span', { class: 'qf-n' }, '× 12 layers'), vlBlk('Feed-forward', 'queries only', 'ff'), xa, vlBlk('Self-attention', null, 'sa'));
+    const stT = h('div', { class: 'qf-stack' }, vlBlk('Feed-forward', 'text only', 'ff2'), h('div', { class: 'qf-gap' }), vlBlk('Self-attention', null, 'sa'));
+    const zRow = qvRow(QV_HUE, { seed: 3, more: '…' }), qRow = qvRow(QV_HUE, { more: '…' });
+    const zW = h('div', { class: 'qf-io' }, h('span', { class: 'qf-cap' }, 'Query outputs Z [32, 768]'), zRow);
+    const qW = h('div', { class: 'qf-io' }, qRow, h('span', { class: 'qf-cap q' }, 'Learnable queries [32, 768]'));
+    const tRow = h('span', { class: 'qf-txt' }, ...'a|cat|wearing|sunglasses'.split('|').map(t => h('span', { class: 'tok' }, t)));
+    const tW = h('div', { class: 'qf-io' }, tRow, h('span', { class: 'qf-cap' }, 'Input text'));
+    const mid = h('div', { class: 'qf-mid' }, h('span', { class: 'qf-cap' }, 'Both sides share self-attention;'), h('span', { class: 'qf-cap' }, 'the mask depends on the objective'),
+      ...[['⟷', 'Bidirectional', 'ITM'], ['→', 'Multimodal causal', 'ITG'], ['✕', 'Unimodal', 'ITC']].map(([g, t, o]) => h('span', { class: 'qf-mk' }, h('b', null, g), h('span', null, t), h('small', null, o))));
+    const enc = h('div', { class: 'vl-enc' }, 'Image encoder ❄', h('small', null, 'ViT-g, frozen'));
+    const cat = vlCat({ glasses: true });
+    const grid = h('div', { class: 'qf-grid' },
+      ga(h('div', { class: 'qf-bg' }), '1 / 2 / 5 / 5'),
+      ga(oITM, '1 / 2'), ga(oITC, '1 / 3'), ga(oITG, '1 / 4'), ga(zW, '2 / 2'),
+      ga(h('div', { class: 'qf-c1' }, h('span', { class: 'qf-cap' }, '[257, 1408]'), enc), '3 / 1'), ga(stQ, '3 / 2'), ga(mid, '3 / 3'), ga(stT, '3 / 4'),
+      ga(h('div', { class: 'qf-c1' }, cat, h('span', { class: 'qf-cap' }, 'Input image')), '4 / 1'), ga(qW, '4 / 2'),
+      ga(h('div', { class: 'qf-h' }, 'Q-Former', h('small', null, 'initialized from BERT-base')), '4 / 3'), ga(tW, '4 / 4'));
+    const W = (a, b, from, to) => fig.wire(a, b, { from, to, color: '#8f8470' });
+    W(cat, enc, 't', 'b'); W(enc, xa, 'r', 'l'); W(qRow, stQ, 't', 'b'); W(tRow, stT, 't', 'b'); W(stQ, zRow, 't', 'b');
+    W(zW, oITM, 't', 'b'); W(zRow, oITC, 'r', 'b'); W(stT, oITC, 't', 'b'); W(stT, oITG, 't', 'b');
+    return h('div', { class: 'qf-wrap' }, grid,
+      h('div', { class: 'qf-side' },
+        h('p', null, h('b', null, 'The coloured strips are the learnable queries. '), 'Each strip is one 768-dimensional vector; each cell is a segment of it, and its shade suggests the values. 8 of the 32 are drawn. They are model parameters, independent of the input: every image starts from the same set.'),
+        h('p', null, 'Going up through 12 layers: in self-attention the queries and the text form one sequence, and the mask in the middle decides who sees whom; every other layer, cross-attention reads the frozen image features, and only the queries read them; afterwards each side goes through its own feed-forward layer.'),
+        h('p', null, 'The query outputs Z at the top are still 32 vectors with matching colours, but the shades have changed: the same query holds different content after reading this image. In stage 1 the three objectives are trained together, each with its own mask.')));
+  }
   function draw(k) {
     box.innerHTML = '';
-    if (k === 0) {
-      box.append(h('div', { class: 'calc', style: { alignItems: 'center', gap: '0', flexWrap: 'nowrap' } },
-        cubeItem('Frozen image features', { w: 40, hgt: 48, fill: '#8fb0d6', dims: { h: '257', w: '1408' } }, 'ViT-g second-to-last layer'), car(),
-        h('div', { class: 'mcp-host', style: { padding: '10px 14px' } }, h('div', { class: 'mh' }, 'Q-Former (initialized from BERT-base, 12 layers)'),
-          h('div', { class: 'calc', style: { gap: '18px', flexWrap: 'nowrap', alignItems: 'flex-start' } },
-            h('div', { class: 'vstack', style: { alignItems: 'center', gap: '6px' } }, h('span', { class: 'lbl q' }, 'Image side: 32 learnable queries [32, 768]'),
-              net('Self-attention', 'parameters shared with text side', { kind: 'attn', nolink: true }), net('Cross-attention', 'even layers only (6) · K, V projected 1408 → 768', { kind: 'attn', nolink: true }), net('Feed-forward (queries only)', '768 → 3072 → 768 · copied from BERT at init', { kind: 'mlp', nolink: true })),
-            h('div', { class: 'vstack', style: { alignItems: 'center', gap: '6px' } }, h('span', { class: 'lbl' }, 'Text side: caption [L, 768]'),
-              net('Self-attention', 'parameters shared with image side', { kind: 'attn', nolink: true }), h('div', { style: { height: '38px' } }), net('Feed-forward (text only)', '768 → 3072 → 768', { kind: 'mlp', nolink: true })))),
-        car(), cubeItem('Query outputs Z', { w: 34, hgt: 22, fill: '#9cc39f', dims: { h: '32', w: '768' } }, 'passed to stage 2')),
-        h('div', { class: 'note', style: { marginTop: '8px', maxWidth: '940px' } }, 'Queries and text are concatenated into one sequence for the same self-attention layer, and the mask decides who sees whom; after self-attention they split, each through its own feed-forward layer, and only the queries read the image. Every layer uses BERT\'s post-LayerNorm (add the residual, then normalize). Stage 1 optimizes three objectives at once, each with its own mask.'));
-      return;
-    }
+    fig.wires = fig.wires.filter(w => w.a.isConnected);
+    if (k === 0) { box.append(structure()); return; }
     if (k === 1) {
       // 按 BERT-base 配置逐项数参数：宽 768、前馈 3072、12 层、词表 30522 + [DEC]、位置 512；ViT-g 宽 1408
       const H = 768, F = 3072, V = 30523, P = 512, NL = 12, VW = 1408, NQ = 32;
@@ -2928,12 +3029,14 @@ FIG.qformer = (st, fig) => {
       return;
     }
     if (k === 5) {
+      // 软提示的格子比 Z 多：d 比 768 宽；颜色和 Z 一一对应，表示还是那 32 条
+      const sp = () => h('span', { class: 'qf-sp', title: '32 soft prompts' }, qvRow(QV_HUE.slice(0, 5), { seed: 6, n: 4, more: '…' }));
       box.append(h('div', { class: 'calc', style: { alignItems: 'center', gap: '0', flexWrap: 'nowrap' } },
-        cubeItem('Query outputs Z', { w: 34, hgt: 22, fill: '#9cc39f', dims: { h: '32', w: '768' } }), link('Linear layer', '768 → d', { kind: 'lin' }),
-        cubeItem('Soft prompts', { w: 40, hgt: 22, fill: 'var(--vis)', dims: { h: '32', w: 'd' } }), car(),
+        h('div', { class: 'qf-io' }, h('span', { class: 'qf-cap' }, 'Query outputs Z [32, 768]'), qvRow(QV_HUE, { seed: 3, more: '…' })), link('Linear layer', '768 → d', { kind: 'lin' }),
+        h('div', { class: 'qf-io' }, h('span', { class: 'qf-cap' }, 'Soft prompts [32, d]'), qvRow(QV_HUE, { seed: 6, n: 8, more: '…' })), car(),
         h('div', { class: 'vstack', style: { gap: '6px' } },
-          h('div', { class: 'calc', style: { gap: '6px', flexWrap: 'nowrap' } }, h('span', { class: 'lab', style: { minWidth: '120px' } }, 'Decoder LLM (OPT)'), ...['32 soft prompts', 'The', 'image', 'is'].map((t, i) => h('span', { class: 'tok' + (i ? '' : ' vis') }, t)), h('span', { class: 'note' }, '→ continue with the language-model loss')),
-          h('div', { class: 'calc', style: { gap: '6px', flexWrap: 'nowrap' } }, h('span', { class: 'lab', style: { minWidth: '120px' } }, 'Encoder-decoder (FlanT5)'), h('span', { class: 'tok vis' }, '32 soft prompts'), h('span', { class: 'tok' }, 'first half'), h('span', { class: 'note' }, 'into the encoder →'), h('span', { class: 'tok' }, 'second half'), h('span', { class: 'note' }, 'generated by the decoder')))),
+          h('div', { class: 'calc', style: { gap: '6px', flexWrap: 'nowrap' } }, h('span', { class: 'lab', style: { minWidth: '120px' } }, 'Decoder LLM (OPT)'), sp(), ...['The', 'image', 'is'].map(t => h('span', { class: 'tok' }, t)), h('span', { class: 'note' }, '→ continue with the language-model loss')),
+          h('div', { class: 'calc', style: { gap: '6px', flexWrap: 'nowrap' } }, h('span', { class: 'lab', style: { minWidth: '120px' } }, 'Encoder-decoder (FlanT5)'), sp(), h('span', { class: 'tok' }, 'first half'), h('span', { class: 'note' }, 'into the encoder →'), h('span', { class: 'tok' }, 'second half'), h('span', { class: 'note' }, 'generated by the decoder')))),
         h('div', { class: 'calc', style: { gap: '18px', marginTop: '10px', fontSize: '12.5px' } }, h('span', { class: 'lbl' }, 'Parameters of the 768 → d linear layer'),
           ...[['OPT-2.7B', 2560], ['OPT-6.7B', 4096], ['FlanT5-XL', 2048], ['FlanT5-XXL', 4096]].map(([n, d]) => h('span', null, h('b', null, n), ` d = ${d}: ${fmt((768 * d + d) / 1e6, 2)}M`))),
         h('div', { class: 'note', style: { marginTop: '8px', maxWidth: '940px' } }, 'The LLM stays frozen throughout; only the Q-Former and the linear layer are trained. Stage 1 already made the query outputs “close to text”, so stage 2 only has to align them with the LLM\'s input space, and even a frozen LLM can understand them. Switching to another LLM only needs this step retrained; stage 1 of the Q-Former can be reused.'));
@@ -2962,22 +3065,41 @@ FIG.perceiver = (st, fig) => {
   const box = h('div');
   st.append(h('div', { class: 'fhead' }, h('span', { class: 'lbl' }, 'Frames T'), sl, lt,
     h('span', { class: 'note' }, `S = ${S} features per frame, width d = ${D} (example configuration); a single image is T = 1`)), box);
-  sl.addEventListener('input', () => { T = +sl.value; draw(); });
+  sl.addEventListener('input', () => { T = +sl.value; draw(); fig.drawWires(); });
   // 一次前向的乘加 ×2：K、V 投影要对全部 T·S + 64 行做；Q、O 投影和前馈只对 64 行做
   const resF = N => NL * 2 * ((N + R) * 2 * D * D + R * 2 * D * D + 2 * R * (N + R) * D + R * 8 * D * D);
   const trfF = N => NL * 2 * (N * 12 * D * D + 2 * N * N * D);
   const G = v => fmt(v / 1e9, v < 1e10 ? 1 : 0) + ' GFLOP';
-  const frames = () => {
-    const n = Math.min(T, 8);
-    return h('div', { class: 'citem' }, h('div', { class: 'cn' }, `${T} frames`),
-      h('div', { class: 'pr-frames' }, ...Array.from({ length: n }, (_, t) => h('div', { class: 'pr-fr' },
-        h('i', { style: { background: `hsl(${12 + t * 22}, 62%, 55%)` } }), ...Array.from({ length: 16 }, () => h('b')))), T > n ? h('span', { class: 'pr-more' }, `… ${T}`) : null),
-      h('div', { class: 'cnote' }, `${S} features per frame · strip = time embedding`));
-  };
+  const hide = (el, on, gone) => { if (!on) el.style[gone ? 'display' : 'visibility'] = gone ? 'none' : 'hidden'; return el; };   // gone：第 1 步还用不到的上半截直接不占地方
+  // 结构：按论文图 5 从下往上画。帧多时只画前两帧和最后一帧；每帧的 S 个特征画成 3×3 = 9 格，展平后是 9 根蓝色竖条
+  function diagram() {
+    const N = T * S, shown = T <= 3 ? [...Array(T).keys()] : [0, 1, T - 1], cols = [], xfs = [];
+    shown.forEach((t, c) => {
+      if (T > 3 && c === 2) { cols.push(h('span', { class: 'pv-dots' }, '…')); xfs.push(h('span', { class: 'qv-more' }, '…')); }
+      cols.push(h('div', { class: 'pv-fcol' }, h('span', { class: 'pv-te' }, `⊕ t=${t}`),
+        h('span', { class: 'pv-grid' }, ...Array.from({ length: 9 }, (_, j) => h('b', { style: { background: `hsl(212, 45%, ${qvL(j, t, 1)}%)` } }))),
+        vlUp(), h('div', { class: 'vl-enc' }, 'Vision encoder ❄'), vlCat({ w: 40, dx: (t % 3 - 1) * 4 })));
+      xfs.push(...Array.from({ length: 9 }, (_, j) => qvBar(212, j + t, { thin: true, n: 5, sat: 45, seed: 1 })));
+    });
+    const xfW = h('div', { class: 'qf-io' }, h('span', { class: 'qf-cap' }, `X_f [${N.toLocaleString()}, d]`), h('span', { class: 'qv-row' }, ...xfs));
+    const latW = hide(h('div', { class: 'qf-io' }, h('span', { class: 'qf-cap q' }, `Learnable latents X [${R}, d]`), qvRow(QV_HUE, { more: '…' })), k >= 1);
+    const res = () => h('span', { class: 'pv-res' }, h('i', null, '⊕'), h('small', null, 'residual'));
+    const attn = vlBlk('Attention', 'Q = X, K = V = [X_f, X]', 'xa');
+    const layer = hide(h('div', { class: 'qf-stack pv-layer' }, h('span', { class: 'qf-n' }, k >= 2 ? `× ${NL} layers, separate weights each` : 'One layer'),
+      res(), vlBlk('Feed-forward', 'd → 4d → d', 'ff'), res(), attn), k >= 1, k === 0);
+    const out = hide(h('div', { class: 'pv-out' }, h('div', { class: 'qf-io' }, h('span', { class: 'qf-cap' }, `Output [${R}, d], independent of T`), qvRow(QV_HUE, { seed: 5, more: '…' })),
+      h('div', { class: 'pv-to' }, car(), link('Gated cross-attention', 'as K and V in the LLM', { kind: 'attn', nolink: true }))), k >= 2, k === 0);
+    if (k >= 1) for (const a of [xfW, latW]) fig.wire(a, attn, { from: 't', to: 'b', color: '#8f8470' });
+    return h('div', { class: 'pv' }, out, hide(vlUp(), k >= 2, k === 0), layer,
+      h('div', { class: 'pv-base' },
+        h('div', { class: 'pv-left' }, xfW, vlUp(), h('div', { class: 'pv-flat' }, 'Flatten: [T, S, d] → [T·S, d]'), vlUp(), h('div', { class: 'pv-frames' }, ...cols), h('span', { class: 'qf-cap' }, `Input: ${T} frames`)),
+        latW));
+  }
   function draw() {
     lt.textContent = T;
     const N = T * S;
     box.innerHTML = '';
+    fig.wires = fig.wires.filter(w => w.a.isConnected);
     if (k === 3) {
       const Ts = [...new Set([1, 8, 30, T])].sort((a, b) => a - b);
       box.append(h('div', { class: 'vstack', style: { gap: '8px' } },
@@ -2989,36 +3111,25 @@ FIG.perceiver = (st, fig) => {
         h('span', { class: 'note', style: { maxWidth: '940px' } }, `Resampler compute grows linearly with T·S, dominated by computing K, V projections over all features in each layer; the attention matrix has only ${R} rows, so no (T·S)² term appears. More important is the last column: each cross-attention layer in the language model reads only ${R} vectors, however long the video. The price is that all frames squeeze into these ${R} vectors, and details and temporal order in long videos must be remembered through the time embeddings and the latents themselves.`)));
       return;
     }
-    const xf = cubeItem('x_f flattened', { w: 30 + Math.min(110, Math.sqrt(N) * 1.3), hgt: 22, fill: '#8fb0d6', dims: { h: N.toLocaleString(), w: D } }, `[T·S, d]`);
-    const top = h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0', justifyContent: 'flex-start' } },
-      frames(), link('+ time embedding', 'one e_t per frame, shared within it', { kind: 'op', nolink: true }), link('Flatten', '[T, S, d] → [T·S, d]', { kind: 'op', nolink: true }), xf);
-    const parts = [top];
-    if (k === 0) parts.push(h('div', { class: 'note', style: { maxWidth: '940px', marginTop: '6px' } },
-      'Only time embeddings, no spatial position embeddings: the paper found the latter did not help, since convolutional encoder features already carry position information. Training takes 8 frames per video; inference can take up to 30, with the time embeddings interpolated. A single image is the special case T = 1.'));
-    if (k >= 1) {
-      const lat = cubeItem('Latents x', { w: 34, hgt: 22, fill: '#d9a99c', dims: { h: R, w: D } }, '64, learned parameters');
-      const layer = h('div', { class: 'mcp-host', style: { padding: '8px 12px' } }, h('div', { class: 'mh' }, k >= 2 ? `One layer × ${NL}, each with its own parameters` : 'One layer'),
-        h('div', { class: 'calc', style: { gap: '0', flexWrap: 'nowrap', alignItems: 'center' } },
-          net('Attention', 'Q = x　K = V = [x_f ; x]', { kind: 'attn', nolink: true }), car(), net('Feed-forward', 'd → 4d → d', { kind: 'mlp', nolink: true })),
-        h('span', { class: 'note', style: { marginTop: '4px', fontSize: '12px' } }, 'Both are residual: x = x + attn(…), x = x + ffw(x)'));
-      const row2 = h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0', justifyContent: 'flex-start', marginTop: '10px' } }, lat, car(), layer,
-        k >= 2 ? car() : null, k >= 2 ? cubeItem('Output', { w: 34, hgt: 22, fill: 'var(--vis)', dims: { h: R, w: D } }, 'independent of T and S') : null,
-        k >= 2 ? link('Gated cross-attention', 'as K, V; not in the input sequence', { kind: 'attn', nolink: true }) : null);
-      parts.push(row2);
-    }
+    const side = h('div', { class: 'qf-side' });
+    if (k === 0) side.append(
+      h('p', null, h('b', null, 'Read it from the bottom up, as in the paper\'s figure. '), 'Each frame goes through the frozen vision encoder and yields S features (drawn here as 3×3 = 9 cells per frame); the frame\'s time embedding t is added, and all frames are flattened into one long sequence X_f. Each blue strip is one of those feature vectors.'),
+      h('p', null, 'Only time embeddings, no spatial position embeddings: the paper found the latter did not help, since convolutional encoder features already carry position information. Training takes 8 frames per video; inference can take up to 30, with the time embeddings interpolated. A single image is the special case T = 1.'));
     if (k === 1) {
-      const W = 60 + 540 * (N + R) / (30 * S + R), wl = Math.max(6, W * R / (N + R));
-      parts.push(h('div', { class: 'vstack', style: { gap: '4px', marginTop: '10px' } },
+      const W = 60 + 340 * (N + R) / (30 * S + R), wl = Math.max(6, W * R / (N + R)), lg = `linear-gradient(90deg, ${qvGrad})`;
+      side.append(
+        h('p', null, h('b', null, `The coloured strips are the ${R} learnable latents`), ' (8 drawn). Like the Q-Former\'s queries they are parameters, independent of the input. They act as the queries Q, while the keys and values are X_f concatenated with the latents themselves; both attention and the feed-forward layer add their input back (residual).'),
         h('span', { class: 'lbl' }, `One layer's attention matrix: ${R} rows (queries) × ${(N + R).toLocaleString()} columns (keys)`),
-        h('div', { class: 'pr-att', style: { width: W + 'px' } }, h('i', { class: 'vis', style: { flex: '1 1 auto' } }), h('i', { class: 'lat', style: { width: wl + 'px' } })),
+        h('div', { class: 'pr-att', style: { width: W + 'px' } }, h('i', { class: 'vis', style: { flex: '1 1 auto' } }), h('i', { class: 'lat', style: { width: wl + 'px', background: lg } })),
         h('div', { class: 'calc', style: { gap: '18px', fontSize: '12.5px' } },
           h('span', null, h('span', { class: 'sw', style: { background: '#8fb0d6' } }), `Reading visual features: ${N.toLocaleString()} columns`),
-          h('span', null, h('span', { class: 'sw', style: { background: '#d9a99c' } }), `Latents see each other: ${R} columns`)),
-        h('span', { class: 'note', style: { maxWidth: '940px' } }, 'Keys and values concatenate the visual features with the latents, so one softmax both reads the image and lets the latents exchange information, saving a separate self-attention layer. The original Perceiver alternates cross-attention and latent self-attention as two steps.')));
+          h('span', null, h('span', { class: 'sw', style: { background: lg } }), `Latents see each other: ${R} columns`)),
+        h('p', null, 'Keys and values concatenate the visual features with the latents, so one softmax both reads the image and lets the latents exchange information, saving a separate self-attention layer. The original Perceiver alternates cross-attention and latent self-attention as two steps.'));
     }
-    if (k === 2) parts.push(h('div', { class: 'note', style: { maxWidth: '940px', marginTop: '8px' } },
-      `Drag the frame count: the input goes from ${S} to ${(30 * S).toLocaleString()} features, and the output is always ${R} × ${D}. Images and videos all become a block of the same size for the gated cross-attention in the language model to read; a sequence with several images has one block of ${R} vectors per image. Unlike the Q-Former, it never touches text and is trained end to end by the language-model loss alone; in the paper's ablation it beat an MLP and a plain Transformer of the same scale.`));
-    box.append(...parts);
+    if (k === 2) side.append(
+      h('p', null, h('b', null, 'The output at the top matches the latents colour for colour, but the shades have changed: '), 'each latent holds different content after reading this video.'),
+      h('p', null, `Drag the frame count: the input goes from ${S} to ${(30 * S).toLocaleString()} features, and the output is always ${R} × ${D}. Images and videos all become a block of the same size for the gated cross-attention in the language model to read; a sequence with several images has one block of ${R} vectors per image. Unlike the Q-Former, it never touches text and is trained end to end by the language-model loss alone; in the paper's ablation it beat an MLP and a plain Transformer of the same scale.`));
+    box.append(h('div', { class: 'qf-wrap' }, diagram(), side));
   }
   draw();
   return { step: i => { k = i; draw(); } };
@@ -5894,7 +6005,7 @@ FIG.rlDiag = (st, fig) => {
         cause: 'Probabilities computed by the inference and training engines disagree, distorting the importance ratio (Chapter 35); data lags the current policy too much (excessive asynchrony); unsuitable learning rate or batch size; numerical precision issues.',
         fix: 'Recompute π_old with the training engine and monitor the log π gap between the two; truncate importance weights; cap the asynchronous lag; lower the learning rate; resume from a checkpoint before the collapse.' },
       { curves: set(A_(dx(() => .06), nz(.015, 34)), A_(dx(t => .75 - .04 * t / dN), nz(.01, 35)), A_(dx(() => 900), nz(30, 36)), A_(dx(() => .3), nz(.008, 37, .8))),
-        marks: { 0: [[100, .06, '92% of groups have identical scores']] },
+        marks: { 0: [[100, .06, '92% of groups tied']] },
         sym: 'Reward stays at a very low level for a long time; entropy and length barely change either.',
         cause: 'Problems are too hard (or too easy) for the current model: all 8 answers in a group are wrong or all right, so group advantages are all 0 and there is no gradient (“dead groups”, Chapter 13).',
         fix: 'Filter problems by the current model\'s pass rate, keeping those with 0 < p < 1; use dynamic sampling to fill up with effective groups; do an SFT cold start first, or use a curriculum from easy to hard.' },

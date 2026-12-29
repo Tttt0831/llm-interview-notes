@@ -153,7 +153,29 @@ const ROUTE_PANEL = [
   },
 ];
 
-/* 图 10.2　Q-Former 的一套参数、三种掩码。行 = 发出注意力的 token，列 = 被看的 token；深色 = 可以看 */
+/* 图 10.2、10.3 共用：按论文原理图的画法，可学习向量画成一根根彩色竖条。
+   一根 = 一个向量，一格 = 向量的一段，深浅示意数值；同一种颜色始终指同一条查询（潜变量），深浅换了表示内容变了 */
+const QV_HUE = [4, 26, 46, 88, 150, 178, 268, 318];
+const qvL = (i, j, seed) => 46 + ((i * 7 + j * 11 + (i ^ j) * 3 + seed * 5) % 8) * 5;
+function qvBar(hue, i, o = {}) {
+  return h('span', { class: 'qv' + (o.thin ? ' thin' : '') },
+    ...Array.from({ length: o.n || 6 }, (_, j) => h('i', { style: { background: `hsl(${hue}, ${o.sat ?? 60}%, ${qvL(i, j, o.seed || 0)}%)` } })));
+}
+function qvRow(hues, o = {}) {
+  return h('span', { class: 'qv-row' }, ...hues.map((hu, i) => qvBar(hu, i, o)), o.more ? h('span', { class: 'qv-more' }, o.more) : null);
+}
+const qvGrad = QV_HUE.map((hu, i) => `hsl(${hu}, 60%, 62%) ${i * 12.5}% ${(i + 1) * 12.5}%`).join(', ');
+// 简笔猫：两篇论文的原理图都拿一张猫的照片当输入（BLIP-2 那只戴着墨镜）
+function vlCat(o = {}) {
+  const w = o.w || 52, eyes = o.glasses
+    ? '<path d="M15 16.6h6.4v3.4H15zM24.6 16.6H31v3.4h-6.4z" fill="#2b2b2b"/><path d="M21.4 17.6h3.2" stroke="#2b2b2b" stroke-width="1.2"/>'
+    : '<circle cx="19" cy="18" r="1.6" fill="#333"/><circle cx="27" cy="18" r="1.6" fill="#333"/>';
+  return h('span', { class: 'vl-cat', html: `<svg viewBox="0 0 46 38" width="${w}" height="${Math.round(w * 38 / 46)}"><rect width="46" height="38" fill="#e8e1d2"/><g transform="translate(${o.dx || 0} 0)"><path d="M13.5 14 15.5 4 21 10ZM32.5 14 30.5 4 25 10Z" fill="#c9823a"/><ellipse cx="23" cy="36" rx="13" ry="8" fill="#dc9a4c"/><ellipse cx="23" cy="18.5" rx="11" ry="9.5" fill="#e3a456"/>${eyes}<path d="M21.6 22.4h2.8L23 24z" fill="#9a5636"/></g></svg>` });
+}
+const vlUp = () => h('span', { class: 'vl-up' }, '↑');
+const vlBlk = (t, sub, c) => h('div', { class: 'qf-blk ' + c }, h('b', null, t), sub ? h('small', null, sub) : null);
+
+/* 图 10.2　Q-Former 的一套参数、三种掩码。结构一步按 BLIP-2 论文图 2 的画法；掩码图里行 = 发出注意力的 token，列 = 被看的 token，深色 = 可以看 */
 FIG.qformer = (st, fig) => {
   const Q = ['Q1', 'Q2', 'Q3', 'Q4'], T = ['T1', 'T2', 'T3', 'T4'];
   const MODES = [null, null, 'itc', 'itm', 'itg'];
@@ -169,9 +191,10 @@ FIG.qformer = (st, fig) => {
   function mask(m) {
     const first = m === 'itg' ? '[DEC]' : '[CLS]', lab = [...Q, first, ...T];
     const g = h('div', { style: { display: 'grid', gridTemplateColumns: `52px repeat(9, 26px)`, gap: '2px', alignItems: 'center' } });
-    g.append(h('span'), ...lab.map((l, j) => h('span', { style: { font: '600 10.5px var(--mono)', textAlign: 'center', color: j < 4 ? 'var(--q)' : 'var(--text)' } }, l)));
+    const qc = i => i < 4 ? `hsl(${QV_HUE[i]}, 65%, 38%)` : 'var(--text)';     // 查询的标签用它在结构图里的颜色
+    g.append(h('span'), ...lab.map((l, j) => h('span', { style: { font: '600 10.5px var(--mono)', textAlign: 'center', color: qc(j) } }, l)));
     lab.forEach((l, i) => {
-      g.append(h('span', { style: { font: '600 11px var(--mono)', textAlign: 'right', paddingRight: '4px', color: i < 4 ? 'var(--q)' : 'var(--text)' } }, l));
+      g.append(h('span', { style: { font: '600 11px var(--mono)', textAlign: 'right', paddingRight: '4px', color: qc(i) } }, l));
       lab.forEach((_, j) => g.append(h('div', { title: `${l} ${ok(m, i, j) ? '可以' : '不能'}看 ${lab[j]}`, style: { height: '24px', borderRadius: '2px', background: ok(m, i, j) ? (i < 4 ? '#2b8a3e' : '#5b84b1') : '#f1efea', border: '1px solid #e3e0d8' } })));
     });
     return g;
@@ -181,21 +204,42 @@ FIG.qformer = (st, fig) => {
     itm: ['ITM 图文匹配', '双向掩码：所有 token 互相可见', '判断这对图文是否匹配的二分类，每个查询输出接一个分类头，32 个结果取平均。负样本挑 ITC 里最像的那些（难负例），逼查询抓住细粒度的差别。'],
     itg: ['ITG 看图写文字', '多模态因果掩码：文字看查询和前文，查询看不到文字', '按图生成描述。文字只能从查询那里拿到图像信息，所以查询必须把描述需要的东西都提取出来。第一个文本 token 换成 [DEC]，表示这是生成任务。'],
   };
+  // 结构：从下往上读，和论文图 2 一样。整张图是一个 4 列网格：图像编码器 | 查询一侧 | 掩码 | 文字一侧，米色底板只盖后三列
+  function structure() {
+    const ga = (el, area) => { el.style.gridArea = area; return el; };
+    const obj = (t, sub) => h('div', { class: 'qf-obj' }, h('b', null, t), h('small', null, sub));
+    const oITM = obj('ITM', '图文匹配'), oITC = obj('ITC', '图文对比'), oITG = obj('ITG', '看图写文字');
+    const xa = vlBlk('交叉注意力', '读图像特征 · 每隔一层', 'xa');
+    const stQ = h('div', { class: 'qf-stack' }, h('span', { class: 'qf-n' }, '× 12 层'), vlBlk('前馈层', '查询专用', 'ff'), xa, vlBlk('自注意力', null, 'sa'));
+    const stT = h('div', { class: 'qf-stack' }, vlBlk('前馈层', '文本专用', 'ff2'), h('div', { class: 'qf-gap' }), vlBlk('自注意力', null, 'sa'));
+    const zRow = qvRow(QV_HUE, { seed: 3, more: '…' }), qRow = qvRow(QV_HUE, { more: '…' });
+    const zW = h('div', { class: 'qf-io' }, h('span', { class: 'qf-cap' }, '查询输出 Z [32, 768]'), zRow);
+    const qW = h('div', { class: 'qf-io' }, qRow, h('span', { class: 'qf-cap q' }, '可学习查询 [32, 768]'));
+    const tRow = h('span', { class: 'qf-txt' }, ...'一只|戴|墨镜|的|猫'.split('|').map(t => h('span', { class: 'tok' }, t)));
+    const tW = h('div', { class: 'qf-io' }, tRow, h('span', { class: 'qf-cap' }, '输入文字'));
+    const mid = h('div', { class: 'qf-mid' }, h('span', { class: 'qf-cap' }, '两侧共享自注意力'), h('span', { class: 'qf-cap' }, '掩码按目标切换'),
+      ...[['⟷', '双向', 'ITM'], ['→', '多模态因果', 'ITG'], ['✕', '单模态', 'ITC']].map(([g, t, o]) => h('span', { class: 'qf-mk' }, h('b', null, g), h('span', null, t), h('small', null, o))));
+    const enc = h('div', { class: 'vl-enc' }, '图像编码器 ❄', h('small', null, 'ViT-g，冻结'));
+    const cat = vlCat({ glasses: true });
+    const grid = h('div', { class: 'qf-grid' },
+      ga(h('div', { class: 'qf-bg' }), '1 / 2 / 5 / 5'),
+      ga(oITM, '1 / 2'), ga(oITC, '1 / 3'), ga(oITG, '1 / 4'), ga(zW, '2 / 2'),
+      ga(h('div', { class: 'qf-c1' }, h('span', { class: 'qf-cap' }, '[257, 1408]'), enc), '3 / 1'), ga(stQ, '3 / 2'), ga(mid, '3 / 3'), ga(stT, '3 / 4'),
+      ga(h('div', { class: 'qf-c1' }, cat, h('span', { class: 'qf-cap' }, '输入图像')), '4 / 1'), ga(qW, '4 / 2'),
+      ga(h('div', { class: 'qf-h' }, 'Q-Former', h('small', null, 'BERT-base 初始化')), '4 / 3'), ga(tW, '4 / 4'));
+    const W = (a, b, from, to) => fig.wire(a, b, { from, to, color: '#8f8470' });
+    W(cat, enc, 't', 'b'); W(enc, xa, 'r', 'l'); W(qRow, stQ, 't', 'b'); W(tRow, stT, 't', 'b'); W(stQ, zRow, 't', 'b');
+    W(zW, oITM, 't', 'b'); W(zRow, oITC, 'r', 'b'); W(stT, oITC, 't', 'b'); W(stT, oITG, 't', 'b');
+    return h('div', { class: 'qf-wrap' }, grid,
+      h('div', { class: 'qf-side' },
+        h('p', null, h('b', null, '彩色竖条就是可学习查询。'), '一根是一个 768 维向量，一格是它的一段，深浅示意数值；这里画了 32 条里的 8 条。它们是模型参数，和输入无关，每张图都从同一组出发。'),
+        h('p', null, '从下往上过 12 层：自注意力里查询和文字拼成一个序列，谁能看谁由中间的掩码决定；交叉注意力每隔一层读一次冻结的图像特征，只有查询会去读；出来再各走各的前馈层。'),
+        h('p', null, '顶上的查询输出 Z 还是 32 条，颜色一一对应，深浅变了：同一条查询读过这张图，内容就不同了。第 1 阶段三个目标一起训练，每个目标用一种掩码。')));
+  }
   function draw(k) {
     box.innerHTML = '';
-    if (k === 0) {
-      box.append(h('div', { class: 'calc', style: { alignItems: 'center', gap: '0', flexWrap: 'nowrap' } },
-        cubeItem('冻结的图像特征', { w: 40, hgt: 48, fill: '#8fb0d6', dims: { h: '257', w: '1408' } }, 'ViT-g 倒数第二层'), car(),
-        h('div', { class: 'mcp-host', style: { padding: '10px 14px' } }, h('div', { class: 'mh' }, 'Q-Former（BERT-base 初始化，12 层）'),
-          h('div', { class: 'calc', style: { gap: '18px', flexWrap: 'nowrap', alignItems: 'flex-start' } },
-            h('div', { class: 'vstack', style: { alignItems: 'center', gap: '6px' } }, h('span', { class: 'lbl q' }, '图像侧：32 条可学习查询 [32, 768]'),
-              net('自注意力', '和文本侧共享参数', { kind: 'attn', nolink: true }), net('交叉注意力', '偶数层才有（6 层）· K、V 从 1408 维投到 768', { kind: 'attn', nolink: true }), net('前馈层（查询专用）', '768 → 3072 → 768 · 从 BERT 复制初始化', { kind: 'mlp', nolink: true })),
-            h('div', { class: 'vstack', style: { alignItems: 'center', gap: '6px' } }, h('span', { class: 'lbl' }, '文本侧：描述文字 [L, 768]'),
-              net('自注意力', '和图像侧共享参数', { kind: 'attn', nolink: true }), h('div', { style: { height: '38px' } }), net('前馈层（文本专用）', '768 → 3072 → 768', { kind: 'mlp', nolink: true })))),
-        car(), cubeItem('查询输出 Z', { w: 34, hgt: 22, fill: '#9cc39f', dims: { h: '32', w: '768' } }, '传给第 2 阶段')),
-        h('div', { class: 'note', style: { marginTop: '8px', maxWidth: '940px' } }, '查询和文字拼成一个序列进同一个自注意力层，谁能看谁由掩码决定；出了自注意力再分开，各走各的前馈层，只有查询会去读图。每层都是 BERT 的后置 LayerNorm（加完残差再归一化）。第 1 阶段同时优化三个目标，每个目标用一种掩码。'));
-      return;
-    }
+    fig.wires = fig.wires.filter(w => w.a.isConnected);
+    if (k === 0) { box.append(structure()); return; }
     if (k === 1) {
       // 按 BERT-base 配置逐项数参数：宽 768、前馈 3072、12 层、词表 30522 + [DEC]、位置 512；ViT-g 宽 1408
       const H = 768, F = 3072, V = 30523, P = 512, NL = 12, VW = 1408, NQ = 32;
@@ -216,12 +260,14 @@ FIG.qformer = (st, fig) => {
       return;
     }
     if (k === 5) {
+      // 软提示的格子比 Z 多：d 比 768 宽；颜色和 Z 一一对应，表示还是那 32 条
+      const sp = () => h('span', { class: 'qf-sp', title: '32 个软提示' }, qvRow(QV_HUE.slice(0, 5), { seed: 6, n: 4, more: '…' }));
       box.append(h('div', { class: 'calc', style: { alignItems: 'center', gap: '0', flexWrap: 'nowrap' } },
-        cubeItem('查询输出 Z', { w: 34, hgt: 22, fill: '#9cc39f', dims: { h: '32', w: '768' } }), link('线性层', '768 → d', { kind: 'lin' }),
-        cubeItem('软提示', { w: 40, hgt: 22, fill: 'var(--vis)', dims: { h: '32', w: 'd' } }), car(),
+        h('div', { class: 'qf-io' }, h('span', { class: 'qf-cap' }, '查询输出 Z [32, 768]'), qvRow(QV_HUE, { seed: 3, more: '…' })), link('线性层', '768 → d', { kind: 'lin' }),
+        h('div', { class: 'qf-io' }, h('span', { class: 'qf-cap' }, '软提示 [32, d]'), qvRow(QV_HUE, { seed: 6, n: 8, more: '…' })), car(),
         h('div', { class: 'vstack', style: { gap: '6px' } },
-          h('div', { class: 'calc', style: { gap: '6px', flexWrap: 'nowrap' } }, h('span', { class: 'lab', style: { minWidth: '120px' } }, '解码器 LLM（OPT）'), ...['32 个软提示', '图', '中', '是'].map((t, i) => h('span', { class: 'tok' + (i ? '' : ' vis') }, t)), h('span', { class: 'note' }, '→ 直接按语言模型损失续写')),
-          h('div', { class: 'calc', style: { gap: '6px', flexWrap: 'nowrap' } }, h('span', { class: 'lab', style: { minWidth: '120px' } }, '编码器-解码器（FlanT5）'), h('span', { class: 'tok vis' }, '32 个软提示'), h('span', { class: 'tok' }, '前半句'), h('span', { class: 'note' }, '进编码器 →'), h('span', { class: 'tok' }, '后半句'), h('span', { class: 'note' }, '由解码器生成')))),
+          h('div', { class: 'calc', style: { gap: '6px', flexWrap: 'nowrap' } }, h('span', { class: 'lab', style: { minWidth: '120px' } }, '解码器 LLM（OPT）'), sp(), ...['图', '中', '是'].map(t => h('span', { class: 'tok' }, t)), h('span', { class: 'note' }, '→ 直接按语言模型损失续写')),
+          h('div', { class: 'calc', style: { gap: '6px', flexWrap: 'nowrap' } }, h('span', { class: 'lab', style: { minWidth: '120px' } }, '编码器-解码器（FlanT5）'), sp(), h('span', { class: 'tok' }, '前半句'), h('span', { class: 'note' }, '进编码器 →'), h('span', { class: 'tok' }, '后半句'), h('span', { class: 'note' }, '由解码器生成')))),
         h('div', { class: 'calc', style: { gap: '18px', marginTop: '10px', fontSize: '12.5px' } }, h('span', { class: 'lbl' }, '线性层 768 → d 的参数'),
           ...[['OPT-2.7B', 2560], ['OPT-6.7B', 4096], ['FlanT5-XL', 2048], ['FlanT5-XXL', 4096]].map(([n, d]) => h('span', null, h('b', null, n), ` d = ${d}：${fmt((768 * d + d) / 1e6, 2)}M`))),
         h('div', { class: 'note', style: { marginTop: '8px', maxWidth: '940px' } }, 'LLM 全程冻结，只训 Q-Former 和线性层。第 1 阶段已经让查询输出「贴近文字」，第 2 阶段只需把它对齐到 LLM 的输入空间，所以冻结的 LLM 也能读懂。换一个 LLM 只要重训这一步，Q-Former 的第 1 阶段可以复用。'));
@@ -250,22 +296,41 @@ FIG.perceiver = (st, fig) => {
   const box = h('div');
   st.append(h('div', { class: 'fhead' }, h('span', { class: 'lbl' }, '帧数 T'), sl, lt,
     h('span', { class: 'note' }, `每帧 S = ${S} 个特征、宽 d = ${D}（示例配置）；单张图就是 T = 1`)), box);
-  sl.addEventListener('input', () => { T = +sl.value; draw(); });
+  sl.addEventListener('input', () => { T = +sl.value; draw(); fig.drawWires(); });
   // 一次前向的乘加 ×2：K、V 投影要对全部 T·S + 64 行做；Q、O 投影和前馈只对 64 行做
   const resF = N => NL * 2 * ((N + R) * 2 * D * D + R * 2 * D * D + 2 * R * (N + R) * D + R * 8 * D * D);
   const trfF = N => NL * 2 * (N * 12 * D * D + 2 * N * N * D);
   const G = v => fmt(v / 1e9, v < 1e10 ? 1 : 0) + ' GFLOP';
-  const frames = () => {
-    const n = Math.min(T, 8);
-    return h('div', { class: 'citem' }, h('div', { class: 'cn' }, `${T} 帧`),
-      h('div', { class: 'pr-frames' }, ...Array.from({ length: n }, (_, t) => h('div', { class: 'pr-fr' },
-        h('i', { style: { background: `hsl(${12 + t * 22}, 62%, 55%)` } }), ...Array.from({ length: 16 }, () => h('b')))), T > n ? h('span', { class: 'pr-more' }, `… ${T}`) : null),
-      h('div', { class: 'cnote' }, `每帧 ${S} 个特征 · 色条是时间嵌入`));
-  };
+  const hide = (el, on, gone) => { if (!on) el.style[gone ? 'display' : 'visibility'] = gone ? 'none' : 'hidden'; return el; };   // gone：第 1 步还用不到的上半截直接不占地方
+  // 结构：按论文图 5 从下往上画。帧多时只画前两帧和最后一帧；每帧的 S 个特征画成 3×3 = 9 格，展平后是 9 根蓝色竖条
+  function diagram() {
+    const N = T * S, shown = T <= 3 ? [...Array(T).keys()] : [0, 1, T - 1], cols = [], xfs = [];
+    shown.forEach((t, c) => {
+      if (T > 3 && c === 2) { cols.push(h('span', { class: 'pv-dots' }, '…')); xfs.push(h('span', { class: 'qv-more' }, '…')); }
+      cols.push(h('div', { class: 'pv-fcol' }, h('span', { class: 'pv-te' }, `⊕ t=${t}`),
+        h('span', { class: 'pv-grid' }, ...Array.from({ length: 9 }, (_, j) => h('b', { style: { background: `hsl(212, 45%, ${qvL(j, t, 1)}%)` } }))),
+        vlUp(), h('div', { class: 'vl-enc' }, '视觉编码器 ❄'), vlCat({ w: 40, dx: (t % 3 - 1) * 4 })));
+      xfs.push(...Array.from({ length: 9 }, (_, j) => qvBar(212, j + t, { thin: true, n: 5, sat: 45, seed: 1 })));
+    });
+    const xfW = h('div', { class: 'qf-io' }, h('span', { class: 'qf-cap' }, `X_f [${N.toLocaleString()}, d]`), h('span', { class: 'qv-row' }, ...xfs));
+    const latW = hide(h('div', { class: 'qf-io' }, h('span', { class: 'qf-cap q' }, `可学习潜变量 X [${R}, d]`), qvRow(QV_HUE, { more: '…' })), k >= 1);
+    const res = () => h('span', { class: 'pv-res' }, h('i', null, '⊕'), h('small', null, '残差'));
+    const attn = vlBlk('注意力', 'Q = X　K = V = [X_f, X]', 'xa');
+    const layer = hide(h('div', { class: 'qf-stack pv-layer' }, h('span', { class: 'qf-n' }, k >= 2 ? `× ${NL} 层，每层参数不同` : '一层'),
+      res(), vlBlk('前馈层', 'd → 4d → d', 'ff'), res(), attn), k >= 1, k === 0);
+    const out = hide(h('div', { class: 'pv-out' }, h('div', { class: 'qf-io' }, h('span', { class: 'qf-cap' }, `输出 [${R}, d]，与 T 无关`), qvRow(QV_HUE, { seed: 5, more: '…' })),
+      h('div', { class: 'pv-to' }, car(), link('门控交叉注意力', '在语言模型里当 K、V', { kind: 'attn', nolink: true }))), k >= 2, k === 0);
+    if (k >= 1) for (const a of [xfW, latW]) fig.wire(a, attn, { from: 't', to: 'b', color: '#8f8470' });
+    return h('div', { class: 'pv' }, out, hide(vlUp(), k >= 2, k === 0), layer,
+      h('div', { class: 'pv-base' },
+        h('div', { class: 'pv-left' }, xfW, vlUp(), h('div', { class: 'pv-flat' }, '展平：[T, S, d] → [T·S, d]'), vlUp(), h('div', { class: 'pv-frames' }, ...cols), h('span', { class: 'qf-cap' }, `输入 ${T} 帧`)),
+        latW));
+  }
   function draw() {
     lt.textContent = T;
     const N = T * S;
     box.innerHTML = '';
+    fig.wires = fig.wires.filter(w => w.a.isConnected);
     if (k === 3) {
       const Ts = [...new Set([1, 8, 30, T])].sort((a, b) => a - b);
       box.append(h('div', { class: 'vstack', style: { gap: '8px' } },
@@ -277,36 +342,25 @@ FIG.perceiver = (st, fig) => {
         h('span', { class: 'note', style: { maxWidth: '940px' } }, `Resampler 的计算随 T·S 线性增长，大头是每层给全部特征算 K、V 投影；注意力矩阵只有 ${R} 行，不会出现 (T·S)² 项。更要紧的是最后一列：语言模型每一层交叉注意力只读 ${R} 个向量，视频再长也一样。代价是所有帧都挤进这 ${R} 个向量，长视频里的细节和先后顺序要靠时间嵌入和潜变量自己记住。`)));
       return;
     }
-    const xf = cubeItem('x_f 展平', { w: 30 + Math.min(110, Math.sqrt(N) * 1.3), hgt: 22, fill: '#8fb0d6', dims: { h: N.toLocaleString(), w: D } }, `[T·S, d]`);
-    const top = h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0', justifyContent: 'flex-start' } },
-      frames(), link('+ 时间嵌入', '每帧一个 e_t，帧内共用', { kind: 'op', nolink: true }), link('展平', '[T, S, d] → [T·S, d]', { kind: 'op', nolink: true }), xf);
-    const parts = [top];
-    if (k === 0) parts.push(h('div', { class: 'note', style: { maxWidth: '940px', marginTop: '6px' } },
-      '只加时间嵌入，不加空间位置嵌入：论文发现加了没有帮助，卷积编码器的特征本身已经带着位置信息。训练时每段视频取 8 帧，推理时可以取到 30 帧，时间嵌入按需插值。单张图就是 T = 1 的特例。'));
-    if (k >= 1) {
-      const lat = cubeItem('潜变量 x', { w: 34, hgt: 22, fill: '#d9a99c', dims: { h: R, w: D } }, '64 条，学出来的参数');
-      const layer = h('div', { class: 'mcp-host', style: { padding: '8px 12px' } }, h('div', { class: 'mh' }, k >= 2 ? `一层 × ${NL}，每层参数不同` : '一层'),
-        h('div', { class: 'calc', style: { gap: '0', flexWrap: 'nowrap', alignItems: 'center' } },
-          net('注意力', 'Q = x　K = V = [x_f ; x]', { kind: 'attn', nolink: true }), car(), net('前馈层', 'd → 4d → d', { kind: 'mlp', nolink: true })),
-        h('span', { class: 'note', style: { marginTop: '4px', fontSize: '12px' } }, '两处都是残差：x = x + attn(…)，x = x + ffw(x)'));
-      const row2 = h('div', { class: 'cflow', style: { flexWrap: 'nowrap', gap: '0', justifyContent: 'flex-start', marginTop: '10px' } }, lat, car(), layer,
-        k >= 2 ? car() : null, k >= 2 ? cubeItem('输出', { w: 34, hgt: 22, fill: 'var(--vis)', dims: { h: R, w: D } }, '与 T、S 无关') : null,
-        k >= 2 ? link('门控交叉注意力', '当 K、V，不进输入序列', { kind: 'attn', nolink: true }) : null);
-      parts.push(row2);
-    }
+    const side = h('div', { class: 'qf-side' });
+    if (k === 0) side.append(
+      h('p', null, h('b', null, '照论文的原理图从下往上读。'), '每帧过冻结的视觉编码器，得到 S 个特征（这里每帧画 3×3 = 9 格），加上这一帧的时间嵌入 t，所有帧再展平成一长串 X_f。每根蓝色竖条是其中一个特征向量。'),
+      h('p', null, '只加时间嵌入，不加空间位置嵌入：论文发现加了没有帮助，卷积编码器的特征本身已经带着位置信息。训练时每段视频取 8 帧，推理时可以取到 30 帧，时间嵌入按需插值。单张图就是 T = 1 的特例。'));
     if (k === 1) {
-      const W = 60 + 540 * (N + R) / (30 * S + R), wl = Math.max(6, W * R / (N + R));
-      parts.push(h('div', { class: 'vstack', style: { gap: '4px', marginTop: '10px' } },
+      const W = 60 + 340 * (N + R) / (30 * S + R), wl = Math.max(6, W * R / (N + R)), lg = `linear-gradient(90deg, ${qvGrad})`;
+      side.append(
+        h('p', null, h('b', null, `彩色竖条是 ${R} 条可学习潜变量`), '（画了 8 条），和 Q-Former 的查询一样是参数，跟输入无关。它们当查询 Q，键和值是 X_f 和潜变量自己拼起来；注意力和前馈层后面都加回输入（残差）。'),
         h('span', { class: 'lbl' }, `一层的注意力矩阵：${R} 行（查询）× ${(N + R).toLocaleString()} 列（键）`),
-        h('div', { class: 'pr-att', style: { width: W + 'px' } }, h('i', { class: 'vis', style: { flex: '1 1 auto' } }), h('i', { class: 'lat', style: { width: wl + 'px' } })),
+        h('div', { class: 'pr-att', style: { width: W + 'px' } }, h('i', { class: 'vis', style: { flex: '1 1 auto' } }), h('i', { class: 'lat', style: { width: wl + 'px', background: lg } })),
         h('div', { class: 'calc', style: { gap: '18px', fontSize: '12.5px' } },
           h('span', null, h('span', { class: 'sw', style: { background: '#8fb0d6' } }), `读视觉特征：${N.toLocaleString()} 列`),
-          h('span', null, h('span', { class: 'sw', style: { background: '#d9a99c' } }), `潜变量互相看：${R} 列`)),
-        h('span', { class: 'note', style: { maxWidth: '940px' } }, '键和值把视觉特征和潜变量拼在一起，同一个 softmax 里既读图、又让潜变量互相交换信息，省掉了一层单独的自注意力。原版 Perceiver 是交叉注意力和潜变量自注意力两步交替。')));
+          h('span', null, h('span', { class: 'sw', style: { background: lg } }), `潜变量互相看：${R} 列`)),
+        h('p', null, '键和值把视觉特征和潜变量拼在一起，同一个 softmax 里既读图、又让潜变量互相交换信息，省掉了一层单独的自注意力。原版 Perceiver 是交叉注意力和潜变量自注意力两步交替。'));
     }
-    if (k === 2) parts.push(h('div', { class: 'note', style: { maxWidth: '940px', marginTop: '8px' } },
-      `拖动帧数：输入从 ${S} 到 ${(30 * S).toLocaleString()} 个特征，输出永远是 ${R} × ${D}。图片和视频都变成同样大小的一块，交给语言模型里的门控交叉注意力去读；同一段序列里有几张图，就有几块 ${R} 个向量。和 Q-Former 不同，它全程不碰文字，只靠语言模型的损失端到端训练，论文消融里比同等规模的 MLP 和普通 Transformer 都好。`));
-    box.append(...parts);
+    if (k === 2) side.append(
+      h('p', null, h('b', null, '顶上的输出和潜变量颜色一一对应，深浅变了：'), '每条潜变量读过这段视频，内容就不同了。'),
+      h('p', null, `拖动帧数：输入从 ${S} 到 ${(30 * S).toLocaleString()} 个特征，输出永远是 ${R} × ${D}。图片和视频都变成同样大小的一块，交给语言模型里的门控交叉注意力去读；同一段序列里有几张图，就有几块 ${R} 个向量。和 Q-Former 不同，它全程不碰文字，只靠语言模型的损失端到端训练，论文消融里比同等规模的 MLP 和普通 Transformer 都好。`));
+    box.append(h('div', { class: 'qf-wrap' }, diagram(), side));
   }
   draw();
   return { step: i => { k = i; draw(); } };

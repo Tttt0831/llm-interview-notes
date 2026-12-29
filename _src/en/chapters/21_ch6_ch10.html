@@ -256,14 +256,14 @@ after = softmax(next_logits(masked), dim=-1)[target]</code></pre>
 
 <figure class="anim" data-fig="qformer"><div class="stage"></div>
 <ol class="cap">
-<li data-t="Structure"><p>The Q-Former's two sides share only the self-attention layers: the image side is 32 queries, with an extra cross-attention layer in even-numbered layers to read the image; the text side is the caption. After self-attention, each side goes through its own feed-forward layer. One set of parameters optimizes three objectives at once; only the self-attention mask differs.</p></li>
+<li data-t="Structure"><p>Drawn after Figure 2 of the BLIP-2 paper; read it from the bottom up. The coloured strips are the 32 learnable queries (8 drawn), and the text comes in on the right. The two sides share only the self-attention layers: every other layer the queries get an extra cross-attention that reads the image, and after self-attention each side goes through its own feed-forward layer. One set of parameters optimizes the three objectives at the top at once; only the self-attention mask differs.</p></li>
 <li data-t="Parameters"><p>Counting parameters item by item from the BERT-base configuration gives about 187M, matching the paper's 188M. The parts BERT already had are about 109M; the added query feed-forward layers, 6 cross-attention layers and 32 queries come to about 77M.</p></li>
 <li data-t="ITC"><p>Image-text contrastive: queries and text cannot see each other, each gets its own representation, and they are contrasted within the batch as in CLIP.</p></li>
 <li data-t="ITM"><p>Image-text matching: everything sees everything, and the model decides whether the pair matches. Negatives are chosen to be easily confused.</p></li>
 <li data-t="ITG"><p>Image-grounded generation: the text can get image information only through the queries, which forces the queries to extract everything the caption needs.</p></li>
-<li data-t="To the LLM"><p>Second stage: a linear layer turns the 32 outputs into soft prompts, placed before the frozen LLM's input and trained with the language-model loss.</p></li>
+<li data-t="To the LLM"><p>Second stage: a linear layer turns the 32 outputs into soft prompts (same colours: still the same 32 vectors), placed before the frozen LLM's input and trained with the language-model loss.</p></li>
 </ol>
-<figcaption><b>Figure 10.2</b> The Q-Former's three attention masks. Structure and mask rules follow the BLIP-2 paper; only 4 queries and 5 text tokens are drawn.</figcaption>
+<figcaption><b>Figure 10.2</b> The Q-Former's structure and three attention masks. The structure is redrawn after Figure 2 of the BLIP-2 paper and the mask rules follow the paper; the mask grids show only 4 queries and 5 text tokens.</figcaption>
 </figure>
 
 <p>Now open up one layer. The queries [32, 768] and the text [L, 768] are concatenated into one sequence for self-attention, and the mask decides who sees whom. Afterwards they split. In layers 0, 2, 4…10 the queries go through one more cross-attention: Q comes from the queries, while K and V come from the 257 features of ViT-g's second-to-last layer, projected to 768 dimensions by two 1408 × 768 matrices. Then queries and text each go through their own feed-forward layer. The paper says the two submodules “share the same self-attention layers”; in the official implementation the queries' feed-forward layer is a separate copy initialized from BERT's feed-forward weights, while cross-attention is randomly initialized. The output heads of the three objectives are small. ITC projects the 32 query outputs and the text [CLS] to 256 dimensions each and takes the largest of the 32 similarities. ITM attaches a binary classifier to each query output and averages the 32 logits. ITG predicts the next word with BERT's original language-model head. In the implementation, ITC simply runs queries and text separately, which is equivalent to the unimodal mask and saves compute.</p>
@@ -299,12 +299,12 @@ soft_prompt = z @ W_llm + b                          <span class="c"># stage 2: 
 
 <figure class="anim" data-fig="perceiver"><div class="stage"></div>
 <ol class="cap">
-<li data-t="Flatten"><p>T frames with S features each. Every frame gets the same time embedding e<sub>t</sub> added, and everything is flattened into one long [T·S, d] sequence. A single image is T = 1. Drag the slider above to change the frame count.</p></li>
-<li data-t="One layer"><p>The 64 latents are the queries; the keys and values are “all visual features + the latents themselves”. The attention matrix has only 64 rows, and its column count grows with the input; the narrow strip on the right is the latents attending to each other.</p></li>
-<li data-t="6 layers & output"><p>The same layer is stacked 6 times, each with its own parameters. Whether the input is 256 or 7,680 features, the output is 64 × d, used as keys and values by the gated cross-attention.</p></li>
+<li data-t="Flatten"><p>Drawn after Figure 5 of the Flamingo paper; read it from the bottom up. Each of the T frames goes through the frozen vision encoder; every frame's S features get the same time embedding t added, and everything is flattened into one long [T·S, d] sequence X<sub>f</sub> (the blue strips). A single image is T = 1. Drag the slider above to change the frame count.</p></li>
+<li data-t="One layer"><p>The 64 learnable latents (the coloured strips) are the queries; the keys and values are “all visual features + the latents themselves”. The attention matrix has only 64 rows, and its column count grows with the input; the narrow strip on the right is the latents attending to each other.</p></li>
+<li data-t="6 layers & output"><p>The same layer is stacked 6 times, each with its own parameters. Whether the input is 256 or 7,680 features, the output is 64 × d, its colours matching the latents one to one; the gated cross-attention uses it as keys and values.</p></li>
 <li data-t="Costs"><p>Compute estimated for the example configuration: the Resampler grows linearly with T·S and is far cheaper than 6 layers of self-attention over all features; each cross-attention layer in the language model always reads only 64 vectors.</p></li>
 </ol>
-<figcaption><b>Figure 10.3</b> The Perceiver Resampler. Structure follows the algorithm in the Flamingo paper's appendix; 256 features per frame, width 1024 and a 4× feed-forward are an example configuration, and compute is estimated from it live in the browser.</figcaption>
+<figcaption><b>Figure 10.3</b> The Perceiver Resampler. The structure is redrawn after Figure 5 of the Flamingo paper, with details from the algorithm in its appendix; 256 features per frame, width 1024 and a 4× feed-forward are an example configuration, and compute is estimated from it live in the browser.</figcaption>
 </figure>
 
 <details class="code">

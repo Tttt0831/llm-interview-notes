@@ -51,6 +51,10 @@
   "zh": "查询输出",
   "en": "Query outputs"
  },
+ "b9c90e02": {
+  "zh": "软提示",
+  "en": "Soft prompts"
+ },
  "c1ad95a7": {
   "zh": "固定 32 个",
   "en": "always 32"
@@ -182,6 +186,10 @@
  "9125e785": {
   "zh": "从头图文混合训练",
   "en": "trained from scratch on mixed data"
+ },
+ "ded698ae": {
+  "zh": "输出",
+  "en": "Output"
  },
  "176081b1": {
   "zh": "文字 token",
@@ -531,65 +539,105 @@
   "zh": "按图生成描述。文字只能从查询那里拿到图像信息，所以查询必须把描述需要的东西都提取出来。第一个文本 token 换成 [DEC]，表示这是生成任务。",
   "en": "Generate a caption from the image. Text can get image information only from the queries, so the queries must extract everything the caption needs. The first text token is replaced by [DEC] to mark a generation task."
  },
- "e2e4200d": {
-  "zh": "冻结的图像特征",
-  "en": "Frozen image features"
+ "91c8e3b7": {
+  "zh": "图文匹配",
+  "en": "image-text matching"
  },
- "6ad5a93a": {
-  "zh": "ViT-g 倒数第二层",
-  "en": "ViT-g second-to-last layer"
+ "47197ecc": {
+  "zh": "图文对比",
+  "en": "image-text contrastive"
  },
- "ed74cf95": {
-  "zh": "Q-Former（BERT-base 初始化，12 层）",
-  "en": "Q-Former (initialized from BERT-base, 12 layers)"
- },
- "b007b795": {
-  "zh": "图像侧：32 条可学习查询 [32, 768]",
-  "en": "Image side: 32 learnable queries [32, 768]"
- },
- "aa79414f": {
-  "zh": "和文本侧共享参数",
-  "en": "parameters shared with text side"
+ "f73f4d53": {
+  "zh": "看图写文字",
+  "en": "image-grounded generation"
  },
  "4a2185f6": {
   "zh": "交叉注意力",
   "en": "Cross-attention"
  },
- "6d013c20": {
-  "zh": "偶数层才有（6 层）· K、V 从 1408 维投到 768",
-  "en": "even layers only (6) · K, V projected 1408 → 768"
+ "ee57dc34": {
+  "zh": "读图像特征 · 每隔一层",
+  "en": "reads image features · every other layer"
  },
- "6253eb5a": {
-  "zh": "前馈层（查询专用）",
-  "en": "Feed-forward (queries only)"
+ "a6015435": {
+  "zh": "× 12 层",
+  "en": "× 12 layers"
  },
- "588bad7e": {
-  "zh": "768 → 3072 → 768 · 从 BERT 复制初始化",
-  "en": "768 → 3072 → 768 · copied from BERT at init"
+ "4cc1a9b5": {
+  "zh": "查询专用",
+  "en": "queries only"
  },
- "aa935295": {
-  "zh": "文本侧：描述文字 [L, 768]",
-  "en": "Text side: caption [L, 768]"
+ "4f07e160": {
+  "zh": "文本专用",
+  "en": "text only"
  },
  "2a9d80ad": {
   "zh": "自注意力",
   "en": "Self-attention"
  },
- "ac068226": {
-  "zh": "和图像侧共享参数",
-  "en": "parameters shared with image side"
+ "f69e997d": {
+  "zh": "可学习查询 [32, 768]",
+  "en": "Learnable queries [32, 768]"
  },
- "f64b685f": {
-  "zh": "前馈层（文本专用）",
-  "en": "Feed-forward (text only)"
+ "b0c68b23": {
+  "zh": "一只|戴|墨镜|的|猫",
+  "en": "a|cat|wearing|sunglasses"
  },
- "f3b9c54c": {
-  "zh": "传给第 2 阶段",
-  "en": "passed to stage 2"
+ "ae47ab4c": {
+  "zh": "输入文字",
+  "en": "Input text"
  },
- "761dfe22": {
-  "zh": "查询和文字拼成一个序列进同一个自注意力层，谁能看谁由掩码决定；出了自注意力再分开，各走各的前馈层，只有查询会去读图。每层都是 BERT 的后置 LayerNorm（加完残差再归一化）。第 1 阶段同时优化三个目标，每个目标用一种掩码。",
-  "en": "Queries and text are concatenated into one sequence for the same self-attention layer, and the mask decides who sees whom; after self-attention they split, each through its own feed-forward layer, and only the queries read the image. Every layer uses BERT's post-LayerNorm (add the residual, then normalize). Stage 1 optimizes three objectives at once, each with its own mask."
+ "2e557bcb": {
+  "zh": "两侧共享自注意力",
+  "en": "Both sides share self-attention;"
+ },
+ "42ed7807": {
+  "zh": "掩码按目标切换",
+  "en": "the mask depends on the objective"
+ },
+ "9c426e22": {
+  "zh": "双向",
+  "en": "Bidirectional"
+ },
+ "fad3783b": {
+  "zh": "多模态因果",
+  "en": "Multimodal causal"
+ },
+ "873b9f1e": {
+  "zh": "单模态",
+  "en": "Unimodal"
+ },
+ "4b5f7dbb": {
+  "zh": "图像编码器 ❄",
+  "en": "Image encoder ❄"
+ },
+ "7b10b2e6": {
+  "zh": "ViT-g，冻结",
+  "en": "ViT-g, frozen"
+ },
+ "b0476f5d": {
+  "zh": "输入图像",
+  "en": "Input image"
+ },
+ "39f22ec7": {
+  "zh": "BERT-base 初始化",
+  "en": "initialized from BERT-base"
+ },
+ "2addf0bb": {
+  "zh": "彩色竖条就是可学习查询。",
+  "en": "The coloured strips are the learnable queries. "
+ },
+ "9b13a97d": {
+  "zh": "一根是一个 768 维向量，一格是它的一段，深浅示意数值；这里画了 32 条里的 8 条。它们是模型参数，和输入无关，每张图都从同一组出发。",
+  "en": "Each strip is one 768-dimensional vector; each cell is a segment of it, and its shade suggests the values. 8 of the 32 are drawn. They are model parameters, independent of the input: every image starts from the same set."
+ },
+ "8510cc62": {
+  "zh": "从下往上过 12 层：自注意力里查询和文字拼成一个序列，谁能看谁由中间的掩码决定；交叉注意力每隔一层读一次冻结的图像特征，只有查询会去读；出来再各走各的前馈层。",
+  "en": "Going up through 12 layers: in self-attention the queries and the text form one sequence, and the mask in the middle decides who sees whom; every other layer, cross-attention reads the frozen image features, and only the queries read them; afterwards each side goes through its own feed-forward layer."
+ },
+ "3d5e7ac3": {
+  "zh": "顶上的查询输出 Z 还是 32 条，颜色一一对应，深浅变了：同一条查询读过这张图，内容就不同了。第 1 阶段三个目标一起训练，每个目标用一种掩码。",
+  "en": "The query outputs Z at the top are still 32 vectors with matching colours, but the shades have changed: the same query holds different content after reading this image. In stage 1 the three objectives are trained together, each with its own mask."
  },
  "d4ff3306": {
   "zh": "词嵌入 + 位置",
@@ -651,17 +699,21 @@
   "zh": "32 条查询本身只有 2.5 万个参数，它们的作用是当「容器」：每条查询读图后携带的内容由前面那些层决定。交叉注意力的 K、V 投影最大，因为它们的输入是 1408 维的 ViT-g 特征。",
   "en": "The 32 queries themselves are only 25K parameters; they act as “containers”, and what each carries after reading the image is decided by the layers above. The cross-attention K, V projections are the largest because their input is the 1408-dim ViT-g features."
  },
- "a0ebb832": {
-  "zh": "查询输出 Z",
-  "en": "Query outputs Z"
+ "0ff7e0bd": {
+  "zh": "32 个软提示",
+  "en": "32 soft prompts"
+ },
+ "3e5fee54": {
+  "zh": "查询输出 Z [32, 768]",
+  "en": "Query outputs Z [32, 768]"
  },
  "67411ee8": {
   "zh": "线性层",
   "en": "Linear layer"
  },
- "b9c90e02": {
-  "zh": "软提示",
-  "en": "Soft prompts"
+ "9b689b0c": {
+  "zh": "软提示 [32, d]",
+  "en": "Soft prompts [32, d]"
  },
  "a0cd56d2": {
   "zh": "解码器 LLM（OPT）",
@@ -686,10 +738,6 @@
  "6939909d": {
   "zh": "编码器-解码器（FlanT5）",
   "en": "Encoder-decoder (FlanT5)"
- },
- "0ff7e0bd": {
-  "zh": "32 个软提示",
-  "en": "32 soft prompts"
  },
  "75a7762d": {
   "zh": "前半句",
@@ -739,13 +787,57 @@
   "zh": "每帧 S = ${S} 个特征、宽 d = ${D}（示例配置）；单张图就是 T = 1",
   "en": "S = ${S} features per frame, width d = ${D} (example configuration); a single image is T = 1"
  },
- "b73994b3": {
-  "zh": "${T} 帧",
-  "en": "${T} frames"
+ "ea773b7d": {
+  "zh": "视觉编码器 ❄",
+  "en": "Vision encoder ❄"
  },
- "d03b5e81": {
-  "zh": "每帧 ${S} 个特征 · 色条是时间嵌入",
-  "en": "${S} features per frame · strip = time embedding"
+ "a4d1b7d0": {
+  "zh": "可学习潜变量 X [${R}, d]",
+  "en": "Learnable latents X [${R}, d]"
+ },
+ "4b3a9d44": {
+  "zh": "残差",
+  "en": "residual"
+ },
+ "c5725ed9": {
+  "zh": "注意力",
+  "en": "Attention"
+ },
+ "470f5b2b": {
+  "zh": "Q = X　K = V = [X_f, X]",
+  "en": "Q = X, K = V = [X_f, X]"
+ },
+ "a69c1254": {
+  "zh": "× ${NL} 层，每层参数不同",
+  "en": "× ${NL} layers, separate weights each"
+ },
+ "dcfd19ee": {
+  "zh": "一层",
+  "en": "One layer"
+ },
+ "3b2dbfd4": {
+  "zh": "前馈层",
+  "en": "Feed-forward"
+ },
+ "8a727255": {
+  "zh": "输出 [${R}, d]，与 T 无关",
+  "en": "Output [${R}, d], independent of T"
+ },
+ "c98250ca": {
+  "zh": "门控交叉注意力",
+  "en": "Gated cross-attention"
+ },
+ "2fdc98ba": {
+  "zh": "在语言模型里当 K、V",
+  "en": "as K and V in the LLM"
+ },
+ "b549730c": {
+  "zh": "展平：[T, S, d] → [T·S, d]",
+  "en": "Flatten: [T, S, d] → [T·S, d]"
+ },
+ "e98f3471": {
+  "zh": "输入 ${T} 帧",
+  "en": "Input: ${T} frames"
  },
  "777266f8": {
   "zh": "帧数 T",
@@ -783,73 +875,25 @@
   "zh": "Resampler 的计算随 T·S 线性增长，大头是每层给全部特征算 K、V 投影；注意力矩阵只有 ${R} 行，不会出现 (T·S)² 项。更要紧的是最后一列：语言模型每一层交叉注意力只读 ${R} 个向量，视频再长也一样。代价是所有帧都挤进这 ${R} 个向量，长视频里的细节和先后顺序要靠时间嵌入和潜变量自己记住。",
   "en": "Resampler compute grows linearly with T·S, dominated by computing K, V projections over all features in each layer; the attention matrix has only ${R} rows, so no (T·S)² term appears. More important is the last column: each cross-attention layer in the language model reads only ${R} vectors, however long the video. The price is that all frames squeeze into these ${R} vectors, and details and temporal order in long videos must be remembered through the time embeddings and the latents themselves."
  },
- "102feda9": {
-  "zh": "x_f 展平",
-  "en": "x_f flattened"
+ "7a008204": {
+  "zh": "照论文的原理图从下往上读。",
+  "en": "Read it from the bottom up, as in the paper's figure. "
  },
- "baf4c152": {
-  "zh": "+ 时间嵌入",
-  "en": "+ time embedding"
- },
- "ff1bc04d": {
-  "zh": "每帧一个 e_t，帧内共用",
-  "en": "one e_t per frame, shared within it"
- },
- "7fe3ec92": {
-  "zh": "展平",
-  "en": "Flatten"
+ "f8c5d8a6": {
+  "zh": "每帧过冻结的视觉编码器，得到 S 个特征（这里每帧画 3×3 = 9 格），加上这一帧的时间嵌入 t，所有帧再展平成一长串 X_f。每根蓝色竖条是其中一个特征向量。",
+  "en": "Each frame goes through the frozen vision encoder and yields S features (drawn here as 3×3 = 9 cells per frame); the frame's time embedding t is added, and all frames are flattened into one long sequence X_f. Each blue strip is one of those feature vectors."
  },
  "a7fc9608": {
   "zh": "只加时间嵌入，不加空间位置嵌入：论文发现加了没有帮助，卷积编码器的特征本身已经带着位置信息。训练时每段视频取 8 帧，推理时可以取到 30 帧，时间嵌入按需插值。单张图就是 T = 1 的特例。",
   "en": "Only time embeddings, no spatial position embeddings: the paper found the latter did not help, since convolutional encoder features already carry position information. Training takes 8 frames per video; inference can take up to 30, with the time embeddings interpolated. A single image is the special case T = 1."
  },
- "e50415c7": {
-  "zh": "潜变量 x",
-  "en": "Latents x"
+ "0bf2cf43": {
+  "zh": "彩色竖条是 ${R} 条可学习潜变量",
+  "en": "The coloured strips are the ${R} learnable latents"
  },
- "4a6caec4": {
-  "zh": "64 条，学出来的参数",
-  "en": "64, learned parameters"
- },
- "8c39326d": {
-  "zh": "一层 × ${NL}，每层参数不同",
-  "en": "One layer × ${NL}, each with its own parameters"
- },
- "dcfd19ee": {
-  "zh": "一层",
-  "en": "One layer"
- },
- "c5725ed9": {
-  "zh": "注意力",
-  "en": "Attention"
- },
- "41c5df9e": {
-  "zh": "Q = x　K = V = [x_f ; x]",
-  "en": "Q = x　K = V = [x_f ; x]"
- },
- "3b2dbfd4": {
-  "zh": "前馈层",
-  "en": "Feed-forward"
- },
- "e9c22e90": {
-  "zh": "两处都是残差：x = x + attn(…)，x = x + ffw(x)",
-  "en": "Both are residual: x = x + attn(…), x = x + ffw(x)"
- },
- "ded698ae": {
-  "zh": "输出",
-  "en": "Output"
- },
- "3d989e79": {
-  "zh": "与 T、S 无关",
-  "en": "independent of T and S"
- },
- "c98250ca": {
-  "zh": "门控交叉注意力",
-  "en": "Gated cross-attention"
- },
- "04c2792b": {
-  "zh": "当 K、V，不进输入序列",
-  "en": "as K, V; not in the input sequence"
+ "0e044861": {
+  "zh": "（画了 8 条），和 Q-Former 的查询一样是参数，跟输入无关。它们当查询 Q，键和值是 X_f 和潜变量自己拼起来；注意力和前馈层后面都加回输入（残差）。",
+  "en": " (8 drawn). Like the Q-Former's queries they are parameters, independent of the input. They act as the queries Q, while the keys and values are X_f concatenated with the latents themselves; both attention and the feed-forward layer add their input back (residual)."
  },
  "b33420bb": {
   "zh": "一层的注意力矩阵：${R} 行（查询）× ${(N + R).toLocaleString()} 列（键）",
@@ -867,8 +911,124 @@
   "zh": "键和值把视觉特征和潜变量拼在一起，同一个 softmax 里既读图、又让潜变量互相交换信息，省掉了一层单独的自注意力。原版 Perceiver 是交叉注意力和潜变量自注意力两步交替。",
   "en": "Keys and values concatenate the visual features with the latents, so one softmax both reads the image and lets the latents exchange information, saving a separate self-attention layer. The original Perceiver alternates cross-attention and latent self-attention as two steps."
  },
+ "45182ea8": {
+  "zh": "顶上的输出和潜变量颜色一一对应，深浅变了：",
+  "en": "The output at the top matches the latents colour for colour, but the shades have changed: "
+ },
+ "cb25d63d": {
+  "zh": "每条潜变量读过这段视频，内容就不同了。",
+  "en": "each latent holds different content after reading this video."
+ },
  "70b8daa3": {
   "zh": "拖动帧数：输入从 ${S} 到 ${(30 * S).toLocaleString()} 个特征，输出永远是 ${R} × ${D}。图片和视频都变成同样大小的一块，交给语言模型里的门控交叉注意力去读；同一段序列里有几张图，就有几块 ${R} 个向量。和 Q-Former 不同，它全程不碰文字，只靠语言模型的损失端到端训练，论文消融里比同等规模的 MLP 和普通 Transformer 都好。",
   "en": "Drag the frame count: the input goes from ${S} to ${(30 * S).toLocaleString()} features, and the output is always ${R} × ${D}. Images and videos all become a block of the same size for the gated cross-attention in the language model to read; a sequence with several images has one block of ${R} vectors per image. Unlike the Q-Former, it never touches text and is trained end to end by the language-model loss alone; in the paper's ablation it beat an MLP and a plain Transformer of the same scale."
+ },
+ "e2e4200d": {
+  "zh": "冻结的图像特征",
+  "en": "Frozen image features"
+ },
+ "6ad5a93a": {
+  "zh": "ViT-g 倒数第二层",
+  "en": "ViT-g second-to-last layer"
+ },
+ "ed74cf95": {
+  "zh": "Q-Former（BERT-base 初始化，12 层）",
+  "en": "Q-Former (initialized from BERT-base, 12 layers)"
+ },
+ "b007b795": {
+  "zh": "图像侧：32 条可学习查询 [32, 768]",
+  "en": "Image side: 32 learnable queries [32, 768]"
+ },
+ "aa79414f": {
+  "zh": "和文本侧共享参数",
+  "en": "parameters shared with text side"
+ },
+ "6d013c20": {
+  "zh": "偶数层才有（6 层）· K、V 从 1408 维投到 768",
+  "en": "even layers only (6) · K, V projected 1408 → 768"
+ },
+ "6253eb5a": {
+  "zh": "前馈层（查询专用）",
+  "en": "Feed-forward (queries only)"
+ },
+ "588bad7e": {
+  "zh": "768 → 3072 → 768 · 从 BERT 复制初始化",
+  "en": "768 → 3072 → 768 · copied from BERT at init"
+ },
+ "aa935295": {
+  "zh": "文本侧：描述文字 [L, 768]",
+  "en": "Text side: caption [L, 768]"
+ },
+ "ac068226": {
+  "zh": "和图像侧共享参数",
+  "en": "parameters shared with image side"
+ },
+ "f64b685f": {
+  "zh": "前馈层（文本专用）",
+  "en": "Feed-forward (text only)"
+ },
+ "f3b9c54c": {
+  "zh": "传给第 2 阶段",
+  "en": "passed to stage 2"
+ },
+ "761dfe22": {
+  "zh": "查询和文字拼成一个序列进同一个自注意力层，谁能看谁由掩码决定；出了自注意力再分开，各走各的前馈层，只有查询会去读图。每层都是 BERT 的后置 LayerNorm（加完残差再归一化）。第 1 阶段同时优化三个目标，每个目标用一种掩码。",
+  "en": "Queries and text are concatenated into one sequence for the same self-attention layer, and the mask decides who sees whom; after self-attention they split, each through its own feed-forward layer, and only the queries read the image. Every layer uses BERT's post-LayerNorm (add the residual, then normalize). Stage 1 optimizes three objectives at once, each with its own mask."
+ },
+ "a0ebb832": {
+  "zh": "查询输出 Z",
+  "en": "Query outputs Z"
+ },
+ "b73994b3": {
+  "zh": "${T} 帧",
+  "en": "${T} frames"
+ },
+ "d03b5e81": {
+  "zh": "每帧 ${S} 个特征 · 色条是时间嵌入",
+  "en": "${S} features per frame · strip = time embedding"
+ },
+ "102feda9": {
+  "zh": "x_f 展平",
+  "en": "x_f flattened"
+ },
+ "baf4c152": {
+  "zh": "+ 时间嵌入",
+  "en": "+ time embedding"
+ },
+ "ff1bc04d": {
+  "zh": "每帧一个 e_t，帧内共用",
+  "en": "one e_t per frame, shared within it"
+ },
+ "7fe3ec92": {
+  "zh": "展平",
+  "en": "Flatten"
+ },
+ "e50415c7": {
+  "zh": "潜变量 x",
+  "en": "Latents x"
+ },
+ "4a6caec4": {
+  "zh": "64 条，学出来的参数",
+  "en": "64, learned parameters"
+ },
+ "8c39326d": {
+  "zh": "一层 × ${NL}，每层参数不同",
+  "en": "One layer × ${NL}, each with its own parameters"
+ },
+ "41c5df9e": {
+  "zh": "Q = x　K = V = [x_f ; x]",
+  "en": "Q = x　K = V = [x_f ; x]"
+ },
+ "e9c22e90": {
+  "zh": "两处都是残差：x = x + attn(…)，x = x + ffw(x)",
+  "en": "Both are residual: x = x + attn(…), x = x + ffw(x)"
+ },
+ "3d989e79": {
+  "zh": "与 T、S 无关",
+  "en": "independent of T and S"
+ },
+ "04c2792b": {
+  "zh": "当 K、V，不进输入序列",
+  "en": "as K, V; not in the input sequence"
  }
 }
