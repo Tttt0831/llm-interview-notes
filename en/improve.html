@@ -1422,9 +1422,11 @@ function cube(o = {}) {
   const NS = 'http://www.w3.org/2000/svg';
   const W = o.w || 72, H = o.hgt || 36, D = o.d ?? 6, dx = D * .8, dy = D * .6, dm = o.dims || {};
   const cw = 6.4;
-  const tw = t => [...String(t)].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 12.5 : 6.8), 0);
-  const padL = o.padL ?? (o.lrows ? 8 + Math.max(...o.lrows.map(tw)) : dm.h != null ? 8 + cw * String(dm.h).length : 2), padT = o.padT ?? dy + 3, padB = o.padB ?? (dm.w != null ? 16 : 2);
-  const padR = dx + (dm.d != null ? 6 + cw * String(dm.d).length : 2);
+  const tw = t => [...String(t)].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 12.5 : 7.4), 0);
+  const mw = t => [...String(t)].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 11.5 : cw), 0);   // 等宽 11px 的维度标注
+  const half = dm.w != null ? Math.max(0, (mw(dm.w) - W) / 2 + 2) : 0;                          // 底边标注比正面宽时，两边各留出一半
+  const padL = Math.max(o.padL ?? (o.lrows ? 8 + Math.max(...o.lrows.map(tw)) : dm.h != null ? 8 + mw(dm.h) : 2), half), padT = o.padT ?? dy + 3, padB = o.padB ?? (dm.w != null ? 16 : 2);
+  const padR = Math.max(dx + (dm.d != null ? 6 + mw(dm.d) : 2), half);
   const SW = Math.ceil(padL + W + padR), SH = Math.ceil(padT + H + padB), x0 = padL, y0 = padT;
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('width', SW); svg.setAttribute('height', SH); svg.setAttribute('viewBox', `0 0 ${SW} ${SH}`);
@@ -2738,9 +2740,9 @@ FIG.vlmRoutes = (st, fig) => {
     row(imgItem('224×224'), car(), N('EVA ViT-g/14', 'frozen', 'enc', { stack: true }), car(), featItem('257', '1408', '256 patches + CLS'),
       car(), N('Q-Former', '32 queries · 188M params', 'attn', { nolink: true }), car(), cubeItem('Query outputs', { w: 36, hgt: 20, fill: '#d9a99c', dims: { h: '32', w: '768' } }),
       car(), N('Linear layer', '768 → d', 'lin'), car(), tokItem('Soft prompts', '32', 'always 32'), car(), N('OPT / FlanT5', 'frozen', 'llm', { stack: true }), car(), out()),
-    row(imgItem('any number'), car(), N('NFNet-F6', 'frozen', 'enc', { stack: true }), car(), featItem('many', '…', 'varies with resolution'),
+    row(imgItem('any number'), car(), N('NFNet-F6', 'frozen', 'enc', { stack: true }), car(), featItem('many', '…', 'by resolution'),
       car(), N('Perceiver Resampler', '64 latents · 6 layers', 'attn', { nolink: true }), car(), tokItem('Visual tokens', '64', '64 per image'),
-      car(), N('Gated cross-attention', 'between frozen LM layers', 'attn'), car(), N('Chinchilla', 'frozen · text self-attends', 'llm', { stack: true }), car(), out()),
+      car(), N('Gated cross-attention', 'between frozen LM layers', 'attn'), car(), N('Chinchilla', 'frozen', 'llm', { stack: true }), car(), out()),
     row(imgItem('tiled by aspect ratio'), car(), N('Dynamic tiling', '448 tiles + thumbnail', 'op', { nolink: true }), car(), N('InternViT', '300M / 6B', 'enc', { stack: true }), car(),
       featItem('1024', 'per tile', '32×32 patches'), car(), N('pixel shuffle', '2×2 → channels', 'op', { nolink: true }), car(), N('MLP', '', 'mlp'), car(),
       tokItem('Visual tokens', '256', 'per tile'), car(), N('LLM', 'InternLM / Qwen', 'llm', { stack: true }), car(), out()),
@@ -2922,7 +2924,7 @@ FIG.qformer = (st, fig) => {
       const H = 768, F = 3072, V = 30523, P = 512, NL = 12, VW = 1408, NQ = 32;
       const ln = 2 * H, emb = V * H + P * H + ln, sa = 4 * (H * H + H) + ln, ffn = H * F + F + F * H + H + ln, xa = 2 * (H * H + H) + 2 * (VW * H + H) + ln;
       const heads = 2 * (H * 256 + 256) + (H * 2 + 2) + (H * H + H + ln + V);
-      const rows = [{ t: 'Word + position emb.', v: emb, n: `(${V.toLocaleString()} + ${P}) × ${H}` }, { t: 'Self-attention × 12', v: sa * NL, n: `4 projections of ${H}×${H}` },
+      const rows = [{ t: 'Embeddings', v: emb, n: `(${V.toLocaleString()} + ${P}) × ${H}` }, { t: 'Self-attention × 12', v: sa * NL, n: `4 projections of ${H}×${H}` },
         { t: 'Text FFN × 12', v: ffn * NL, n: `${H}→${F}→${H}` }, { t: 'Query FFN × 12', v: ffn * NL, n: 'same, a separate copy', hi: true },
         { t: 'Cross-attention × 6', v: xa * 6, n: `Q, O ${H}×${H}; K, V ${VW}×${H}`, hi: true }, { t: '32 queries', v: NQ * H, n: `${NQ} × ${H}`, hi: true }, { t: 'Output heads', v: heads, n: 'ITC projections, ITM classifier, LM head' }];
       const tot = rows.reduce((a, r) => a + r.v, 0), bert = emb + (sa + ffn) * NL;
@@ -3950,7 +3952,7 @@ FIG.chunk = (st, fig) => {
         h('div', { class: 'vstack' }, h('span', { class: 'lbl' }, 'Page 2'), pageEl(P[1], 1))),
       h('div', { class: 'calc', style: { alignItems: 'flex-start', gap: '14px', flexWrap: 'nowrap' } },
         h('div', { class: 'vstack', style: { gap: '6px', flex: '1 1 0', minWidth: 0 } },
-          h('span', { class: 'lbl' }, `Joined as is and cut every ${C.size} characters: the answer “3 到 4 周” (3 to 4 weeks) is in no chunk`),
+          h('span', { class: 'lbl' }, `Joined as is, cut every ${C.size} chars: “3 到 4 周” is in no chunk`),
           ...cut.map(i => h('div', { class: 'ck-card dim' }, h('div', { class: 'ck-hd' }, h('b', null, `#${i + 1}`), h('span', null, `chunk ${i + 1} of ${rc.length}`)),
             h('div', { class: 'ck-t' }, junkify(rc[i].t))))),
         h('div', { class: 'vstack', style: { gap: '6px', flex: '1 1 0', minWidth: 0 } },

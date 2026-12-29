@@ -1236,9 +1236,11 @@ function cube(o = {}) {
   const NS = 'http://www.w3.org/2000/svg';
   const W = o.w || 72, H = o.hgt || 36, D = o.d ?? 6, dx = D * .8, dy = D * .6, dm = o.dims || {};
   const cw = 6.4;
-  const tw = t => [...String(t)].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 12.5 : 6.8), 0);
-  const padL = o.padL ?? (o.lrows ? 8 + Math.max(...o.lrows.map(tw)) : dm.h != null ? 8 + cw * String(dm.h).length : 2), padT = o.padT ?? dy + 3, padB = o.padB ?? (dm.w != null ? 16 : 2);
-  const padR = dx + (dm.d != null ? 6 + cw * String(dm.d).length : 2);
+  const tw = t => [...String(t)].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 12.5 : 7.4), 0);
+  const mw = t => [...String(t)].reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 11.5 : cw), 0);   // 等宽 11px 的维度标注
+  const half = dm.w != null ? Math.max(0, (mw(dm.w) - W) / 2 + 2) : 0;                          // 底边标注比正面宽时，两边各留出一半
+  const padL = Math.max(o.padL ?? (o.lrows ? 8 + Math.max(...o.lrows.map(tw)) : dm.h != null ? 8 + mw(dm.h) : 2), half), padT = o.padT ?? dy + 3, padB = o.padB ?? (dm.w != null ? 16 : 2);
+  const padR = Math.max(dx + (dm.d != null ? 6 + mw(dm.d) : 2), half);
   const SW = Math.ceil(padL + W + padR), SH = Math.ceil(padT + H + padB), x0 = padL, y0 = padT;
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('width', SW); svg.setAttribute('height', SH); svg.setAttribute('viewBox', `0 0 ${SW} ${SH}`);
