@@ -32,6 +32,38 @@ bias += step_size * sign(load.mean() - load)</code></pre>
 </div>
 </details>
 
+<h4>At the kernel level: how tokens reach experts, get computed and come back</h4>
+<p>The pseudocode above calls the experts one token at a time, which is not how it is done on a GPU. On a GPU an MoE layer has four steps: routing, reordering by expert (permute), the matrix multiplications of all experts, and restoring and weighting (unpermute). When experts live on several GPUs, two all-to-all communications are added between permute and unpermute. Most of the engineering effort goes into the middle two steps.</p>
+
+<figure class="anim" data-fig="moeKernel"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Permute"><p>Each token is copied k times, once per chosen expert, sorted by expert id, and its original position is recorded. Afterwards each expert owns a contiguous run of rows of a different length.</p></li>
+<li data-t="How to compute"><p>A fixed capacity drops tokens or pads with zeros; a grouped matrix multiplication allows a different number of rows per expert and computes everything in one launch. Switch the capacity factor to see how many are dropped and padded.</p></li>
+<li data-t="Across GPUs"><p>With expert parallelism every layer does two all-to-alls: dispatch sends tokens to the GPU holding their expert, and combine sends them back.</p></li>
+<li data-t="Unpermute"><p>Results go back to their original tokens by the recorded positions and are summed with the gate weights, often fused with the residual add.</p></li>
+</ol>
+<figcaption><b>Figure 24.2</b>The kernel flow of an MoE layer. 8 tokens, 4 experts, 2 chosen per token; the routing is arbitrary.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Permute → grouped matrix multiplication → unpermute</summary>
+<div class="in">
+<p>x holds the hidden states of n tokens; ids and w are the routed expert ids and gate weights (both n × k). grouped_gemm is a single launch that computes one segment per expert according to offsets.</p>
+<pre tabindex="0"><code>flat = ids.reshape(-1)                      <span class="c"># n·k (token, expert) pairs</span>
+order = argsort(flat, stable=True)          <span class="c"># sort by expert</span>
+src = order // k                            <span class="c"># which token each row came from</span>
+xs = x[src]                                 <span class="c"># permute: rows of the same expert are contiguous</span>
+counts = bincount(flat, minlength=E)
+offsets = cumsum(counts)                    <span class="c"># expert e owns [offsets[e-1], offsets[e])</span>
+h = grouped_gemm(xs, W_up, offsets)         <span class="c"># each segment uses its own expert's weights</span>
+h = silu(h[:, :ff]) * h[:, ff:]
+ys = grouped_gemm(h, W_down, offsets)
+y = zeros_like(x)
+y.index_add_(0, src, ys * w.reshape(-1)[order, None])   <span class="c"># unpermute and weight</span></code></pre>
+<p class="check"><b>Check</b>The result should match calling the experts token by token exactly. counts sums to n·k; an expert that got no tokens in this batch has a count of 0, and grouped_gemm simply skips it.</p>
+</div>
+</details>
+
 <table class="t">
 <tr><th>Model</th><th>Total / active params</th><th>Experts</th><th>Notes</th></tr>
 <tr><td>Mixtral 8×7B (2023)</td><td>47B / 13B</td><td>top-2 of 8</td><td>Where open-source MoE started; coarse-grained experts</td></tr>
@@ -43,6 +75,8 @@ bias += step_size * sign(load.mean() - load)</code></pre>
 <details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
 <dt>What do fine-grained experts and shared experts each solve?</dt><dd>Fine-grained: split one large expert into several small ones and select more of them, giving more combinations and letting each expert specialize. Shared expert: every token passes through it, so it holds common knowledge and the routed experts need not each relearn it. Both come from DeepSeekMoE.</dd>
 <dt>Is MoE inference always faster than a dense model with the same parameter count?</dt><dd>Compute is lower, but all experts' weights must sit in memory, so memory scales with total parameters; in small-batch decoding each step reads the selected experts' weights, so memory traffic is not necessarily saved. Large-scale deployment relies on expert parallelism (experts spread over GPUs, tokens sent via all-to-all), and communication and load balancing are the main engineering challenges.</dd>
+<dt>Why is an MoE layer on a GPU often slower than a dense FFN with the same compute?</dt><dd>The extra cost comes from four places: permute and unpermute move the activations twice; experts get different numbers of rows, so the matrix multiplications either pad with zeros or use a grouped matrix multiplication; with many experts each gets few tokens, so each matrix multiplication is small with low arithmetic intensity; and expert parallelism adds two all-to-alls. The usual fixes are grouped matrix multiplication (MegaBlocks, DeepGEMM), fusing permute with quantization or the residual add, and a dedicated communication library such as DeepEP with communication overlapped with compute.</dd>
+<dt>What is the capacity factor, and is it still used?</dt><dd>Early implementations gave each expert a fixed capacity factor × average load slots; tokens beyond it were dropped (passing only through the residual) and empty slots were padded with zeros, so all experts' matrix multiplications had the same size. A small factor drops tokens and hurts quality; a large one wastes compute. Grouped matrix multiplication allows a different number of rows per expert, so training generally no longer drops tokens; only inference with CUDA Graph, which needs fixed shapes, brings back the idea of reserving a maximum number of rows per expert plus a mask.</dd>
 <dt>Is Wan2.2's MoE the same as this MoE?</dt><dd>No. Here experts are chosen per token in every layer; Wan2.2 (VideoGen Notes, Chapter 6) switches between whole networks by denoising timestep.</dd>
 </dl></div></details>
 </section>
@@ -366,6 +400,37 @@ error = abs(restored - x).max()</code></pre>
 </div>
 </details>
 
+<h4>Quantized kernels: how W4A16 actually gets faster</h4>
+<p>Quantization makes the weights smaller, but inference only gets faster when the matrix multiplication kernel can read 4-bit weights directly. The most common deployment is W4A16: weights are stored in 4 bits, activations and compute stay in 16 bits, and the kernel dequantizes the weights as it reads them. All of its gain comes from reading fewer bytes, so it only helps when the kernel is bandwidth-bound, which Chapter 30's roofline explains. The figure below uses a group size of 128, common in kernels, coarser than the 32 in the figure above.</p>
+
+<figure class="anim" data-fig="w4a16"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Bits per weight"><p>INT4 plus one FP16 scale per group of 128 averages 4.125 bits. The time to read the weights while decoding falls to about 1/3.9.</p></li>
+<li data-t="Batch size"><p>The larger the batch, the more tokens reuse each weight, and the matrix multiplication becomes compute-bound, so INT4's advantage fades. Adjust the batch size to see the speedup.</p></li>
+<li data-t="How Marlin does it"><p>Weights are moved by an asynchronous multi-stage pipeline, dequantized in registers with bit operations, and reordered in advance into the order the Tensor Cores need.</p></li>
+<li data-t="Which to choose"><p>Compressing only the weights saves bandwidth and suits small-batch decoding; only compressing both weights and activations to 8 bits raises compute, which suits prefill and large batches.</p></li>
+</ol>
+<figcaption><b>Figure 29.3</b>The speedup of W4A16. The curve is an idealized estimate from the H100's peak compute and bandwidth and the size of one layer's linear layers in this book's model; Marlin's measured numbers come from its paper.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Main loop of a W4A16 matrix multiplication</summary>
+<div class="in">
+<p>One thread block owns one output tile [BM × BN]. Weights are packed 8 four-bit values per int32, and every 128 rows (along K) share one scale. For clarity, the pipeline is left out.</p>
+<pre tabindex="0"><code>acc = zeros(BM, BN, fp32)
+for k0 in range(0, K, BK):
+    a = load(X[m0:m0+BM, k0:k0+BK])            <span class="c"># FP16 activations, small, usually in L2</span>
+    packed = load(Wq[k0//8:(k0+BK)//8, n0:n0+BN])   <span class="c"># each int32 holds 8 four-bit weights</span>
+    s = load(scale[k0 // 128, n0:n0+BN])         <span class="c"># this group's FP16 scale</span>
+    for i in range(8):
+        q = (packed &gt;&gt; (4 * i)) &amp; 0xF           <span class="c"># extract the i-th 4-bit value, 0..15</span>
+        w[i::8] = (q - 8).to(fp16) * s           <span class="c"># symmetric quantization: subtract zero point 8</span>
+    acc += a @ w                                 <span class="c"># FP16 Tensor Cores, FP32 accumulation</span>
+Y[m0:m0+BM, n0:n0+BN] = acc.to(fp16)</code></pre>
+<p class="check"><b>Check</b>The result should match dequantizing all of Wq to FP16 first and then running an ordinary matrix multiplication. The difference is that here memory only supplies 4.125-bit weights, and dequantization happens on chip.</p>
+</div>
+</details>
+
 <table class="t">
 <tr><th>Technique</th><th>What it saves</th><th>Examples</th></tr>
 <tr><td>GQA / MLA</td><td>KV cache per token</td><td>Qwen, LLaMA / DeepSeek (Chapter 22)</td></tr>
@@ -373,12 +438,14 @@ error = abs(restored - x).max()</code></pre>
 <tr><td>PagedAttention, prefix caching</td><td>KV memory fragmentation, recomputation</td><td>vLLM, SGLang</td></tr>
 <tr><td>Continuous batching</td><td>Idle waiting between requests</td><td>vLLM, SGLang, TensorRT-LLM</td></tr>
 <tr><td>Speculative decoding, MTP</td><td>Decoding steps</td><td>EAGLE, Medusa, DeepSeek-V3 (Chapter 28)</td></tr>
-<tr><td>Quantization</td><td>Bytes of weights and cache</td><td>GPTQ, AWQ, SmoothQuant, FP8</td></tr>
+<tr><td>Quantization</td><td>Bytes of weights and cache</td><td>GPTQ, AWQ, SmoothQuant, FP8; kernels such as Marlin (this chapter)</td></tr>
+<tr><td>Kernel fusion, CUDA Graph</td><td>Memory traffic of intermediate results, kernel launch overhead</td><td>vLLM, SGLang, Liger Kernel (Chapter 30)</td></tr>
 <tr><td>Prefill–decode disaggregation</td><td>Interference between the two phases</td><td>Put compute-bound prefill and memory-bound decode on different GPUs</td></tr>
 </table>
 
 <details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
 <dt>Why treat prefill and decode differently?</dt><dd>Prefill processes the whole prompt at once with large matrix multiplications and is compute-bound; decode emits one token per step and is memory-bound. In the same batch they slow each other down: a long prompt's prefill makes in-progress decodes stutter. Common fixes are chunked prefill, or putting the two phases on different machines (PD disaggregation).</dd>
+<dt>Why does quantizing weights to 4 bits barely help with large batches?</dt><dd>W4A16 only reduces the bytes read for weights; the matrix multiplication still runs on FP16 Tensor Cores with the same amount of compute. With small batches the kernel is bandwidth-bound, so reading less means close to 4× faster; once the batch is large enough to make the matrix multiplication compute-bound, reading less no longer helps, and dequantization adds overhead. To speed up prefill and large batches, activations must also go to 8 bits (W8A8 or FP8) so that low-precision Tensor Cores raise the compute roof.</dd>
 <dt>How does KV-cache quantization differ from weight quantization?</dt><dd>Weights are static and can be quantized offline at leisure, with calibration data compensating the error (GPTQ, AWQ); the KV cache is produced at runtime and can only be quantized online, usually with per-token or per-head scales in FP8 or INT8. K has more pronounced outlier channels, so some methods quantize K per channel and V per token.</dd>
 </dl></div></details>
 </section>

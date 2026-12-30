@@ -108,9 +108,76 @@ out = acc / denom if denom &gt; 0 else zeros(d_value)</code></pre>
 </div>
 </details>
 
+<h4>FlashAttention-2 and 3: same algorithm, closer fit to the hardware</h4>
+<p>The first FlashAttention (2022) used only 25%–40% of peak on an A100, while a well-written matrix multiplication reaches about 80%. The next two versions changed none of the math; they changed how work is divided among thread blocks and warps and how it lines up with the compute units. In terms of Chapter 30's roofline: tiling already turned attention from bandwidth-bound into compute-bound, and the remaining question is whether the compute units stay busy.</p>
+
+<figure class="anim" data-fig="faVersions"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Swap the loops"><p>FA1's outer loop runs over K/V blocks, so the output O is read and written in memory at every step; FA2's outer loop runs over Q blocks, O stays on chip, and different Q blocks can go to different thread blocks in parallel.</p></li>
+<li data-t="Fewer non-matmul ops"><p>On an A100 one non-matmul operation costs as much as 16 matmul operations. FA2 defers dividing by the denominator to the end and stores a single logsumexp for the backward pass.</p></li>
+<li data-t="Splitting warps"><p>Inside a thread block, FA1 splits K/V across 4 warps and has to combine through shared memory; FA2 splits Q, and the warps never talk to each other. Together the three changes give about 2×.</p></li>
+<li data-t="FA3: overlap"><p>On an H100 the exponential is far slower than matmul, and FA2 reaches only 35%. FA3 has different warps move data, do matmuls and compute softmax at the same time.</p></li>
+<li data-t="Three versions"><p>The same exact attention; the three versions address memory traffic, parallelism and non-matmul work, and waiting between compute units.</p></li>
+</ol>
+<figcaption><b>Figure 23.2</b>Main changes from FlashAttention 1 → 2 → 3. Performance numbers come from the FlashAttention-2 and FlashAttention-3 papers; the timeline is only schematic and not to scale.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Forward pass of one FA2 thread block</summary>
+<div class="in">
+<p>One thread block takes one Q block (Br rows) and sweeps all K/V blocks. Compared with the single-query version above, q simply becomes Br rows, and the division by the denominator moves outside the loop.</p>
+<pre tabindex="0"><code>Qi = load(Q[i])                         <span class="c"># loaded on chip, stays for the whole loop</span>
+m = full(Br, -inf); l = zeros(Br); acc = zeros(Br, d)
+for j in range(num_kv_blocks):          <span class="c"># with a causal mask, j only needs to reach i</span>
+    Kj, Vj = load(K[j]), load(V[j])
+    S = Qi @ Kj.T * scale               <span class="c"># Br × Bc, never written to memory</span>
+    m_new = maximum(m, S.max(axis=1))
+    P = exp(S - m_new[:, None])
+    alpha = exp(m - m_new)
+    l = alpha * l + P.sum(axis=1)
+    acc = alpha[:, None] * acc + P @ Vj <span class="c"># not divided by l</span>
+    m = m_new
+O[i] = acc / l[:, None]                 <span class="c"># normalize once after the loop, write once</span>
+L[i] = m + log(l)                       <span class="c"># the backward pass needs only this statistic</span></code></pre>
+<p class="check"><b>Check</b>Swapping the two loops (outer j, inner i) gives FA1's order: at every step acc, m and l must be written back to memory and read again next time. Both orders should give the same output.</p>
+</div>
+</details>
+
+<h4>Flash-Decoding: only one query row when decoding</h4>
+<p>FlashAttention assigns thread blocks by batch × heads × Q blocks. In decoding each request has only one new token, so there is a single Q block and the number of thread blocks is batch × KV head groups; the longer the context, the more KV cache each thread block must read while most SMs sit idle. Flash-Decoding (2023) makes one more cut along the length of K/V, gives each piece to a thread block, and merges the pieces at the end.</p>
+
+<figure class="anim" data-fig="flashDecode"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Too few blocks"><p>At batch size 1 there are only 8 thread blocks, so only 6% of the H100's 132 SMs are used. Adjust the batch size and context length.</p></li>
+<li data-t="Split K/V"><p>K/V is split along its length into several pieces, one thread block each; with the SMs filled, the KV cache is read much faster. Adjust the number of splits to see occupancy and time.</p></li>
+<li data-t="Merge"><p>Each piece also outputs a logsumexp; weighting by e^(lseⱼ − lse) reassembles the full-row result, identical to computing it in one go.</p></li>
+<li data-t="When it helps"><p>The gain is largest with long contexts and small batches; with large batches, batch × heads is already enough, and splitting only adds a merge.</p></li>
+</ol>
+<figcaption><b>Figure 23.3</b>Flash-Decoding. SM occupancy is computed for this book's model (8 KV head groups) on an H100 (132 SMs), and times are idealized estimates; the 12 scores in the merge step are arbitrary.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Compute per split, then merge by logsumexp</summary>
+<div class="in">
+<p>One query q, a KV cache of length T, split into S pieces. The first kernel has S thread blocks each compute one piece; a second small kernel merges them.</p>
+<pre tabindex="0"><code>def partial(q, K, V):                   <span class="c"># inside a piece this is plain FlashAttention</span>
+    s = K @ q * scale
+    m = s.max(); w = exp(s - m)
+    return (w @ V) / w.sum(), m + log(w.sum())   <span class="c"># this piece's output and lse</span>
+
+parts = [partial(q, K[a:b], V[a:b]) for a, b in split(T, S)]   <span class="c"># in parallel</span>
+lse = logsumexp([l for _, l in parts])
+out = sum(exp(l - lse) * o for o, l in parts)</code></pre>
+<p class="check"><b>Check</b>With S = 1 this is plain FlashAttention; any way of splitting should give the same output as not splitting. The merge reads only S vectors of length d, so its cost does not depend on T.</p>
+</div>
+</details>
+
+
 <details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
 <dt>Does FlashAttention reduce compute?</dt><dd>No. The forward pass does the same number of multiplications, and the backward pass slightly more because P is recomputed. What it reduces is memory traffic (HBM accesses), and attention is exactly bandwidth-bound, so it gets faster. It does not change the result either, so model quality is unaffected.</dd>
 <dt>How does it differ from sparse and linear attention?</dt><dd>FlashAttention is still full dense attention over every token pair. Sparse attention computes only some pairs; linear attention (e.g., Qwen3.5's Gated DeltaNet in Chapter 8) replaces softmax and brings complexity down to O(N). Those change the model itself and require corresponding training.</dd>
-<dt>Is FlashAttention used in decoding too?</dt><dd>In decoding the query is a single row and the bottleneck is reading the KV cache. FlashDecoding splits the long KV sequence into chunks processed in parallel by several thread blocks for the same query, then merges each chunk's (m, l, o) with the same formula as online softmax.</dd>
+<dt>Is FlashAttention used in decoding too?</dt><dd>In decoding the query is a single row and the bottleneck is reading the KV cache; there are also only batch × KV head groups thread blocks, too few to fill the GPU with long contexts and small batches. Flash-Decoding (Figure 23.3) splits the KV sequence along its length into pieces processed in parallel by several thread blocks for the same query; each piece also outputs a logsumexp, and the pieces are merged with the same formula as online softmax. With large batches there are already enough thread blocks, so no split is needed.</dd>
+<dt>How do FlashAttention 1, 2 and 3 differ?</dt><dd>All three compute the same exact attention. FA1 uses tiling and online softmax to remove the memory traffic of the N × N matrix. FA2 swaps the loops so Q is outer, parallelizes over sequence length, defers normalization to cut non-matmul work, and splits Q across warps inside a thread block, for about 2×. FA3 targets the H100: TMA and warp specialization let data movement and compute run in parallel, ping-pong scheduling overlaps softmax with matmuls, and FP8 is supported, for another 1.5–2× over FA2.</dd>
+<dt>Why does FA2 reach only 35% of peak on an H100?</dt><dd>The H100 has 989 TFLOPS of FP16 matmul but only 3.9 TFLOPS for special functions such as the exponential, a gap of about 256×; with head dimension 128 there are only 512× more matmul operations than exponentials, so the exponentials take about half as long as the matmuls. In FA2 softmax and matmuls run one after the other, so the Tensor Cores wait about half the time. FA2 also does not use Hopper's TMA and asynchronous wgmma instructions.</dd>
 </dl></div></details>
 </section>

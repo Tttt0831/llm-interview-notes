@@ -32,6 +32,38 @@ bias += step_size * sign(load.mean() - load)</code></pre>
 </div>
 </details>
 
+<h4>算子层面：token 怎样分到专家、怎样算、怎样回来</h4>
+<p>上面的伪代码逐个 token 调用专家，GPU 上不能这样写。一层 MoE 在 GPU 上分成四步：路由、按专家重排（permute）、所有专家的矩阵乘、还原并加权（unpermute）。专家分在多张卡上时，重排和还原之间再加两次 all-to-all 通信。大部分工程优化都集中在中间两步。</p>
+
+<figure class="anim" data-fig="moeKernel"><div class="stage"></div>
+<ol class="cap">
+<li data-t="重排"><p>每个 token 按选中的专家复制 k 份，按专家编号排序，记下原来的位置。排完后每个专家对应一段长度不等的连续行。</p></li>
+<li data-t="怎么算"><p>按固定容量会丢 token 或补零；分组矩阵乘允许每个专家行数不同，一次启动算完。切换容量因子看丢掉和补零的数量。</p></li>
+<li data-t="跨卡通信"><p>专家并行时，每层要做两次 all-to-all：dispatch 把 token 发到专家所在的卡，combine 再发回来。</p></li>
+<li data-t="还原"><p>按记下的位置把结果放回原 token，乘门控权重相加，常和加残差融合在一起。</p></li>
+</ol>
+<figcaption><b>图 24.2</b>MoE 层的算子流程。8 个 token、4 个专家、每个选 2 个，路由结果是随手取的。</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>伪代码</span>重排 → 分组矩阵乘 → 还原</summary>
+<div class="in">
+<p>x 是 n 个 token 的隐状态，ids、w 是路由选出的专家编号和门控权重（形状都是 n × k）。grouped_gemm 一次启动，按 offsets 给每个专家各算一段。</p>
+<pre tabindex="0"><code>flat = ids.reshape(-1)                      <span class="c"># n·k 个（token, 专家）配对</span>
+order = argsort(flat, stable=True)          <span class="c"># 按专家排序</span>
+src = order // k                            <span class="c"># 每一行来自哪个 token</span>
+xs = x[src]                                 <span class="c"># permute：同一专家的行连在一起</span>
+counts = bincount(flat, minlength=E)
+offsets = cumsum(counts)                    <span class="c"># 专家 e 占 [offsets[e-1], offsets[e])</span>
+h = grouped_gemm(xs, W_up, offsets)         <span class="c"># 每段乘自己专家的权重</span>
+h = silu(h[:, :ff]) * h[:, ff:]
+ys = grouped_gemm(h, W_down, offsets)
+y = zeros_like(x)
+y.index_add_(0, src, ys * w.reshape(-1)[order, None])   <span class="c"># unpermute 并加权</span></code></pre>
+<p class="check"><b>对照看</b>结果应和逐个 token 调用专家完全一致。counts 之和是 n·k；某个专家这一批没分到 token 时 counts 为 0，grouped_gemm 直接跳过它。</p>
+</div>
+</details>
+
 <table class="t">
 <tr><th>模型</th><th>总参数 / 激活</th><th>专家配置</th><th>特点</th></tr>
 <tr><td>Mixtral 8×7B（2023）</td><td>47B / 13B</td><td>8 选 2</td><td>开源 MoE 的起点，粗粒度专家</td></tr>
@@ -43,6 +75,8 @@ bias += step_size * sign(load.mean() - load)</code></pre>
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
 <dt>细粒度专家和共享专家各解决什么？</dt><dd>细粒度：把一个大专家切成几个小专家、同时多选几个，组合方式更多，每个专家能更专一。共享专家：所有 token 都经过，专门存放通用知识，路由专家就不必各自重复学这些。两者都来自 DeepSeekMoE。</dd>
 <dt>MoE 推理一定比同参数的稠密模型快吗？</dt><dd>计算量小，但全部专家的权重都要放在显存里，显存需求按总参数算；小批量解码时每步要读被选中的专家权重，访存不一定省。大规模部署靠专家并行（专家分布在多卡上，token 通过 all-to-all 通信发过去），通信和负载均衡是主要的工程难点。</dd>
+<dt>MoE 层在 GPU 上为什么常常比同等计算量的稠密 FFN 慢？</dt><dd>多出来的开销有四块：重排和还原要搬两遍激活；各专家行数不同，矩阵乘要么补零、要么用分组矩阵乘；专家多、每个分到的 token 少时，每段矩阵乘都很小，算术强度低；专家并行还要做两次 all-to-all。常用的办法是分组矩阵乘（MegaBlocks、DeepGEMM）、把重排和量化或加残差融合、用 DeepEP 这类专用通信库并让通信和计算重叠。</dd>
+<dt>容量因子是什么？现在还用吗？</dt><dd>早期实现给每个专家固定 容量因子 × 平均负载 个位置，超出的 token 被丢掉（只走残差），不足的补零，好让所有专家的矩阵乘一样大。因子小就丢 token、影响质量，大就浪费算力。分组矩阵乘允许各专家行数不同，训练时一般不再丢 token；推理时开了 CUDA Graph 需要固定形状，才又用到按最大行数预留加掩码的做法。</dd>
 <dt>Wan2.2 的 MoE 和这里的 MoE 一样吗？</dt><dd>不一样。这里按 token 在每层选专家；Wan2.2（视频生成讲义第 6 章）按去噪时间整段切换整套网络。</dd>
 </dl></div></details>
 </section>
@@ -366,6 +400,37 @@ error = abs(restored - x).max()</code></pre>
 </div>
 </details>
 
+<h4>量化 kernel：W4A16 怎样真的快起来</h4>
+<p>量化让权重变小，但只有当矩阵乘 kernel 能直接读 4 位权重时，推理才会变快。最常见的部署方式是 W4A16：权重存 4 位，激活和计算仍用 16 位，kernel 读权重时顺手反量化。它的收益全部来自少读字节，所以只在受带宽限制时有效，第 30 章的屋顶线正好能解释这一点。下图的分组大小取 kernel 里常用的 128，比上图的 32 粗一些。</p>
+
+<figure class="anim" data-fig="w4a16"><div class="stage"></div>
+<ol class="cap">
+<li data-t="每个权重几位"><p>INT4 加每 128 个一组的 FP16 缩放，平均 4.125 位。解码时读权重的时间缩短到约 1/3.9。</p></li>
+<li data-t="批大小"><p>批越大，权重被越多 token 复用，矩阵乘逐渐受算力限制，INT4 的优势随之消失。调批大小看加速比。</p></li>
+<li data-t="Marlin 的做法"><p>异步多级流水搬权重，寄存器里用位运算反量化，权重事先重排成 Tensor Core 要的顺序。</p></li>
+<li data-t="怎么选"><p>只压权重省带宽，适合小批量解码；权重和激活都压到 8 位才能提高算力，适合预填充和大批量。</p></li>
+</ol>
+<figcaption><b>图 29.3</b>W4A16 的加速比。曲线按 H100 的峰值算力和带宽、本书模型一层线性层的尺寸理想化估算；Marlin 的实测数字取自其论文。</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>伪代码</span>W4A16 矩阵乘的主循环</summary>
+<div class="in">
+<p>一个线程块负责输出的一块 [BM × BN]。权重按 8 个 4 位数打包成一个 int32，每 128 行（沿 K 方向）共用一个缩放。为了看清楚，这里没有写流水线。</p>
+<pre tabindex="0"><code>acc = zeros(BM, BN, fp32)
+for k0 in range(0, K, BK):
+    a = load(X[m0:m0+BM, k0:k0+BK])            <span class="c"># 激活 FP16，很小，常在 L2 里</span>
+    packed = load(Wq[k0//8:(k0+BK)//8, n0:n0+BN])   <span class="c"># 每个 int32 装 8 个 4 位权重</span>
+    s = load(scale[k0 // 128, n0:n0+BN])         <span class="c"># 这一组的 FP16 缩放</span>
+    for i in range(8):
+        q = (packed &gt;&gt; (4 * i)) &amp; 0xF           <span class="c"># 取出第 i 个 4 位数，0..15</span>
+        w[i::8] = (q - 8).to(fp16) * s           <span class="c"># 对称量化：减去零点 8</span>
+    acc += a @ w                                 <span class="c"># FP16 Tensor Core，FP32 累加</span>
+Y[m0:m0+BM, n0:n0+BN] = acc.to(fp16)</code></pre>
+<p class="check"><b>对照看</b>和先把整个 Wq 反量化成 FP16、再做普通矩阵乘的结果应该一致。差别在于这里显存只读 4.125 位的权重，反量化在片上完成。</p>
+</div>
+</details>
+
 <table class="t">
 <tr><th>手段</th><th>省什么</th><th>代表</th></tr>
 <tr><td>GQA / MLA</td><td>每 token 的 KV 缓存</td><td>Qwen、LLaMA / DeepSeek（第 22 章）</td></tr>
@@ -373,12 +438,14 @@ error = abs(restored - x).max()</code></pre>
 <tr><td>PagedAttention、前缀缓存</td><td>KV 显存碎片、重复计算</td><td>vLLM、SGLang</td></tr>
 <tr><td>连续批处理</td><td>请求之间的空等</td><td>vLLM、SGLang、TensorRT-LLM</td></tr>
 <tr><td>投机解码、MTP</td><td>解码步数</td><td>EAGLE、Medusa、DeepSeek-V3（第 28 章）</td></tr>
-<tr><td>量化</td><td>权重与缓存的字节数</td><td>GPTQ、AWQ、SmoothQuant、FP8</td></tr>
+<tr><td>量化</td><td>权重与缓存的字节数</td><td>GPTQ、AWQ、SmoothQuant、FP8；kernel 如 Marlin（本章）</td></tr>
+<tr><td>算子融合、CUDA Graph</td><td>中间结果的显存读写、kernel 启动开销</td><td>vLLM、SGLang、Liger Kernel（第 30 章）</td></tr>
 <tr><td>预填充与解码分离</td><td>两种阶段互相干扰</td><td>把计算密集的预填充和访存密集的解码放到不同的卡上</td></tr>
 </table>
 
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
 <dt>预填充（prefill）和解码（decode）为什么要区别对待？</dt><dd>预填充一次处理整段提示词，矩阵乘法很大，是计算受限；解码每步一个 token，是访存受限。放在同一批里会互相拖慢：长提示词的预填充会让正在解码的请求卡顿。常见做法是分块预填充（chunked prefill），或者干脆把两个阶段放到不同的机器上（PD 分离）。</dd>
+<dt>权重量化到 4 位，为什么大批量时几乎不提速？</dt><dd>W4A16 只减少读权重的字节，矩阵乘仍在 FP16 Tensor Core 上做，计算量不变。批量小时受带宽限制，读得少就快，接近 4 倍；批量大到矩阵乘受算力限制后，读得再少也没用，还多了反量化的开销。要在预填充和大批量时提速，得让激活也降到 8 位（W8A8 或 FP8），用低精度 Tensor Core 提高算力屋顶。</dd>
 <dt>KV 缓存量化和权重量化有什么不同？</dt><dd>权重是静态的，可以离线慢慢量化、用校准数据补偿误差（GPTQ、AWQ）；KV 缓存是运行时生成的，只能在线量化，通常按 token 或按头取 scale，用 FP8 或 INT8。K 的离群通道更明显，有些方法对 K 按通道、对 V 按 token 量化。</dd>
 </dl></div></details>
 </section>

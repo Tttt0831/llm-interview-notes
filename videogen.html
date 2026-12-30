@@ -639,12 +639,82 @@ html[lang=en]{--serif:Georgia,"Times New Roman","Noto Serif SC",serif;--sans:"Se
 html[lang=en] body{font-size:15.5px;line-height:1.7}
 html[lang=en] details.qa dt::before{content:"Q\00a0\00a0"}
 html[lang=en] .partHead .pn,html[lang=en] .toc .part,html[lang=en] .cover .eyebrow{letter-spacing:.08em}
+/* ---------- 第 30 章：单张卡上的算子 ---------- */
+.gt-lay{display:grid;grid-template-columns:auto auto;gap:10px 14px;align-items:end;justify-items:center}
+.gt-m{display:flex;flex-direction:column;align-items:center;gap:3px}
+.gt-grid{display:grid;grid-template-columns:repeat(8,15px);gap:2px}
+.gt-grid>i{height:15px;border-radius:2px;background:#eeece6}
+.gt-grid>i.on{background:#cfdcf0}
+.gt-grid>i.cur{background:#4f7fd9}
+.gt-grid>i.out{background:#c26a12}
+.gt-mem{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:12px}
+.gt-mem>div{display:flex;justify-content:space-between;gap:10px;padding:3px 10px;border-radius:4px;font-size:12px}
+.gt-mem small{color:var(--sub);white-space:nowrap}
+.gt-mem b{white-space:nowrap}
+.ro-row{display:flex;gap:3px}
+.ro-c{width:38px;height:24px;display:flex;align-items:center;justify-content:center;font:600 11.5px var(--mono);background:#f1efea;border-radius:3px;color:var(--text)}
+.ro-c.ch{background:#fde6cf;color:#8a4b12}
+.ro-pass{display:flex;align-items:center;gap:10px;font-size:13px}
+.ro-pass b{width:52px;color:var(--sub)}
+.ro-acc{background:#eef3fa;border:1px solid #cddbec;border-radius:4px;padding:2px 8px;font-size:12.5px;white-space:nowrap}
+.ro-chain{display:flex;align-items:center;gap:0}
+.ro-chain>.lbl{flex:none}
+.ro-k{background:#f6f1e7;border:1.5px solid #d8c7a5;border-radius:5px;padding:3px 9px;font-size:12px;white-space:nowrap}
+.ro-n{margin-left:14px;font-size:12px;color:var(--sub);white-space:nowrap}
+.ce-chunks{display:flex;gap:3px;align-items:center;flex-wrap:wrap;max-width:560px}
+.ce-chunks>i{width:14px;height:14px;border-radius:2px;background:#e3e0d8}
+.ce-chunks>i.done{background:#a9c9a4}
+.ce-chunks>i.cur{background:#2b8a3e}
+.ce-flow{display:flex;align-items:center;flex-wrap:nowrap}
+.ce-flow .qf-blk{min-width:0;height:44px}
+.cg-lane{display:flex;align-items:center;gap:8px}
+.cg-lane>.lbl{width:130px;text-align:right;flex:none}
+.cg-track{position:relative;height:20px;background:#f3f3f1;border-radius:3px}
+.cg-track>i{position:absolute;top:2px;height:16px;border-radius:2px}
+.cg-track>i.cpu{background:#9aa7b5}
+.cg-track>i.gpu{background:#4f7fd9}
+.cg-slot{display:inline-block;width:14px;height:14px;border-radius:2px;background:#4f7fd9}
+.cg-slot.pad{background:#e3e0d8;outline:1px dashed #b9b3a6}
+/* ---------- 第 23、24、29 章：注意力、MoE、量化的算子 ---------- */
+.kn-bt{position:absolute;left:4px;top:0;font:600 10px/16px var(--sans);color:#fff;white-space:nowrap;overflow:hidden;max-width:calc(100% - 6px)}
+.fv-grid{display:grid;grid-template-columns:34px repeat(4,34px);gap:3px;align-items:center;justify-items:center}
+.fv-grid>i{width:34px;height:26px;display:flex;align-items:center;justify-content:center;border:1.5px solid #d9d5cc;border-radius:3px;background:#f4f2ed;font:600 12px var(--mono);font-style:normal;color:var(--text)}
+.fv-h{font:600 11px var(--sans);color:var(--sub)}
+.fv-l{display:block;font:12px/1.5 var(--mono);padding:2px 8px;border-radius:3px;background:#f4f2ed;white-space:nowrap}
+.fv-l.hi{background:#fbe1e1;color:#9b2c2c}
+.fv-tb{display:flex;gap:4px;padding:6px;border:1.5px solid #c9c3b6;border-radius:6px}
+.fv-tb.col{flex-direction:row}
+.fv-tb.row{flex-direction:column}
+.fv-tb>i{display:flex;align-items:center;justify-content:center;border:1.5px solid;border-radius:4px;font:600 11.5px var(--sans);font-style:normal}
+.fv-tb.col>i{width:46px;height:110px;writing-mode:vertical-rl}
+.fv-tb.row>i{width:196px;height:23px}
+.fv-bars{display:grid;grid-template-columns:130px 400px auto;gap:6px 10px;align-items:center}
+.fv-bars>.lbl{text-align:right}
+.fv-tr{position:relative;height:14px;background:#f1efea;border-radius:2px}
+.fv-tr>i{position:absolute;top:0;height:14px;border-radius:2px}
+.fv-tr>i.fv-bg{left:0;background:#00000010}
+.fd-sm{display:grid;grid-template-columns:repeat(22,14px);gap:3px}
+.fd-sm>i{width:14px;height:14px;border-radius:2px;background:#e6e3dc}
+.fd-sm>i.on{background:#4f7fd9}
+.mk-row{display:flex;gap:5px;flex-wrap:wrap;align-items:flex-start}
+.mk-col{display:flex;flex-direction:column;align-items:center;gap:3px}
+.mk-t{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:22px;padding:0 4px;border:1.5px solid #c9c3b6;border-radius:4px;background:#f4f2ed;font:600 11.5px var(--mono)}
+.mk-t.pad{border-style:dashed;color:#b0a99b;background:transparent}
+.mk-t.drop{text-decoration:line-through;opacity:.5;margin-left:6px}
+.mk-e{display:inline-block;padding:1px 6px;border-radius:3px;color:#fff;font:600 11px var(--sans);white-space:nowrap}
+.mk-lane{display:flex;align-items:center;gap:4px}
+.mk-lane>.lbl{width:26px;flex:none}
+.mk-gpu{display:flex;flex-direction:column;gap:6px;padding:8px 12px;border:1.5px solid #c9c3b6;border-radius:6px;background:#faf9f6}
+.mk-steps{display:flex;gap:10px;flex-wrap:wrap}
+.mk-steps>div{display:flex;flex-direction:column;gap:2px;max-width:190px;padding:6px 10px;border-left:3px solid #c26a12;background:#f8f4ee;font-size:12px;color:var(--sub)}
+.mk-steps b{color:var(--text);font-size:12.5px}
+.mk-sum{font:11px var(--mono);color:var(--sub);white-space:nowrap}
 </style>
 </head>
 <body>
 <div class="top">
   <button class="menu" aria-label="目录">☰</button>
-  <a class="brand" href="#top"><b>视频生成</b>讲义</a><a class="ver" href="index.html#updates" title="版本 2.2 · 2026-12-29 更新 · 查看更新看板">v2.2</a>
+  <a class="brand" href="#top"><b>视频生成</b>讲义</a><a class="ver" href="index.html#updates" title="版本 2.3 · 2026-12-30 更新 · 查看更新看板">v2.3</a>
   <nav class="books"><a href="index.html">语言模型</a><a href="vlm.html">视觉语言模型</a><a href="rl.html">强化学习</a><a href="agent.html">Agent</a><a href="improve.html">改进算法</a><a href="infra.html">Infra</a><a href="components.html">组件图鉴</a><a href="lab.html">试验台</a><span class="sep"></span><a href="vla.html">VLA</a><a class="on" href="#top">VideoGen</a><span class="sep"></span><a class="sis" href="https://tttt0831.github.io/computer-science/" target="_blank" rel="noopener" title="姊妹站：程序设计、组成原理、操作系统、网络、PyTorch、工程实践">计算机科学自学 ↗</a><span class="sep"></span><a class="lang" href="en/videogen.html" hreflang="en" title="English version" onclick="this.href=this.href.split('#')[0]+location.hash">EN</a></nav>
 </div>
 <div class="layout" id="top">

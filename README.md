@@ -22,8 +22,8 @@ Read it at https://tttt0831.github.io/llm-interview-notes/en/ and switch languag
 | [视觉语言模型](vlm.html) | 切块、ViT、merger、分辨率、Qwen-VL 系列演进、VLM 训练、LLaVA / BLIP-2 Q-Former / Flamingo Perceiver Resampler / InternVL 等路线对照（第 5–10 章） |
 | [强化学习](rl.html) | 策略梯度、RLHF 与 PPO、GRPO 及变体、DPO（第 11–14 章） |
 | [Agent](agent.html) | 工具调用循环、MCP、RAG 与文本切块、上下文换页与编排、写操作与评测、Agent 开发与 Harness 工程、Agentic RL（第 15–21 章） |
-| [改进算法](improve.html) | MHA → GQA → MLA、FlashAttention、MoE、循环 Transformer、思维链 CoT 与测试时计算、长上下文、投机解码、推理服务（第 22–29 章） |
-| [Infra](infra.html) | 显存账本与一个训练步、数据并行与 ZeRO / FSDP、张量与上下文并行、流水线与多维组合、训练框架与常用方法（DeepSpeed / FSDP / Megatron）、RL 训练系统（第 30–35 章） |
+| [改进算法](improve.html) | MHA → GQA → MLA、FlashAttention（含 FA2 / FA3 与 Flash-Decoding）、MoE（含重排、分组矩阵乘与专家并行通信）、循环 Transformer、思维链 CoT 与测试时计算、长上下文、投机解码、推理服务与量化 kernel（第 22–29 章） |
+| [Infra](infra.html) | 单卡算子与 Roofline（矩阵乘分块、在线 softmax、算子融合、CUDA Graph）、显存账本与一个训练步、数据并行与 ZeRO / FSDP、张量与上下文并行、流水线与多维组合、训练框架与常用方法（DeepSpeed / FSDP / Megatron）、RL 训练系统（第 30–36 章） |
 | [组件图鉴](components.html) | 附录：分词器、词嵌入、RoPE、归一化、注意力、前馈层、残差、输出头，以及切块嵌入、ViT、连接器等视觉组件的结构与性质；数据流图里的网络方块可直接点击跳转 |
 | [试验台](lab.html) | 拖组件搭一个 8 维的小语言模型 / VLM，用唐诗和猫狗照片在浏览器里现场训练；看训练曲线、训练前后的矩阵与输出，以及漏装某个组件时的异常和原因 |
 | [VLA](vla.html) | 以 π0 / π0.5 为主线：动作块、FAST、流匹配、部署与强化学习 |

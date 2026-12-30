@@ -463,9 +463,9 @@
   "zh": "推荐：<b>${R.n}</b>　·　激活 ${gbf(act)}（${ri ? '全部重计算' : '选择性重计算'}，微批 1 条）",
   "en": "Recommended: <b>${R.n}</b>　·　activations ${gbf(act)} (${ri ? 'full recompute' : 'selective recompute'}, micro-batch 1)"
  },
- "794a5b86": {
-  "zh": "这些方案都放不下：换全部重计算、加卡、或再加上下文并行（图 32.2）切序列。",
-  "en": "None of these fit: switch to full recomputation, add GPUs, or add context parallelism (Figure 32.2) to split the sequence."
+ "f46707c7": {
+  "zh": "这些方案都放不下：换全部重计算、加卡、或再加上下文并行（图 33.2）切序列。",
+  "en": "None of these fit: switch to full recomputation, add GPUs, or add context parallelism (Figure 33.2) to split the sequence."
  },
  "1be8e8e8": {
   "zh": "选择顺序：能用 DDP 就用 DDP（最快、最简单）；放不下先切优化器状态（ZeRO-1，通信不变），再切梯度（ZeRO-2：梯度只存一份分片，累积时每个微批都得 reduce-scatter）；还不够切参数（ZeRO-3 / FSDP），卡多跨机时用 HSDP；模型大到单层都很重、或要更长序列时上 Megatron 的张量 + 流水线并行；CPU 卸载只在卡太少时兜底。估算只计模型状态和激活，实际还要留出通信缓冲、临时显存和碎片，所以按 85% 判断。",

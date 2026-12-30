@@ -1,5 +1,16 @@
 [
  {
+  "v": "2.3", "date": "2026-12-30",
+  "zh": [
+   "Infra 新增第 30 章「单卡算子与 Roofline」：用屋顶线给本书模型的线性层、逐元素算子和注意力定位，再讲矩阵乘分块与多级存储、在线 softmax 与 warp 归约、算子融合（Liger 的分块交叉熵、SwiGLU 重算、融合 AdamW）和解码时的 CUDA Graph，数字按 H100 和本书模型实时计算；原第 30–35 章依次顺延为第 31–36 章",
+   "改进算法补上经典的算子改进：第 23 章新增 FlashAttention-2 / 3 的改动和 Flash-Decoding（含 logsumexp 合并的手算），第 24 章新增 MoE 的重排、分组矩阵乘与专家并行通信（MegaBlocks、DeepGEMM、DeepEP），第 29 章新增 W4A16 量化 kernel（Marlin）以及加速比随批大小的变化"
+  ],
+  "en": [
+   "Infra: new Chapter 30, Single-GPU Kernels and the Roofline. The roofline places this book's linear layers, elementwise kernels and attention; then come tiled matrix multiplication and the memory hierarchy, online softmax and warp reductions, kernel fusion (Liger's chunked cross-entropy, SwiGLU recomputation, fused AdamW) and CUDA Graph for decoding, all computed live for an H100 and this book's model. The old Chapters 30–35 become 31–36",
+   "Key Improvements: classic kernel improvements added. Chapter 23 adds the changes in FlashAttention-2 and 3 and Flash-Decoding (with a hand-checked logsumexp merge), Chapter 24 adds MoE permutation, grouped matrix multiplication and expert-parallel communication (MegaBlocks, DeepGEMM, DeepEP), and Chapter 29 adds W4A16 quantized kernels (Marlin) and how their speedup changes with batch size"
+  ]
+ },
+ {
   "v": "2.2", "date": "2026-12-29",
   "zh": [
    "视觉语言模型第 10 章重写：LLaVA、BLIP-2、Flamingo、InternVL、Fuyu、Chameleon 画在同一条骨架上逐个拆开；Q-Former 逐层拆开并逐项数参数，Perceiver Resampler 新增图解和计算量估算，三种查询式连接器放进一张表对照；InternVL 的切图规则可以选尺寸实时计算",

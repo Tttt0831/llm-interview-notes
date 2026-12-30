@@ -1,0 +1,746 @@
+{
+ "4844674e": {
+  "zh": "算术强度（每读写 1 字节做几次运算，FLOP / 字节）",
+  "en": "Arithmetic intensity (operations per byte read or written, FLOP / byte)"
+ },
+ "e650440b": {
+  "zh": "可达算力 TFLOPS",
+  "en": "Achievable TFLOPS"
+ },
+ "0afa8a5a": {
+  "zh": "受带宽限制",
+  "en": "bandwidth-bound"
+ },
+ "6c00ac66": {
+  "zh": "受算力限制",
+  "en": "compute-bound"
+ },
+ "0c280ac6": {
+  "zh": "峰值 ${HW.tf / 1e12} TFLOPS",
+  "en": "peak ${HW.tf / 1e12} TFLOPS"
+ },
+ "88d51f43": {
+  "zh": "拐点 ≈ ${Math.round(RIDGE)}",
+  "en": "ridge ≈ ${Math.round(RIDGE)}"
+ },
+ "9f206370": {
+  "zh": "斜线 = 带宽 ${HW.bw / 1e12} TB/s × 强度",
+  "en": "slope = bandwidth ${HW.bw / 1e12} TB/s × intensity"
+ },
+ "6948b3de": {
+  "zh": "一次前向的 token 数 n",
+  "en": "Tokens per forward pass n"
+ },
+ "1f51dbf9": {
+  "zh": "解码时 n = 批大小；预填充时 n = 提示词总长",
+  "en": "decoding: n = batch size; prefill: n = total prompt length"
+ },
+ "5ed33103": {
+  "zh": "残差加法 0.17",
+  "en": "residual add 0.17"
+ },
+ "a73a244d": {
+  "zh": "softmax（未融合）",
+  "en": "softmax (unfused)"
+ },
+ "3a1abdc6": {
+  "zh": "SwiGLU 激活",
+  "en": "SwiGLU activation"
+ },
+ "45fd1d48": {
+  "zh": "MHA 解码 1",
+  "en": "MHA decode 1"
+ },
+ "aef44732": {
+  "zh": "本书 GQA 解码 ${OM.nq / OM.nkv}",
+  "en": "our GQA decode ${OM.nq / OM.nkv}"
+ },
+ "f6b3e994": {
+  "zh": "MLA 解码 ≈ ${Math.round(MLA_I)}",
+  "en": "MLA decode ≈ ${Math.round(MLA_I)}"
+ },
+ "c2ae66c5": {
+  "zh": "预填充注意力（长 4096）",
+  "en": "prefill attention (length 4096)"
+ },
+ "817587fa": {
+  "zh": "线性层 n=${n}：${fI(I)}",
+  "en": "linear n=${n}: ${fI(I)}"
+ },
+ "ed562107": {
+  "zh": "解码 n=1",
+  "en": "decode n=1"
+ },
+ "90a08d32": {
+  "zh": "融合",
+  "en": "fusion"
+ },
+ "11352a9c": {
+  "zh": "投机解码",
+  "en": "speculative decoding"
+ },
+ "7385b762": {
+  "zh": "权重 INT4",
+  "en": "INT4 weights"
+ },
+ "429f4fcb": {
+  "zh": "批处理 n=64",
+  "en": "batching n=64"
+ },
+ "0a937997": {
+  "zh": "可达算力 = min(峰值算力, 带宽 × 算术强度)",
+  "en": "achievable compute = min(peak compute, bandwidth × arithmetic intensity)"
+ },
+ "490f08af": {
+  "zh": "算术强度 = 运算次数 ÷ 从显存读写的字节数。",
+  "en": "Arithmetic intensity = operations ÷ bytes read from and written to memory."
+ },
+ "f3f4ea71": {
+  "zh": "H100 SXM 的 BF16 Tensor Core 峰值 ${HW.tf / 1e12} TFLOPS，显存带宽 ${HW.bw / 1e12} TB/s，两者相除得到拐点 ≈ ${Math.round(RIDGE)}：每从显存读写 1 个字节，至少要做约 300 次运算，算力才不会闲着。",
+  "en": " The H100 SXM's BF16 Tensor Core peak is ${HW.tf / 1e12} TFLOPS and its memory bandwidth ${HW.bw / 1e12} TB/s; dividing gives the ridge ≈ ${Math.round(RIDGE)}: for every byte moved to or from memory, a kernel must do about 300 operations to keep the compute busy."
+ },
+ "a2dc9558": {
+  "zh": "拐点左边，算子在等数据，受带宽限制（memory-bound），提速只能靠少读写；右边算子在等计算，受算力限制（compute-bound），提速要靠更快的计算单元或更低的精度。下面把本书模型的几类算子放上去。",
+  "en": "Left of the ridge a kernel waits for data and is bandwidth-bound (memory-bound), so the only speedup is moving fewer bytes; right of it a kernel waits for compute and is compute-bound, so speedups come from faster compute units or lower precision. Below, the kernels of this book's model are placed on the plot."
+ },
+ "01df8e44": {
+  "zh": "强度 = 2·n·W ÷ 2·(W + n·${OM_IO.toLocaleString()}) = ${fI(I)}",
+  "en": "intensity = 2·n·W ÷ 2·(W + n·${OM_IO.toLocaleString()}) = ${fI(I)}"
+ },
+ "233a18cc": {
+  "zh": "一层的线性层 W ≈ ${fmt(OM_W / 1e6, 1)}M 参数，n = ${n}：",
+  "en": "One layer's linear layers W ≈ ${fmt(OM_W / 1e6, 1)}M parameters, n = ${n}:"
+ },
+ "7e471ad3": {
+  "zh": "理想耗时 ${us(t)}，算力利用率 ${pct(u, u < 0.1 ? 2 : 0)}。",
+  "en": "ideal time ${us(t)}, compute utilization ${pct(u, u < 0.1 ? 2 : 0)}."
+ },
+ "dd4a92a7": {
+  "zh": "解码时批大小为 1，每读 2 字节的权重只做 2 次运算，强度约为 1，算力只用到千分之三左右。批越大，同一份权重被越多 token 复用，点就往右走；本书模型约在 n ≈ ${Math.round(nStar)} 时越过拐点。预填充一次处理整段提示词，天然在右边。",
+  "en": "When decoding at batch size 1, each 2 bytes of weight read yields only 2 operations: intensity about 1, using about three thousandths of the compute. The larger the batch, the more tokens reuse the same weights and the further right the point moves; this book's model crosses the ridge at about n ≈ ${Math.round(nStar)}. Prefill processes the whole prompt at once and is naturally on the right."
+ },
+ "ee1a0e69": {
+  "zh": "逐元素算子永远在左下角。",
+  "en": "Elementwise kernels always sit in the bottom-left corner."
+ },
+ "885d14e9": {
+  "zh": "残差加法每个元素读 2 个数、写 1 个数（BF16 共 6 字节），只做 1 次加法，强度 0.17；激活函数、RMSNorm、softmax 也只有零点几到 1。强度和批大小无关，批再大也不会往右走。",
+  "en": " A residual add reads 2 numbers and writes 1 per element (6 bytes in BF16) for a single addition: intensity 0.17. Activations, RMSNorm and softmax are also only a few tenths to 1. Intensity does not depend on batch size, so no batch is large enough to move them right."
+ },
+ "b1fa6e38": {
+  "zh": "它们的运算量在整个模型里微不足道，耗时却不小：每个这样的算子都要把整块激活从显存读一遍、写一遍。唯一的办法是少读写，把相邻的几个算子融合成一个（本章第 3、4 节）。",
+  "en": "Their operations are negligible in the whole model, but their time is not: each such kernel reads the whole activation from memory once and writes it once. The only fix is to move fewer bytes by fusing neighboring kernels into one (sections 3 and 4 of this chapter)."
+ },
+ "1e03883b": {
+  "zh": "解码注意力强度 = 4·n_q·d·T ÷ 4·n_kv·d·T = n_q ÷ n_kv",
+  "en": "decode attention intensity = 4·n_q·d·T ÷ 4·n_kv·d·T = n_q ÷ n_kv"
+ },
+ "27901612": {
+  "zh": "解码注意力每步都要把整段 KV 缓存读一遍，",
+  "en": "Decode attention reads the whole KV cache every step;"
+ },
+ "04d6b408": {
+  "zh": "每个 K、V 元素只和本组的几个查询头相乘，强度就等于每组的查询头数：MHA 是 1，本书的 GQA 是 2。批处理帮不上忙，每个请求读的都是自己的缓存。",
+  "en": " each K and V element is multiplied only by the few query heads of its group, so intensity equals the number of query heads per group: 1 for MHA, 2 for this book's GQA. Batching does not help, since each request reads its own cache."
+ },
+ "a5814029": {
+  "zh": "DeepSeek 的 MLA 让 128 个头共用一份 576 维的潜向量缓存（第 22 章），强度约 ${Math.round(MLA_I)}，已经靠近拐点。预填充注意力（FlashAttention，因果掩码）强度约为序列长度的三分之一，长 4096 时在拐点右边很远。",
+  "en": "DeepSeek's MLA has 128 heads share one 576-dim latent cache (Chapter 22), for an intensity of about ${Math.round(MLA_I)}, already close to the ridge. Prefill attention (FlashAttention, causal mask) has intensity about a third of the sequence length, far right of the ridge at length 4096."
+ },
+ "ba54e9fb": {
+  "zh": "各种提速手段在图上只有两种动作：",
+  "en": "Every speedup technique does one of two things on this plot:"
+ },
+ "e7b5be0d": {
+  "zh": "让每个字节多做运算（点往右走），或者干脆少读写字节（同样往右走，因为分母变小）。",
+  "en": " more operations per byte (the point moves right), or simply fewer bytes (also right, because the denominator shrinks)."
+ },
+ "96f5dafa": {
+  "zh": "批处理、连续批处理和投机解码让同一份权重服务更多 token；权重 INT4（含每 128 个数一个 FP16 缩放）每个参数只读 4.125 位，同样的运算强度约提高 3.9 倍；KV 缓存 FP8 让注意力强度翻倍；融合把中间结果留在片上。FlashAttention 把注意力的 N × N 分数矩阵留在片上，是同一个思路。",
+  "en": "Batching, continuous batching and speculative decoding let the same weights serve more tokens; INT4 weights (with one FP16 scale per 128 values) read only 4.125 bits per parameter, raising intensity about 3.9×; an FP8 KV cache doubles attention's intensity; fusion keeps intermediate results on chip. FlashAttention keeps attention's N × N score matrix on chip, the same idea."
+ },
+ "565e1deb": {
+  "zh": "量化到 FP8 计算则是把屋顶抬高：H100 的 FP8 稠密峰值是 BF16 的两倍。",
+  "en": "Computing in FP8 instead raises the roof: the H100's dense FP8 peak is twice BF16."
+ },
+ "f46619b4": {
+  "zh": "1（朴素）",
+  "en": "1 (naive)"
+ },
+ "0ddbe4e4": {
+  "zh": "k 方向下一块 →",
+  "en": "next tile along k →"
+ },
+ "68033a63": {
+  "zh": "块大小 b",
+  "en": "Tile size b"
+ },
+ "2337ce31": {
+  "zh": "方阵边长 M = N = K",
+  "en": "Square side M = N = K"
+ },
+ "fc904bb9": {
+  "zh": "显存 HBM",
+  "en": "HBM memory"
+ },
+ "fc491fdb": {
+  "zh": "L2 缓存",
+  "en": "L2 cache"
+ },
+ "cefa2793": {
+  "zh": "50 MB，所有 SM 共用",
+  "en": "50 MB, shared by all SMs"
+ },
+ "30699dde": {
+  "zh": "共享内存 / L1",
+  "en": "Shared memory / L1"
+ },
+ "ceaaf016": {
+  "zh": "每个 SM 256 KB",
+  "en": "256 KB per SM"
+ },
+ "2da24023": {
+  "zh": "寄存器",
+  "en": "Registers"
+ },
+ "db3dbd31": {
+  "zh": "每个线程自己的",
+  "en": "private to each thread"
+ },
+ "6615a777": {
+  "zh": "一条指令算一小块矩阵乘",
+  "en": "one mma = a small matmul"
+ },
+ "c704be34": {
+  "zh": "朴素写法：一个线程算一个输出元素。",
+  "en": "Naive: one thread computes one output element."
+ },
+ "961868e5": {
+  "zh": "它要读 A 的一整行和 B 的一整列，做 ${N} 次乘加。整个 ${N}×${N} 的 C 一共从显存读 2·N³ = ${loads} 个数，每读一个数只做 1 次乘加，强度和逐元素算子差不多。",
+  "en": " It reads a whole row of A and a whole column of B and does ${N} multiply-adds. The whole ${N}×${N} C reads 2·N³ = ${loads} numbers from memory, one multiply-add per number read, an intensity similar to elementwise kernels."
+ },
+ "594c28ce": {
+  "zh": "问题在于浪费：A 的同一行被算 C 这一行的 N 个线程各读一遍，B 的同一列也被读 N 遍。",
+  "en": "The problem is waste: the same row of A is read once by each of the N threads computing that row of C, and the same column of B is read N times too."
+ },
+ "4edfc84b": {
+  "zh": "从显存读的总数 = 2·N³ ÷ b = ${loads}",
+  "en": "total reads from memory = 2·N³ ÷ b = ${loads}"
+ },
+ "bed205b5": {
+  "zh": "一个线程块负责 C 的一个 ${b}×${b} 块。",
+  "en": "One thread block owns a ${b}×${b} tile of C."
+ },
+ "c5ca3780": {
+  "zh": "它沿 k 方向一次把 A、B 各一块（${b}×${b}）搬进片上的共享内存，块内每个数被用 ${b} 次，再换下一块；点「下一块」看 k 方向怎么走。",
+  "en": " Walking along k, it loads one tile each of A and B (${b}×${b}) into on-chip shared memory, uses each value ${b} times, then moves on; press “next tile” to step along k."
+ },
+ "acafeb5c": {
+  "zh": "块越大，复用越多、显存读得越少，但块要放得进共享内存和寄存器。实际的块常取 128×128 或 128×256，k 方向每次 32 或 64。",
+  "en": "Larger tiles mean more reuse and fewer memory reads, but tiles must fit in shared memory and registers. Real tiles are often 128×128 or 128×256, with 32 or 64 along k per step."
+ },
+ "5717399a": {
+  "zh": "分块要分好几层。",
+  "en": "Tiling happens at several levels."
+ },
+ "78ef631d": {
+  "zh": "线程块之间靠 L2 缓存共享读过的块（相邻线程块按一定顺序排布，读到同一块的概率更高）；块内搬进共享内存；每个 warp 再从共享内存取一小块进寄存器。",
+  "en": " Thread blocks share tiles already read through the L2 cache (neighboring blocks are scheduled in an order that makes hitting the same tile more likely); a block loads into shared memory; each warp pulls a smaller tile from shared memory into registers."
+ },
+ "158e364d": {
+  "zh": "最里层交给 Tensor Core：一条 mma 指令算一个 16×8×16 的小矩阵乘。H100 的 BF16 Tensor Core 稠密峰值 ${HW.tf / 1e12} TFLOPS，普通 FP32 单元只有 67 TFLOPS，差十几倍；不走 Tensor Core 的矩阵乘先天就慢。",
+  "en": "The innermost level goes to the Tensor Cores: one mma instruction computes a 16×8×16 matmul. The H100's dense BF16 Tensor Core peak is ${HW.tf / 1e12} TFLOPS versus only 67 TFLOPS for ordinary FP32 units, a gap of more than ten times; a matmul that does not use Tensor Cores is slow from the start."
+ },
+ "85312b58": {
+  "zh": "Hopper 还加了 TMA：由专门的硬件把一整块数据从显存搬到共享内存，线程不用逐个地址去搬，可以专心计算（FlashAttention-3 就靠它，第 23 章）。",
+  "en": "Hopper also adds TMA: dedicated hardware moves a whole tile from memory to shared memory, so threads need not copy address by address and can focus on compute (FlashAttention-3 relies on it, Chapter 23)."
+ },
+ "37ad1585": {
+  "zh": "每个数只读一次（理想）",
+  "en": "each value read once (ideal)"
+ },
+ "c4ec72bc": {
+  "zh": "128×256 的块，不算 L2 复用",
+  "en": "128×256 tiles, no L2 reuse"
+ },
+ "b4d71741": {
+  "zh": "128×128 的块，不算 L2 复用",
+  "en": "128×128 tiles, no L2 reuse"
+ },
+ "4b762a7a": {
+  "zh": "朴素：每次乘加读 2 个数",
+  "en": "naive: 2 reads per multiply-add"
+ },
+ "35dbeba9": {
+  "zh": "${M}×${M} 的 BF16 矩阵乘：${fmt(flop / 1e12, flop < 1e12 ? 2 : 1)} TFLOP",
+  "en": "${M}×${M} BF16 matmul: ${fmt(flop / 1e12, flop < 1e12 ? 2 : 1)} TFLOP"
+ },
+ "6a547f0b": {
+  "zh": "读显存的方式",
+  "en": "How memory is read"
+ },
+ "e10aeb8e": {
+  "zh": "读写字节",
+  "en": "Bytes moved"
+ },
+ "d644f035": {
+  "zh": "算术强度",
+  "en": "Intensity"
+ },
+ "75ba892c": {
+  "zh": "理想耗时",
+  "en": "Ideal time"
+ },
+ "bb05338f": {
+  "zh": "大矩阵乘本来就在拐点右边，",
+  "en": "Large matmuls are right of the ridge to begin with,"
+ },
+ "d11128c7": {
+  "zh": "前提是读过的数被充分复用。只看一个线程块，128×128 的块强度约 64，仍在拐点左边；整张卡上，相邻线程块读的是同一批 A 行和 B 列，大部分在 L2 里就命中了，真正从显存读的接近「每个数一次」。",
+  "en": " provided values read are reused well. Looking at one thread block alone, a 128×128 tile has intensity about 64, still left of the ridge; across the whole GPU, neighboring blocks read the same rows of A and columns of B, most of which hit in L2, so actual memory reads approach “each value once”."
+ },
+ "599ac03f": {
+  "zh": "所以 cuBLAS、CUTLASS 的大矩阵乘能跑到峰值的八九成；形状太小、太扁（比如解码时 M = 1）时，复用不起来，只能受带宽限制。",
+  "en": "That is why large matmuls in cuBLAS and CUTLASS reach 80–90% of peak; when the shape is too small or too thin (such as M = 1 when decoding), there is no reuse and the kernel is bandwidth-bound."
+ },
+ "6ac42d6e": {
+  "zh": "一批 token 数 n",
+  "en": "Tokens per batch n"
+ },
+ "6533ad27": {
+  "zh": "初始",
+  "en": "init"
+ },
+ "54358723": {
+  "zh": "一行注意力分数 x（12 个数示意）",
+  "en": "One row of attention scores x (12 illustrative values)"
+ },
+ "cc140d89": {
+  "zh": "读 x，求最大值",
+  "en": "read x, find the max"
+ },
+ "a65604f9": {
+  "zh": "读 x，累加 e^(x − m)",
+  "en": "read x, accumulate e^(x − m)"
+ },
+ "a981917d": {
+  "zh": "第 3 遍",
+  "en": "Pass 3"
+ },
+ "3f850991": {
+  "zh": "减去最大值 m 是为了不溢出",
+  "en": "Subtracting the maximum m prevents overflow"
+ },
+ "eced7dac": {
+  "zh": "（e 的 80 次方就超出 FP16 的范围了），代价是要先扫一遍求 m。于是标准的「安全 softmax」要扫三遍：求最大值、求分母、写结果，每个元素从显存读 3 次、写 1 次，共 4 次访存。",
+  "en": " (e to the 80th power is already beyond FP16's range), at the cost of a first pass to find m. So the standard safe softmax makes three passes: find the maximum, find the denominator, write the result; each element is read from memory 3 times and written once, 4 accesses in all."
+ },
+ "5041137e": {
+  "zh": "softmax 本身只有几次运算，它的耗时就等于这 4 次访存。",
+  "en": "Softmax itself is only a few operations, so its time equals those 4 memory accesses."
+ },
+ "c26c2d2b": {
+  "zh": "第 1 遍：边读边更新 m 和 l（橙色 = 最大值变了，旧的 l 乘 e^(m旧 − m新)）",
+  "en": "Pass 1: update m and l while reading (orange = the max changed; the old l is multiplied by e^(m_old − m_new))"
+ },
+ "de48c2b3": {
+  "zh": "第 1 行 x　第 2 行 m　第 3 行 l",
+  "en": "row 1 x　row 2 m　row 3 l"
+ },
+ "295a35a1": {
+  "zh": "结果 m = ${fmt(mm, 1)}，l = ${fmt(ll, 3)}，和三遍法相同",
+  "en": "Result m = ${fmt(mm, 1)}, l = ${fmt(ll, 3)}, same as the three-pass method"
+ },
+ "819095c9": {
+  "zh": "读 x，写 y = e^(x − m) / l",
+  "en": "read x, write y = e^(x − m) / l"
+ },
+ "2787a69f": {
+  "zh": "m<sub>新</sub> = max(m, x)　l ← l · e<sup>m − m<sub>新</sub></sup> + e<sup>x − m<sub>新</sub></sup>",
+  "en": "m<sub>new</sub> = max(m, x)　l ← l · e<sup>m − m<sub>new</sub></sup> + e<sup>x − m<sub>new</sub></sup>"
+ },
+ "ac9610f9": {
+  "zh": "在线 softmax 把前两遍合成一遍。",
+  "en": "Online softmax merges the first two passes into one."
+ },
+ "2062977e": {
+  "zh": "读到一个更大的数时，前面累加的分母都是按旧的最大值算的，只要整体乘一个系数就能改正。访存从 4 次降到 3 次（读 2、写 1）。NVIDIA 的 Milakov 和 Gimelshein（2018）在 V100 上测到 softmax 最高快 1.3 倍。",
+  "en": " When a larger value arrives, the denominator accumulated so far used the old maximum, and multiplying it by one factor corrects it. Memory accesses drop from 4 to 3 (2 reads, 1 write). NVIDIA's Milakov and Gimelshein (2018) measured softmax up to 1.3× faster on a V100."
+ },
+ "9f332688": {
+  "zh": "它真正的用处在融合：softmax 后面紧跟 top-k 时，两步融合成一遍，每个输入只读 1 次，论文测到最高快 5 倍；FlashAttention 把 softmax 和前后两个矩阵乘融合，分数矩阵根本不写回显存（第 23 章），用的就是这个公式。",
+  "en": "Its real value is in fusion: when softmax is followed by top-k, the two fuse into one pass that reads each input once, which the paper measured at up to 5× faster; FlashAttention fuses softmax with the matmuls before and after it, so the score matrix is never written to memory (Chapter 23), using this same formula."
+ },
+ "f8da32bb": {
+  "zh": "16 条线程求和（真实的 warp 有 32 条，多一步）",
+  "en": "Summing over 16 threads (a real warp has 32, one more step)"
+ },
+ "49a3f14c": {
+  "zh": "for off in 16, 8, 4, 2, 1:　v += shfl_down(v, off)",
+  "en": "for off in 16, 8, 4, 2, 1:　v += shfl_down(v, off)"
+ },
+ "b648e071": {
+  "zh": "求最大值、求分母都是归约：很多数合成一个。",
+  "en": "Finding the max and the denominator are both reductions: many numbers become one."
+ },
+ "472ddbeb": {
+  "zh": "GPU 上一个 warp 是 32 条同步执行的线程，shuffle 指令让它们直接读邻居寄存器里的值，不经过共享内存。每一步把后一半加到前一半上，log₂32 = 5 步后第 0 条线程拿到总和。",
+  "en": " On a GPU a warp is 32 threads executing in lockstep, and shuffle instructions let them read values directly from neighbors' registers without going through shared memory. Each step adds the back half onto the front half, and after log₂32 = 5 steps thread 0 holds the total."
+ },
+ "32e15a84": {
+  "zh": "一行有几千个数时，一个线程块里的每个 warp 先各自归约，把结果写进共享内存，再由一个 warp 归约一次。RMSNorm 的平方和、LayerNorm 的均值方差、交叉熵的 logsumexp 都是这个套路。",
+  "en": "When a row has thousands of values, each warp in a thread block reduces its share first and writes the result to shared memory, then one warp reduces those. RMSNorm's sum of squares, LayerNorm's mean and variance, and cross-entropy's logsumexp all follow this pattern."
+ },
+ "06779bef": {
+  "zh": "SwiGLU 未融合",
+  "en": "SwiGLU unfused"
+ },
+ "8b3b7b39": {
+  "zh": "silu：读 g，写 s",
+  "en": "silu: read g, write s"
+ },
+ "1f731a40": {
+  "zh": "乘法：读 s、u，写 y",
+  "en": "multiply: read s, u, write y"
+ },
+ "a9d46ad1": {
+  "zh": "SwiGLU 融合",
+  "en": "SwiGLU fused"
+ },
+ "1d8c7434": {
+  "zh": "读 g、u，写 y",
+  "en": "read g, u, write y"
+ },
+ "1c3167fd": {
+  "zh": "残差 + RMSNorm 未融合",
+  "en": "Add + RMSNorm unfused"
+ },
+ "4e8b4a53": {
+  "zh": "加法：读 x、r，写 h",
+  "en": "add: read x, r, write h"
+ },
+ "b5b1bc75": {
+  "zh": "RMSNorm：读 h，写 y",
+  "en": "RMSNorm: read h, write y"
+ },
+ "326bce51": {
+  "zh": "残差 + RMSNorm 融合",
+  "en": "Add + RMSNorm fused"
+ },
+ "200880b7": {
+  "zh": "读 x、r，写 h、y",
+  "en": "read x, r, write h, y"
+ },
+ "46ee8fdc": {
+  "zh": "每层每次前向，n = ${n.toLocaleString()} 个 token，BF16",
+  "en": "Per layer per forward pass, n = ${n.toLocaleString()} tokens, BF16"
+ },
+ "7a669016": {
+  "zh": "${a} 次访存 · ${fmt(a * sz / 1e6, 0)} MB · ${us(a * sz / HW.bw)}",
+  "en": "${a} accesses · ${fmt(a * sz / 1e6, 0)} MB · ${us(a * sz / HW.bw)}"
+ },
+ "cef82462": {
+  "zh": "融合就是让中间结果留在寄存器里。",
+  "en": "Fusion means keeping intermediate results in registers."
+ },
+ "87e25400": {
+  "zh": "silu 的输出 s 写回显存又马上被读回来，融合后这一来一回就省了；残差加法的结果 h 下一层还要用，必须写回，但 RMSNorm 不必再读一次。",
+  "en": " silu's output s is written to memory and immediately read back; fusion saves that round trip. The residual sum h is needed by the next layer and must be written, but RMSNorm no longer has to read it again."
+ },
+ "3535d42f": {
+  "zh": "本书模型每层有 1 个 SwiGLU、2 个「残差 + RMSNorm」，n = ${n.toLocaleString()} 时每层每次前向少读写约 ${fmt(save / 1e6, 0)} MB，28 层合计约 ${us(28 * save / HW.bw)}。训练时省得更多：融合的 SwiGLU 不保存 s，反向时从 g 重算，激活显存也少了。",
+  "en": "This book's model has 1 SwiGLU and 2 “residual + RMSNorm” per layer; at n = ${n.toLocaleString()} each layer saves about ${fmt(save / 1e6, 0)} MB of memory traffic per forward pass, about ${us(28 * save / HW.bw)} over 28 layers. Training saves more: the fused SwiGLU does not keep s and recomputes it from g in the backward pass, so activation memory also shrinks."
+ },
+ "ccbe0022": {
+  "zh": "这类融合可以手写 CUDA 或 Triton kernel（Liger Kernel、Apex），也可以交给编译器：torch.compile 会自动把相邻的逐元素算子和归约融合成 Triton kernel。",
+  "en": "Such fusions can be hand-written as CUDA or Triton kernels (Liger Kernel, Apex) or left to a compiler: torch.compile automatically fuses neighboring elementwise kernels and reductions into Triton kernels."
+ },
+ "298beb12": {
+  "zh": "下一块 →",
+  "en": "next chunk →"
+ },
+ "06918af7": {
+  "zh": "一步训练的 token 数（批 × 长度）",
+  "en": "Tokens per training step (batch × length)"
+ },
+ "dba2ae13": {
+  "zh": "块大小",
+  "en": "Chunk size"
+ },
+ "431eeafd": {
+  "zh": "整个模型的 BF16 权重",
+  "en": "model weights (BF16)"
+ },
+ "9938e525": {
+  "zh": "logits（BF16）",
+  "en": "logits (BF16)"
+ },
+ "fd173eac": {
+  "zh": "转 FP32 算 softmax",
+  "en": "FP32 copy for softmax"
+ },
+ "7614a18c": {
+  "zh": "logits 的梯度（FP32）",
+  "en": "logits grad (FP32)"
+ },
+ "93f6186b": {
+  "zh": "n = ${n.toLocaleString()} 个 token，词表 ${V.toLocaleString()}",
+  "en": "n = ${n.toLocaleString()} tokens, vocabulary ${V.toLocaleString()}"
+ },
+ "6522a787": {
+  "zh": "按常见的未融合实现估算：输出头先算出整块 logits，再转成 FP32 算 softmax 和交叉熵，反向时再存一份同样大小的梯度。",
+  "en": "Estimated for a common unfused implementation: the output head computes the full logits, converts them to FP32 for softmax and cross-entropy, and the backward pass stores a gradient of the same size."
+ },
+ "02e0d099": {
+  "zh": "logits = h · W<sub>head</sub><sup>T</sup>　[${n.toLocaleString()}, 2048] × [2048, ${V.toLocaleString()}]",
+  "en": "logits = h · W<sub>head</sub><sup>T</sup>　[${n.toLocaleString()}, 2048] × [2048, ${V.toLocaleString()}]"
+ },
+ "4440f4b0": {
+  "zh": "最后一层最占显存的往往不是模型，而是 logits。",
+  "en": "In the last layer, the biggest memory consumer is often not the model but the logits."
+ },
+ "2186282e": {
+  "zh": "本书模型的词表有 ${V.toLocaleString()} 个词，每个 token 都要对全部词打一次分。n = ${n.toLocaleString()} 时，光这几块就要 ${G(n * V * 10)}，是整个模型权重的 ${fmt(n * V * 10 / (2 * OM.P), 1)} 倍。",
+  "en": " This book's model has a vocabulary of ${V.toLocaleString()}, and every token scores all of them. At n = ${n.toLocaleString()} these tensors alone take ${G(n * V * 10)}, ${fmt(n * V * 10 / (2 * OM.P), 1)}× the model's weights."
+ },
+ "5dbf6ee9": {
+  "zh": "Liger Kernel 论文举的例子更夸张：Gemma 的词表 256K，批 8、长 4096 时，BF16 的 logits 一块就有 16.8 GB。",
+  "en": "The Liger Kernel paper's example is more extreme: Gemma's vocabulary is 256K, and at batch 8 and length 4096 the BF16 logits alone are 16.8 GB."
+ },
+ "05099c18": {
+  "zh": "把 ${n.toLocaleString()} 个 token 按 ${c} 个一块，共 ${nc} 块，依次处理",
+  "en": "${n.toLocaleString()} tokens in chunks of ${c}, ${nc} chunks, processed in turn"
+ },
+ "d8c29997": {
+  "zh": "h 的一块",
+  "en": "a chunk of h"
+ },
+ "ef246604": {
+  "zh": "× W 得 logits",
+  "en": "× W gives logits"
+ },
+ "76cd0322": {
+  "zh": "交叉熵内核",
+  "en": "CE kernel"
+ },
+ "6133bcab": {
+  "zh": "算损失，梯度原地写回",
+  "en": "loss, grad written in place"
+ },
+ "bfd53f40": {
+  "zh": "反传这一块",
+  "en": "backprop this chunk"
+ },
+ "15508355": {
+  "zh": "dh = dz · W　dW += hᵀ · dz",
+  "en": "dh = dz · W　dW += hᵀ · dz"
+ },
+ "c3b27385": {
+  "zh": "丢掉 logits",
+  "en": "drop logits"
+ },
+ "4af303f9": {
+  "zh": "换下一块",
+  "en": "next chunk"
+ },
+ "d9de1843": {
+  "zh": "未融合：整块 logits",
+  "en": "unfused: full logits"
+ },
+ "9be388aa": {
+  "zh": "分块：一块 FP32 logits",
+  "en": "chunked: one FP32 chunk"
+ },
+ "232053ea": {
+  "zh": "分块以后，任何时候只有一块 logits 在显存里。",
+  "en": "With chunking, only one chunk of logits is in memory at any time."
+ },
+ "8ee1209d": {
+  "zh": "每块算完损失，立刻在前向里把这一块对 h 和 W 的梯度也算掉，然后丢弃这一块的 logits。峰值从 ${G(n * V * 10)} 降到约 ${G(c * V * 4)}，而且不随 n 增长。",
+  "en": " As soon as a chunk's loss is computed, its gradients with respect to h and W are computed in the forward pass too, and that chunk's logits are dropped. The peak falls from ${G(n * V * 10)} to about ${G(c * V * 4)}, and no longer grows with n."
+ },
+ "88cb750d": {
+  "zh": "Liger 的 FusedLinearCrossEntropy 就是这样做的：把 [批, 长度, 隐藏维] 压平成二维，按块依次过输出头，块大小取接近隐藏维度；每块的梯度按「块大小 ÷ 总 token 数」缩放，保证和整批取平均一致。反向时梯度已经算好，直接返回。",
+  "en": "Liger's FusedLinearCrossEntropy does exactly this: flatten [batch, length, hidden] to 2-D, pass chunks through the output head in turn with a chunk size close to the hidden dimension, and scale each chunk's gradient by chunk size ÷ total tokens so it matches the batch average. In the backward pass the gradients are already computed and are simply returned."
+ },
+ "c7780ae3": {
+  "zh": "loss = logsumexp(z) − z<sub>y</sub>　　∂loss / ∂z = softmax(z) − onehot(y)",
+  "en": "loss = logsumexp(z) − z<sub>y</sub>　　∂loss / ∂z = softmax(z) − onehot(y)"
+ },
+ "2f474afb": {
+  "zh": "第 1 遍",
+  "en": "Pass 1"
+ },
+ "b64d9971": {
+  "zh": "读 z：在线求 m、l",
+  "en": "read z: online m, l"
+ },
+ "aa3d2777": {
+  "zh": "算损失",
+  "en": "compute loss"
+ },
+ "c1385fea": {
+  "zh": "第 2 遍",
+  "en": "Pass 2"
+ },
+ "ffb979f4": {
+  "zh": "读 z，写回 e^(z − m)/l，再在 y 处减 1",
+  "en": "read z, write back e^(z − m)/l, subtract 1 at y"
+ },
+ "7a811412": {
+  "zh": "写回的位置就是 z 自己：logits 和它的梯度从不同时存在。",
+  "en": "The write goes to z itself: the logits and their gradient never coexist."
+ },
+ "78dae928": {
+  "zh": "交叉熵的梯度只要 softmax 的结果，",
+  "en": "The cross-entropy gradient needs only the softmax result,"
+ },
+ "28e54a43": {
+  "zh": "所以前向里就能算好：第 1 遍用在线 softmax 求出最大值和分母，顺便得到损失；第 2 遍把每个位置改写成 softmax 概率，再在正确答案的位置减 1。",
+  "en": " so it can be computed in the forward pass: pass 1 uses online softmax to find the maximum and denominator, getting the loss along the way; pass 2 overwrites each position with the softmax probability and subtracts 1 at the correct answer."
+ },
+ "ba8fde5c": {
+  "zh": "原地写回省掉一份 [块大小, 词表] 的张量，也省掉反向时再读一遍 logits。这就是上一节的「在线 softmax + 融合」用在损失函数上。",
+  "en": "Writing in place saves one [chunk, vocabulary] tensor and a second read of the logits in the backward pass. This is the previous section's “online softmax + fusion” applied to the loss function."
+ },
+ "3fa7207a": {
+  "zh": "AdamW 更新一步要启动几次 kernel（本书模型约 ${tens} 个参数张量）",
+  "en": "Kernel launches for one AdamW step (this book's model has about ${tens} parameter tensors)"
+ },
+ "d67e289e": {
+  "zh": "逐个张量循环",
+  "en": "per-tensor loop"
+ },
+ "633f025f": {
+  "zh": "foreach：一批张量一起",
+  "en": "foreach: batched"
+ },
+ "ca8bc674": {
+  "zh": "fused：多张量 kernel",
+  "en": "fused: multi-tensor"
+ },
+ "91e6234e": {
+  "zh": "约 ",
+  "en": "about "
+ },
+ "44d87c37": {
+  "zh": "几十",
+  "en": "dozens"
+ },
+ "b9652b2d": {
+  "zh": "几个",
+  "en": "a few"
+ },
+ "2a3fe75d": {
+  "zh": "逐个张量按每个 6 个逐元素运算（更新 m、v，偏差修正，更新参数）粗略估算；foreach 和 fused 把很多张量打包进同一次启动，次数只是量级。",
+  "en": "Per-tensor loop estimated at 6 elementwise ops per tensor (update m and v, bias correction, update the parameter); foreach and fused pack many tensors into one launch, so their counts are only orders of magnitude."
+ },
+ "eefffd7c": {
+  "zh": "融合不只省显存读写，也省启动次数。",
+  "en": "Fusion saves launches as well as memory traffic."
+ },
+ "886ee686": {
+  "zh": "AdamW 对每个参数张量做的都是逐元素运算，逐个张量循环会启动上千个小 kernel；PyTorch 的 foreach 实现把同一种运算对一批张量一起做，fused 实现把整个更新写成一个多张量 kernel。",
+  "en": " AdamW applies only elementwise operations to each parameter tensor, so a per-tensor loop launches over a thousand small kernels; PyTorch's foreach implementation applies one operation to a batch of tensors at once, and the fused implementation writes the whole update as one multi-tensor kernel."
+ },
+ "24612a32": {
+  "zh": "SwiGLU 融合后反向重算激活，不存中间结果；RMSNorm 融合后前向顺便存下每行的归一化系数，反向不用再求一次平方和。Liger Kernel 把 RMSNorm、RoPE、SwiGLU、交叉熵等写成 Triton kernel，论文报告和 Hugging Face 的实现相比，平均训练吞吐提高 20%、显存减少 60%。",
+  "en": "Fused SwiGLU recomputes its activation in the backward pass instead of storing it; fused RMSNorm saves each row's normalization factor in the forward pass so the backward pass need not recompute the sum of squares. Liger Kernel writes RMSNorm, RoPE, SwiGLU, cross-entropy and others as Triton kernels; its paper reports 20% higher average training throughput and 60% less memory than the Hugging Face implementations."
+ },
+ "d1f44bdf": {
+  "zh": "QKV 矩阵乘",
+  "en": "QKV matmul"
+ },
+ "29b914f5": {
+  "zh": "q/k 归一化",
+  "en": "q/k norm"
+ },
+ "b5cd8f6e": {
+  "zh": "写 KV 缓存",
+  "en": "write KV cache"
+ },
+ "c5725ed9": {
+  "zh": "注意力",
+  "en": "attention"
+ },
+ "3a28efcc": {
+  "zh": "O 矩阵乘",
+  "en": "O matmul"
+ },
+ "7333e4f3": {
+  "zh": "gate/up 矩阵乘",
+  "en": "gate/up matmul"
+ },
+ "db94bc1a": {
+  "zh": "down 矩阵乘",
+  "en": "down matmul"
+ },
+ "4b3a9d44": {
+  "zh": "残差",
+  "en": "residual"
+ },
+ "0a2df8f9": {
+  "zh": "每个算子 CPU 侧耗时",
+  "en": "CPU time per kernel"
+ },
+ "53f4d9c8": {
+  "zh": "Python、框架分发和 CUDA 驱动加在一起，可拖动",
+  "en": "Python, framework dispatch and the CUDA driver combined; drag to change"
+ },
+ "ee7224f1": {
+  "zh": "当前批大小",
+  "en": "Current batch size"
+ },
+ "ed4bf489": {
+  "zh": "本书模型一层的 13 个 kernel（批大小 1 的解码）",
+  "en": "The 13 kernels of one layer in this book's model (decoding at batch size 1)"
+ },
+ "ddcee57c": {
+  "zh": "逐个发射：CPU",
+  "en": "Eager: CPU"
+ },
+ "82877142": {
+  "zh": "CUDA Graph：CPU",
+  "en": "CUDA Graph: CPU"
+ },
+ "35edf4ef": {
+  "zh": "一次 graph launch",
+  "en": "one graph launch"
+ },
+ "ef1d975a": {
+  "zh": "整步 ${nStep} 个 kernel，GPU 实际干活 ${us(gpuStep * 1e-6)}",
+  "en": "${nStep} kernels per step, GPU busy for ${us(gpuStep * 1e-6)}"
+ },
+ "d2bc1db3": {
+  "zh": "逐个发射 ",
+  "en": "Eager "
+ },
+ "8ef285da": {
+  "zh": "（GPU 忙 ${pct(gpuStep / eagerStep, 0)}）",
+  "en": " (GPU busy ${pct(gpuStep / eagerStep, 0)})"
+ },
+ "4ed82055": {
+  "zh": "，快 ${fmt(eagerStep / graphStep, 1)} 倍",
+  "en": ", ${fmt(eagerStep / graphStep, 1)}× faster"
+ },
+ "02021f4d": {
+  "zh": "解码时一个 kernel 往往只跑几微秒，CPU 发射它的时间却差不多甚至更长：GPU 干完一个，下一个还没发过来，时间线上全是空隙（灰色）。批大小 1 时把一步的 kernel 数乘上去，CPU 侧的开销能比 GPU 实际计算还长。vLLM 的文档原话：解码时 CPU 发射小 kernel 的时间可能和 GPU 执行一样长。",
+  "en": "When decoding, a kernel often runs for only a few microseconds, and the CPU takes about as long or longer to launch it: the GPU finishes one kernel before the next arrives, so the timeline is full of gaps (gray). Multiply by the number of kernels in a step at batch size 1 and the CPU-side overhead can exceed the GPU's actual compute. In the words of the vLLM docs, when decoding, the CPU time to launch small kernels can be as long as the GPU time to run them."
+ },
+ "74813a3e": {
+  "zh": "CUDA Graph 先把一整步的 kernel 序列「录」下来（capture），之后每步只发射一次（replay），跳过 Python、C++ 框架和驱动的参数准备与分发，GPU 上的 kernel 首尾相接。录的时候用真实的 kernel 跑一遍，所以结果和逐个发射完全一样。",
+  "en": "CUDA Graph first records (captures) the kernel sequence of a whole step, then launches it once per step (replay), skipping argument preparation and dispatch in Python, the C++ framework and the driver, so kernels run back to back on the GPU. Recording runs the real kernels once, so results are identical to launching them one by one."
+ },
+ "e05d9628": {
+  "zh": "事先录好的批大小",
+  "en": "Pre-recorded batch sizes"
+ },
+ "eb14d4df": {
+  "zh": "批 ${bsz} → 用 ${pad} 的图",
+  "en": "batch ${bsz} → graph ${pad}"
+ },
+ "c2d4b308": {
+  "zh": "录下来的图里，每个 kernel 的参数、指针地址、张量形状都是固定的，所以只能用于静态形状。vLLM 的做法是事先为一组批大小各录一张图，实际批大小向上补齐到最近的那张（这里补了 ${pad - bsz} 个空位），超过最大值就退回逐个发射。MoE 的分组矩阵乘在 CUDA Graph 下不知道每个专家分到几个 token，DeepGEMM 为此提供了按掩码计算的版本（第 24 章）。torch.compile 的 reduce-overhead 模式也会自动用 CUDA Graph，同时把小算子融合起来，kernel 数本身也变少了。",
+  "en": "In a recorded graph every kernel's arguments, pointer addresses and tensor shapes are fixed, so it only works for static shapes. vLLM records one graph for each of a set of batch sizes and pads the actual batch up to the nearest one (here ${pad - bsz} empty slots), falling back to eager launches above the maximum. Under CUDA Graph, MoE's grouped matmul does not know how many tokens each expert gets, so DeepGEMM provides a masked version (Chapter 24). torch.compile's reduce-overhead mode also uses CUDA Graph automatically while fusing small kernels, so there are fewer kernels to begin with."
+ }
+}

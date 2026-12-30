@@ -1,0 +1,614 @@
+{
+ "83e964bb": {
+  "zh": "FA1：外层 K/V，内层 Q",
+  "en": "FA1: outer K/V, inner Q"
+ },
+ "f0e4ebf4": {
+  "zh": "每走一格都要把 O、m、ℓ 从显存读进来、再写回去",
+  "en": "every cell reads O, m, ℓ from memory and writes them back"
+ },
+ "c8f4b531": {
+  "zh": "FA2：外层 Q，内层 K/V",
+  "en": "FA2: outer Q, inner K/V"
+ },
+ "73cdad7b": {
+  "zh": "一种颜色是一个线程块，4 行同时算；O 一直留在片上",
+  "en": "one color is one thread block; 4 rows run at once; O stays on chip"
+ },
+ "a975ff57": {
+  "zh": "一个头，N = ${N}，块 128",
+  "en": "one head, N = ${N}, block 128"
+ },
+ "8a750545": {
+  "zh": "O 的显存读写",
+  "en": "O memory traffic"
+ },
+ "d91611d9": {
+  "zh": "批 1、16 头时的线程块数",
+  "en": "thread blocks at batch 1, 16 heads"
+ },
+ "6a11fda8": {
+  "zh": "FA2 第一个改动是把两层循环对调。",
+  "en": "FA2's first change is to swap the two loops."
+ },
+ "d0893201": {
+  "zh": "FA1 外层遍历 K/V 块、内层遍历 Q 块，每个 Q 块的输出 O 和统计量 m、ℓ 在内层每一步都要从显存读进来、更新、写回去。FA2 外层遍历 Q 块，一个线程块拿着一块 Q 把全部 K/V 扫完，O 始终在片上，最后写一次。",
+  "en": " FA1's outer loop runs over K/V blocks and its inner loop over Q blocks, so each Q block's output O and statistics m, ℓ are read from memory, updated and written back at every inner step. FA2's outer loop runs over Q blocks: one thread block takes one Q block and sweeps all of K/V, O stays on chip and is written once at the end."
+ },
+ "d5fc38ba": {
+  "zh": "顺带解决了并行度：FA1 只按「批 × 头」分线程块，长序列、小批量时线程块比 SM 还少（A100 有 108 个 SM）；FA2 的各个 Q 块互相独立，可以再按序列长度并行。反向传播改成按 K/V 块并行，dQ 用原子加累加。",
+  "en": "It also fixes parallelism: FA1 assigns thread blocks only by batch × heads, so with long sequences and small batches there are fewer thread blocks than SMs (an A100 has 108). FA2's Q blocks are independent and can also be parallelized over sequence length. The backward pass is parallelized over K/V blocks instead, with dQ accumulated by atomic adds."
+ },
+ "85083770": {
+  "zh": "m_b = rowmax(S)　P = exp(S − m_b)",
+  "en": "m_b = rowmax(S)　P = exp(S − m_b)"
+ },
+ "2dc566eb": {
+  "zh": "ℓ_b = rowsum(P)　m_new = max(m, m_b)",
+  "en": "ℓ_b = rowsum(P)　m_new = max(m, m_b)"
+ },
+ "de7ae3b9": {
+  "zh": "　　+ e^(m_b−m_new)·P Vⱼ) / ℓ_new",
+  "en": "　　+ e^(m_b−m_new)·P Vⱼ) / ℓ_new"
+ },
+ "3cc7b1db": {
+  "zh": "写回 O、m、ℓ",
+  "en": "write back O, m, ℓ"
+ },
+ "1fd8a24a": {
+  "zh": "循环结束：O = Õ / ℓ，只存 L = m + log ℓ",
+  "en": "after loop: O = Õ/ℓ; keep L = m + log ℓ"
+ },
+ "74beb238": {
+  "zh": "FA1：每块都重新归一化",
+  "en": "FA1: renormalize every block"
+ },
+ "37d37a73": {
+  "zh": "FA2：最后才除一次",
+  "en": "FA2: divide once at the end"
+ },
+ "1bd9126c": {
+  "zh": "矩阵乘（Tensor Core）",
+  "en": "matmul (Tensor Core)"
+ },
+ "31f29c4b": {
+  "zh": "其他运算（FP32）",
+  "en": "other ops (FP32)"
+ },
+ "479ae0d7": {
+  "zh": "A100 的峰值：同样一次浮点运算，不走矩阵乘就贵 16 倍",
+  "en": "A100 peaks: the same floating-point operation costs 16× more outside matmul"
+ },
+ "55ae07e9": {
+  "zh": "第二个改动：少做矩阵乘以外的运算。",
+  "en": "Second change: do less work outside matrix multiplication."
+ },
+ "88028436": {
+  "zh": "A100 的 FP16 矩阵乘峰值 312 TFLOPS，其他 FP32 运算只有 19.5 TFLOPS，一次非矩阵运算相当于 16 次矩阵运算。FA1 每处理一块 K/V 都把输出重新归一化一次（粉色行）；FA2 让输出保持未归一化的 Õ，循环结束才除以 ℓ。",
+  "en": " The A100's FP16 matmul peak is 312 TFLOPS, while other FP32 operations get only 19.5 TFLOPS, so one non-matmul operation costs as much as 16 matmul operations. FA1 renormalizes the output after every K/V block (pink rows); FA2 keeps the output unnormalized as Õ and divides by ℓ only after the loop."
+ },
+ "f0db6602": {
+  "zh": "反向传播只需要每行的 logsumexp：L = m + log ℓ，FA2 只存这一个数，不再分别存 m 和 ℓ。",
+  "en": "The backward pass needs only each row's logsumexp, L = m + log ℓ; FA2 stores just this one number instead of m and ℓ separately."
+ },
+ "70535495": {
+  "zh": "FA1：split-K，4 个 warp 分 K/V",
+  "en": "FA1: split-K, 4 warps share K/V"
+ },
+ "2f051102": {
+  "zh": "每个 warp 只算出部分和，要写进共享内存、同步、再相加",
+  "en": "each warp computes only a partial sum, which must go through shared memory, a sync, and an add"
+ },
+ "2c7391d7": {
+  "zh": "FA2：split-Q，4 个 warp 分 Q",
+  "en": "FA2: split-Q, 4 warps share Q"
+ },
+ "08183339": {
+  "zh": "每个 warp 负责自己那几行，K/V 大家共用，不需要互相通信",
+  "en": "each warp owns its own rows and all read the same K/V; no communication"
+ },
+ "4ff3f3ad": {
+  "zh": "第三个改动在线程块内部。",
+  "en": "The third change is inside the thread block."
+ },
+ "29cc6c82": {
+  "zh": "一个线程块通常有 4 个 warp。FA1 把 K、V 按列分给 4 个 warp，每个 warp 只算出 QKᵀ 的一部分，必须经共享内存交换、同步后才能做 softmax 和乘 V。FA2 改成把 Q 按行分给 4 个 warp，K、V 所有 warp 都能读，每个 warp 独立算完自己的行。",
+  "en": " A thread block usually has 4 warps. FA1 splits K and V by column across the 4 warps, so each warp computes only part of QKᵀ and must exchange through shared memory and synchronize before softmax and multiplying by V. FA2 instead splits Q by row across the 4 warps; all warps read K and V, and each finishes its own rows independently."
+ },
+ "35f8ca52": {
+  "zh": "三个改动合起来，FA2 比 FA1 快约 2 倍（1.7–3.0 倍），在 A100 上达到理论峰值的 50%–73%，最高 230 TFLOPs/s；端到端训练 GPT 每张 A100 达到 225 TFLOPs/s，即 72% 的 MFU。",
+  "en": "Together the three changes make FA2 about 2× faster than FA1 (1.7–3.0×), reaching 50%–73% of theoretical peak on an A100, up to 230 TFLOPs/s; end-to-end GPT training reaches 225 TFLOPs/s per A100, or 72% MFU."
+ },
+ "52500501": {
+  "zh": "时间线（示意）：蓝色占用 Tensor Core，橙色是 softmax 的指数运算",
+  "en": "Timeline (schematic): blue occupies the Tensor Cores, orange is softmax's exponentials"
+ },
+ "fc8b0723": {
+  "zh": "不重叠（FA2 的做法）：Tensor Core 等 softmax",
+  "en": "No overlap (FA2): the Tensor Cores wait for softmax"
+ },
+ "38eb5bd3": {
+  "zh": "ping-pong（FA3）：两个 warpgroup 轮流用 Tensor Core",
+  "en": "Ping-pong (FA3): two warpgroups take turns on the Tensor Cores"
+ },
+ "0b74e313": {
+  "zh": "生产者 warp（TMA）",
+  "en": "producer warp (TMA)"
+ },
+ "3b2cf5fc": {
+  "zh": "FP16 矩阵乘",
+  "en": "FP16 matmul"
+ },
+ "c422d4b3": {
+  "zh": "指数等特殊函数",
+  "en": "exp, special funcs"
+ },
+ "9216e3be": {
+  "zh": "FA2 在 H100 上只用到峰值的 35%。",
+  "en": "FA2 reaches only 35% of peak on an H100."
+ },
+ "e0a1cb0b": {
+  "zh": "H100 的 FP16 矩阵乘有 989 TFLOPS，指数这类特殊函数只有 3.9 TFLOPS。头宽 128 时矩阵乘的运算量是指数的 512 倍，但指数的吞吐低 256 倍，算下来指数要占矩阵乘一半的时间，Tensor Core 有一半时间在等 softmax。",
+  "en": " The H100 has 989 TFLOPS of FP16 matmul but only 3.9 TFLOPS for special functions like the exponential. With head dimension 128 there are 512× more matmul operations than exponentials, but the exponential's throughput is 256× lower, so exponentials take half as long as the matmuls and the Tensor Cores spend half their time waiting for softmax."
+ },
+ "a5d93882": {
+  "zh": "FlashAttention-3 用了 Hopper 的三样新东西：生产者 warp 专门用 TMA 搬数据，消费者 warp 专门用异步的 wgmma 算矩阵乘（warp 专门化）；两个 warpgroup 错开半拍，一个算 softmax 时另一个用 Tensor Core（ping-pong），论文里这一项把头宽 128、长 8192 的前向从 570 提到 620–640 TFLOPS；warpgroup 内部再把这一块的 softmax 和下一块的矩阵乘做成两级流水。",
+  "en": "FlashAttention-3 uses three new Hopper features. Producer warps only move data with TMA and consumer warps only do matmuls with asynchronous wgmma (warp specialization). Two warpgroups are offset by half a beat so one computes softmax while the other uses the Tensor Cores (ping-pong); in the paper this alone lifts the forward pass at head dimension 128, length 8192 from 570 to 620–640 TFLOPS. Within a warpgroup, the softmax of one block and the matmul of the next form a two-stage pipeline."
+ },
+ "11ee167f": {
+  "zh": "注意力前向占理论峰值的比例（各论文报告的范围）",
+  "en": "Attention forward as a fraction of theoretical peak (ranges reported in the papers)"
+ },
+ "989d1aff": {
+  "zh": "版本",
+  "en": "Version"
+ },
+ "bc62e727": {
+  "zh": "关键改动",
+  "en": "Key changes"
+ },
+ "0a2c91ce": {
+  "zh": "结果",
+  "en": "Result"
+ },
+ "c5f88539": {
+  "zh": "FA1（2022）",
+  "en": "FA1 (2022)"
+ },
+ "8ca53bd8": {
+  "zh": "分块 + 在线 softmax，N×N 不写回显存",
+  "en": "tiling + online softmax; N×N never written to memory"
+ },
+ "7073e4cd": {
+  "zh": "A100 峰值的 25–40%",
+  "en": "25–40% of A100 peak"
+ },
+ "98515af8": {
+  "zh": "FA2（2023）",
+  "en": "FA2 (2023)"
+ },
+ "d39eeb95": {
+  "zh": "循环对调、按序列并行、少做非矩阵运算、split-Q",
+  "en": "swapped loops, parallel over sequence, fewer non-matmul ops, split-Q"
+ },
+ "460caf6a": {
+  "zh": "约 2 倍，50–73%",
+  "en": "about 2×, 50–73%"
+ },
+ "b1cf0363": {
+  "zh": "FA3（2024）",
+  "en": "FA3 (2024)"
+ },
+ "340df050": {
+  "zh": "warp 专门化 + TMA、ping-pong 重叠 softmax、FP8",
+  "en": "warp specialization + TMA, ping-pong overlap of softmax, FP8"
+ },
+ "041a56ea": {
+  "zh": "H100 上再快 1.5–2.0 倍，FP16 最高 740 TFLOPs/s",
+  "en": "another 1.5–2.0× on H100, FP16 up to 740 TFLOPs/s"
+ },
+ "88d480ec": {
+  "zh": "三代 FlashAttention 算的是同一个精确的注意力，",
+  "en": "All three FlashAttentions compute the same exact attention;"
+ },
+ "202aff8c": {
+  "zh": "差别全在怎样贴合硬件：FA1 解决显存读写，FA2 解决并行度和非矩阵运算，FA3 解决 Hopper 上计算单元之间的等待。",
+  "en": " the difference is entirely in how they fit the hardware: FA1 fixes memory traffic, FA2 fixes parallelism and non-matmul work, FA3 fixes waiting between compute units on Hopper."
+ },
+ "46253aa9": {
+  "zh": "FA3 的 FP8 版本接近 1.2 PFLOPs/s。FP8 的难点是离群值：它按块量化，并在量化前把 Q、K 乘一个随机正交矩阵（Hadamard 变换加随机符号），把离群值摊到各个维度上，论文报告误差比按张量量化的 FP8 注意力低 2.6 倍。",
+  "en": "FA3's FP8 version approaches 1.2 PFLOPs/s. The hard part of FP8 is outliers: it quantizes per block and, before quantizing, multiplies Q and K by a random orthogonal matrix (a Hadamard transform with random signs) to spread outliers across dimensions; the paper reports 2.6× lower error than FP8 attention quantized per tensor."
+ },
+ "d9aa9fe0": {
+  "zh": "上下文",
+  "en": "Context"
+ },
+ "0677eb5e": {
+  "zh": "切成几段",
+  "en": "Splits"
+ },
+ "c55ff461": {
+  "zh": "H100 的 132 个 SM：线程块 = 批 ${B} × ${OM.nkv} 组 KV 头 × ${s} 段 = ${a.blocks.toLocaleString()}",
+  "en": "The H100's 132 SMs: thread blocks = batch ${B} × ${OM.nkv} KV groups × ${s} splits = ${a.blocks.toLocaleString()}"
+ },
+ "ec6e6a74": {
+  "zh": "占用 ${pct(a.occ, 0)} 的 SM　一层注意力约 ${us(a.t)}",
+  "en": "${pct(a.occ, 0)} of SMs busy　one layer of attention ≈ ${us(a.t)}"
+ },
+ "ca8e5b54": {
+  "zh": "（不切分 ${us(a1.t)}，快 ${fmt(a1.t / a.t, 1)} 倍）",
+  "en": " (no split ${us(a1.t)}, ${fmt(a1.t / a.t, 1)}× faster)"
+ },
+ "7d2d3da1": {
+  "zh": "训练和预填充时，FlashAttention 按「批 × 头 × Q 块」分线程块，",
+  "en": "In training and prefill, FlashAttention assigns thread blocks by batch × heads × Q blocks;"
+ },
+ "6da7ddfc": {
+  "zh": "几千个 token 的查询有足够多的块把 GPU 填满。解码时每个请求只有 1 个查询，Q 块只有一个，线程块数就是「批 × 头」。",
+  "en": " a query of thousands of tokens has enough blocks to fill the GPU. In decoding each request has 1 query and a single Q block, so the number of thread blocks is just batch × heads."
+ },
+ "b5c2fea6": {
+  "zh": "本书模型有 ${OM.nkv} 组 KV 头，批大小 1 时只有 ${OM.nkv} 个线程块，132 个 SM 大部分闲着；每个线程块却要独自把整段 KV 缓存读完。Flash-Decoding 的作者在 A100 上的说法更直接：批大小 1 时，FlashAttention 用不到 GPU 的 1%。",
+  "en": "This book's model has ${OM.nkv} KV head groups, so at batch size 1 there are only ${OM.nkv} thread blocks and most of the 132 SMs sit idle, while each thread block must read its whole KV cache alone. The Flash-Decoding authors put it more bluntly for the A100: at batch size 1, FlashAttention uses less than 1% of the GPU."
+ },
+ "bb075997": {
+  "zh": "把 K/V 沿长度切成几段，",
+  "en": "Split K/V along its length into pieces;"
+ },
+ "7e8dee86": {
+  "zh": "每段交给一个线程块，用 FlashAttention 算出这一段的部分结果，并多写一个数：这一段每行的 logsumexp。线程块数乘上段数，SM 就填满了。",
+  "en": " each piece goes to a thread block, which computes that piece's partial result with FlashAttention and writes one extra number: each row's logsumexp for that piece. Thread blocks are multiplied by the number of splits, and the SMs fill up."
+ },
+ "9bbb3344": {
+  "zh": "切分本身只是换一种看法（视图），不搬数据。图中耗时按「KV 缓存字节 ÷（带宽 × SM 占用比例）」粗估，即假设带宽按忙碌的 SM 数成比例分到，再加 3 µs 的合并开销；切得太细，合并的开销就超过收益，所以实际实现按批大小和长度自动选段数。",
+  "en": "The split itself is only a different view; no data moves. Times in the figure are a rough estimate of KV-cache bytes ÷ (bandwidth × fraction of SMs busy), i.e. assuming bandwidth is shared in proportion to busy SMs, plus 3 µs for the merge. Split too finely and the merge costs more than it saves, so real implementations choose the number of splits from batch size and length."
+ },
+ "f3a1657c": {
+  "zh": "一个查询、12 个键，切成 3 段（值取一维方便手算）",
+  "en": "One query, 12 keys, 3 splits (values are 1-D for easy hand checking)"
+ },
+ "c865b5b0": {
+  "zh": "段",
+  "en": "Split"
+ },
+ "da335e20": {
+  "zh": "分数",
+  "en": "Scores"
+ },
+ "a112c094": {
+  "zh": "这一段的输出 oⱼ",
+  "en": "this split's output oⱼ"
+ },
+ "e61888a3": {
+  "zh": "权重 e^(lseⱼ − lse)",
+  "en": "weight e^(lseⱼ − lse)"
+ },
+ "ef0639e9": {
+  "zh": "lse = log Σ e^(lseⱼ) = ${fmt(lse, 4)}　o = Σ e^(lseⱼ − lse)·oⱼ = ${fmt(o, 4)}　直接算整行 = ${fmt(direct, 4)}",
+  "en": "lse = log Σ e^(lseⱼ) = ${fmt(lse, 4)}　o = Σ e^(lseⱼ − lse)·oⱼ = ${fmt(o, 4)}　full row directly = ${fmt(direct, 4)}"
+ },
+ "79e3713f": {
+  "zh": "合并只需要每段的输出和 logsumexp。",
+  "en": "The merge needs only each split's output and logsumexp."
+ },
+ "f2a69d33": {
+  "zh": "某一段的 lse 是这段分母的对数；全行的分母是各段分母之和，所以 e^(lseⱼ − lse) 正好是第 j 段在整行 softmax 里所占的比重，按它把各段输出加权相加，结果和一次算完整行相同（只差浮点舍入）。",
+  "en": " A split's lse is the log of its denominator, and the full row's denominator is the sum of the splits' denominators, so e^(lseⱼ − lse) is exactly split j's share of the full-row softmax. Weighting the split outputs by it gives the same result as computing the whole row at once (up to floating-point rounding)."
+ },
+ "7c4584ca": {
+  "zh": "这和 FlashAttention 内部的在线 softmax、第 33 章环形注意力合并各卡结果是同一个公式。",
+  "en": "This is the same formula as FlashAttention's internal online softmax and as ring attention merging results across GPUs in Chapter 33."
+ },
+ "661c0af6": {
+  "zh": "什么时候最有用：上下文长、批量小。",
+  "en": "Most useful with long contexts and small batches."
+ },
+ "209d92c1": {
+  "zh": "这时 KV 缓存很大，线程块又少。论文作者在 A100 上用 CodeLlama-34B 测试，长度从 512 到 64K：注意力本身最高快 50 倍，端到端生成最高快 8 倍，序列越长差距越大。",
+  "en": " Then the KV cache is large and thread blocks are few. The authors tested CodeLlama-34B on an A100 at lengths from 512 to 64K: attention itself was up to 50× faster and end-to-end generation up to 8× faster, with the gap widening as sequences grow."
+ },
+ "5eefbf56": {
+  "zh": "批量大的时候「批 × 头」已经够多，切分没有好处，图里把批大小调到 64 可以看到。现在主流的解码 kernel（如 FlashInfer、DeepSeek 针对 MLA 的 FlashMLA）都沿用切分 KV 再合并的做法；MLA 解码的算术强度接近拐点（第 30 章），优化重点又变回计算。",
+  "en": "With large batches, batch × heads is already enough and splitting does not help; set the batch size to 64 in the figure to see it. Today's mainstream decode kernels (such as FlashInfer, and DeepSeek's FlashMLA for MLA) all keep the split-KV-then-merge approach. MLA decoding's arithmetic intensity is near the ridge (Chapter 30), so the focus shifts back to compute."
+ },
+ "750f58fe": {
+  "zh": "容量因子 ",
+  "en": "capacity factor "
+ },
+ "c7cdcacd": {
+  "zh": "8 个 token，4 个专家，每个 token 选 2 个",
+  "en": "8 tokens, 4 experts, each token picks 2"
+ },
+ "c1cca47a": {
+  "zh": "重排：每个（token, 专家）配对复制一份，按专家排好",
+  "en": "Permute: copy each (token, expert) pair once, sorted by expert"
+ },
+ "60855de2": {
+  "zh": "E${e}：${c} 个",
+  "en": "E${e}: ${c}"
+ },
+ "555d1039": {
+  "zh": "路由完成后，每个专家要处理的 token 散落在整批各处。",
+  "en": "After routing, the tokens each expert must process are scattered across the batch."
+ },
+ "6702dc07": {
+  "zh": "要用矩阵乘高效地算，先把它们按专家聚到一起：每个 token 按选中的专家复制 k 份，按专家编号排序（permute），同时记下每份原来的位置。",
+  "en": " To compute efficiently with matrix multiplications, first gather them by expert: copy each token k times, once per chosen expert, sort by expert id (permute), and record each copy's original position."
+ },
+ "3ddd4af6": {
+  "zh": "排完以后每个专家对应一段连续的行，长度各不相同：这里 E0 分到 6 个，E1 只有 2 个。负载均衡（上一张图）做得再好，一个批次里也总有多有少。",
+  "en": "After sorting, each expert owns a contiguous run of rows of a different length: here E0 gets 6, E1 only 2. However good the load balancing (previous figure), a single batch is always uneven."
+ },
+ "a1ed7272": {
+  "zh": "按容量：每个专家固定 ${cap} 格",
+  "en": "Capacity: ${cap} fixed slots per expert"
+ },
+ "9181fd22": {
+  "zh": "丢掉 ${dropped} 个（划线），补零 ${padded} 格",
+  "en": "${dropped} dropped (struck out), ${padded} slots padded"
+ },
+ "569f1841": {
+  "zh": "分组矩阵乘：每段对齐到 ${blk} 行",
+  "en": "Grouped GEMM: each segment aligned to ${blk} rows"
+ },
+ "a5f2d0d3": {
+  "zh": "不丢 token，只在每段末尾补到块大小",
+  "en": "no tokens dropped; only each segment's tail is padded to the block size"
+ },
+ "1f024a6b": {
+  "zh": "最早的实现给每个专家一个固定容量",
+  "en": "The earliest implementations gave each expert a fixed capacity"
+ },
+ "1ef62ca0": {
+  "zh": "（容量因子 × 平均负载），超出的 token 直接丢掉，不足的补零，这样每个专家都是一样大的矩阵乘，可以批量算。容量因子小就丢 token，大就浪费算力和显存；切换上面的按钮看两者此消彼长。",
+  "en": " (capacity factor × average load): extra tokens are dropped and empty slots padded with zeros, so every expert is the same size of matrix multiplication and they can be batched. A small capacity factor drops tokens, a large one wastes compute and memory; switch the buttons above to see the trade-off."
+ },
+ "1b46f818": {
+  "zh": "MegaBlocks 把 MoE 改写成块稀疏矩阵乘，各专家的行数可以不同，从不丢 token，论文报告比 Tutel 快最多 40%。现在的分组矩阵乘（grouped GEMM）一次启动算完所有专家：DeepGEMM 的「连续布局」把各专家的 token 拼在一起，只在 M 方向分组，每段对齐到矩阵乘的块大小。逐个专家循环也能算，但要启动很多个小矩阵乘，专家越多、每个分到的 token 越少，越吃亏。",
+  "en": "MegaBlocks rewrites MoE as block-sparse matrix multiplication, so experts can have different numbers of rows and no token is ever dropped; the paper reports up to 40% faster than Tutel. Today's grouped matrix multiplication (grouped GEMM) computes all experts in one launch: DeepGEMM's contiguous layout concatenates the experts' tokens, groups only along M, and aligns each segment to the matmul block size. A loop over experts also works, but launches many small matrix multiplications, which gets worse the more experts there are and the fewer tokens each gets."
+ },
+ "2ea16342": {
+  "zh": "专家 E${e}",
+  "en": "expert E${e}"
+ },
+ "a0d055e2": {
+  "zh": "专家并行：2 张卡各放 2 个专家",
+  "en": "Expert parallelism: 2 GPUs with 2 experts each"
+ },
+ "21fb68db": {
+  "zh": "all-to-all：每个 token 发到它的专家所在的卡",
+  "en": "all-to-all: send each token to the GPU holding its expert"
+ },
+ "5ba26f56": {
+  "zh": "专家计算",
+  "en": "expert compute"
+ },
+ "9866b634": {
+  "zh": "各卡用分组矩阵乘算自己的专家",
+  "en": "each GPU runs its own experts with a grouped GEMM"
+ },
+ "b2193e87": {
+  "zh": "all-to-all：结果发回 token 原来的卡",
+  "en": "all-to-all: send results back to the token's original GPU"
+ },
+ "7441be45": {
+  "zh": "专家多到一张卡放不下时，按专家切到多张卡上（专家并行，第 34 章）。",
+  "en": "When there are too many experts for one GPU, they are split across GPUs by expert (expert parallelism, Chapter 34)."
+ },
+ "cff2b7a8": {
+  "zh": "每层 MoE 要做两次 all-to-all：先把 token 发到专家所在的卡，算完再发回来。这里 16 份里有 ${cross} 份要跨卡。",
+  "en": " Each MoE layer does two all-to-alls: send tokens to the GPUs holding their experts, then send the results back. Here ${cross} of the 16 copies cross GPUs."
+ },
+ "3720ba15": {
+  "zh": "这两次通信在关键路径上，DeepEP 专门为它写了 kernel：节点内走 NVLink、跨节点走 RDMA，有高吞吐（训练、预填充）和低延迟（解码）两类，并支持用 FP8 发送以减半流量。通信和计算还可以重叠：一个微批在发 token 时，另一个微批在算专家。",
+  "en": "Both communications are on the critical path, and DeepEP has kernels written just for them: NVLink within a node, RDMA across nodes, in high-throughput (training, prefill) and low-latency (decoding) variants, with FP8 dispatch to halve traffic. Communication can also overlap compute: while one micro-batch sends tokens, another computes experts."
+ },
+ "3d3a57d4": {
+  "zh": "还原：按记下的位置把每份结果放回原处，乘门控权重相加",
+  "en": "Unpermute: put each result back by its recorded position, weight by the gate and sum"
+ },
+ "fa18e23a": {
+  "zh": "最后一步是排序的逆操作（unpermute）。",
+  "en": "The last step is the inverse of the sort (unpermute)."
+ },
+ "0fa88483": {
+  "zh": "每份专家输出按记下的位置散回原 token，乘上门控权重相加。这一步常和乘门控权重、加残差融合成一个 kernel。",
+  "en": " Each expert output is scattered back to its original token by the recorded position, multiplied by its gate weight and summed. This step is often fused with the gate multiplication and the residual add into one kernel."
+ },
+ "8fc2dc97": {
+  "zh": "解码时还有一个麻烦：开了 CUDA Graph（第 30 章）以后，形状必须固定，CPU 也不知道每个专家这一步分到几个 token。DeepGEMM 的「掩码布局」给每个专家预留固定的最大行数，再用一个掩码告诉 kernel 实际有几行，只算有效的部分。",
+  "en": "Decoding adds one more problem: with CUDA Graph (Chapter 30) shapes must be fixed, and the CPU does not know how many tokens each expert gets this step. DeepGEMM's masked layout reserves a fixed maximum number of rows per expert and passes a mask telling the kernel how many rows are real, computing only those."
+ },
+ "c9401294": {
+  "zh": "批大小（一次前向的 token 数）",
+  "en": "Batch size (tokens per forward pass)"
+ },
+ "b46c9f31": {
+  "zh": "批大小",
+  "en": "Batch size"
+ },
+ "16d0aac8": {
+  "zh": "一个权重占多少位",
+  "en": "Bits per weight"
+ },
+ "3471fc54": {
+  "zh": "INT8 + 每组缩放",
+  "en": "INT8 + group scale"
+ },
+ "46012b16": {
+  "zh": "INT4 + 每组缩放",
+  "en": "INT4 + group scale"
+ },
+ "1a7d612c": {
+  "zh": " 位",
+  "en": " bits"
+ },
+ "ffb5c2c9": {
+  "zh": "解码（批大小 1）一层线性层：BF16 ${us(tB(1))}　→　INT4 ${us(tQ(1))}，快 ${fmt(tB(1) / tQ(1), 2)} 倍",
+  "en": "Decoding (batch size 1), one layer's linear layers: BF16 ${us(tB(1))}　→　INT4 ${us(tQ(1))}, ${fmt(tB(1) / tQ(1), 2)}× faster"
+ },
+ "6dc50060": {
+  "zh": "W4A16 的意思是：权重存 4 位，激活和计算仍用 16 位。",
+  "en": "W4A16 means weights are stored in 4 bits while activations and compute stay in 16 bits."
+ },
+ "74569c90": {
+  "zh": "解码受带宽限制（第 30 章），耗时约等于读权重的时间，权重小 4 倍就快将近 4 倍。每 128 个权重配一个 FP16 缩放，平均每个权重 4.125 位，理想加速比是 16 ÷ 4.125 ≈ 3.88。",
+  "en": " Decoding is bandwidth-bound (Chapter 30), so its time is roughly the time to read the weights; weights 4× smaller make it nearly 4× faster. Each 128 weights share one FP16 scale, averaging 4.125 bits per weight, so the ideal speedup is 16 ÷ 4.125 ≈ 3.88."
+ },
+ "7ed41b3f": {
+  "zh": "难点在于真的跑出这个数：反量化要额外计算，权重的读法也和普通矩阵乘不同，写不好的 kernel 在批大小稍大时就比 FP16 还慢。",
+  "en": "The hard part is actually reaching that number: dequantization costs extra compute and weights are read differently from an ordinary matmul, so a poorly written kernel is slower than FP16 once the batch grows a little."
+ },
+ "e318aeb3": {
+  "zh": "本书模型一层线性层，INT4 相对 BF16 的理想加速比（H100）",
+  "en": "One layer's linear layers in this book's model: ideal INT4 speedup over BF16 (H100)"
+ },
+ "dfe7b6ce": {
+  "zh": "批 ${n}：BF16 ${us(tB(n))}，INT4 ${us(tQ(n))}",
+  "en": "Batch ${n}: BF16 ${us(tB(n))}, INT4 ${us(tQ(n))}"
+ },
+ "215f56c9": {
+  "zh": "批大小变大，权重被更多 token 复用，矩阵乘逐渐受算力限制。",
+  "en": "As the batch grows, more tokens reuse each weight and the matmul becomes compute-bound."
+ },
+ "1b23e122": {
+  "zh": "INT4 只省读权重的时间，不省计算（反量化后仍用 FP16 Tensor Core 算），所以批大到一定程度加速比就降到 1。按 H100 的理想估算，本书模型批 32 时还有约 3.6 倍；INT4 读的字节少，批 100 左右就碰到算力屋顶，批 128 降到约 2.5 倍；BF16 要到批 380 左右才碰到屋顶，此后两者一样快。",
+  "en": " INT4 only saves time reading weights, not compute (after dequantization it still runs on FP16 Tensor Cores), so beyond some batch size the speedup falls to 1. By ideal H100 estimates, this book's model still gets about 3.6× at batch 32; INT4 reads so few bytes that it hits the compute roof around batch 100 and falls to about 2.5× at batch 128; BF16 reaches the roof only around batch 380, after which both are equally fast."
+ },
+ "61511ed7": {
+  "zh": "Marlin 论文在 A10 上实测：批大小 16–32 以内接近 4 倍（约 3.9 倍），批 128 时降到约 1.5 倍；放进 vLLM 后，端到端推理最高快 2.8 倍。",
+  "en": "Marlin measured on an A10: close to 4× (about 3.9×) up to batch sizes of 16–32, falling to about 1.5× at batch 128; inside vLLM, end-to-end inference is up to 2.8× faster."
+ },
+ "cc2bc839": {
+  "zh": "Marlin 一块权重从显存到 Tensor Core 的路径",
+  "en": "Path of a weight tile in Marlin, from memory to the Tensor Cores"
+ },
+ "fa76de8f": {
+  "zh": "显存",
+  "en": "Memory"
+ },
+ "c464f083": {
+  "zh": "INT4，离线重排好",
+  "en": "INT4, reordered offline"
+ },
+ "63b7ff8f": {
+  "zh": "异步搬运，4 级流水",
+  "en": "async copy, 4-stage pipeline"
+ },
+ "0b57f299": {
+  "zh": "共享内存",
+  "en": "Shared memory"
+ },
+ "2da24023": {
+  "zh": "寄存器",
+  "en": "Registers"
+ },
+ "8438677c": {
+  "zh": "lop3 位运算反量化，乘组缩放",
+  "en": "lop3 bit-op dequant, group scale"
+ },
+ "50ebc757": {
+  "zh": "FP16 mma，FP32 累加",
+  "en": "FP16 mma, FP32 accumulate"
+ },
+ "083e05e0": {
+  "zh": "激活很小，几乎总在 L2 里，读进寄存器后被反复使用；权重读一次就不再用，加载时带「优先淘汰」的缓存提示，不挤占 L2。",
+  "en": "Activations are small and almost always in L2, reused many times once in registers; weights are read once and never again, so they load with an evict-first cache hint that keeps them out of L2."
+ },
+ "1220af43": {
+  "zh": "Marlin 的核心是让反量化藏在读权重的时间里。",
+  "en": "Marlin's key idea is to hide dequantization behind the time spent reading weights."
+ },
+ "1a6ebfff": {
+  "zh": "权重用 Ampere 的 cp.async 指令异步搬进共享内存，流水 4 级，算这一块时下一块已经在路上；反量化在寄存器里做，不逐个做类型转换，而是用 lop3 这类位运算指令配合浮点数的位技巧，几条指令就能批量转换。",
+  "en": " Weights are copied asynchronously into shared memory with Ampere's cp.async instruction in a 4-stage pipeline, so while one tile is computed the next is already on its way. Dequantization happens in registers, not as element-by-element type conversion but with bit instructions such as lop3 combined with floating-point bit tricks, converting in bulk with a few instructions."
+ },
+ "4a52a1cd": {
+  "zh": "权重和缩放事先离线重排成与 Tensor Core 的数据片段对应的布局，每个线程一次宽读取就拿到接下来要用的权重，读取连续、不浪费带宽。Marlin 主要针对 Ampere 和 Ada 架构；同样的思路扩展到 2:4 稀疏（Sparse-Marlin），再快最多 65%。",
+  "en": "Weights and scales are reordered offline into a layout matching the Tensor Cores' data fragments, so each thread gets the weights it needs next with one wide read: contiguous, with no wasted bandwidth. Marlin mainly targets the Ampere and Ada architectures; the same idea extended to 2:4 sparsity (Sparse-Marlin) is up to 65% faster still."
+ },
+ "9d2601c8": {
+  "zh": "格式",
+  "en": "Format"
+ },
+ "4d3c85fc": {
+  "zh": "省什么",
+  "en": "Saves"
+ },
+ "1ac789cb": {
+  "zh": "在屋顶线上",
+  "en": "On the roofline"
+ },
+ "f58da0f8": {
+  "zh": "适合",
+  "en": "Suits"
+ },
+ "dca2ff20": {
+  "zh": "读权重的字节",
+  "en": "bytes of weights read"
+ },
+ "9cccbf4e": {
+  "zh": "点往右走",
+  "en": "point moves right"
+ },
+ "3d375d7f": {
+  "zh": "小批量解码、显存紧张",
+  "en": "small-batch decoding, tight memory"
+ },
+ "23460269": {
+  "zh": "W8A8（INT8）",
+  "en": "W8A8 (INT8)"
+ },
+ "2ec7cca1": {
+  "zh": "权重字节 + 计算",
+  "en": "weight bytes + compute"
+ },
+ "8a68fc84": {
+  "zh": "右移 + 屋顶抬高",
+  "en": "moves right + raises the roof"
+ },
+ "04636173": {
+  "zh": "大批量、预填充",
+  "en": "large batches, prefill"
+ },
+ "a71fdefa": {
+  "zh": "同上，范围更大",
+  "en": "same, wider range"
+ },
+ "3925337f": {
+  "zh": "H100 FP8 稠密峰值是 BF16 的 2 倍",
+  "en": "H100 dense FP8 peak is 2× BF16"
+ },
+ "6ac9f9b6": {
+  "zh": "Hopper 上的训练和推理",
+  "en": "training and inference on Hopper"
+ },
+ "7a776446": {
+  "zh": "KV 缓存 FP8 / INT8",
+  "en": "KV cache FP8 / INT8"
+ },
+ "270f6edd": {
+  "zh": "缓存的显存和读取",
+  "en": "cache memory and reads"
+ },
+ "6db1fd5d": {
+  "zh": "注意力点右移",
+  "en": "attention point moves right"
+ },
+ "ae6a1227": {
+  "zh": "长上下文、大并发",
+  "en": "long context, high concurrency"
+ },
+ "f02adf3e": {
+  "zh": "选哪种量化，先看瓶颈在哪。",
+  "en": "To choose a quantization, first find the bottleneck."
+ },
+ "92934a59": {
+  "zh": "解码受带宽限制，只要权重变小就快，激活保持 16 位，精度损失最小；预填充和大批量受算力限制，权重变小没用，要让激活也降到 8 位，用 INT8 或 FP8 的 Tensor Core 才能提速，代价是要处理激活的离群值（SmoothQuant 一类方法）。",
+  "en": " Decoding is bandwidth-bound: smaller weights alone make it faster, with activations kept at 16 bits for minimal accuracy loss. Prefill and large batches are compute-bound: smaller weights do not help, activations must also go to 8 bits so INT8 or FP8 Tensor Cores can speed things up, at the cost of handling activation outliers (methods like SmoothQuant)."
+ },
+ "d73fb642": {
+  "zh": "实际部署常常混用：权重 INT4 或 FP8，KV 缓存 FP8，注意力和归一化保持 16 位。",
+  "en": "Real deployments often mix them: INT4 or FP8 weights, FP8 KV cache, attention and normalization kept at 16 bits."
+ }
+}

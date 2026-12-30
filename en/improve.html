@@ -639,12 +639,82 @@ html[lang=en]{--serif:Georgia,"Times New Roman","Noto Serif SC",serif;--sans:"Se
 html[lang=en] body{font-size:15.5px;line-height:1.7}
 html[lang=en] details.qa dt::before{content:"Q\00a0\00a0"}
 html[lang=en] .partHead .pn,html[lang=en] .toc .part,html[lang=en] .cover .eyebrow{letter-spacing:.08em}
+/* ---------- 第 30 章：单张卡上的算子 ---------- */
+.gt-lay{display:grid;grid-template-columns:auto auto;gap:10px 14px;align-items:end;justify-items:center}
+.gt-m{display:flex;flex-direction:column;align-items:center;gap:3px}
+.gt-grid{display:grid;grid-template-columns:repeat(8,15px);gap:2px}
+.gt-grid>i{height:15px;border-radius:2px;background:#eeece6}
+.gt-grid>i.on{background:#cfdcf0}
+.gt-grid>i.cur{background:#4f7fd9}
+.gt-grid>i.out{background:#c26a12}
+.gt-mem{display:flex;flex-direction:column;align-items:center;gap:3px;margin-top:12px}
+.gt-mem>div{display:flex;justify-content:space-between;gap:10px;padding:3px 10px;border-radius:4px;font-size:12px}
+.gt-mem small{color:var(--sub);white-space:nowrap}
+.gt-mem b{white-space:nowrap}
+.ro-row{display:flex;gap:3px}
+.ro-c{width:38px;height:24px;display:flex;align-items:center;justify-content:center;font:600 11.5px var(--mono);background:#f1efea;border-radius:3px;color:var(--text)}
+.ro-c.ch{background:#fde6cf;color:#8a4b12}
+.ro-pass{display:flex;align-items:center;gap:10px;font-size:13px}
+.ro-pass b{width:52px;color:var(--sub)}
+.ro-acc{background:#eef3fa;border:1px solid #cddbec;border-radius:4px;padding:2px 8px;font-size:12.5px;white-space:nowrap}
+.ro-chain{display:flex;align-items:center;gap:0}
+.ro-chain>.lbl{flex:none}
+.ro-k{background:#f6f1e7;border:1.5px solid #d8c7a5;border-radius:5px;padding:3px 9px;font-size:12px;white-space:nowrap}
+.ro-n{margin-left:14px;font-size:12px;color:var(--sub);white-space:nowrap}
+.ce-chunks{display:flex;gap:3px;align-items:center;flex-wrap:wrap;max-width:560px}
+.ce-chunks>i{width:14px;height:14px;border-radius:2px;background:#e3e0d8}
+.ce-chunks>i.done{background:#a9c9a4}
+.ce-chunks>i.cur{background:#2b8a3e}
+.ce-flow{display:flex;align-items:center;flex-wrap:nowrap}
+.ce-flow .qf-blk{min-width:0;height:44px}
+.cg-lane{display:flex;align-items:center;gap:8px}
+.cg-lane>.lbl{width:130px;text-align:right;flex:none}
+.cg-track{position:relative;height:20px;background:#f3f3f1;border-radius:3px}
+.cg-track>i{position:absolute;top:2px;height:16px;border-radius:2px}
+.cg-track>i.cpu{background:#9aa7b5}
+.cg-track>i.gpu{background:#4f7fd9}
+.cg-slot{display:inline-block;width:14px;height:14px;border-radius:2px;background:#4f7fd9}
+.cg-slot.pad{background:#e3e0d8;outline:1px dashed #b9b3a6}
+/* ---------- 第 23、24、29 章：注意力、MoE、量化的算子 ---------- */
+.kn-bt{position:absolute;left:4px;top:0;font:600 10px/16px var(--sans);color:#fff;white-space:nowrap;overflow:hidden;max-width:calc(100% - 6px)}
+.fv-grid{display:grid;grid-template-columns:34px repeat(4,34px);gap:3px;align-items:center;justify-items:center}
+.fv-grid>i{width:34px;height:26px;display:flex;align-items:center;justify-content:center;border:1.5px solid #d9d5cc;border-radius:3px;background:#f4f2ed;font:600 12px var(--mono);font-style:normal;color:var(--text)}
+.fv-h{font:600 11px var(--sans);color:var(--sub)}
+.fv-l{display:block;font:12px/1.5 var(--mono);padding:2px 8px;border-radius:3px;background:#f4f2ed;white-space:nowrap}
+.fv-l.hi{background:#fbe1e1;color:#9b2c2c}
+.fv-tb{display:flex;gap:4px;padding:6px;border:1.5px solid #c9c3b6;border-radius:6px}
+.fv-tb.col{flex-direction:row}
+.fv-tb.row{flex-direction:column}
+.fv-tb>i{display:flex;align-items:center;justify-content:center;border:1.5px solid;border-radius:4px;font:600 11.5px var(--sans);font-style:normal}
+.fv-tb.col>i{width:46px;height:110px;writing-mode:vertical-rl}
+.fv-tb.row>i{width:196px;height:23px}
+.fv-bars{display:grid;grid-template-columns:130px 400px auto;gap:6px 10px;align-items:center}
+.fv-bars>.lbl{text-align:right}
+.fv-tr{position:relative;height:14px;background:#f1efea;border-radius:2px}
+.fv-tr>i{position:absolute;top:0;height:14px;border-radius:2px}
+.fv-tr>i.fv-bg{left:0;background:#00000010}
+.fd-sm{display:grid;grid-template-columns:repeat(22,14px);gap:3px}
+.fd-sm>i{width:14px;height:14px;border-radius:2px;background:#e6e3dc}
+.fd-sm>i.on{background:#4f7fd9}
+.mk-row{display:flex;gap:5px;flex-wrap:wrap;align-items:flex-start}
+.mk-col{display:flex;flex-direction:column;align-items:center;gap:3px}
+.mk-t{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:22px;padding:0 4px;border:1.5px solid #c9c3b6;border-radius:4px;background:#f4f2ed;font:600 11.5px var(--mono)}
+.mk-t.pad{border-style:dashed;color:#b0a99b;background:transparent}
+.mk-t.drop{text-decoration:line-through;opacity:.5;margin-left:6px}
+.mk-e{display:inline-block;padding:1px 6px;border-radius:3px;color:#fff;font:600 11px var(--sans);white-space:nowrap}
+.mk-lane{display:flex;align-items:center;gap:4px}
+.mk-lane>.lbl{width:26px;flex:none}
+.mk-gpu{display:flex;flex-direction:column;gap:6px;padding:8px 12px;border:1.5px solid #c9c3b6;border-radius:6px;background:#faf9f6}
+.mk-steps{display:flex;gap:10px;flex-wrap:wrap}
+.mk-steps>div{display:flex;flex-direction:column;gap:2px;max-width:190px;padding:6px 10px;border-left:3px solid #c26a12;background:#f8f4ee;font-size:12px;color:var(--sub)}
+.mk-steps b{color:var(--text);font-size:12.5px}
+.mk-sum{font:11px var(--mono);color:var(--sub);white-space:nowrap}
 </style>
 </head>
 <body>
 <div class="top">
   <button class="menu" aria-label="Contents">☰</button>
-  <a class="brand" href="#top">Illustrated <b>LLM</b> Notes</a><a class="ver" href="index.html#updates" title="Version 2.2 · updated 2026-12-29 · see what is new">v2.2</a>
+  <a class="brand" href="#top">Illustrated <b>LLM</b> Notes</a><a class="ver" href="index.html#updates" title="Version 2.3 · updated 2026-12-30 · see what is new">v2.3</a>
   <nav class="books"><a href="index.html">LLM</a><a href="vlm.html">VLM</a><a href="rl.html">RL</a><a href="agent.html">Agent</a><a class="on" href="#top">Improvements</a><a href="infra.html">Infra</a><a href="components.html">Components</a><a href="lab.html">Lab</a><span class="sep"></span><a href="vla.html">VLA</a><a href="videogen.html">VideoGen</a><span class="sep"></span><a class="sis" href="https://tttt0831.github.io/computer-science/" target="_blank" rel="noopener" title="Sister site (in Chinese): programming, computer organization, OS, networking, PyTorch, engineering practice">CS Self-Study ↗</a><span class="sep"></span><a class="lang" href="../improve.html" hreflang="zh-CN" title="切换到中文版" onclick="this.href=this.href.split('#')[0]+location.hash">中文</a></nav>
 </div>
 <div class="layout" id="top">
@@ -781,10 +851,77 @@ out = acc / denom if denom &gt; 0 else zeros(d_value)</code></pre>
 </div>
 </details>
 
+<h4>FlashAttention-2 and 3: same algorithm, closer fit to the hardware</h4>
+<p>The first FlashAttention (2022) used only 25%–40% of peak on an A100, while a well-written matrix multiplication reaches about 80%. The next two versions changed none of the math; they changed how work is divided among thread blocks and warps and how it lines up with the compute units. In terms of Chapter 30's roofline: tiling already turned attention from bandwidth-bound into compute-bound, and the remaining question is whether the compute units stay busy.</p>
+
+<figure class="anim" data-fig="faVersions"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Swap the loops"><p>FA1's outer loop runs over K/V blocks, so the output O is read and written in memory at every step; FA2's outer loop runs over Q blocks, O stays on chip, and different Q blocks can go to different thread blocks in parallel.</p></li>
+<li data-t="Fewer non-matmul ops"><p>On an A100 one non-matmul operation costs as much as 16 matmul operations. FA2 defers dividing by the denominator to the end and stores a single logsumexp for the backward pass.</p></li>
+<li data-t="Splitting warps"><p>Inside a thread block, FA1 splits K/V across 4 warps and has to combine through shared memory; FA2 splits Q, and the warps never talk to each other. Together the three changes give about 2×.</p></li>
+<li data-t="FA3: overlap"><p>On an H100 the exponential is far slower than matmul, and FA2 reaches only 35%. FA3 has different warps move data, do matmuls and compute softmax at the same time.</p></li>
+<li data-t="Three versions"><p>The same exact attention; the three versions address memory traffic, parallelism and non-matmul work, and waiting between compute units.</p></li>
+</ol>
+<figcaption><b>Figure 23.2</b>Main changes from FlashAttention 1 → 2 → 3. Performance numbers come from the FlashAttention-2 and FlashAttention-3 papers; the timeline is only schematic and not to scale.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Forward pass of one FA2 thread block</summary>
+<div class="in">
+<p>One thread block takes one Q block (Br rows) and sweeps all K/V blocks. Compared with the single-query version above, q simply becomes Br rows, and the division by the denominator moves outside the loop.</p>
+<pre tabindex="0"><code>Qi = load(Q[i])                         <span class="c"># loaded on chip, stays for the whole loop</span>
+m = full(Br, -inf); l = zeros(Br); acc = zeros(Br, d)
+for j in range(num_kv_blocks):          <span class="c"># with a causal mask, j only needs to reach i</span>
+    Kj, Vj = load(K[j]), load(V[j])
+    S = Qi @ Kj.T * scale               <span class="c"># Br × Bc, never written to memory</span>
+    m_new = maximum(m, S.max(axis=1))
+    P = exp(S - m_new[:, None])
+    alpha = exp(m - m_new)
+    l = alpha * l + P.sum(axis=1)
+    acc = alpha[:, None] * acc + P @ Vj <span class="c"># not divided by l</span>
+    m = m_new
+O[i] = acc / l[:, None]                 <span class="c"># normalize once after the loop, write once</span>
+L[i] = m + log(l)                       <span class="c"># the backward pass needs only this statistic</span></code></pre>
+<p class="check"><b>Check</b>Swapping the two loops (outer j, inner i) gives FA1's order: at every step acc, m and l must be written back to memory and read again next time. Both orders should give the same output.</p>
+</div>
+</details>
+
+<h4>Flash-Decoding: only one query row when decoding</h4>
+<p>FlashAttention assigns thread blocks by batch × heads × Q blocks. In decoding each request has only one new token, so there is a single Q block and the number of thread blocks is batch × KV head groups; the longer the context, the more KV cache each thread block must read while most SMs sit idle. Flash-Decoding (2023) makes one more cut along the length of K/V, gives each piece to a thread block, and merges the pieces at the end.</p>
+
+<figure class="anim" data-fig="flashDecode"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Too few blocks"><p>At batch size 1 there are only 8 thread blocks, so only 6% of the H100's 132 SMs are used. Adjust the batch size and context length.</p></li>
+<li data-t="Split K/V"><p>K/V is split along its length into several pieces, one thread block each; with the SMs filled, the KV cache is read much faster. Adjust the number of splits to see occupancy and time.</p></li>
+<li data-t="Merge"><p>Each piece also outputs a logsumexp; weighting by e^(lseⱼ − lse) reassembles the full-row result, identical to computing it in one go.</p></li>
+<li data-t="When it helps"><p>The gain is largest with long contexts and small batches; with large batches, batch × heads is already enough, and splitting only adds a merge.</p></li>
+</ol>
+<figcaption><b>Figure 23.3</b>Flash-Decoding. SM occupancy is computed for this book's model (8 KV head groups) on an H100 (132 SMs), and times are idealized estimates; the 12 scores in the merge step are arbitrary.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Compute per split, then merge by logsumexp</summary>
+<div class="in">
+<p>One query q, a KV cache of length T, split into S pieces. The first kernel has S thread blocks each compute one piece; a second small kernel merges them.</p>
+<pre tabindex="0"><code>def partial(q, K, V):                   <span class="c"># inside a piece this is plain FlashAttention</span>
+    s = K @ q * scale
+    m = s.max(); w = exp(s - m)
+    return (w @ V) / w.sum(), m + log(w.sum())   <span class="c"># this piece's output and lse</span>
+
+parts = [partial(q, K[a:b], V[a:b]) for a, b in split(T, S)]   <span class="c"># in parallel</span>
+lse = logsumexp([l for _, l in parts])
+out = sum(exp(l - lse) * o for o, l in parts)</code></pre>
+<p class="check"><b>Check</b>With S = 1 this is plain FlashAttention; any way of splitting should give the same output as not splitting. The merge reads only S vectors of length d, so its cost does not depend on T.</p>
+</div>
+</details>
+
+
 <details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
 <dt>Does FlashAttention reduce compute?</dt><dd>No. The forward pass does the same number of multiplications, and the backward pass slightly more because P is recomputed. What it reduces is memory traffic (HBM accesses), and attention is exactly bandwidth-bound, so it gets faster. It does not change the result either, so model quality is unaffected.</dd>
 <dt>How does it differ from sparse and linear attention?</dt><dd>FlashAttention is still full dense attention over every token pair. Sparse attention computes only some pairs; linear attention (e.g., Qwen3.5's Gated DeltaNet in Chapter 8) replaces softmax and brings complexity down to O(N). Those change the model itself and require corresponding training.</dd>
-<dt>Is FlashAttention used in decoding too?</dt><dd>In decoding the query is a single row and the bottleneck is reading the KV cache. FlashDecoding splits the long KV sequence into chunks processed in parallel by several thread blocks for the same query, then merges each chunk's (m, l, o) with the same formula as online softmax.</dd>
+<dt>Is FlashAttention used in decoding too?</dt><dd>In decoding the query is a single row and the bottleneck is reading the KV cache; there are also only batch × KV head groups thread blocks, too few to fill the GPU with long contexts and small batches. Flash-Decoding (Figure 23.3) splits the KV sequence along its length into pieces processed in parallel by several thread blocks for the same query; each piece also outputs a logsumexp, and the pieces are merged with the same formula as online softmax. With large batches there are already enough thread blocks, so no split is needed.</dd>
+<dt>How do FlashAttention 1, 2 and 3 differ?</dt><dd>All three compute the same exact attention. FA1 uses tiling and online softmax to remove the memory traffic of the N × N matrix. FA2 swaps the loops so Q is outer, parallelizes over sequence length, defers normalization to cut non-matmul work, and splits Q across warps inside a thread block, for about 2×. FA3 targets the H100: TMA and warp specialization let data movement and compute run in parallel, ping-pong scheduling overlaps softmax with matmuls, and FP8 is supported, for another 1.5–2× over FA2.</dd>
+<dt>Why does FA2 reach only 35% of peak on an H100?</dt><dd>The H100 has 989 TFLOPS of FP16 matmul but only 3.9 TFLOPS for special functions such as the exponential, a gap of about 256×; with head dimension 128 there are only 512× more matmul operations than exponentials, so the exponentials take about half as long as the matmuls. In FA2 softmax and matmuls run one after the other, so the Tensor Cores wait about half the time. FA2 also does not use Hopper's TMA and asynchronous wgmma instructions.</dd>
 </dl></div></details>
 </section>
 <section class="ch" id="c24" data-toc="24|Mixture of Experts (MoE)" data-tag="必会">
@@ -821,6 +958,38 @@ bias += step_size * sign(load.mean() - load)</code></pre>
 </div>
 </details>
 
+<h4>At the kernel level: how tokens reach experts, get computed and come back</h4>
+<p>The pseudocode above calls the experts one token at a time, which is not how it is done on a GPU. On a GPU an MoE layer has four steps: routing, reordering by expert (permute), the matrix multiplications of all experts, and restoring and weighting (unpermute). When experts live on several GPUs, two all-to-all communications are added between permute and unpermute. Most of the engineering effort goes into the middle two steps.</p>
+
+<figure class="anim" data-fig="moeKernel"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Permute"><p>Each token is copied k times, once per chosen expert, sorted by expert id, and its original position is recorded. Afterwards each expert owns a contiguous run of rows of a different length.</p></li>
+<li data-t="How to compute"><p>A fixed capacity drops tokens or pads with zeros; a grouped matrix multiplication allows a different number of rows per expert and computes everything in one launch. Switch the capacity factor to see how many are dropped and padded.</p></li>
+<li data-t="Across GPUs"><p>With expert parallelism every layer does two all-to-alls: dispatch sends tokens to the GPU holding their expert, and combine sends them back.</p></li>
+<li data-t="Unpermute"><p>Results go back to their original tokens by the recorded positions and are summed with the gate weights, often fused with the residual add.</p></li>
+</ol>
+<figcaption><b>Figure 24.2</b>The kernel flow of an MoE layer. 8 tokens, 4 experts, 2 chosen per token; the routing is arbitrary.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Permute → grouped matrix multiplication → unpermute</summary>
+<div class="in">
+<p>x holds the hidden states of n tokens; ids and w are the routed expert ids and gate weights (both n × k). grouped_gemm is a single launch that computes one segment per expert according to offsets.</p>
+<pre tabindex="0"><code>flat = ids.reshape(-1)                      <span class="c"># n·k (token, expert) pairs</span>
+order = argsort(flat, stable=True)          <span class="c"># sort by expert</span>
+src = order // k                            <span class="c"># which token each row came from</span>
+xs = x[src]                                 <span class="c"># permute: rows of the same expert are contiguous</span>
+counts = bincount(flat, minlength=E)
+offsets = cumsum(counts)                    <span class="c"># expert e owns [offsets[e-1], offsets[e])</span>
+h = grouped_gemm(xs, W_up, offsets)         <span class="c"># each segment uses its own expert's weights</span>
+h = silu(h[:, :ff]) * h[:, ff:]
+ys = grouped_gemm(h, W_down, offsets)
+y = zeros_like(x)
+y.index_add_(0, src, ys * w.reshape(-1)[order, None])   <span class="c"># unpermute and weight</span></code></pre>
+<p class="check"><b>Check</b>The result should match calling the experts token by token exactly. counts sums to n·k; an expert that got no tokens in this batch has a count of 0, and grouped_gemm simply skips it.</p>
+</div>
+</details>
+
 <table class="t">
 <tr><th>Model</th><th>Total / active params</th><th>Experts</th><th>Notes</th></tr>
 <tr><td>Mixtral 8×7B (2023)</td><td>47B / 13B</td><td>top-2 of 8</td><td>Where open-source MoE started; coarse-grained experts</td></tr>
@@ -832,6 +1001,8 @@ bias += step_size * sign(load.mean() - load)</code></pre>
 <details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
 <dt>What do fine-grained experts and shared experts each solve?</dt><dd>Fine-grained: split one large expert into several small ones and select more of them, giving more combinations and letting each expert specialize. Shared expert: every token passes through it, so it holds common knowledge and the routed experts need not each relearn it. Both come from DeepSeekMoE.</dd>
 <dt>Is MoE inference always faster than a dense model with the same parameter count?</dt><dd>Compute is lower, but all experts' weights must sit in memory, so memory scales with total parameters; in small-batch decoding each step reads the selected experts' weights, so memory traffic is not necessarily saved. Large-scale deployment relies on expert parallelism (experts spread over GPUs, tokens sent via all-to-all), and communication and load balancing are the main engineering challenges.</dd>
+<dt>Why is an MoE layer on a GPU often slower than a dense FFN with the same compute?</dt><dd>The extra cost comes from four places: permute and unpermute move the activations twice; experts get different numbers of rows, so the matrix multiplications either pad with zeros or use a grouped matrix multiplication; with many experts each gets few tokens, so each matrix multiplication is small with low arithmetic intensity; and expert parallelism adds two all-to-alls. The usual fixes are grouped matrix multiplication (MegaBlocks, DeepGEMM), fusing permute with quantization or the residual add, and a dedicated communication library such as DeepEP with communication overlapped with compute.</dd>
+<dt>What is the capacity factor, and is it still used?</dt><dd>Early implementations gave each expert a fixed capacity factor × average load slots; tokens beyond it were dropped (passing only through the residual) and empty slots were padded with zeros, so all experts' matrix multiplications had the same size. A small factor drops tokens and hurts quality; a large one wastes compute. Grouped matrix multiplication allows a different number of rows per expert, so training generally no longer drops tokens; only inference with CUDA Graph, which needs fixed shapes, brings back the idea of reserving a maximum number of rows per expert plus a mask.</dd>
 <dt>Is Wan2.2's MoE the same as this MoE?</dt><dd>No. Here experts are chosen per token in every layer; Wan2.2 (VideoGen Notes, Chapter 6) switches between whole networks by denoising timestep.</dd>
 </dl></div></details>
 </section>
@@ -1155,6 +1326,37 @@ error = abs(restored - x).max()</code></pre>
 </div>
 </details>
 
+<h4>Quantized kernels: how W4A16 actually gets faster</h4>
+<p>Quantization makes the weights smaller, but inference only gets faster when the matrix multiplication kernel can read 4-bit weights directly. The most common deployment is W4A16: weights are stored in 4 bits, activations and compute stay in 16 bits, and the kernel dequantizes the weights as it reads them. All of its gain comes from reading fewer bytes, so it only helps when the kernel is bandwidth-bound, which Chapter 30's roofline explains. The figure below uses a group size of 128, common in kernels, coarser than the 32 in the figure above.</p>
+
+<figure class="anim" data-fig="w4a16"><div class="stage"></div>
+<ol class="cap">
+<li data-t="Bits per weight"><p>INT4 plus one FP16 scale per group of 128 averages 4.125 bits. The time to read the weights while decoding falls to about 1/3.9.</p></li>
+<li data-t="Batch size"><p>The larger the batch, the more tokens reuse each weight, and the matrix multiplication becomes compute-bound, so INT4's advantage fades. Adjust the batch size to see the speedup.</p></li>
+<li data-t="How Marlin does it"><p>Weights are moved by an asynchronous multi-stage pipeline, dequantized in registers with bit operations, and reordered in advance into the order the Tensor Cores need.</p></li>
+<li data-t="Which to choose"><p>Compressing only the weights saves bandwidth and suits small-batch decoding; only compressing both weights and activations to 8 bits raises compute, which suits prefill and large batches.</p></li>
+</ol>
+<figcaption><b>Figure 29.3</b>The speedup of W4A16. The curve is an idealized estimate from the H100's peak compute and bandwidth and the size of one layer's linear layers in this book's model; Marlin's measured numbers come from its paper.</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>Pseudocode</span>Main loop of a W4A16 matrix multiplication</summary>
+<div class="in">
+<p>One thread block owns one output tile [BM × BN]. Weights are packed 8 four-bit values per int32, and every 128 rows (along K) share one scale. For clarity, the pipeline is left out.</p>
+<pre tabindex="0"><code>acc = zeros(BM, BN, fp32)
+for k0 in range(0, K, BK):
+    a = load(X[m0:m0+BM, k0:k0+BK])            <span class="c"># FP16 activations, small, usually in L2</span>
+    packed = load(Wq[k0//8:(k0+BK)//8, n0:n0+BN])   <span class="c"># each int32 holds 8 four-bit weights</span>
+    s = load(scale[k0 // 128, n0:n0+BN])         <span class="c"># this group's FP16 scale</span>
+    for i in range(8):
+        q = (packed &gt;&gt; (4 * i)) &amp; 0xF           <span class="c"># extract the i-th 4-bit value, 0..15</span>
+        w[i::8] = (q - 8).to(fp16) * s           <span class="c"># symmetric quantization: subtract zero point 8</span>
+    acc += a @ w                                 <span class="c"># FP16 Tensor Cores, FP32 accumulation</span>
+Y[m0:m0+BM, n0:n0+BN] = acc.to(fp16)</code></pre>
+<p class="check"><b>Check</b>The result should match dequantizing all of Wq to FP16 first and then running an ordinary matrix multiplication. The difference is that here memory only supplies 4.125-bit weights, and dequantization happens on chip.</p>
+</div>
+</details>
+
 <table class="t">
 <tr><th>Technique</th><th>What it saves</th><th>Examples</th></tr>
 <tr><td>GQA / MLA</td><td>KV cache per token</td><td>Qwen, LLaMA / DeepSeek (Chapter 22)</td></tr>
@@ -1162,12 +1364,14 @@ error = abs(restored - x).max()</code></pre>
 <tr><td>PagedAttention, prefix caching</td><td>KV memory fragmentation, recomputation</td><td>vLLM, SGLang</td></tr>
 <tr><td>Continuous batching</td><td>Idle waiting between requests</td><td>vLLM, SGLang, TensorRT-LLM</td></tr>
 <tr><td>Speculative decoding, MTP</td><td>Decoding steps</td><td>EAGLE, Medusa, DeepSeek-V3 (Chapter 28)</td></tr>
-<tr><td>Quantization</td><td>Bytes of weights and cache</td><td>GPTQ, AWQ, SmoothQuant, FP8</td></tr>
+<tr><td>Quantization</td><td>Bytes of weights and cache</td><td>GPTQ, AWQ, SmoothQuant, FP8; kernels such as Marlin (this chapter)</td></tr>
+<tr><td>Kernel fusion, CUDA Graph</td><td>Memory traffic of intermediate results, kernel launch overhead</td><td>vLLM, SGLang, Liger Kernel (Chapter 30)</td></tr>
 <tr><td>Prefill–decode disaggregation</td><td>Interference between the two phases</td><td>Put compute-bound prefill and memory-bound decode on different GPUs</td></tr>
 </table>
 
 <details class="qa"><summary>Interview follow-ups</summary><div class="in"><dl>
 <dt>Why treat prefill and decode differently?</dt><dd>Prefill processes the whole prompt at once with large matrix multiplications and is compute-bound; decode emits one token per step and is memory-bound. In the same batch they slow each other down: a long prompt's prefill makes in-progress decodes stutter. Common fixes are chunked prefill, or putting the two phases on different machines (PD disaggregation).</dd>
+<dt>Why does quantizing weights to 4 bits barely help with large batches?</dt><dd>W4A16 only reduces the bytes read for weights; the matrix multiplication still runs on FP16 Tensor Cores with the same amount of compute. With small batches the kernel is bandwidth-bound, so reading less means close to 4× faster; once the batch is large enough to make the matrix multiplication compute-bound, reading less no longer helps, and dequantization adds overhead. To speed up prefill and large batches, activations must also go to 8 bits (W8A8 or FP8) so that low-precision Tensor Cores raise the compute roof.</dd>
 <dt>How does KV-cache quantization differ from weight quantization?</dt><dd>Weights are static and can be quantized offline at leisure, with calibration data compensating the error (GPTQ, AWQ); the KV cache is produced at runtime and can only be quantized online, usually with per-token or per-head scales in FP8 or INT8. K has more pronounced outlier channels, so some methods quantize K per channel and V per token.</dd>
 </dl></div></details>
 </section>
@@ -4377,7 +4581,7 @@ FIG.agenticRollout = (st, fig) => {
     ipNote('The most direct implementation advances by turns: all trajectories generate segment 1 together, wait for tools together, then generate segment 2 together. Every turn waits for the slowest generation and the slowest tool; while tools run the GPU idles. The more turn counts and tool latencies vary, the more is wasted.'))));
   ins.append(at('1-1', null, h('div', { class: 'vstack', style: { gap: '8px' } }, legend, gantt(S2, Tm),
     ipEq(`Asynchronous: total ${S2.T}, generating ${pct(S2.busy, 0)} of the time; each trajectory advances on its own and resumes as soon as its tool returns`),
-    ipNote('Each trajectory is an independent coroutine: it yields the GPU after issuing a tool call and rejoins the inference engine\'s continuous batching when the tool returns (Chapter 29). With many trajectories on the GPU, some are always generating. Going further, generation and training can also run asynchronously (Chapter 35), at the cost of training data lagging slightly behind the current policy.'))));
+    ipNote('Each trajectory is an independent coroutine: it yields the GPU after issuing a tool call and rejoins the inference engine\'s continuous batching when the tool returns (Chapter 29). With many trajectories on the GPU, some are always generating. Going further, generation and training can also run asynchronously (Chapter 36), at the cost of training data lagging slightly behind the current policy.'))));
   ins.append(at('2-2', null, h('div', { class: 'vstack', style: { gap: '6px' } },
     h('table', { class: 't compact', style: { margin: 0, maxWidth: '900px' } }, h('tr', null, ...['Requirement', 'Why', 'Common practice'].map(t => h('th', null, t))),
       ...[['Writes must not really execute', 'training runs thousands of “bookings”', 'a mock clinic API, state reset at the start of each trajectory'],
@@ -4919,6 +5123,256 @@ FIG.moe = (st, fig) => {
   }
   st.append(row, ins);
 };
+/* ===== 第五部分补充：注意力、MoE 和量化的算子实现 =====
+   数字来源：FlashAttention-2（Dao, 2023）、FlashAttention-3（Shah et al., 2024）、Flash-Decoding（Dao, Haziza, Massa, Sizov, 2023）、
+   MegaBlocks（Gale et al., 2022）、DeepEP / DeepGEMM 的 README、Marlin（Frantar et al., 2024）。H100、本书模型的常数见 95_ops.js。 */
+const KN_LANE = (lab, blocks, w, lw = 120) => h('div', { class: 'cg-lane' }, h('span', { class: 'lbl', style: { width: lw + 'px' } }, lab), h('div', { class: 'cg-track', style: { width: w + 'px' } }, ...blocks));
+const KN_BLK = (x0, x1, px, bg, t) => h('i', { title: t, style: { left: x0 * px + 'px', width: Math.max(1, (x1 - x0) * px - 1) + 'px', background: bg } }, t ? h('span', { class: 'kn-bt' }, t) : null);
+
+/* 图 23.2　FlashAttention 1 → 2 → 3：同一个算法，怎样再快两倍、再快一倍 */
+FIG.faVersions = (st, fig) => {
+  let k = 0;
+  const box = h('div'), side = h('div', { class: 'qf-side' });
+  st.append(h('div', { class: 'qf-wrap', style: { alignItems: 'flex-start' } }, box, side));
+  const TB = ['#4f7fd9', '#c26a12', '#2b8a3e', '#7a3fd6'];
+  const order = (fa2) => {                 // 4 个 Q 行块 × 4 个 K/V 列块，格子里写访问顺序
+    const g = h('div', { class: 'fv-grid' });
+    g.append(h('span'), ...[0, 1, 2, 3].map(j => h('span', { class: 'fv-h' }, 'K/V' + (j + 1))));
+    for (let i = 0; i < 4; i++) {
+      g.append(h('span', { class: 'fv-h' }, 'Q' + (i + 1)));
+      for (let j = 0; j < 4; j++) g.append(h('i', { style: fa2 ? { background: TB[i] + '26', borderColor: TB[i] } : {} }, fa2 ? j + 1 : j * 4 + i + 1));
+    }
+    return g;
+  };
+  function draw() {
+    box.innerHTML = ''; side.innerHTML = '';
+    if (k === 0) {
+      const N = 8192, d = 128, Tb = N / 128;
+      box.append(h('div', { class: 'calc', style: { gap: '30px', alignItems: 'flex-start', flexWrap: 'nowrap' } },
+        h('div', { class: 'vstack', style: { gap: '6px', alignItems: 'center' } }, h('span', { class: 'lbl' }, 'FA1: outer K/V, inner Q'), order(false),
+          h('span', { class: 'note', style: { fontSize: '12px', maxWidth: '230px' } }, 'every cell reads O, m, ℓ from memory and writes them back')),
+        h('div', { class: 'vstack', style: { gap: '6px', alignItems: 'center' } }, h('span', { class: 'lbl' }, 'FA2: outer Q, inner K/V'), order(true),
+          h('span', { class: 'note', style: { fontSize: '12px', maxWidth: '230px' } }, 'one color is one thread block; 4 rows run at once; O stays on chip'))),
+        h('table', { class: 't compact', style: { margin: '10px 0 0' } }, h('tr', null, h('th', null, `one head, N = ${N}, block 128`), h('th', null, 'O memory traffic'), h('th', null, 'thread blocks at batch 1, 16 heads')),
+          h('tr', null, h('td', null, 'FA1'), h('td', { class: 'num' }, fmt(2 * Tb * N * d * 2 / 1e6, 0) + ' MB'), h('td', { class: 'num' }, '16')),
+          h('tr', null, h('td', null, 'FA2'), h('td', { class: 'num' }, fmt(N * d * 2 / 1e6, 0) + ' MB'), h('td', { class: 'num' }, (16 * Tb).toLocaleString()))));
+      side.append(h('p', null, h('b', null, 'FA2\'s first change is to swap the two loops.'), ' FA1\'s outer loop runs over K/V blocks and its inner loop over Q blocks, so each Q block\'s output O and statistics m, ℓ are read from memory, updated and written back at every inner step. FA2\'s outer loop runs over Q blocks: one thread block takes one Q block and sweeps all of K/V, O stays on chip and is written once at the end.'),
+        h('p', null, 'It also fixes parallelism: FA1 assigns thread blocks only by batch × heads, so with long sequences and small batches there are fewer thread blocks than SMs (an A100 has 108). FA2\'s Q blocks are independent and can also be parallelized over sequence length. The backward pass is parallelized over K/V blocks instead, with dQ accumulated by atomic adds.'));
+    }
+    if (k === 1) {
+      const c1 = ['S = Q Kⱼᵀ', 'm_b = rowmax(S)　P = exp(S − m_b)', 'ℓ_b = rowsum(P)　m_new = max(m, m_b)', 'ℓ_new = e^(m−m_new)·ℓ + e^(m_b−m_new)·ℓ_b', 'O = (ℓ·e^(m−m_new)·O', '　　+ e^(m_b−m_new)·P Vⱼ) / ℓ_new', 'write back O, m, ℓ'];
+      const c2 = ['S = Q Kⱼᵀ', 'm_new = max(m, rowmax(S))', 'P = exp(S − m_new)', 'ℓ = e^(m−m_new)·ℓ + rowsum(P)', 'Õ = e^(m−m_new)·Õ + P Vⱼ', 'after loop: O = Õ/ℓ; keep L = m + log ℓ'];
+      const col = (t, L, hi) => h('div', { class: 'vstack', style: { gap: '3px', maxWidth: '330px' } }, h('span', { class: 'lbl' }, t), ...L.map((x, i) => h('code', { class: 'fv-l' + (hi.includes(i) ? ' hi' : '') }, x)));
+      box.append(h('div', { class: 'calc', style: { gap: '22px', alignItems: 'flex-start', flexWrap: 'nowrap' } }, col('FA1: renormalize every block', c1, [4, 5, 6]), col('FA2: divide once at the end', c2, [5])),
+        h('div', { style: { marginTop: '10px' } }, barRows([{ t: 'matmul (Tensor Core)', v: 312, c: '#4f7fd9' }, { t: 'other ops (FP32)', v: 19.5, c: '#c26a12' }], { f: v => v + ' TFLOPS', lw: 150, bw: 260 })),
+        h('span', { class: 'note', style: { fontSize: '12px' } }, 'A100 peaks: the same floating-point operation costs 16× more outside matmul'));
+      side.append(h('p', null, h('b', null, 'Second change: do less work outside matrix multiplication.'), ' The A100\'s FP16 matmul peak is 312 TFLOPS, while other FP32 operations get only 19.5 TFLOPS, so one non-matmul operation costs as much as 16 matmul operations. FA1 renormalizes the output after every K/V block (pink rows); FA2 keeps the output unnormalized as Õ and divides by ℓ only after the loop.'),
+        h('p', null, 'The backward pass needs only each row\'s logsumexp, L = m + log ℓ; FA2 stores just this one number instead of m and ℓ separately.'));
+    }
+    if (k === 2) {
+      const warp = (lab, cls) => h('div', { class: 'vstack', style: { gap: '6px', alignItems: 'center' } }, h('span', { class: 'lbl' }, lab), h('div', { class: 'fv-tb ' + cls },
+        ...[0, 1, 2, 3].map(w => h('i', { style: { background: TB[w] + '33', borderColor: TB[w] } }, 'warp ' + (w + 1)))));
+      box.append(h('div', { class: 'calc', style: { gap: '36px', alignItems: 'flex-start', flexWrap: 'nowrap' } },
+        h('div', { class: 'vstack', style: { gap: '6px', alignItems: 'center' } }, warp('FA1: split-K, 4 warps share K/V', 'col'), h('span', { class: 'note', style: { fontSize: '12px', maxWidth: '240px' } }, 'each warp computes only a partial sum, which must go through shared memory, a sync, and an add')),
+        h('div', { class: 'vstack', style: { gap: '6px', alignItems: 'center' } }, warp('FA2: split-Q, 4 warps share Q', 'row'), h('span', { class: 'note', style: { fontSize: '12px', maxWidth: '240px' } }, 'each warp owns its own rows and all read the same K/V; no communication'))));
+      side.append(h('p', null, h('b', null, 'The third change is inside the thread block.'), ' A thread block usually has 4 warps. FA1 splits K and V by column across the 4 warps, so each warp computes only part of QKᵀ and must exchange through shared memory and synchronize before softmax and multiplying by V. FA2 instead splits Q by row across the 4 warps; all warps read K and V, and each finishes its own rows independently.'),
+        h('p', null, 'Together the three changes make FA2 about 2× faster than FA1 (1.7–3.0×), reaching 50%–73% of theoretical peak on an A100, up to 230 TFLOPs/s; end-to-end GPT training reaches 225 TFLOPs/s per A100, or 72% MFU.'));
+    }
+    if (k === 3) {
+      const PX = 8, END = 72, G = 6, S = 6, row = (lab, segs) => KN_LANE(lab, segs.filter(q => q[1] <= END).map(([a, b, c, t]) => KN_BLK(a, b, PX, c, t)), END * PX, 150);
+      const C = { g: '#4f7fd9', s: '#c26a12', l: '#9aa7b5' };
+      const serial = [], ping1 = [], ping2 = [], tma = [];
+      for (let i = 0; i < 4; i++) { const o = i * (2 * G + S); serial.push([o, o + G, C.g, 'GEMM0'], [o + G, o + G + S, C.s, 'softmax'], [o + G + S, o + 2 * G + S, C.g, 'GEMM1']); }
+      for (let i = 0; i < 3; i++) { const o = i * 4 * G; ping1.push([o, o + 2 * G, C.g, 'GEMM'], [o + 2 * G, o + 2 * G + S, C.s, 'softmax']); ping2.push([o + 2 * G, o + 4 * G, C.g, 'GEMM'], [o + 4 * G, o + 4 * G + S, C.s, 'softmax']); }
+      for (let o = 0; o < END; o += 2 * G) tma.push([o, o + 4, C.l, o ? '' : 'K/V']);
+      box.append(h('div', { class: 'vstack', style: { gap: '6px' } }, h('span', { class: 'lbl' }, 'Timeline (schematic): blue occupies the Tensor Cores, orange is softmax\'s exponentials'),
+        h('span', { class: 'note', style: { fontSize: '12px' } }, 'No overlap (FA2): the Tensor Cores wait for softmax'), row('warpgroup', serial),
+        h('span', { class: 'note', style: { fontSize: '12px', marginTop: '6px' } }, 'Ping-pong (FA3): two warpgroups take turns on the Tensor Cores'),
+        row('warpgroup 1', ping1), row('warpgroup 2', ping2), row('producer warp (TMA)', tma),
+        h('div', { style: { marginTop: '8px' } }, barRows([{ t: 'FP16 matmul', v: 989, c: '#4f7fd9' }, { t: 'exp, special funcs', v: 3.9, c: '#c26a12' }], { f: v => v + ' TFLOPS', lw: 150, bw: 260 }))));
+      side.append(h('p', null, h('b', null, 'FA2 reaches only 35% of peak on an H100.'), ' The H100 has 989 TFLOPS of FP16 matmul but only 3.9 TFLOPS for special functions like the exponential. With head dimension 128 there are 512× more matmul operations than exponentials, but the exponential\'s throughput is 256× lower, so exponentials take half as long as the matmuls and the Tensor Cores spend half their time waiting for softmax.'),
+        h('p', null, 'FlashAttention-3 uses three new Hopper features. Producer warps only move data with TMA and consumer warps only do matmuls with asynchronous wgmma (warp specialization). Two warpgroups are offset by half a beat so one computes softmax while the other uses the Tensor Cores (ping-pong); in the paper this alone lifts the forward pass at head dimension 128, length 8192 from 570 to 620–640 TFLOPS. Within a warpgroup, the softmax of one block and the matmul of the next form a two-stage pipeline.'));
+    }
+    if (k === 4) {
+      const R = [['FA1 · A100', 25, 40, '#9aa7b5'], ['FA2 · A100', 50, 73, '#4f7fd9'], ['FA2 · H100', 35, 35, '#9aa7b5'], ['FA3 · H100 FP16', 75, 75, '#c26a12']];
+      box.append(h('div', { class: 'vstack', style: { gap: '6px' } }, h('span', { class: 'lbl' }, 'Attention forward as a fraction of theoretical peak (ranges reported in the papers)'),
+        h('div', { class: 'fv-bars' }, ...R.flatMap(([t, a, b, c]) => [h('span', { class: 'lbl' }, t), h('div', { class: 'fv-tr' }, h('i', { style: { left: a * 4 + 'px', width: Math.max(4, (b - a) * 4) + 'px', background: c } }), h('i', { class: 'fv-bg', style: { width: a * 4 + 'px' } })),
+          h('span', { class: 'num' }, a === b ? a + '%' : `${a}–${b}%`)])),
+        h('table', { class: 't compact', style: { margin: '10px 0 0' } }, h('tr', null, h('th', null, 'Version'), h('th', null, 'Key changes'), h('th', null, 'Result')),
+          h('tr', null, h('td', null, 'FA1 (2022)'), h('td', null, 'tiling + online softmax; N×N never written to memory'), h('td', null, '25–40% of A100 peak')),
+          h('tr', null, h('td', null, 'FA2 (2023)'), h('td', null, 'swapped loops, parallel over sequence, fewer non-matmul ops, split-Q'), h('td', null, 'about 2×, 50–73%')),
+          h('tr', null, h('td', null, 'FA3 (2024)'), h('td', null, 'warp specialization + TMA, ping-pong overlap of softmax, FP8'), h('td', null, 'another 1.5–2.0× on H100, FP16 up to 740 TFLOPs/s')))));
+      side.append(h('p', null, h('b', null, 'All three FlashAttentions compute the same exact attention;'), ' the difference is entirely in how they fit the hardware: FA1 fixes memory traffic, FA2 fixes parallelism and non-matmul work, FA3 fixes waiting between compute units on Hopper.'),
+        h('p', null, 'FA3\'s FP8 version approaches 1.2 PFLOPs/s. The hard part of FP8 is outliers: it quantizes per block and, before quantizing, multiplies Q and K by a random orthogonal matrix (a Hadamard transform with random signs) to spread outliers across dimensions; the paper reports 2.6× lower error than FP8 attention quantized per tensor.'));
+    }
+  }
+  draw();
+  return { step: i => { k = i; draw(); } };
+};
+
+/* 图 23.3　Flash-Decoding：解码时只有一行查询，把 K/V 切开并行，再用 logsumexp 合并 */
+FIG.flashDecode = (st, fig) => {
+  let k = 0, bi = 0, ci = 1, si = 2;
+  const BS = [1, 4, 16, 64], CT = [4096, 32768, 131072], SP = [1, 4, 16, 64];
+  const bSeg = seg(BS.map(String), i => { bi = i; draw(); }, 0), cSeg = seg(['4K', '32K', '128K'], i => { ci = i; draw(); }, 1), sSeg = seg(SP.map(String), i => { si = i; draw(); }, 2);
+  const head = h('div', { class: 'fhead' }, h('span', { class: 'lbl' }, 'Batch size'), bSeg, h('span', { class: 'lbl' }, 'Context'), cSeg, h('span', { class: 'lbl fd-s' }, 'Splits'), sSeg);
+  const box = h('div'), side = h('div', { class: 'qf-side' });
+  st.append(head, h('div', { class: 'qf-wrap', style: { alignItems: 'flex-start' } }, box, side));
+  const att = (B, T, s) => { const blocks = B * OM.nkv * s, occ = Math.min(1, blocks / HW.sm), bytes = B * T * 2 * OM.nkv * OM.hd * 2; return { blocks, occ, t: bytes / (HW.bw * occ) + (s > 1 ? 3e-6 : 0) }; };
+  function draw() {
+    const B = BS[bi], T = CT[ci], s = k === 0 ? 1 : SP[si];
+    head.style.display = k === 2 ? 'none' : ''; sSeg.style.display = head.querySelector('.fd-s').style.display = k === 1 || k === 3 ? '' : 'none';
+    box.innerHTML = ''; side.innerHTML = '';
+    if (k !== 2) {
+      const a = att(B, T, s), a1 = att(B, T, 1);
+      box.append(h('div', { class: 'vstack', style: { gap: '6px' } }, h('span', { class: 'lbl' }, `The H100's 132 SMs: thread blocks = batch ${B} × ${OM.nkv} KV groups × ${s} splits = ${a.blocks.toLocaleString()}`),
+        h('div', { class: 'fd-sm' }, ...Array.from({ length: HW.sm }, (_, i) => h('i', { class: i < a.blocks ? 'on' : '' }))),
+        h('span', { class: 'num', style: { fontSize: '12.5px' } }, `${pct(a.occ, 0)} of SMs busy　one layer of attention ≈ ${us(a.t)}` + (s > 1 ? ` (no split ${us(a1.t)}, ${fmt(a1.t / a.t, 1)}× faster)` : ''))));
+    }
+    if (k === 0) side.append(h('p', null, h('b', null, 'In training and prefill, FlashAttention assigns thread blocks by batch × heads × Q blocks;'), ' a query of thousands of tokens has enough blocks to fill the GPU. In decoding each request has 1 query and a single Q block, so the number of thread blocks is just batch × heads.'),
+      h('p', null, `This book's model has ${OM.nkv} KV head groups, so at batch size 1 there are only ${OM.nkv} thread blocks and most of the 132 SMs sit idle, while each thread block must read its whole KV cache alone. The Flash-Decoding authors put it more bluntly for the A100: at batch size 1, FlashAttention uses less than 1% of the GPU.`));
+    if (k === 1) side.append(h('p', null, h('b', null, 'Split K/V along its length into pieces;'), ' each piece goes to a thread block, which computes that piece\'s partial result with FlashAttention and writes one extra number: each row\'s logsumexp for that piece. Thread blocks are multiplied by the number of splits, and the SMs fill up.'),
+      h('p', null, 'The split itself is only a different view; no data moves. Times in the figure are a rough estimate of KV-cache bytes ÷ (bandwidth × fraction of SMs busy), i.e. assuming bandwidth is shared in proportion to busy SMs, plus 3 µs for the merge. Split too finely and the merge costs more than it saves, so real implementations choose the number of splits from batch size and length.'));
+    if (k === 2) {
+      const sc = [1.2, -0.3, 2.8, 0.5, 3.1, -1.0, 0.0, 2.2, 1.7, -0.6, 2.9, 0.4], vv = [0.5, -1.2, 0.8, 0.1, 1.5, -0.7, 0.3, -0.2, 1.1, 0.6, -0.9, 0.4];
+      const part = c => { const S = sc.slice(c * 4, c * 4 + 4), V = vv.slice(c * 4, c * 4 + 4), m = Math.max(...S), l = S.reduce((a, x) => a + Math.exp(x - m), 0); return { o: S.reduce((a, x, i) => a + Math.exp(x - m) * V[i], 0) / l, lse: m + Math.log(l) }; };
+      const P = [0, 1, 2].map(part), lse = Math.log(P.reduce((a, p) => a + Math.exp(p.lse), 0)), o = P.reduce((a, p) => a + Math.exp(p.lse - lse) * p.o, 0);
+      const mm = Math.max(...sc), den = sc.reduce((a, x) => a + Math.exp(x - mm), 0), direct = sc.reduce((a, x, i) => a + Math.exp(x - mm) * vv[i], 0) / den;
+      box.append(h('div', { class: 'vstack', style: { gap: '8px' } }, h('span', { class: 'lbl' }, 'One query, 12 keys, 3 splits (values are 1-D for easy hand checking)'),
+        h('table', { class: 't compact', style: { margin: 0 } }, h('tr', null, h('th', null, 'Split'), h('th', null, 'Scores'), h('th', null, 'this split\'s output oⱼ'), h('th', null, 'lseⱼ'), h('th', null, 'weight e^(lseⱼ − lse)')),
+          ...P.map((p, c) => h('tr', null, h('td', null, c + 1), h('td', { class: 'num' }, sc.slice(c * 4, c * 4 + 4).map(x => fmt(x, 1)).join('  ')), h('td', { class: 'num' }, fmt(p.o, 4)), h('td', { class: 'num' }, fmt(p.lse, 4)), h('td', { class: 'num' }, fmt(Math.exp(p.lse - lse), 4))))),
+        ipEq(`lse = log Σ e^(lseⱼ) = ${fmt(lse, 4)}　o = Σ e^(lseⱼ − lse)·oⱼ = ${fmt(o, 4)}　full row directly = ${fmt(direct, 4)}`, '12.5px')));
+      side.append(h('p', null, h('b', null, 'The merge needs only each split\'s output and logsumexp.'), ' A split\'s lse is the log of its denominator, and the full row\'s denominator is the sum of the splits\' denominators, so e^(lseⱼ − lse) is exactly split j\'s share of the full-row softmax. Weighting the split outputs by it gives the same result as computing the whole row at once (up to floating-point rounding).'),
+        h('p', null, 'This is the same formula as FlashAttention\'s internal online softmax and as ring attention merging results across GPUs in Chapter 33.'));
+    }
+    if (k === 3) side.append(h('p', null, h('b', null, 'Most useful with long contexts and small batches.'), ' Then the KV cache is large and thread blocks are few. The authors tested CodeLlama-34B on an A100 at lengths from 512 to 64K: attention itself was up to 50× faster and end-to-end generation up to 8× faster, with the gap widening as sequences grow.'),
+      h('p', null, 'With large batches, batch × heads is already enough and splitting does not help; set the batch size to 64 in the figure to see it. Today\'s mainstream decode kernels (such as FlashInfer, and DeepSeek\'s FlashMLA for MLA) all keep the split-KV-then-merge approach. MLA decoding\'s arithmetic intensity is near the ridge (Chapter 30), so the focus shifts back to compute.'));
+  }
+  draw();
+  return { step: i => { k = i; draw(); } };
+};
+
+/* 图 24.2　MoE 的算子：路由之后，token 怎样分到专家、怎样算、怎样回来 */
+FIG.moeKernel = (st, fig) => {
+  let k = 0, cfi = 0;
+  const E = 4, EC = ['#4f7fd9', '#c26a12', '#2b8a3e', '#7a3fd6'], R = [[0, 2], [0, 1], [2, 3], [0, 2], [3, 0], [0, 2], [1, 2], [0, 3]];
+  const CF = [1.0, 1.25, 2.0];
+  const cfSeg = seg(CF.map(v => 'capacity factor ' + v), i => { cfi = i; draw(); }, 0);
+  const box = h('div'), side = h('div', { class: 'qf-side' });
+  st.append(h('div', { class: 'fhead mk-h' }, cfSeg), h('div', { class: 'qf-wrap', style: { alignItems: 'flex-start' } }, box, side));
+  const pairs = R.flatMap((es, t) => es.map((e, j) => ({ t, e, j }))), sorted = pairs.slice().sort((a, b) => a.e - b.e || a.t - b.t);
+  const cnt = [0, 1, 2, 3].map(e => pairs.filter(p => p.e === e).length);
+  const tok = (t, e, cls = '') => h('span', { class: 'mk-t ' + cls, style: e == null ? {} : { background: EC[e] + '30', borderColor: EC[e] } }, 't' + t);
+  function draw() {
+    box.innerHTML = ''; side.innerHTML = '';
+    box.parentNode.previousSibling.style.display = k === 1 ? '' : 'none';
+    if (k === 0) {
+      box.append(h('div', { class: 'vstack', style: { gap: '8px' } }, h('span', { class: 'lbl' }, '8 tokens, 4 experts, each token picks 2'),
+        h('div', { class: 'mk-row' }, ...R.map((es, t) => h('div', { class: 'mk-col' }, tok(t), ...es.map(e => h('span', { class: 'mk-e', style: { background: EC[e] } }, 'E' + e))))),
+        h('span', { class: 'lbl', style: { marginTop: '6px' } }, 'Permute: copy each (token, expert) pair once, sorted by expert'),
+        h('div', { class: 'mk-row' }, ...sorted.map(p => tok(p.t, p.e))),
+        h('div', { class: 'calc', style: { gap: '14px', fontSize: '12.5px' } }, ...cnt.map((c, e) => h('span', null, h('span', { class: 'sw', style: { background: EC[e] } }), `E${e}: ${c}`)))));
+      side.append(h('p', null, h('b', null, 'After routing, the tokens each expert must process are scattered across the batch.'), ' To compute efficiently with matrix multiplications, first gather them by expert: copy each token k times, once per chosen expert, sort by expert id (permute), and record each copy\'s original position.'),
+        h('p', null, 'After sorting, each expert owns a contiguous run of rows of a different length: here E0 gets 6, E1 only 2. However good the load balancing (previous figure), a single batch is always uneven.'));
+    }
+    if (k === 1) {
+      const cap = Math.ceil(CF[cfi] * pairs.length / E), blk = 4;
+      const lane = (lab, e, slots) => h('div', { class: 'mk-lane' }, h('span', { class: 'lbl' }, lab), ...slots);
+      const capRows = [0, 1, 2, 3].map(e => { const mine = sorted.filter(p => p.e === e); return lane('E' + e, e, [...Array.from({ length: cap }, (_, i) => i < mine.length ? tok(mine[i].t, e) : h('span', { class: 'mk-t pad' }, '0')), ...mine.slice(cap).map(p => tok(p.t, e, 'drop'))]); });
+      const dropped = cnt.reduce((a, c) => a + Math.max(0, c - cap), 0), padded = cnt.reduce((a, c) => a + Math.max(0, cap - c), 0);
+      const grp = [0, 1, 2, 3].map(e => { const mine = sorted.filter(p => p.e === e), L = Math.ceil(mine.length / blk) * blk; return lane('E' + e, e, Array.from({ length: L }, (_, i) => i < mine.length ? tok(mine[i].t, e) : h('span', { class: 'mk-t pad' }, '0'))); });
+      box.append(h('div', { class: 'calc', style: { gap: '30px', alignItems: 'flex-start', flexWrap: 'nowrap' } },
+        h('div', { class: 'vstack', style: { gap: '4px' } }, h('span', { class: 'lbl' }, `Capacity: ${cap} fixed slots per expert`), ...capRows, h('span', { class: 'note', style: { fontSize: '12px' } }, `${dropped} dropped (struck out), ${padded} slots padded`)),
+        h('div', { class: 'vstack', style: { gap: '4px' } }, h('span', { class: 'lbl' }, `Grouped GEMM: each segment aligned to ${blk} rows`), ...grp, h('span', { class: 'note', style: { fontSize: '12px' } }, 'no tokens dropped; only each segment\'s tail is padded to the block size'))));
+      side.append(h('p', null, h('b', null, 'The earliest implementations gave each expert a fixed capacity'), ' (capacity factor × average load): extra tokens are dropped and empty slots padded with zeros, so every expert is the same size of matrix multiplication and they can be batched. A small capacity factor drops tokens, a large one wastes compute and memory; switch the buttons above to see the trade-off.'),
+        h('p', null, 'MegaBlocks rewrites MoE as block-sparse matrix multiplication, so experts can have different numbers of rows and no token is ever dropped; the paper reports up to 40% faster than Tutel. Today\'s grouped matrix multiplication (grouped GEMM) computes all experts in one launch: DeepGEMM\'s contiguous layout concatenates the experts\' tokens, groups only along M, and aligns each segment to the matmul block size. A loop over experts also works, but launches many small matrix multiplications, which gets worse the more experts there are and the fewer tokens each gets.'));
+    }
+    if (k === 2) {
+      const gpu = (g) => h('div', { class: 'mk-gpu' }, h('b', null, 'GPU ' + g), h('div', { class: 'mk-row' }, ...R.slice(g * 4, g * 4 + 4).map((_, i) => tok(g * 4 + i))),
+        h('div', { class: 'calc', style: { gap: '6px' } }, ...[2 * g, 2 * g + 1].map(e => h('span', { class: 'mk-e', style: { background: EC[e] } }, `expert E${e}`))));
+      box.append(h('div', { class: 'vstack', style: { gap: '8px' } }, h('span', { class: 'lbl' }, 'Expert parallelism: 2 GPUs with 2 experts each'),
+        h('div', { class: 'calc', style: { gap: '40px', flexWrap: 'nowrap', alignItems: 'flex-start' } }, gpu(0), gpu(1)),
+        h('div', { class: 'mk-steps' }, ...[['dispatch', 'all-to-all: send each token to the GPU holding its expert'], ['expert compute', 'each GPU runs its own experts with a grouped GEMM'], ['combine', 'all-to-all: send results back to the token\'s original GPU']].map(([t, s2], i) => h('div', null, h('b', null, `${i + 1}. ${t}`), h('span', null, s2))))));
+      const cross = pairs.filter(p => Math.floor(p.e / 2) !== Math.floor(p.t / 4)).length;
+      side.append(h('p', null, h('b', null, 'When there are too many experts for one GPU, they are split across GPUs by expert (expert parallelism, Chapter 34).'), ` Each MoE layer does two all-to-alls: send tokens to the GPUs holding their experts, then send the results back. Here ${cross} of the 16 copies cross GPUs.`),
+        h('p', null, 'Both communications are on the critical path, and DeepEP has kernels written just for them: NVLink within a node, RDMA across nodes, in high-throughput (training, prefill) and low-latency (decoding) variants, with FP8 dispatch to halve traffic. Communication can also overlap compute: while one micro-batch sends tokens, another computes experts.'));
+    }
+    if (k === 3) {
+      box.append(h('div', { class: 'vstack', style: { gap: '8px' } }, ipEq('y<sub>t</sub> = Σ<sub>e ∈ topk(t)</sub> g<sub>t,e</sub> · Expert<sub>e</sub>(x<sub>t</sub>)', '13.5px'),
+        h('span', { class: 'lbl' }, 'Unpermute: put each result back by its recorded position, weight by the gate and sum'),
+        h('div', { class: 'mk-row', style: { gap: '10px 14px', maxWidth: '500px' } }, ...R.map((es, t) => h('div', { class: 'mk-col' }, tok(t), h('span', { class: 'mk-sum' }, ...es.flatMap((e, j) => [j ? ' + ' : null, h('span', { class: 'mk-e', style: { background: EC[e] } }, 'g·E' + e)])))))));
+      side.append(h('p', null, h('b', null, 'The last step is the inverse of the sort (unpermute).'), ' Each expert output is scattered back to its original token by the recorded position, multiplied by its gate weight and summed. This step is often fused with the gate multiplication and the residual add into one kernel.'),
+        h('p', null, 'Decoding adds one more problem: with CUDA Graph (Chapter 30) shapes must be fixed, and the CPU does not know how many tokens each expert gets this step. DeepGEMM\'s masked layout reserves a fixed maximum number of rows per expert and passes a mask telling the kernel how many rows are real, computing only those.'));
+    }
+  }
+  draw();
+  return { step: i => { k = i; draw(); } };
+};
+
+/* 图 29.3　W4A16：权重 4 位、计算 16 位，解码为什么快将近 4 倍 */
+FIG.w4a16 = (st, fig) => {
+  let k = 0, ni = 0;
+  const NS_ = [1, 4, 16, 64, 128, 256, 512];
+  const nSeg = seg(NS_.map(String), i => { ni = i; draw(); }, 0);
+  const head = h('div', { class: 'fhead' }, h('span', { class: 'lbl' }, 'Batch size (tokens per forward pass)'), nSeg);
+  const box = h('div'), side = h('div', { class: 'qf-side' });
+  st.append(head, h('div', { class: 'qf-wrap', style: { alignItems: 'flex-start' } }, box, side));
+  const BITS = 4 + 16 / 128;                                      // 每 128 个权重一个 FP16 缩放
+  const tB = n => roofT(2 * n * OM_W, 2 * OM_W + 2 * n * OM_IO), tQ = n => roofT(2 * n * OM_W, OM_W * BITS / 8 + 2 * n * OM_IO);
+  function curve(n0) {
+    const NS = 'http://www.w3.org/2000/svg', W = 440, H = 220, L = 40, R = 14, T = 12, B = 34;
+    const X = n => L + Math.log2(n) / 10 * (W - L - R), Y = v => T + (1 - (v - 0.5) / 3.7) * (H - T - B);
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const add = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const q in a) e.setAttribute(q, a[q]); if (txt != null) e.textContent = txt; svg.append(e); return e; };
+    for (const v of [1, 2, 3, 4]) { add('line', { x1: L, y1: Y(v), x2: W - R, y2: Y(v), stroke: '#00000012' }); add('text', { x: L - 5, y: Y(v) + 4, 'text-anchor': 'end', 'font-size': 10.5, fill: '#7b8590' }, v + '×'); }
+    for (let e = 0; e <= 10; e += 2) add('text', { x: X(2 ** e), y: H - B + 14, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#7b8590' }, 2 ** e);
+    add('text', { x: (L + W - R) / 2, y: H - 4, 'text-anchor': 'middle', 'font-size': 11, fill: '#5d6670' }, 'Batch size');
+    let d = '';
+    for (let e = 0; e <= 100; e++) { const n = 2 ** (e / 10); d += (e ? 'L' : 'M') + X(n) + ',' + Y(tB(n) / tQ(n)) + ' '; }
+    add('path', { d, fill: 'none', stroke: '#2b8a3e', 'stroke-width': 2.2 });
+    const sp = tB(n0) / tQ(n0);
+    add('circle', { cx: X(n0), cy: Y(sp), r: 5, fill: '#2b8a3e', stroke: '#fff', 'stroke-width': 1.5 });
+    add('text', { x: X(n0) + (n0 > 100 ? -8 : 8), y: Y(sp) - 8, 'text-anchor': n0 > 100 ? 'end' : 'start', 'font-size': 11, 'font-weight': 600, fill: '#2b8a3e' }, fmt(sp, 2) + '×');
+    return svg;
+  }
+  function draw() {
+    const n = NS_[ni];
+    head.style.display = k === 1 ? '' : 'none';
+    box.innerHTML = ''; side.innerHTML = '';
+    if (k === 0) {
+      box.append(h('div', { class: 'vstack', style: { gap: '8px' } }, h('span', { class: 'lbl' }, 'Bits per weight'),
+        barRows([{ t: 'BF16', v: 16, c: '#9aa7b5' }, { t: 'INT8 + group scale', v: 8 + 16 / 128, c: '#4f7fd9' }, { t: 'INT4 + group scale', v: BITS, c: '#2b8a3e' }], { f: v => fmt(v, 3) + ' bits', lw: 130, bw: 280 }),
+        ipEq(`Decoding (batch size 1), one layer's linear layers: BF16 ${us(tB(1))}　→　INT4 ${us(tQ(1))}, ${fmt(tB(1) / tQ(1), 2)}× faster`, '12.5px')));
+      side.append(h('p', null, h('b', null, 'W4A16 means weights are stored in 4 bits while activations and compute stay in 16 bits.'), ' Decoding is bandwidth-bound (Chapter 30), so its time is roughly the time to read the weights; weights 4× smaller make it nearly 4× faster. Each 128 weights share one FP16 scale, averaging 4.125 bits per weight, so the ideal speedup is 16 ÷ 4.125 ≈ 3.88.'),
+        h('p', null, 'The hard part is actually reaching that number: dequantization costs extra compute and weights are read differently from an ordinary matmul, so a poorly written kernel is slower than FP16 once the batch grows a little.'));
+    }
+    if (k === 1) {
+      box.append(h('div', { class: 'vstack', style: { gap: '6px' } }, h('span', { class: 'lbl' }, 'One layer\'s linear layers in this book\'s model: ideal INT4 speedup over BF16 (H100)'), curve(n),
+        h('span', { class: 'num', style: { fontSize: '12.5px' } }, `Batch ${n}: BF16 ${us(tB(n))}, INT4 ${us(tQ(n))}`)));
+      side.append(h('p', null, h('b', null, 'As the batch grows, more tokens reuse each weight and the matmul becomes compute-bound.'), ' INT4 only saves time reading weights, not compute (after dequantization it still runs on FP16 Tensor Cores), so beyond some batch size the speedup falls to 1. By ideal H100 estimates, this book\'s model still gets about 3.6× at batch 32; INT4 reads so few bytes that it hits the compute roof around batch 100 and falls to about 2.5× at batch 128; BF16 reaches the roof only around batch 380, after which both are equally fast.'),
+        h('p', null, 'Marlin measured on an A10: close to 4× (about 3.9×) up to batch sizes of 16–32, falling to about 1.5× at batch 128; inside vLLM, end-to-end inference is up to 2.8× faster.'));
+    }
+    if (k === 2) {
+      box.append(h('div', { class: 'vstack', style: { gap: '8px' } }, h('span', { class: 'lbl' }, 'Path of a weight tile in Marlin, from memory to the Tensor Cores'),
+        h('div', { class: 'ce-flow' }, ...[['Memory', 'INT4, reordered offline', 'xa'], ['cp.async', 'async copy, 4-stage pipeline', 'ff'], ['Shared memory', '', 'xa'], ['Registers', 'lop3 bit-op dequant, group scale', 'sa'], ['Tensor Core', 'FP16 mma, FP32 accumulate', 'ff2']]
+          .flatMap(([t, s2, c], i) => [i ? car() : null, h('div', { class: 'qf-blk ' + c }, h('b', null, t), s2 ? h('small', null, s2) : null)])),
+        h('span', { class: 'note', style: { fontSize: '12px', maxWidth: '620px' } }, 'Activations are small and almost always in L2, reused many times once in registers; weights are read once and never again, so they load with an evict-first cache hint that keeps them out of L2.')));
+      side.append(h('p', null, h('b', null, 'Marlin\'s key idea is to hide dequantization behind the time spent reading weights.'), ' Weights are copied asynchronously into shared memory with Ampere\'s cp.async instruction in a 4-stage pipeline, so while one tile is computed the next is already on its way. Dequantization happens in registers, not as element-by-element type conversion but with bit instructions such as lop3 combined with floating-point bit tricks, converting in bulk with a few instructions.'),
+        h('p', null, 'Weights and scales are reordered offline into a layout matching the Tensor Cores\' data fragments, so each thread gets the weights it needs next with one wide read: contiguous, with no wasted bandwidth. Marlin mainly targets the Ampere and Ada architectures; the same idea extended to 2:4 sparsity (Sparse-Marlin) is up to 65% faster still.'));
+    }
+    if (k === 3) {
+      box.append(h('table', { class: 't compact', style: { margin: 0 } }, h('tr', null, h('th', null, 'Format'), h('th', null, 'Saves'), h('th', null, 'On the roofline'), h('th', null, 'Suits')),
+        h('tr', null, h('td', null, 'W4A16 / W8A16'), h('td', null, 'bytes of weights read'), h('td', null, 'point moves right'), h('td', null, 'small-batch decoding, tight memory')),
+        h('tr', null, h('td', null, 'W8A8 (INT8)'), h('td', null, 'weight bytes + compute'), h('td', null, 'moves right + raises the roof'), h('td', null, 'large batches, prefill')),
+        h('tr', null, h('td', null, 'FP8 W8A8'), h('td', null, 'same, wider range'), h('td', null, 'H100 dense FP8 peak is 2× BF16'), h('td', null, 'training and inference on Hopper')),
+        h('tr', null, h('td', null, 'KV cache FP8 / INT8'), h('td', null, 'cache memory and reads'), h('td', null, 'attention point moves right'), h('td', null, 'long context, high concurrency'))));
+      side.append(h('p', null, h('b', null, 'To choose a quantization, first find the bottleneck.'), ' Decoding is bandwidth-bound: smaller weights alone make it faster, with activations kept at 16 bits for minimal accuracy loss. Prefill and large batches are compute-bound: smaller weights do not help, activations must also go to 8 bits so INT8 or FP8 Tensor Cores can speed things up, at the cost of handling activation outliers (methods like SmoothQuant).'),
+        h('p', null, 'Real deployments often mix them: INT4 or FP8 weights, FP8 KV cache, attention and normalization kept at 16 bits.'));
+    }
+  }
+  draw();
+  return { step: i => { k = i; draw(); } };
+};
 /* ===== 第五部分：关键改进算法（二）=====
    长上下文用 Qwen3-VL-2B 的真实 RoPE 频率表（inv_freq，64 个旋转平面）；
    投机解码的目标分布是本模型续写「一只小猫的叫声是“」时真实的逐步输出，草稿模型的分布为示意；
@@ -5374,6 +5828,350 @@ FIG.cotVote = (st, fig) => {
   draw();
   return { step: k => { [p, d] = [[.45, .25], [.3, .4], [.3, .4]][k]; sp.value = p * 100; sd.value = d * 100; draw(); } };
 };
+/* ===== 第 30 章：单张卡上的算子 =====
+   硬件取 H100 SXM 的官方规格：BF16 Tensor Core 稠密 989 TFLOPS（规格表上的 1979 含 2:4 稀疏）、HBM3 3.35 TB/s、132 个 SM；
+   模型取本书的语言部分：宽 2048、28 层、FFN 6144、16 个查询头、8 组 K/V、头宽 128、词表 151,936、约 1.72B 参数。
+   图里的时间都是按「读写字节 ÷ 带宽」和「运算次数 ÷ 峰值」取较大者的理想估算，真实算子会落在屋顶下方。 */
+const HW = { tf: 989e12, bw: 3.35e12, sm: 132 };
+const OM = { d: 2048, L: 28, ff: 6144, nq: 16, nkv: 8, hd: 128, V: 151936, P: 1.72e9 };
+const OM_W = 2 * OM.d * OM.d + 2 * OM.d * OM.nkv * OM.hd + 3 * OM.d * OM.ff;   // 一层全部线性层的参数 ≈ 50.3M
+const OM_IO = 2 * (OM.d + OM.d) + 2 * (OM.d + OM.nkv * OM.hd) + 2 * (OM.d + OM.ff) + (OM.ff + OM.d);   // 7 个矩阵输入输出宽度之和，算激活读写
+const RIDGE = HW.tf / HW.bw;
+const linI = n => n * OM_W / (OM_W + n * OM_IO);                               // n 个 token 过一层线性层的算术强度（BF16）
+const roofT = (flop, byte) => Math.max(flop / HW.tf, byte / HW.bw);          // 理想耗时：算力和带宽谁慢听谁的
+const us = s => s < 1e-3 ? fmt(s * 1e6, s < 1e-5 ? 1 : 0) + ' µs' : fmt(s * 1e3, 2) + ' ms';
+const opBtn = (t, f) => h('button', { class: 'seg', style: { padding: '3px 12px', cursor: 'pointer' }, onclick: f }, t);
+const fI = v => v >= 100 ? Math.round(v).toLocaleString() : v >= 10 ? fmt(v, 0) : v >= 1 ? fmt(v, 1) : fmt(v, 2);
+
+/* 屋顶线：横轴算术强度、纵轴可达算力，都取对数。pts: [{I, t, c, dx, dy, a}]；arrows: [{a, b, t, dy}] */
+function roofPlot(pts, arrows = [], o = {}) {
+  const NS = 'http://www.w3.org/2000/svg', W = o.w || 540, H = o.h || 330, L = 50, R = 18, T = 14, B = 38, x0 = -1, x1 = 4, y0 = -1, y1 = 3.4;
+  const X = I => L + (Math.log10(I) - x0) / (x1 - x0) * (W - L - R), Y = v => T + (1 - (Math.log10(v) - y0) / (y1 - y0)) * (H - T - B);
+  const att = I => Math.min(HW.tf, HW.bw * I) / 1e12;
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const add = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; svg.append(e); return e; };
+  add('defs', {}).innerHTML = '<marker id="rfah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#d6336c"/></marker>';
+  add('rect', { x: L, y: T, width: X(RIDGE) - L, height: H - T - B, fill: '#eef3fa' });
+  add('rect', { x: X(RIDGE), y: T, width: W - R - X(RIDGE), height: H - T - B, fill: '#fbf1e6' });
+  for (let e = x0; e <= x1; e++) {
+    add('line', { x1: X(10 ** e), y1: T, x2: X(10 ** e), y2: H - B, stroke: '#00000012' });
+    add('text', { x: X(10 ** e), y: H - B + 14, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#7b8590' }, e < 0 ? '0.1' : (10 ** e).toLocaleString());
+  }
+  for (let e = y0; e <= 3; e++) {
+    add('line', { x1: L, y1: Y(10 ** e), x2: W - R, y2: Y(10 ** e), stroke: '#00000012' });
+    add('text', { x: L - 5, y: Y(10 ** e) + 4, 'text-anchor': 'end', 'font-size': 10.5, fill: '#7b8590' }, e < 0 ? '0.1' : (10 ** e).toLocaleString());
+  }
+  add('text', { x: (L + W - R) / 2, y: H - 6, 'text-anchor': 'middle', 'font-size': 11.5, fill: '#5d6670' }, 'Arithmetic intensity (operations per byte read or written, FLOP / byte)');
+  add('text', { x: L + 6, y: T + 13, 'font-size': 11, fill: '#5d6670' }, 'Achievable TFLOPS');
+  add('text', { x: L + 6, y: H - B - 8, 'font-size': 11, 'font-weight': 600, fill: '#4f7fd9' }, 'bandwidth-bound');
+  add('text', { x: W - R - 6, y: H - B - 8, 'text-anchor': 'end', 'font-size': 11, 'font-weight': 600, fill: '#c26a12' }, 'compute-bound');
+  add('line', { x1: X(RIDGE), y1: Y(att(RIDGE)), x2: X(RIDGE), y2: H - B, stroke: '#9aa3ab', 'stroke-dasharray': '3 3' });
+  add('path', { d: `M${X(0.1)},${Y(att(0.1))} L${X(RIDGE)},${Y(att(RIDGE))} L${X(1e4)},${Y(att(1e4))}`, fill: 'none', stroke: '#1f2a36', 'stroke-width': 2.2 });
+  add('text', { x: X(RIDGE) + 6, y: Y(att(RIDGE)) - 6, 'font-size': 11, 'font-weight': 600, fill: '#1f2a36' }, `peak ${HW.tf / 1e12} TFLOPS`);
+  add('text', { x: X(RIDGE) - 4, y: Y(att(RIDGE)) + 16, 'text-anchor': 'end', 'font-size': 10.5, fill: '#5d6670' }, `ridge ≈ ${Math.round(RIDGE)}`);
+  add('text', { x: L + 6, y: T + 28, 'font-size': 11, fill: '#1f2a36' }, `slope = bandwidth ${HW.bw / 1e12} TB/s × intensity`);
+  for (const r of arrows) {
+    add('path', { d: `M${X(r.a)},${Y(att(r.a)) + (r.dy || 0)} L${X(r.b)},${Y(att(r.b)) + (r.dy || 0)}`, stroke: '#d6336c', 'stroke-width': 1.6, fill: 'none', 'marker-end': 'url(#rfah)', 'stroke-dasharray': r.dash ? '4 3' : '' });
+    if (r.t) add('text', { x: X(r.b) + 8, y: Y(att(r.b)) + (r.dy || 0) + 4, 'font-size': 10.5, 'font-weight': 600, fill: '#d6336c' }, r.t);
+  }
+  for (const p of pts) {
+    const cx = X(p.I), cy = Y(att(p.I));
+    add('circle', { cx, cy, r: p.r || 5, fill: p.c || '#4f7fd9', stroke: '#fff', 'stroke-width': 1.5, opacity: p.op ?? 1 });
+    if (p.t) add('text', { x: cx + (p.dx ?? 8), y: cy + (p.dy ?? -8), 'text-anchor': p.a || 'start', 'font-size': 11, 'font-weight': 600, fill: p.c || '#4f7fd9', opacity: p.op ?? 1 }, p.t);
+  }
+  return svg;
+}
+
+/* 图 30.1　Roofline：同一张卡上，不同算子为什么快慢差几百倍 */
+FIG.roofline = (st, fig) => {
+  let k = 0, ni = 0;
+  const NS_ = [1, 4, 16, 64, 256, 1024, 4096];
+  const nSeg = seg(NS_.map(String), i => { ni = i; draw(); }, 0);
+  const head = h('div', { class: 'fhead' }, h('span', { class: 'lbl' }, 'Tokens per forward pass n'), nSeg,
+    h('span', { class: 'note' }, 'decoding: n = batch size; prefill: n = total prompt length'));
+  const plot = h('div'), side = h('div', { class: 'qf-side' });
+  st.append(head, h('div', { class: 'qf-wrap', style: { alignItems: 'flex-start' } }, plot, side));
+  const nStar = RIDGE * OM_W / (OM_W - RIDGE * OM_IO);
+  const EW = [{ I: 1 / 6, t: 'residual add 0.17', c: '#7a3fd6', dx: 8, dy: -8 }, { I: 4 / 6, t: 'softmax (unfused)', c: '#7a3fd6', dx: -8, dy: -10, a: 'end' },
+    { I: 5 / 6, t: 'SwiGLU activation', c: '#7a3fd6', dx: 8, dy: 14 }, { I: 1, t: 'RMSNorm 1.0', c: '#7a3fd6', dx: 8, dy: -8 }];
+  const MLA_I = 2 * 128 * (576 + 512) / (576 * 2);
+  const ATT = [{ I: 1, t: 'MHA decode 1', c: '#2b8a3e', dx: -8, dy: 16, a: 'end' }, { I: OM.nq / OM.nkv, t: `our GQA decode ${OM.nq / OM.nkv}`, c: '#2b8a3e', dx: 8, dy: 16 },
+    { I: MLA_I, t: `MLA decode ≈ ${Math.round(MLA_I)}`, c: '#2b8a3e', dx: -8, dy: -8, a: 'end' }, { I: 4096 / 3, t: 'prefill attention (length 4096)', c: '#2b8a3e', dx: -10, dy: 24, a: 'middle' }];
+  function draw() {
+    const n = NS_[ni], I = linI(n), flop = 2 * n * OM_W, byte = 2 * (OM_W + n * OM_IO), t = roofT(flop, byte), u = flop / t / HW.tf;
+    nSeg.style.visibility = k === 1 || k === 4 ? 'visible' : 'hidden';
+    const lin = { I, t: `linear n=${n}: ${fI(I)}`, c: '#4f7fd9', dx: I > 200 ? -8 : 8, dy: I > 200 ? 18 : -8, a: I > 200 ? 'end' : 'start' };
+    let pts = [], arrows = [];
+    if (k === 1) pts = [lin];
+    if (k === 2) pts = EW;
+    if (k === 3) pts = ATT;
+    if (k === 4) {
+      pts = [{ I: 1, t: 'decode n=1', c: '#4f7fd9', dx: 8, dy: -8 }];
+      arrows = [{ a: 1.15, b: linI(64), t: '' }, { a: 0.5, b: 5 / 6, t: 'fusion', dy: 24 }, { a: 1, b: linI(5), t: 'speculative decoding', dy: 50, dash: 1 },
+        { a: 1, b: 16 / 4.125, t: 'INT4 weights', dy: 76 }, { a: 2, b: 4, t: 'KV FP8', dy: 102 }];
+      pts.push({ I: linI(64), t: 'batching n=64', c: '#d6336c', r: 3.5, dx: 8, dy: 4 });
+    }
+    plot.innerHTML = '';
+    plot.append(roofPlot(pts, arrows));
+    side.innerHTML = '';
+    if (k === 0) side.append(ipEq('achievable compute = min(peak compute, bandwidth × arithmetic intensity)', '13px'),
+      h('p', null, h('b', null, 'Arithmetic intensity = operations ÷ bytes read from and written to memory.'), ` The H100 SXM's BF16 Tensor Core peak is ${HW.tf / 1e12} TFLOPS and its memory bandwidth ${HW.bw / 1e12} TB/s; dividing gives the ridge ≈ ${Math.round(RIDGE)}: for every byte moved to or from memory, a kernel must do about 300 operations to keep the compute busy.`),
+      h('p', null, 'Left of the ridge a kernel waits for data and is bandwidth-bound (memory-bound), so the only speedup is moving fewer bytes; right of it a kernel waits for compute and is compute-bound, so speedups come from faster compute units or lower precision. Below, the kernels of this book\'s model are placed on the plot.'));
+    if (k === 1) side.append(ipEq(`intensity = 2·n·W ÷ 2·(W + n·${OM_IO.toLocaleString()}) = ${fI(I)}`, '12.5px'),
+      h('p', null, h('b', null, `One layer's linear layers W ≈ ${fmt(OM_W / 1e6, 1)}M parameters, n = ${n}:`), `ideal time ${us(t)}, compute utilization ${pct(u, u < 0.1 ? 2 : 0)}.`),
+      h('p', null, `When decoding at batch size 1, each 2 bytes of weight read yields only 2 operations: intensity about 1, using about three thousandths of the compute. The larger the batch, the more tokens reuse the same weights and the further right the point moves; this book's model crosses the ridge at about n ≈ ${Math.round(nStar)}. Prefill processes the whole prompt at once and is naturally on the right.`));
+    if (k === 2) side.append(
+      h('p', null, h('b', null, 'Elementwise kernels always sit in the bottom-left corner.'), ' A residual add reads 2 numbers and writes 1 per element (6 bytes in BF16) for a single addition: intensity 0.17. Activations, RMSNorm and softmax are also only a few tenths to 1. Intensity does not depend on batch size, so no batch is large enough to move them right.'),
+      h('p', null, 'Their operations are negligible in the whole model, but their time is not: each such kernel reads the whole activation from memory once and writes it once. The only fix is to move fewer bytes by fusing neighboring kernels into one (sections 3 and 4 of this chapter).'));
+    if (k === 3) side.append(ipEq(`decode attention intensity = 4·n_q·d·T ÷ 4·n_kv·d·T = n_q ÷ n_kv`, '12.5px'),
+      h('p', null, h('b', null, 'Decode attention reads the whole KV cache every step;'), ' each K and V element is multiplied only by the few query heads of its group, so intensity equals the number of query heads per group: 1 for MHA, 2 for this book\'s GQA. Batching does not help, since each request reads its own cache.'),
+      h('p', null, `DeepSeek's MLA has 128 heads share one 576-dim latent cache (Chapter 22), for an intensity of about ${Math.round(MLA_I)}, already close to the ridge. Prefill attention (FlashAttention, causal mask) has intensity about a third of the sequence length, far right of the ridge at length 4096.`));
+    if (k === 4) side.append(
+      h('p', null, h('b', null, 'Every speedup technique does one of two things on this plot:'), ' more operations per byte (the point moves right), or simply fewer bytes (also right, because the denominator shrinks).'),
+      h('p', null, 'Batching, continuous batching and speculative decoding let the same weights serve more tokens; INT4 weights (with one FP16 scale per 128 values) read only 4.125 bits per parameter, raising intensity about 3.9×; an FP8 KV cache doubles attention\'s intensity; fusion keeps intermediate results on chip. FlashAttention keeps attention\'s N × N score matrix on chip, the same idea.'),
+      h('p', null, 'Computing in FP8 instead raises the roof: the H100\'s dense FP8 peak is twice BF16.'));
+  }
+  draw();
+  return { step: i => { k = i; draw(); } };
+};
+
+/* 图 30.2　矩阵乘的分块：一块数据搬进片上以后反复用 */
+FIG.gemmTile = (st, fig) => {
+  const N = 8;
+  let k = 0, b = 1, p = 0, sz = 4096;
+  const bSeg = seg(['1 (naive)', '2', '4'], i => { b = [1, 2, 4][i]; p = 0; draw(); }, 0);
+  const next = opBtn('next tile along k →', () => { p = (p + 1) % (N / b); draw(); });
+  const szSeg = seg(['1024', '4096', '16384'], i => { sz = [1024, 4096, 16384][i]; draw(); }, 1);
+  const ctl = h('div', { class: 'fhead' }, h('span', { class: 'lbl' }, 'Tile size b'), bSeg, next);
+  const ctl2 = h('div', { class: 'fhead' }, h('span', { class: 'lbl' }, 'Square side M = N = K'), szSeg);
+  const box = h('div'), side = h('div', { class: 'qf-side' });
+  st.append(ctl, ctl2, h('div', { class: 'qf-wrap', style: { alignItems: 'flex-start' } }, box, side));
+  const grid = (nm, cls) => {               // cls(r, c) → '' | 'on' | 'cur'
+    const g = h('div', { class: 'gt-grid' });
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) g.append(h('i', { class: cls(r, c) }));
+    return h('div', { class: 'gt-m' }, h('span', { class: 'qf-cap' }, nm), g);
+  };
+  function draw() {
+    ctl.style.display = k <= 1 ? '' : 'none'; ctl2.style.display = k === 3 ? '' : 'none';
+    const lo = p * b, hi = lo + b;
+    const A = grid('A [M, K]', (r, c) => r < b ? (c >= lo && c < hi ? 'cur' : 'on') : '');
+    const B = grid('B [K, N]', (r, c) => c < b ? (r >= lo && r < hi ? 'cur' : 'on') : '');
+    const C = grid('C = A·B', (r, c) => r < b && c < b ? 'out' : '');
+    box.innerHTML = '';
+    if (k <= 2) box.append(h('div', { class: 'gt-lay' }, h('span'), B, A, C));
+    if (k === 2) box.append(h('div', { class: 'gt-mem' }, ...[['HBM memory', '80 GB · 3.35 TB/s', '#dfe6ef'], ['L2 cache', '50 MB, shared by all SMs', '#e6ecf3'], ['Shared memory / L1', '256 KB per SM', '#efe9f6'], ['Registers', 'private to each thread', '#f6ede4'], ['Tensor Core', 'one mma = a small matmul', '#fde6cf']]
+      .map(([t, s, c], i) => h('div', { style: { background: c, width: 330 - i * 20 + 'px' } }, h('b', null, t), h('small', null, s)))));
+    side.innerHTML = '';
+    const loads = 2 * N ** 3 / b;
+    if (k === 0) side.append(ipEq(`C[i, j] = Σ<sub>k</sub> A[i, k] · B[k, j]`, '13px'),
+      h('p', null, h('b', null, 'Naive: one thread computes one output element.'), ` It reads a whole row of A and a whole column of B and does ${N} multiply-adds. The whole ${N}×${N} C reads 2·N³ = ${loads} numbers from memory, one multiply-add per number read, an intensity similar to elementwise kernels.`),
+      h('p', null, 'The problem is waste: the same row of A is read once by each of the N threads computing that row of C, and the same column of B is read N times too.'));
+    if (k === 1) side.append(ipEq(`total reads from memory = 2·N³ ÷ b = ${loads}`, '13px'),
+      h('p', null, h('b', null, `One thread block owns a ${b}×${b} tile of C.`), ` Walking along k, it loads one tile each of A and B (${b}×${b}) into on-chip shared memory, uses each value ${b} times, then moves on; press “next tile” to step along k.`),
+      h('p', null, 'Larger tiles mean more reuse and fewer memory reads, but tiles must fit in shared memory and registers. Real tiles are often 128×128 or 128×256, with 32 or 64 along k per step.'));
+    if (k === 2) side.append(
+      h('p', null, h('b', null, 'Tiling happens at several levels.'), ' Thread blocks share tiles already read through the L2 cache (neighboring blocks are scheduled in an order that makes hitting the same tile more likely); a block loads into shared memory; each warp pulls a smaller tile from shared memory into registers.'),
+      h('p', null, `The innermost level goes to the Tensor Cores: one mma instruction computes a 16×8×16 matmul. The H100's dense BF16 Tensor Core peak is ${HW.tf / 1e12} TFLOPS versus only 67 TFLOPS for ordinary FP32 units, a gap of more than ten times; a matmul that does not use Tensor Cores is slow from the start.`),
+      h('p', null, 'Hopper also adds TMA: dedicated hardware moves a whole tile from memory to shared memory, so threads need not copy address by address and can focus on compute (FlashAttention-3 relies on it, Chapter 23).'));
+    if (k === 3) {
+      const M = sz, flop = 2 * M ** 3, ideal = 2 * 3 * M * M, tile = (bm, bn) => 2 * M ** 3 * (1 / bm + 1 / bn) + 2 * M * M;
+      const rows = [['each value read once (ideal)', ideal], ['128×256 tiles, no L2 reuse', tile(128, 256)], ['128×128 tiles, no L2 reuse', tile(128, 128)], ['naive: 2 reads per multiply-add', 2 * 2 * M ** 3]];
+      box.append(h('div', { class: 'vstack', style: { gap: '6px' } }, h('span', { class: 'lbl' }, `${M}×${M} BF16 matmul: ${fmt(flop / 1e12, flop < 1e12 ? 2 : 1)} TFLOP`),
+        h('table', { class: 't compact', style: { margin: 0 } }, h('tr', null, h('th', null, 'How memory is read'), h('th', null, 'Bytes moved'), h('th', null, 'Intensity'), h('th', null, 'Ideal time')),
+          ...rows.map(([t, by]) => h('tr', null, h('td', null, t), h('td', { class: 'num' }, fmt(by / 1e9, by < 1e9 ? 3 : 1) + ' GB'), h('td', { class: 'num' }, fI(flop / by)), h('td', { class: 'num' }, us(roofT(flop, by))))))));
+      side.append(h('p', null, h('b', null, 'Large matmuls are right of the ridge to begin with,'), ' provided values read are reused well. Looking at one thread block alone, a 128×128 tile has intensity about 64, still left of the ridge; across the whole GPU, neighboring blocks read the same rows of A and columns of B, most of which hit in L2, so actual memory reads approach “each value once”.'),
+        h('p', null, 'That is why large matmuls in cuBLAS and CUTLASS reach 80–90% of peak; when the shape is too small or too thin (such as M = 1 when decoding), there is no reuse and the kernel is bandwidth-bound.'));
+    }
+  }
+  draw();
+  return { step: i => { k = i; if (k === 0) { b = 1; bSeg.querySelectorAll('button').forEach((x, j) => x.classList.toggle('on', j === 0)); } if (k === 1 && b === 1) { b = 4; bSeg.querySelectorAll('button').forEach((x, j) => x.classList.toggle('on', j === 2)); } p = 0; draw(); } };
+};
+
+/* 图 30.3　归约类算子：softmax 从三遍到两遍，warp 内的树形归约，以及把逐元素算子融合起来 */
+FIG.reduceOps = (st, fig) => {
+  const X = [1.2, -0.3, 2.8, 0.5, 3.1, -1.0, 0.0, 2.2, 1.7, -0.6, 2.9, 0.4];
+  let k = 0, ni = 1;
+  const NS_ = [1024, 4096, 16384];
+  const nSeg = seg(NS_.map(v => v.toLocaleString()), i => { ni = i; draw(); }, 1);
+  const head = h('div', { class: 'fhead' }, h('span', { class: 'lbl' }, 'Tokens per batch n'), nSeg);
+  const box = h('div'), side = h('div', { class: 'qf-side' });
+  st.append(head, h('div', { class: 'qf-wrap', style: { alignItems: 'flex-start' } }, box, side));
+  const m = Math.max(...X), l = X.reduce((a, x) => a + Math.exp(x - m), 0);
+  const cells = (vals, f = v => fmt(v, 1), hl = () => '') => h('div', { class: 'ro-row' }, ...vals.map((v, i) => h('span', { class: 'ro-c ' + hl(i) }, f(v, i))));
+  const pass = (t, acc, res) => h('div', { class: 'ro-pass' }, h('b', null, t), h('span', { class: 'ro-acc' }, acc), h('span', { class: 'num' }, res));
+  function warpSvg() {
+    const NS = 'http://www.w3.org/2000/svg', V = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9, 3], dx = 33, W = 16 * dx + 70, H = 5 * 46 + 8;
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const add = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const q in a) e.setAttribute(q, a[q]); if (txt != null) e.textContent = txt; svg.append(e); return e; };
+    let v = V.slice();
+    for (let lev = 0; lev < 5; lev++) {
+      const y = 8 + lev * 46, off = 16 >> lev, act = 16 >> lev;
+      add('text', { x: 0, y: y + 15, 'font-size': 10.5, fill: '#7b8590' }, lev ? `offset ${off}` : 'init');
+      v.forEach((x, i) => {
+        add('rect', { x: 64 + i * dx, y, width: dx - 5, height: 22, rx: 3, fill: lev && i < act ? '#fde6cf' : '#f1efea', stroke: lev && i < act ? '#e3a568' : '#d9d4c8' });
+        add('text', { x: 64 + i * dx + (dx - 5) / 2, y: y + 15, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 600, fill: lev && i < act ? '#8a4b12' : '#5d6670' }, x);
+      });
+      if (lev < 4) {
+        const o = 8 >> lev;
+        for (let i = 0; i < o; i++) add('line', { x1: 64 + (i + o) * dx + (dx - 5) / 2, y1: y + 22, x2: 64 + i * dx + (dx - 5) / 2 + 4, y2: y + 46, stroke: '#c26a12', 'stroke-width': 1.2, opacity: .7 });
+        v = v.map((x, i) => i < o ? x + v[i + o] : x);
+      }
+    }
+    return svg;
+  }
+  function draw() {
+    const n = NS_[ni];
+    head.style.display = k === 3 ? '' : 'none';
+    box.innerHTML = ''; side.innerHTML = '';
+    if (k === 0) {
+      box.append(h('div', { class: 'vstack', style: { gap: '8px' } }, h('span', { class: 'lbl' }, 'One row of attention scores x (12 illustrative values)'), cells(X),
+        pass('Pass 1', 'read x, find the max', `m = ${fmt(m, 1)}`), pass('Pass 2', 'read x, accumulate e^(x − m)', `l = ${fmt(l, 3)}`), pass('Pass 3', 'read x, write y = e^(x − m) / l', ''),
+        cells(X.map(x => Math.exp(x - m) / l), v => fmt(v, 2))));
+      side.append(ipEq('softmax(x)<sub>i</sub> = e<sup>x<sub>i</sub> − m</sup> ÷ Σ<sub>j</sub> e<sup>x<sub>j</sub> − m</sup>', '13px'),
+        h('p', null, h('b', null, 'Subtracting the maximum m prevents overflow'), ' (e to the 80th power is already beyond FP16\'s range), at the cost of a first pass to find m. So the standard safe softmax makes three passes: find the maximum, find the denominator, write the result; each element is read from memory 3 times and written once, 4 accesses in all.'),
+        h('p', null, 'Softmax itself is only a few operations, so its time equals those 4 memory accesses.'));
+    }
+    if (k === 1) {
+      let mm = -Infinity, ll = 0;
+      const rows = X.map(x => { const nm = Math.max(mm, x), ch = nm !== mm && mm !== -Infinity; ll = ll * Math.exp(mm - nm) + Math.exp(x - nm); mm = nm; return { mm, ll, ch }; });
+      box.append(h('div', { class: 'vstack', style: { gap: '6px' } }, h('span', { class: 'lbl' }, 'Pass 1: update m and l while reading (orange = the max changed; the old l is multiplied by e^(m_old − m_new))'),
+        cells(X, v => fmt(v, 1)), cells(rows, r => fmt(r.mm, 1), i => rows[i].ch ? 'ch' : ''), cells(rows, r => fmt(r.ll, 2), i => rows[i].ch ? 'ch' : ''),
+        h('div', { class: 'calc', style: { gap: '18px', fontSize: '12px', color: 'var(--sub)' } }, h('span', null, 'row 1 x　row 2 m　row 3 l'), h('span', null, `Result m = ${fmt(mm, 1)}, l = ${fmt(ll, 3)}, same as the three-pass method`)),
+        pass('Pass 2', 'read x, write y = e^(x − m) / l', '')));
+      side.append(ipEq('m<sub>new</sub> = max(m, x)　l ← l · e<sup>m − m<sub>new</sub></sup> + e<sup>x − m<sub>new</sub></sup>', '12.5px'),
+        h('p', null, h('b', null, 'Online softmax merges the first two passes into one.'), ' When a larger value arrives, the denominator accumulated so far used the old maximum, and multiplying it by one factor corrects it. Memory accesses drop from 4 to 3 (2 reads, 1 write). NVIDIA\'s Milakov and Gimelshein (2018) measured softmax up to 1.3× faster on a V100.'),
+        h('p', null, 'Its real value is in fusion: when softmax is followed by top-k, the two fuse into one pass that reads each input once, which the paper measured at up to 5× faster; FlashAttention fuses softmax with the matmuls before and after it, so the score matrix is never written to memory (Chapter 23), using this same formula.'));
+    }
+    if (k === 2) {
+      box.append(h('div', { class: 'vstack', style: { gap: '6px' } }, h('span', { class: 'lbl' }, 'Summing over 16 threads (a real warp has 32, one more step)'), warpSvg()));
+      side.append(ipEq('for off in 16, 8, 4, 2, 1:　v += shfl_down(v, off)', '12.5px'),
+        h('p', null, h('b', null, 'Finding the max and the denominator are both reductions: many numbers become one.'), ' On a GPU a warp is 32 threads executing in lockstep, and shuffle instructions let them read values directly from neighbors\' registers without going through shared memory. Each step adds the back half onto the front half, and after log₂32 = 5 steps thread 0 holds the total.'),
+        h('p', null, 'When a row has thousands of values, each warp in a thread block reduces its share first and writes the result to shared memory, then one warp reduces those. RMSNorm\'s sum of squares, LayerNorm\'s mean and variance, and cross-entropy\'s logsumexp all follow this pattern.'));
+    }
+    if (k === 3) {
+      const sw = n * OM.ff * 2, rn = n * OM.d * 2;
+      const chain = (t, ks, acc) => h('div', { class: 'ro-chain' }, h('span', { class: 'lbl', style: { width: '160px' } }, t), ...ks.flatMap((x, i) => [i ? car() : null, h('span', { class: 'ro-k' }, x)]), h('span', { class: 'num ro-n' }, acc));
+      const rows = [['SwiGLU unfused', ['silu: read g, write s', 'multiply: read s, u, write y'], 5, sw], ['SwiGLU fused', ['read g, u, write y'], 3, sw],
+        ['Add + RMSNorm unfused', ['add: read x, r, write h', 'RMSNorm: read h, write y'], 5, rn], ['Add + RMSNorm fused', ['read x, r, write h, y'], 4, rn]];
+      box.append(h('div', { class: 'vstack', style: { gap: '8px' } }, h('span', { class: 'lbl' }, `Per layer per forward pass, n = ${n.toLocaleString()} tokens, BF16`),
+        ...rows.map(([t, ks, a, sz]) => chain(t, ks, `${a} accesses · ${fmt(a * sz / 1e6, 0)} MB · ${us(a * sz / HW.bw)}`))));
+      const save = 2 * sw + rn * 2;
+      side.append(h('p', null, h('b', null, 'Fusion means keeping intermediate results in registers.'), ' silu\'s output s is written to memory and immediately read back; fusion saves that round trip. The residual sum h is needed by the next layer and must be written, but RMSNorm no longer has to read it again.'),
+        h('p', null, `This book's model has 1 SwiGLU and 2 “residual + RMSNorm” per layer; at n = ${n.toLocaleString()} each layer saves about ${fmt(save / 1e6, 0)} MB of memory traffic per forward pass, about ${us(28 * save / HW.bw)} over 28 layers. Training saves more: the fused SwiGLU does not keep s and recomputes it from g in the backward pass, so activation memory also shrinks.`),
+        h('p', null, 'Such fusions can be hand-written as CUDA or Triton kernels (Liger Kernel, Apex) or left to a compiler: torch.compile automatically fuses neighboring elementwise kernels and reductions into Triton kernels.'));
+    }
+  }
+  draw();
+  return { step: i => { k = i; draw(); } };
+};
+
+/* 图 30.4　融合的线性层 + 交叉熵：不把 [token 数, 词表] 的 logits 整个存下来 */
+FIG.fusedCE = (st, fig) => {
+  let k = 0, ni = 1, ci = 1, cur = 0;
+  const NS_ = [2048, 8192, 32768, 65536], CS = [1024, 2048, 4096];
+  const nSeg = seg(NS_.map(v => v >= 1024 ? v / 1024 + 'K' : v), i => { ni = i; cur = 0; draw(); }, 1);
+  const cSeg = seg(CS.map(String), i => { ci = i; cur = 0; draw(); }, 1);
+  const nxt = opBtn('next chunk →', () => { cur++; draw(); });
+  const head = h('div', { class: 'fhead' }, h('span', { class: 'lbl' }, 'Tokens per training step (batch × length)'), nSeg, h('span', { class: 'lbl ce-c' }, 'Chunk size'), cSeg, nxt);
+  const box = h('div'), side = h('div', { class: 'qf-side' });
+  st.append(head, h('div', { class: 'qf-wrap', style: { alignItems: 'flex-start' } }, box, side));
+  const G = v => fmt(v / 1e9, v < 1e10 ? 2 : 1) + ' GB';
+  function draw() {
+    const n = NS_[ni], c = CS[ci], V = OM.V, nc = Math.ceil(n / c);
+    cSeg.style.display = nxt.style.display = k === 1 ? '' : 'none'; head.querySelector('.ce-c').style.display = k === 1 ? '' : 'none';
+    box.innerHTML = ''; side.innerHTML = '';
+    const full = [{ t: 'model weights (BF16)', v: 2 * OM.P, c: '#9aa7b5' }, { t: 'logits (BF16)', v: n * V * 2, c: '#4f7fd9' }, { t: 'FP32 copy for softmax', v: n * V * 4, c: '#c26a12' }, { t: 'logits grad (FP32)', v: n * V * 4, c: '#d6336c' }];
+    if (k === 0) {
+      box.append(h('div', { class: 'vstack', style: { gap: '6px' } }, h('span', { class: 'lbl' }, `n = ${n.toLocaleString()} tokens, vocabulary ${V.toLocaleString()}`),
+        barRows(full, { f: G, lw: 150, bw: 300 }), h('span', { class: 'note', style: { fontSize: '12px', maxWidth: '520px' } }, 'Estimated for a common unfused implementation: the output head computes the full logits, converts them to FP32 for softmax and cross-entropy, and the backward pass stores a gradient of the same size.')));
+      side.append(ipEq(`logits = h · W<sub>head</sub><sup>T</sup>　[${n.toLocaleString()}, 2048] × [2048, ${V.toLocaleString()}]`, '12px'),
+        h('p', null, h('b', null, 'In the last layer, the biggest memory consumer is often not the model but the logits.'), ` This book's model has a vocabulary of ${V.toLocaleString()}, and every token scores all of them. At n = ${n.toLocaleString()} these tensors alone take ${G(n * V * 10)}, ${fmt(n * V * 10 / (2 * OM.P), 1)}× the model's weights.`),
+        h('p', null, 'The Liger Kernel paper\'s example is more extreme: Gemma\'s vocabulary is 256K, and at batch 8 and length 4096 the BF16 logits alone are 16.8 GB.'));
+    }
+    if (k === 1) {
+      const shown = Math.min(nc, 32), at_ = cur % nc;
+      box.append(h('div', { class: 'vstack', style: { gap: '10px' } },
+        h('span', { class: 'lbl' }, `${n.toLocaleString()} tokens in chunks of ${c}, ${nc} chunks, processed in turn`),
+        h('div', { class: 'ce-chunks' }, ...Array.from({ length: shown }, (_, i) => h('i', { class: i < at_ ? 'done' : i === at_ ? 'cur' : '' })), nc > shown ? h('span', { class: 'qv-more' }, `… ${nc}`) : null),
+        h('div', { class: 'ce-flow' }, ...[['a chunk of h', `[${c}, 2048]`], ['× W gives logits', `[${c}, ${V.toLocaleString()}]`], ['CE kernel', 'loss, grad written in place'], ['backprop this chunk', 'dh = dz · W　dW += hᵀ · dz'], ['drop logits', 'next chunk']].flatMap(([t, s], i) => [i ? car() : null, h('div', { class: 'qf-blk ' + ['xa', 'sa', 'ff', 'ff2', 'xa'][i] }, h('b', null, t), h('small', null, s))])),
+        barRows([{ t: 'unfused: full logits', v: n * V * 10, c: '#c26a12' }, { t: 'chunked: one FP32 chunk', v: c * V * 4, c: '#2b8a3e' }], { f: G, lw: 150, bw: 300, max: n * V * 10 })));
+      side.append(h('p', null, h('b', null, 'With chunking, only one chunk of logits is in memory at any time.'), ` As soon as a chunk's loss is computed, its gradients with respect to h and W are computed in the forward pass too, and that chunk's logits are dropped. The peak falls from ${G(n * V * 10)} to about ${G(c * V * 4)}, and no longer grows with n.`),
+        h('p', null, 'Liger\'s FusedLinearCrossEntropy does exactly this: flatten [batch, length, hidden] to 2-D, pass chunks through the output head in turn with a chunk size close to the hidden dimension, and scale each chunk\'s gradient by chunk size ÷ total tokens so it matches the batch average. In the backward pass the gradients are already computed and are simply returned.'));
+    }
+    if (k === 2) {
+      box.append(h('div', { class: 'vstack', style: { gap: '8px' } },
+        ipEq('loss = logsumexp(z) − z<sub>y</sub>　　∂loss / ∂z = softmax(z) − onehot(y)', '13px'),
+        h('div', { class: 'ce-flow' }, ...[['Pass 1', 'read z: online m, l', 'xa'], ['compute loss', 'm + log l − z_y', 'sa'], ['Pass 2', 'read z, write back e^(z − m)/l, subtract 1 at y', 'ff']].flatMap(([t, s, c2], i) => [i ? car() : null, h('div', { class: 'qf-blk ' + c2 }, h('b', null, t), h('small', null, s))])),
+        h('span', { class: 'note', style: { fontSize: '12px', maxWidth: '520px' } }, 'The write goes to z itself: the logits and their gradient never coexist.')));
+      side.append(h('p', null, h('b', null, 'The cross-entropy gradient needs only the softmax result,'), ' so it can be computed in the forward pass: pass 1 uses online softmax to find the maximum and denominator, getting the loss along the way; pass 2 overwrites each position with the softmax probability and subtracts 1 at the correct answer.'),
+        h('p', null, 'Writing in place saves one [chunk, vocabulary] tensor and a second read of the logits in the backward pass. This is the previous section\'s “online softmax + fusion” applied to the loss function.'));
+    }
+    if (k === 3) {
+      const tens = OM.L * 11 + 2;
+      box.append(h('div', { class: 'vstack', style: { gap: '8px' } },
+        h('span', { class: 'lbl' }, `Kernel launches for one AdamW step (this book's model has about ${tens} parameter tensors)`),
+        barRows([{ t: 'per-tensor loop', v: tens * 6, c: '#c26a12' }, { t: 'foreach: batched', v: 40, c: '#4f7fd9' }, { t: 'fused: multi-tensor', v: 8, c: '#2b8a3e' }], { f: v => v > 100 ? 'about ' + v.toLocaleString() : v > 20 ? 'dozens' : 'a few', lw: 170, bw: 260 }),
+        h('span', { class: 'note', style: { fontSize: '12px', maxWidth: '520px' } }, 'Per-tensor loop estimated at 6 elementwise ops per tensor (update m and v, bias correction, update the parameter); foreach and fused pack many tensors into one launch, so their counts are only orders of magnitude.')));
+      side.append(h('p', null, h('b', null, 'Fusion saves launches as well as memory traffic.'), ' AdamW applies only elementwise operations to each parameter tensor, so a per-tensor loop launches over a thousand small kernels; PyTorch\'s foreach implementation applies one operation to a batch of tensors at once, and the fused implementation writes the whole update as one multi-tensor kernel.'),
+        h('p', null, 'Fused SwiGLU recomputes its activation in the backward pass instead of storing it; fused RMSNorm saves each row\'s normalization factor in the forward pass so the backward pass need not recompute the sum of squares. Liger Kernel writes RMSNorm, RoPE, SwiGLU, cross-entropy and others as Triton kernels; its paper reports 20% higher average training throughput and 60% less memory than the Hugging Face implementations.'));
+    }
+  }
+  draw();
+  return { step: i => { k = i; cur = 0; draw(); } };
+};
+
+/* 图 30.5　启动开销与 CUDA Graph。一层 13 个 kernel，GPU 耗时按批大小 1 的解码估算（读权重 ÷ 带宽，小 kernel 记 2 µs） */
+FIG.cudaGraph = (st, fig) => {
+  let k = 0, cpu = 6, bsz = 5;
+  const KS = [['RMSNorm', 2], ['QKV matmul', OM.d * (OM.d + 2 * OM.nkv * OM.hd) * 2 / HW.bw * 1e6], ['q/k norm', 2], ['RoPE', 2], ['write KV cache', 2], ['attention', 3],
+    ['O matmul', OM.d * OM.d * 2 / HW.bw * 1e6], ['residual', 2], ['RMSNorm', 2], ['gate/up matmul', 2 * OM.d * OM.ff * 2 / HW.bw * 1e6], ['SwiGLU', 2], ['down matmul', OM.d * OM.ff * 2 / HW.bw * 1e6], ['residual', 2]];
+  const sl = h('input', { type: 'range', min: 2, max: 20, value: cpu, style: { width: '160px' } }), lt = h('span', { class: 'num' });
+  const bl = h('input', { type: 'range', min: 1, max: 40, value: bsz, style: { width: '160px' } }), bt = h('span', { class: 'num' });
+  sl.addEventListener('input', () => { cpu = +sl.value; draw(); });
+  bl.addEventListener('input', () => { bsz = +bl.value; draw(); });
+  const head = h('div', { class: 'fhead' }, h('span', { class: 'lbl' }, 'CPU time per kernel'), sl, lt, h('span', { class: 'note' }, 'Python, framework dispatch and the CUDA driver combined; drag to change'));
+  const head2 = h('div', { class: 'fhead' }, h('span', { class: 'lbl' }, 'Current batch size'), bl, bt);
+  const box = h('div');
+  st.append(head, head2, box);
+  let PX = 5;
+  function sim(n) {                    // 逐个 kernel：CPU 发射完它才能开始，GPU 还在忙就排队
+    let c = 0, g = 0; const ev = [];
+    for (let i = 0; i < n; i++) { const [t, d] = KS[i % KS.length]; c += cpu; const s0 = Math.max(c, g); g = s0 + d; ev.push({ t, c0: c - cpu, c1: c, s0, g }); }
+    return { ev, end: g };
+  }
+  const lane = (lab, blocks, w) => h('div', { class: 'cg-lane' }, h('span', { class: 'lbl' }, lab), h('div', { class: 'cg-track', style: { width: w + 'px' } }, ...blocks));
+  const blk = (x0, x1, cls, t) => h('i', { class: cls, title: t, style: { left: x0 * PX + 'px', width: Math.max(1, (x1 - x0) * PX - 1) + 'px' } });
+  function draw() {
+    lt.textContent = cpu + ' µs'; bt.textContent = bsz;
+    head2.style.display = k === 2 ? '' : 'none';
+    const one = sim(KS.length), nStep = OM.L * KS.length + 4, gpuStep = OM.L * KS.reduce((a, x) => a + x[1], 0) + 2 * OM.V * OM.d / HW.bw * 1e6 + 6;
+    const eagerStep = sim(nStep).end + 2 * OM.V * OM.d / HW.bw * 1e6, graphStep = gpuStep + cpu;
+    PX = 620 / one.end;
+    const W = 628;
+    box.innerHTML = '';
+    const rows = [h('span', { class: 'lbl' }, 'The 13 kernels of one layer in this book\'s model (decoding at batch size 1)')];
+    rows.push(lane('Eager: CPU', one.ev.map(e => blk(e.c0, e.c1, 'cpu', e.t)), W), lane('GPU', one.ev.map(e => blk(e.s0, e.g, 'gpu', e.t)), W));
+    if (k >= 1) {
+      let g = cpu; const gev = KS.map(([t, d]) => { const s0 = g; g += d; return { t, s0, g }; });
+      rows.push(lane('CUDA Graph: CPU', [blk(0, cpu, 'cpu', 'one graph launch')], W), lane('GPU', gev.map(e => blk(e.s0, e.g, 'gpu', e.t)), W));
+    }
+    const sum = h('div', { class: 'calc', style: { gap: '22px', fontSize: '13px', marginTop: '4px' } },
+      h('span', null, `${nStep} kernels per step, GPU busy for ${us(gpuStep * 1e-6)}`), h('span', null, h('b', null, 'Eager '), us(eagerStep * 1e-6), ` (GPU busy ${pct(gpuStep / eagerStep, 0)})`),
+      k >= 1 ? h('span', null, h('b', null, 'CUDA Graph '), us(graphStep * 1e-6), `, ${fmt(eagerStep / graphStep, 1)}× faster`) : null);
+    box.append(h('div', { class: 'vstack', style: { gap: '6px' } }, ...rows, sum));
+    if (k === 0) box.append(ipNote('When decoding, a kernel often runs for only a few microseconds, and the CPU takes about as long or longer to launch it: the GPU finishes one kernel before the next arrives, so the timeline is full of gaps (gray). Multiply by the number of kernels in a step at batch size 1 and the CPU-side overhead can exceed the GPU\'s actual compute. In the words of the vLLM docs, when decoding, the CPU time to launch small kernels can be as long as the GPU time to run them.'));
+    if (k === 1) box.append(ipNote('CUDA Graph first records (captures) the kernel sequence of a whole step, then launches it once per step (replay), skipping argument preparation and dispatch in Python, the C++ framework and the driver, so kernels run back to back on the GPU. Recording runs the real kernels once, so results are identical to launching them one by one.'));
+    if (k === 2) {
+      const caps = [1, 2, 4, 8, 16, 24, 32, 40], pad = caps.find(c => c >= bsz);
+      box.append(h('div', { class: 'vstack', style: { gap: '6px', marginTop: '8px' } },
+        h('div', { class: 'calc', style: { gap: '4px' } }, h('span', { class: 'lbl', style: { width: '150px' } }, 'Pre-recorded batch sizes'), ...caps.map(c => h('span', { class: 'tok' + (c === pad ? ' vis' : ''), style: { minWidth: '30px', height: '24px', fontSize: '12px' } }, c))),
+        h('div', { class: 'calc', style: { gap: '2px' } }, h('span', { class: 'lbl', style: { width: '150px' } }, `batch ${bsz} → graph ${pad}`), ...Array.from({ length: pad }, (_, i) => h('i', { class: 'cg-slot' + (i >= bsz ? ' pad' : '') }))),
+        ipNote(`In a recorded graph every kernel's arguments, pointer addresses and tensor shapes are fixed, so it only works for static shapes. vLLM records one graph for each of a set of batch sizes and pads the actual batch up to the nearest one (here ${pad - bsz} empty slots), falling back to eager launches above the maximum. Under CUDA Graph, MoE's grouped matmul does not know how many tokens each expert gets, so DeepGEMM provides a masked version (Chapter 24). torch.compile's reduce-overhead mode also uses CUDA Graph automatically while fusing small kernels, so there are fewer kernels to begin with.`)));
+    }
+  }
+  draw();
+  return { step: i => { k = i; draw(); } };
+};
 /* ===== 第六部分：训练与推理系统（一）=====
    显存账本、环形 all-reduce、ZeRO / FSDP。模型尺寸取本书的 Qwen3-VL-2B 语言部分（约 1.72B：28 层、宽 2048、16 头）及 Qwen3-8B / 32B、Qwen2.5-72B 的公开配置；
    激活显存按 Megatron 论文（Korthikanti et al., 2022）的估算公式，对 SwiGLU、GQA 等结构只作量级参考。 */
@@ -5390,7 +6188,7 @@ function stackBar(segs, max, W = 520) {           // 横向堆叠条：[{v, c, t
     ...segs.map(s => h('div', { title: s.t, style: { width: Math.max(0, s.v / max * W) + 'px', background: s.c, height: '22px', color: '#fff', fontSize: '11px', lineHeight: '22px', textAlign: 'center', overflow: 'hidden', whiteSpace: 'nowrap', opacity: s.op ?? 1 } }, s.v / max * W > 40 ? s.t : '')));
 }
 
-/* 图 30.1　训练一个模型要多少显存：参数、梯度、优化器状态、激活 */
+/* 图 31.1　训练一个模型要多少显存：参数、梯度、优化器状态、激活 */
 FIG.memBudget = (st, fig) => {
   let mi = 0, si = 1, ri = 1, K = 0;
   const SEQ = [2048, 4096, 8192, 32768], REC = ['No FlashAttention', 'FlashAttention', 'Full recompute'];
@@ -5436,7 +6234,7 @@ FIG.memBudget = (st, fig) => {
   return { step: k => { K = k; ri = k === 4 ? 2 : (k === 3 ? 1 : ri); recSeg.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === ri)); draw(); } };
 };
 
-/* 图 31.1　环形 all-reduce：4 张卡，每份梯度切成 4 块，逐步手算 */
+/* 图 32.1　环形 all-reduce：4 张卡，每份梯度切成 4 块，逐步手算 */
 FIG.ringAllReduce = (st, fig) => {
   const N = 4, G0 = [[3, 1, 4, 1], [5, 9, 2, 6], [5, 3, 5, 8], [9, 7, 9, 3]], SUM = [0, 1, 2, 3].map(c => G0.reduce((s, g) => s + g[c], 0));
   // 模拟：记录每个子步之后的状态、本步发送的 (卡, 块)、每块已累加了几张卡
@@ -5476,7 +6274,7 @@ FIG.ringAllReduce = (st, fig) => {
   return { step: k => draw([0, 1, 4, 6, 6][k]) };
 };
 
-/* 图 31.2　DDP 与 ZeRO-1/2/3：4 张卡上，参数、梯度、优化器状态各存多少 */
+/* 图 32.2　DDP 与 ZeRO-1/2/3：4 张卡上，参数、梯度、优化器状态各存多少 */
 FIG.zero = (st, fig) => {
   const N = 4, ROWS = [['Params BF16', 2, INF_C.p], ['Grads BF16', 2, INF_C.g], ['Optim. FP32', 12, INF_C.m]];
   const V = [
@@ -5515,8 +6313,8 @@ FIG.zero = (st, fig) => {
   st.append(h('div', { class: 'note', style: { marginBottom: '8px' } }, 'Each cuboid is one kind of state on this GPU, in 4 segments; colored = stored on this GPU, gray = stored on other GPUs. Only parameters, gradients and optimizer states are counted (no activations); over 80 GB is marked red.'), wrap);
 };
 /* ===== 第六部分：训练与推理系统（补充）=====
-   图 30.2 一个训练步（浮点格式与舍入在浏览器里真实计算）；图 31.3 FSDP / HSDP 的预取与重叠（按 H100 峰值与链路带宽估算）；
-   图 32.2 上下文并行（分块计数为真实统计）；图 34.1 选配置（显存按 16 字节 / 参数与 Megatron 激活公式估算）。 */
+   图 31.2 一个训练步（浮点格式与舍入在浏览器里真实计算）；图 32.3 FSDP / HSDP 的预取与重叠（按 H100 峰值与链路带宽估算）；
+   图 33.2 上下文并行（分块计数为真实统计）；图 35.1 选配置（显存按 16 字节 / 参数与 Megatron 激活公式估算）。 */
 
 /* 通用浮点量化：mb 位尾数、最小正规指数 minE、最大值 mx；超出范围返回 Infinity */
 function qfloat(x, mb, minE, mx) {
@@ -5535,7 +6333,7 @@ const qf = (x, k) => { const F = FMT[k]; return k === 'fp32' ? Math.fround(x) : 
 const SUPD = n => [...String(n)].map(c => c === '-' ? '⁻' : '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('');
 const sci = (x, d = 2) => { if (!isFinite(x)) return '∞ (overflow)'; if (x === 0) return '0 (underflow)'; if (Math.abs(x) >= .01 && Math.abs(x) < 1e5) return String(+x.toPrecision(d + 2)); const [m, e] = x.toExponential(d).split('e'); return `${m}×10${SUPD(+e)}`; };
 
-/* 图 30.2　一个训练步：流程、浮点格式、FP32 主权重、损失缩放、梯度累积、全局范数裁剪 */
+/* 图 31.2　一个训练步：流程、浮点格式、FP32 主权重、损失缩放、梯度累积、全局范数裁剪 */
 FIG.trainStep = (st, fig) => {
   const STEPS = [['Micro-batch', 'b sequences', 'op', '4'], ['Forward', 'BF16', 'llm', '1'], ['Loss ÷ k', '', 'op', '3,4'], ['Backward', 'BF16 grads', 'llm', '1,3'], ['Accumulate ×k', 'no comms for first k−1', 'op', '4'],
     ['Grad sync', 'all-reduce', 'op', '5'], ['Clip', 'global norm', 'op', '5'], ['Optimizer step', 'FP32 master', 'mlp', '1,2'], ['Cast to BF16', '', 'op', '2'], ['Zero grads', '', 'op', '']];
@@ -5589,7 +6387,7 @@ FIG.trainStep = (st, fig) => {
   st.append(flow, panels);
 };
 
-/* 图 31.3　FSDP / ZeRO-3 的一步：每层临时收集参数；预取让通信藏到计算后面；HSDP 把分片限制在机内 */
+/* 图 32.3　FSDP / ZeRO-3 的一步：每层临时收集参数；预取让通信藏到计算后面；HSDP 把分片限制在机内 */
 FIG.fsdpOverlap = (st, fig) => {
   const PEAK = 989e12, EFF = .5, NVL = 450e9, IB = 50e9;
   const MS = [{ ...INF_MODELS[0], tied: 1 }, { ...INF_MODELS[1], tied: 0 }, { ...INF_MODELS[2], tied: 0 }], TOPO = ['1 node, 8 GPUs', '8 nodes, 64 GPUs: full shard', '8 nodes, 64 GPUs: HSDP'], TOK = [4096, 16384];
@@ -5645,7 +6443,7 @@ FIG.fsdpOverlap = (st, fig) => {
   draw();
 };
 
-/* 图 32.2　上下文并行：Ring Attention、因果负载不均衡与 zigzag 切法、Ulysses */
+/* 图 33.2　上下文并行：Ring Attention、因果负载不均衡与 zigzag 切法、Ulysses */
 FIG.ctxPar = (st, fig) => {
   const GC = ['#4f7fd9', '#c26a12', '#2b8a3e', '#8a3fb0'], N = 4, C = 8;
   const CONT = [0, 0, 1, 1, 2, 2, 3, 3], ZIG = [0, 1, 2, 3, 3, 2, 1, 0];
@@ -5688,7 +6486,7 @@ FIG.ctxPar = (st, fig) => {
   return { step: k => { if (k === 1 || k === 3) { ring = 0; } } };
 };
 
-/* 图 34.1　选配置：给定模型、卡数、序列长度，每种方案每卡要多少显存，先选能放下的最简单方案 */
+/* 图 35.1　选配置：给定模型、卡数、序列长度，每种方案每卡要多少显存，先选能放下的最简单方案 */
 FIG.planner = (st, fig) => {
   const MS = INF_MODELS, NG = [8, 16, 64, 256], SQ = [4096, 32768], MEM = [80e9, 141e9];
   let mi = 1, gi = 0, si = 0, ri = 0, mem = 0;
@@ -5725,7 +6523,7 @@ FIG.planner = (st, fig) => {
           h('div', { style: { position: 'absolute', left: cap / maxM * W + 'px', top: '-3px', height: '22px', borderLeft: '2px dashed #d6336c' } })),
         h('span', { class: 'note', style: { fontSize: '12px' } }, x.c)); });
     const R = recI >= 0 ? S[recI] : null;
-    out.append(rows, h('div', { class: 'vstack', style: { marginTop: '10px', gap: '6px' } }, R ? ipEq(`Recommended: <b>${R.n}</b>　·　activations ${gbf(act)} (${ri ? 'full recompute' : 'selective recompute'}, micro-batch 1)`) : ipEq('None of these fit: switch to full recomputation, add GPUs, or add context parallelism (Figure 32.2) to split the sequence.'),
+    out.append(rows, h('div', { class: 'vstack', style: { marginTop: '10px', gap: '6px' } }, R ? ipEq(`Recommended: <b>${R.n}</b>　·　activations ${gbf(act)} (${ri ? 'full recompute' : 'selective recompute'}, micro-batch 1)`) : ipEq('None of these fit: switch to full recomputation, add GPUs, or add context parallelism (Figure 33.2) to split the sequence.'),
       ipNote('Order of choice: use DDP if it fits (fastest, simplest); if not, shard optimizer states first (ZeRO-1, same communication), then gradients (ZeRO-2: only one gradient shard is stored, so accumulation must reduce-scatter every micro-batch); if still not enough, shard parameters (ZeRO-3 / FSDP), using HSDP across many machines; when even a single layer is heavy or longer sequences are needed, move to Megatron\'s tensor + pipeline parallelism; CPU offload is only a fallback with too few GPUs. The estimate counts only model states and activations; communication buffers, temporary memory and fragmentation need headroom too, hence the 85% threshold.', '980px')));
   }
   draw();
@@ -5739,7 +6537,7 @@ function matCube(nm, M, o = {}) {
     o.note ? h('div', { class: 'cnote', html: o.note }) : null);
 }
 
-/* 图 32.1　张量并行：MLP 按列切、按行切，一次 all-reduce */
+/* 图 33.1　张量并行：MLP 按列切、按行切，一次 all-reduce */
 FIG.tpMLP = (st, fig) => {
   const X = [[1, 2], [-1, 1]], W1 = [[1, 0, 2, -1], [0, 1, 1, 1]], W2 = [[1, 0], [0, 1], [1, 1], [-1, 2]];
   const relu = M => M.map(r => r.map(x => Math.max(0, x)));
@@ -5777,7 +6575,7 @@ FIG.tpMLP = (st, fig) => {
   st.append(h('div', { class: 'calc', style: { gap: '30px', flexWrap: 'nowrap', alignItems: 'center' } }, h('div', { class: 'vstack', style: { gap: '10px' } }, g0, g1), ar), ins);
 };
 
-/* 图 33.1　流水线并行：按依赖关系排程，比较 GPipe 与 1F1B 的气泡和显存 */
+/* 图 34.1　流水线并行：按依赖关系排程，比较 GPipe 与 1F1B 的气泡和显存 */
 FIG.pipeline = (st, fig) => {
   const schedule = (p, m, kind) => {        // F 耗时 1，B 耗时 2
     const ord = Array.from({ length: p }, (_, i) => {
@@ -5820,7 +6618,7 @@ FIG.pipeline = (st, fig) => {
   return { step: k => { const C = [[1, 'gpipe'], [8, 'gpipe'], [8, '1f1b'], [16, '1f1b']][k]; cfg.m = C[0]; cfg.kind = C[1]; setSeg(ctlM, [1, 4, 8, 16].indexOf(C[0])); setSeg(ctlK, C[1] === 'gpipe' ? 0 : 1); draw(); } };
 };
 
-/* 图 33.2　把并行方式摆到 64 张卡上：张量并行在机内，流水线跨机，数据并行在最外层 */
+/* 图 34.2　把并行方式摆到 64 张卡上：张量并行在机内，流水线跨机，数据并行在最外层 */
 FIG.parallel4d = (st, fig) => {
   const NODES = 8, G = 8;
   const COLS = ['#4f7fd9', '#2b8a3e', '#c26a12', '#7a3fd6', '#c0392b', '#0b7285', '#a61e4d', '#5c940d'];
@@ -5854,7 +6652,7 @@ FIG.parallel4d = (st, fig) => {
   st.append(ins);
 };
 
-/* 图 35.1　RL 训练系统：一轮 GRPO 的时间都花在哪 */
+/* 图 36.1　RL 训练系统：一轮 GRPO 的时间都花在哪 */
 FIG.rlSystem = (st, fig) => {
   const r = RL.rng(11), gs = () => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r());
   const NG = 8, PER = 8, lens = Array.from({ length: NG * PER }, () => Math.round(Math.min(16000, Math.exp(7.2 + .7 * gs()))));
@@ -6013,7 +6811,7 @@ FIG.rlDiag = (st, fig) => {
         curves: set(cl(rn, (v, t) => .03 + (rn[150] - .03) * Math.exp(-(t - 150) / 3)), cl(en, (v, t) => v + 1.2 * (1 - Math.exp(-(t - 150) / 3))), cl(Ln, (v, t) => Math.min(8192, v + 6000 * (1 - Math.exp(-(t - 150) / 4)))), cl(vn, (v, t) => .05 + (vn[150] - .05) * Math.exp(-(t - 150) / 4))),
         marks: { 0: [[152, .2, 'collapse']] },
         sym: 'All is normal until, after some step, reward plunges to near 0, entropy shoots up (output turns to gibberish) and length hits the cap.',
-        cause: 'Probabilities computed by the inference and training engines disagree, distorting the importance ratio (Chapter 35); data lags the current policy too much (excessive asynchrony); unsuitable learning rate or batch size; numerical precision issues.',
+        cause: 'Probabilities computed by the inference and training engines disagree, distorting the importance ratio (Chapter 36); data lags the current policy too much (excessive asynchrony); unsuitable learning rate or batch size; numerical precision issues.',
         fix: 'Recompute π_old with the training engine and monitor the log π gap between the two; truncate importance weights; cap the asynchronous lag; lower the learning rate; resume from a checkpoint before the collapse.' },
       { curves: set(A_(dx(() => .06), nz(.015, 34)), A_(dx(t => .75 - .04 * t / dN), nz(.01, 35)), A_(dx(() => 900), nz(30, 36)), A_(dx(() => .3), nz(.008, 37, .8))),
         marks: { 0: [[100, .06, '92% of groups tied']] },

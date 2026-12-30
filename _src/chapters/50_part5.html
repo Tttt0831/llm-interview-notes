@@ -108,9 +108,75 @@ out = acc / denom if denom &gt; 0 else zeros(d_value)</code></pre>
 </div>
 </details>
 
+<h4>FlashAttention-2 和 3：算法不变，怎样更贴合硬件</h4>
+<p>第一版 FlashAttention（2022）在 A100 上只用到峰值的 25%–40%，而写得好的矩阵乘能到 80% 左右。后面两版没有改动数学，改的是工作怎样分给线程块和 warp、怎样和计算单元对齐。用第 30 章的屋顶线来看：分块以后注意力已经从受带宽限制变成受算力限制，剩下的问题是计算单元有没有一直在忙。</p>
+
+<figure class="anim" data-fig="faVersions"><div class="stage"></div>
+<ol class="cap">
+<li data-t="循环对调"><p>FA1 外层遍历 K/V 块，输出 O 每一步都要读写显存；FA2 外层遍历 Q 块，O 一直留在片上，各个 Q 块还能分给不同线程块并行。</p></li>
+<li data-t="少做非矩阵运算"><p>A100 上一次非矩阵运算相当于 16 次矩阵运算。FA2 把除以分母推迟到最后，反向只存一个 logsumexp。</p></li>
+<li data-t="warp 怎么分"><p>线程块内部，FA1 按 K/V 分给 4 个 warp，要经共享内存合并；FA2 按 Q 分，各 warp 互不通信。三项合起来约快 2 倍。</p></li>
+<li data-t="FA3：重叠"><p>H100 上指数运算比矩阵乘慢得多，FA2 只用到 35%。FA3 让数据搬运、矩阵乘、softmax 由不同的 warp 同时进行。</p></li>
+<li data-t="三代对比"><p>同一个精确注意力，三代分别解决显存读写、并行度和非矩阵运算、计算单元之间的等待。</p></li>
+</ol>
+<figcaption><b>图 23.2</b>FlashAttention 1 → 2 → 3 的主要改动。性能数字取自 FlashAttention-2、FlashAttention-3 两篇论文；时间线只是示意，长度不按比例。</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>伪代码</span>FA2 一个线程块的前向</summary>
+<div class="in">
+<p>一个线程块拿一块 Q（Br 行），把全部 K/V 块扫一遍。和上面一条查询的版本相比，只是把 q 换成 Br 行，并把除以分母挪到循环外面。</p>
+<pre tabindex="0"><code>Qi = load(Q[i])                         <span class="c"># 读进片上，整个循环都留着</span>
+m = full(Br, -inf); l = zeros(Br); acc = zeros(Br, d)
+for j in range(num_kv_blocks):          <span class="c"># 因果掩码时 j 只需要走到 i</span>
+    Kj, Vj = load(K[j]), load(V[j])
+    S = Qi @ Kj.T * scale               <span class="c"># Br × Bc，不写回显存</span>
+    m_new = maximum(m, S.max(axis=1))
+    P = exp(S - m_new[:, None])
+    alpha = exp(m - m_new)
+    l = alpha * l + P.sum(axis=1)
+    acc = alpha[:, None] * acc + P @ Vj <span class="c"># 不除以 l</span>
+    m = m_new
+O[i] = acc / l[:, None]                 <span class="c"># 循环结束才归一化，只写一次</span>
+L[i] = m + log(l)                       <span class="c"># 反向传播只需要这一个统计量</span></code></pre>
+<p class="check"><b>对照看</b>把两层循环对调（外层 j、内层 i）就是 FA1 的顺序：每一步都得把 acc、m、l 写回显存，下一次再读出来。两种顺序的输出应该一样。</p>
+</div>
+</details>
+
+<h4>Flash-Decoding：解码时只有一行查询</h4>
+<p>FlashAttention 按「批 × 头 × Q 块」分配线程块。解码时每个请求只有一个新 token，Q 块只剩一个，线程块数就是「批 × KV 头组数」；上下文越长，每个线程块要读的 KV 缓存越多，而大部分 SM 闲着。Flash-Decoding（2023）沿 K/V 的长度方向再切一刀，每段交给一个线程块，最后把各段结果合并。</p>
+
+<figure class="anim" data-fig="flashDecode"><div class="stage"></div>
+<ol class="cap">
+<li data-t="线程块太少"><p>批大小 1 时只有 8 个线程块，H100 的 132 个 SM 只用上 6%。调批大小和上下文长度看看。</p></li>
+<li data-t="切开 K/V"><p>K/V 沿长度切成几段，每段一个线程块，SM 填满后读 KV 缓存快得多。调「切成几段」看占用和耗时。</p></li>
+<li data-t="合并"><p>每段多输出一个 logsumexp，按 e^(lseⱼ − lse) 加权就能拼出整行的结果，和一次算完相同。</p></li>
+<li data-t="什么时候有用"><p>上下文长、批量小时收益最大；批量大时「批 × 头」已经够多，切了反而多一次合并。</p></li>
+</ol>
+<figcaption><b>图 23.3</b>Flash-Decoding。SM 占用按本书模型（8 组 KV 头）和 H100（132 个 SM）计算，耗时是理想化估算；合并那一步的 12 个分数是随手取的。</figcaption>
+</figure>
+
+<details class="code">
+<summary><span>伪代码</span>切段计算，再按 logsumexp 合并</summary>
+<div class="in">
+<p>一条查询 q，KV 缓存长 T，切成 S 段。第一个 kernel 让 S 个线程块各算一段，第二个小 kernel 合并。</p>
+<pre tabindex="0"><code>def partial(q, K, V):                   <span class="c"># 每段内部就是普通的 FlashAttention</span>
+    s = K @ q * scale
+    m = s.max(); w = exp(s - m)
+    return (w @ V) / w.sum(), m + log(w.sum())   <span class="c"># 这一段的输出和 lse</span>
+
+parts = [partial(q, K[a:b], V[a:b]) for a, b in split(T, S)]   <span class="c"># 并行</span>
+lse = logsumexp([l for _, l in parts])
+out = sum(exp(l - lse) * o for o, l in parts)</code></pre>
+<p class="check"><b>对照看</b>S = 1 时就是普通的 FlashAttention；换任意一种切法，输出都应该和不切时一致。合并只读 S 个长度为 d 的向量，开销和 T 无关。</p>
+</div>
+</details>
+
 <details class="qa"><summary>面试追问</summary><div class="in"><dl>
 <dt>FlashAttention 减少了计算量吗？</dt><dd>没有，前向的乘法次数不变，反向还因为重算 P 略有增加。它减少的是显存读写（HBM 访问），而注意力恰恰是被带宽卡住的，所以更快。它也不改变结果，不会影响模型质量。</dd>
 <dt>和稀疏注意力、线性注意力有什么区别？</dt><dd>FlashAttention 仍是完整的稠密注意力，每对 token 都算。稀疏注意力只算部分配对，线性注意力（如第 8 章 Qwen3.5 的 Gated DeltaNet）把 softmax 换掉、复杂度降到 O(N)：它们改变了模型本身，需要相应的训练。</dd>
-<dt>解码阶段也用 FlashAttention 吗？</dt><dd>解码时查询只有 1 行，瓶颈是读 KV 缓存。FlashDecoding 把长 KV 序列切成多段，让多个线程块并行处理同一条查询，最后用和在线 softmax 相同的公式合并各段的 (m, l, o)。</dd>
+<dt>解码阶段也用 FlashAttention 吗？</dt><dd>解码时查询只有 1 行，瓶颈是读 KV 缓存，而且线程块只有「批 × KV 头组数」个，长上下文、小批量时填不满 GPU。Flash-Decoding（图 23.3）把 KV 沿长度切成多段，让多个线程块并行处理同一条查询，每段多输出一个 logsumexp，最后用和在线 softmax 相同的公式合并。批量大时线程块已经够多，不需要切。</dd>
+<dt>FlashAttention 1、2、3 有什么区别？</dt><dd>算的都是同一个精确注意力。FA1 用分块和在线 softmax 去掉 N × N 矩阵的显存读写；FA2 把循环对调成外层 Q，按序列长度并行，推迟归一化以减少非矩阵运算，线程块内按 Q 分给各 warp，约快 2 倍；FA3 针对 H100，用 TMA 和 warp 专门化让搬运与计算并行，用 ping-pong 让 softmax 和矩阵乘重叠，并支持 FP8，比 FA2 再快 1.5–2 倍。</dd>
+<dt>FA2 在 H100 上为什么只用到峰值的 35%？</dt><dd>H100 的 FP16 矩阵乘有 989 TFLOPS，指数这类特殊函数只有 3.9 TFLOPS，相差约 256 倍；头宽 128 时矩阵乘的运算量只是指数的 512 倍，于是指数运算要花掉矩阵乘一半左右的时间。FA2 里 softmax 和矩阵乘串行执行，Tensor Core 有一半时间在等。另外 FA2 也没用上 Hopper 的 TMA 和异步 wgmma 指令。</dd>
 </dl></div></details>
 </section>
